@@ -4,8 +4,9 @@ This repository contains the source files of *The lavaan book* by Yves
 Rosseel, a book about the internals and the usage of the R package
 [lavaan](https://lavaan.org) for structural equation modeling.
 
-The book can be read online for free; see <https://lavaan.org> for the
-link. A printed version of the book will be available in the near future.
+The book can be read online for free at
+<https://yrosseel.github.io/lavaanbook-public/>. A printed version of the
+book will be available in the near future.
 
 ## Feedback
 

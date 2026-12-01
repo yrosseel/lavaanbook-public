@@ -1,5 +1,17 @@
 # Introduction {#sec-intro}
 
+::: {.content-hidden when-format="pdf"}
+
+```{r}
+#| results: asis
+#| echo: false
+if (knitr::is_html_output()) {
+  paste("", "{{< include SEM_notation.inp >}}", "") |> cat(sep = "\n")
+}
+```
+
+:::
+
 ```{r}
 #| echo: false
 #| warning: false
