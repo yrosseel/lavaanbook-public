@@ -1,0 +1,1462 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.9.37">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>Appendix E — The two-level normal model – The lavaan book</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+/* CSS for citations */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+  margin-bottom: 0em;
+}
+.hanging-indent div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}</style>
+
+
+<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/quarto-nav/headroom.min.js"></script>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="site_libs/quarto-search/fuse.min.js"></script>
+<script src="site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="./">
+<link href="./A6_options.html" rel="next">
+<link href="./A4_mvnormal.html" rel="prev">
+<script src="site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-7f8f88aac4f3542376d5c11b86a4c14d.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap-a2ce6c4e261be1e7d425e7642dd564b3.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+
+  <script>window.backupDefine = window.define; window.define = undefined;</script><script src="https://cdn.jsdelivr.net/npm/katex@latest/dist/katex.min.js"></script>
+  <script>document.addEventListener("DOMContentLoaded", function () {
+ var mathElements = document.getElementsByClassName("math");
+ var macros = [];
+ for (var i = 0; i < mathElements.length; i++) {
+  var texText = mathElements[i].firstChild;
+  if (mathElements[i].tagName == "SPAN") {
+   katex.render(texText.data, mathElements[i], {
+    displayMode: mathElements[i].classList.contains('display'),
+    throwOnError: false,
+    macros: macros,
+    fleqn: false
+   });
+}}});
+  </script>
+  <script>window.define = window.backupDefine; window.backupDefine = undefined;</script><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@latest/dist/katex.min.css">
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<link rel="stylesheet" href="custom.css">
+</head>
+
+<body class="nav-sidebar floating quarto-light">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+  <nav class="quarto-secondary-nav">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./A1_notation.html">Appendices</a></li><li class="breadcrumb-item"><a href="./A5_twolevel.html"><span class="chapter-number">E</span>&nbsp; <span class="chapter-title">The two-level normal model</span></a></li></ol></nav>
+        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header">
+    <div class="sidebar-title mb-0 py-0">
+      <a href="./">The <span class="pkg">lavaan</span> book</a> 
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Search"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Preface</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./01_introduction.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">Introduction</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./02_model_syntax.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">The <span class="pkg">lavaan</span> model syntax</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./03_parameter_table.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">The parameter table</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./04_matrix_representation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">The matrix representation</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./05_data_samplestats_h1.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">Data handling and sample statistics</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./06_start_bounds.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">Starting values and parameter bounds</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./07_estimation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Parameter estimation</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./08_setest.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Standard errors and test statistics</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./09_lavobject.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">The <span class="pkg">lavaan</span> object</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./10_fitresdiag.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">10</span>&nbsp; <span class="chapter-title">Fit measures, residuals, and other diagnostics</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./11_lrtwaldscore.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">11</span>&nbsp; <span class="chapter-title">Hypothesis testing</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./12_stdcor.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">12</span>&nbsp; <span class="chapter-title">Standardized solutions and correlation structures</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./13_factorscores.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">13</span>&nbsp; <span class="chapter-title">Factor scores</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./14_categorical.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">14</span>&nbsp; <span class="chapter-title">Categorical data in the SEM framework</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./15_rotation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">15</span>&nbsp; <span class="chapter-title">Rotation, EFA and ESEM</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./16_multilevel.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">16</span>&nbsp; <span class="chapter-title">Multilevel SEM</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./17_multistage.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">17</span>&nbsp; <span class="chapter-title">Multi-stage estimators</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./18_sam.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">18</span>&nbsp; <span class="chapter-title">The SAM approach to SEM</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./19_simulation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">19</span>&nbsp; <span class="chapter-title">Simulation studies with <span class="pkg">lavaan</span></span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./21_epilogue.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">20</span>&nbsp; <span class="chapter-title">Epilogue</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true">
+ <span class="menu-text">Appendices</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-1" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./A1_notation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">A</span>&nbsp; <span class="chapter-title">Notation</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./A2_matrix.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">B</span>&nbsp; <span class="chapter-title">Matrix algebra</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./A3_uvbvreg.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">C</span>&nbsp; <span class="chapter-title">Univariate and bivariate regression models</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./A4_mvnormal.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">D</span>&nbsp; <span class="chapter-title">The multivariate normal distribution</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./A5_twolevel.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text"><span class="chapter-number">E</span>&nbsp; <span class="chapter-title">The two-level normal model</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./A6_options.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">F</span>&nbsp; <span class="chapter-title">Options reference</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./A7_inspect.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">G</span>&nbsp; <span class="chapter-title">The <code>lavInspect()</code> / <code>lavTech()</code> keyword catalog</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./references.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">References</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">Table of contents</h2>
+   
+  <ul>
+  <li><a href="#sec-app-2l-notation" id="toc-sec-app-2l-notation" class="nav-link active" data-scroll-target="#sec-app-2l-notation"><span class="header-section-number">E.1</span> Notation and the per-cluster distribution</a></li>
+  <li><a href="#sec-app-2l-loglik" id="toc-sec-app-2l-loglik" class="nav-link" data-scroll-target="#sec-app-2l-loglik"><span class="header-section-number">E.2</span> The log-likelihood in <span class="math inline">P \times P</span> terms</a></li>
+  <li><a href="#sec-app-2l-em" id="toc-sec-app-2l-em" class="nav-link" data-scroll-target="#sec-app-2l-em"><span class="header-section-number">E.3</span> The EM algorithm for the unrestricted model</a></li>
+  <li><a href="#sec-app-2l-em-missing" id="toc-sec-app-2l-em-missing" class="nav-link" data-scroll-target="#sec-app-2l-em-missing"><span class="header-section-number">E.4</span> The EM algorithm with incomplete data</a></li>
+  <li><a href="#sec-app-2l-louis" id="toc-sec-app-2l-louis" class="nav-link" data-scroll-target="#sec-app-2l-louis"><span class="header-section-number">E.5</span> The observed information by Louis’s identity</a></li>
+  <li><a href="#sec-app-2l-predict" id="toc-sec-app-2l-predict" class="nav-link" data-scroll-target="#sec-app-2l-predict"><span class="header-section-number">E.6</span> Predictions</a></li>
+  <li><a href="#sec-app-2l-rs" id="toc-sec-app-2l-rs" class="nav-link" data-scroll-target="#sec-app-2l-rs"><span class="header-section-number">E.7</span> Random slopes</a>
+  <ul class="collapse">
+  <li><a href="#sec-app-2l-rs-loglik" id="toc-sec-app-2l-rs-loglik" class="nav-link" data-scroll-target="#sec-app-2l-rs-loglik"><span class="header-section-number">E.7.1</span> The log-likelihood of a cluster</a></li>
+  <li><a href="#sec-app-2l-rs-stats" id="toc-sec-app-2l-rs-stats" class="nav-link" data-scroll-target="#sec-app-2l-rs-stats"><span class="header-section-number">E.7.2</span> Per-cluster cross-products</a></li>
+  <li><a href="#sec-app-2l-rs-z" id="toc-sec-app-2l-rs-z" class="nav-link" data-scroll-target="#sec-app-2l-rs-z"><span class="header-section-number">E.7.3</span> Between-only endogenous variables</a></li>
+  <li><a href="#sec-app-2l-rs-missing" id="toc-sec-app-2l-rs-missing" class="nav-link" data-scroll-target="#sec-app-2l-rs-missing"><span class="header-section-number">E.7.4</span> Missing data</a></li>
+  <li><a href="#sec-app-2l-rs-gradient" id="toc-sec-app-2l-rs-gradient" class="nav-link" data-scroll-target="#sec-app-2l-rs-gradient"><span class="header-section-number">E.7.5</span> The analytic gradient</a></li>
+  <li><a href="#sec-app-2l-rs-em" id="toc-sec-app-2l-rs-em" class="nav-link" data-scroll-target="#sec-app-2l-rs-em"><span class="header-section-number">E.7.6</span> The EM algorithm</a></li>
+  <li><a href="#sec-app-2l-rs-quadrature" id="toc-sec-app-2l-rs-quadrature" class="nav-link" data-scroll-target="#sec-app-2l-rs-quadrature"><span class="header-section-number">E.7.7</span> Quadrature for latent covariates</a></li>
+  <li><a href="#sec-app-2l-rs-predict" id="toc-sec-app-2l-rs-predict" class="nav-link" data-scroll-target="#sec-app-2l-rs-predict"><span class="header-section-number">E.7.8</span> Predictions</a></li>
+  </ul></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./A1_notation.html">Appendices</a></li><li class="breadcrumb-item"><a href="./A5_twolevel.html"><span class="chapter-number">E</span>&nbsp; <span class="chapter-title">The two-level normal model</span></a></li></ol></nav>
+<div class="quarto-title">
+<h1 class="title"><span id="sec-app-2l" class="quarto-section-identifier">Appendix E — The two-level normal model</span></h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<div style="display:none">
+<p>$$</p>
+<p>$$</p>
+</div>
+<p>This appendix collects the derivations behind the two-level random-intercept model of chapter <a href="16_multilevel.html" class="quarto-xref"><span>16</span></a>: the reduction of the per-cluster log-likelihood to expressions in <span class="math inline">P \times P</span> matrices, the EM algorithm for the unrestricted (<span class="math inline">\mathsf{H}_1</span>) model with complete and with incomplete data, the observed information matrix by Louis’s identity, and the predictions of the cluster-level unknowns. A final section (<a href="#sec-app-2l-rs" class="quarto-xref"><span>Section E.7</span></a>) does the same for the two-level model with random slopes of <a href="16_multilevel.html#sec-mlsem-rv" class="quarto-xref"><span>Section 16.13</span></a>. Only the key steps and the final formulas are given; the matrix identities used along the way (the inverse and determinant of a partitioned matrix, the Woodbury identity, the vec and Kronecker rules) are collected in appendix <a href="A2_matrix.html" class="quarto-xref"><span>B</span></a>. The main references are <span class="citation" data-cites="McDonaldGoldstein1989">McDonald and Goldstein (<a href="references.html#ref-McDonaldGoldstein1989" role="doc-biblioref">1989</a>)</span> and <span class="citation" data-cites="MuthenB1990">Muthén (<a href="references.html#ref-MuthenB1990" role="doc-biblioref">1990</a>)</span> for the complete-data likelihood, <span class="citation" data-cites="DempsterLairdRubin1977">Dempster et al. (<a href="references.html#ref-DempsterLairdRubin1977" role="doc-biblioref">1977</a>)</span> for the EM algorithm, and <span class="citation" data-cites="Louis1982">Louis (<a href="references.html#ref-Louis1982" role="doc-biblioref">1982</a>)</span> for the observed information. The notation follows <a href="16_multilevel.html#sec-mlsem-model" class="quarto-xref"><span>Section 16.3</span></a>. The routines of the current R implementation that evaluate these expressions are named in the function map of chapter <a href="16_multilevel.html" class="quarto-xref"><span>16</span></a> (<a href="16_multilevel.html#sec-mlsem-impl-functions" class="quarto-xref"><span>Section 16.15.2</span></a>).</p>
+<section id="sec-app-2l-notation" class="level2" data-number="E.1">
+<h2 data-number="E.1" class="anchored" data-anchor-id="sec-app-2l-notation"><span class="header-section-number">E.1</span> Notation and the per-cluster distribution</h2>
+<p>There are <span class="math inline">N_J</span> clusters; cluster <span class="math inline">j</span> contains <span class="math inline">n_j</span> level-1 units, and <span class="math inline">N= \sum_j n_j</span> is the total number of units. The <span class="math inline">P \times 1</span> vector <span class="math inline">\mathbf{y}_{ji}</span> collects the level-1 variables of unit <span class="math inline">i</span> in cluster <span class="math inline">j</span> (the shared and the within-only variables), and the <span class="math inline">P_z \times 1</span> vector <span class="math inline">\mathbf{z}_j</span> the between-only variables of the cluster. Every level-1 observation is the sum of a cluster-level component and a unit-level component,</p>
+<p><span id="eq-app-2l-decomposition"><span class="math display">
+\mathbf{y}_{ji} = \boldsymbol{\nu}_j + \mathbf{d}_{ji},
+\qquad
+\boldsymbol{\nu}_j \sim \mathcal{N}(\boldsymbol{\mu}_B, \boldsymbol{\Sigma}_B),
+\qquad
+\mathbf{d}_{ji} \sim \mathcal{N}(\boldsymbol{\mu}_W, \boldsymbol{\Sigma}_W),
+\tag{E.1}</span></span></p>
+<p>with all components independent. The between component <span class="math inline">\boldsymbol{\nu}_j</span> is the random intercept of cluster <span class="math inline">j</span> (in the notation of <a href="16_multilevel.html#eq-mlsem-decomposition" class="quarto-xref">Equation&nbsp;<span>16.1</span></a>, <span class="math inline">\boldsymbol{\mu}+ \mathbf{y}_{B,j}</span>), and the total mean of a level-1 variable is <span class="math inline">\boldsymbol{\mu}_y = \boldsymbol{\mu}_W + \boldsymbol{\mu}_B</span>. For the shared variables, <span class="math inline">\boldsymbol{\mu}_W = \mathbf{0}</span> and the mean is modeled at the between level (<a href="16_multilevel.html#sec-mlsem-syntax-intercepts" class="quarto-xref"><span>Section 16.4.3</span></a>); <span class="math inline">\boldsymbol{\mu}_W</span> is nonzero only for variables with a within-level mean structure. The between-only variables are jointly normal with the between component, with mean <span class="math inline">\boldsymbol{\mu}_z</span> and covariance blocks <span class="math inline">\boldsymbol{\Sigma}_{zz}</span> and <span class="math inline">\boldsymbol{\Sigma}_{zy} = \boldsymbol{\Sigma}_{yz}^{\prime}</span>. These four mean vectors and covariance matrices (<span class="math inline">\boldsymbol{\mu}_W, \boldsymbol{\Sigma}_W, \boldsymbol{\mu}_B, \boldsymbol{\Sigma}_B</span>, the latter two extended by the <span class="math inline">z</span> blocks) are the “2l” representation of the implied moments in <a href="16_multilevel.html#sec-mlsem-loglik-internals" class="quarto-xref"><span>Section 16.15.1</span></a>.</p>
+<p>Stack the data of cluster <span class="math inline">j</span> into the vector <span class="math inline">\mathbf{v}_j = (\mathbf{z}_j^{\prime}, \mathbf{y}_{j1}^{\prime}, \ldots,
+\mathbf{y}_{jn_j}^{\prime})^{\prime}</span> of length <span class="math inline">P_z + n_j P</span>. Its mean is <span class="math inline">(\boldsymbol{\mu}_z^{\prime}, \mathbf{1}_{n_j}^{\prime} \otimes
+\boldsymbol{\mu}_y^{\prime})^{\prime}</span>, and its covariance matrix is</p>
+<p><span id="eq-app-2l-Vj"><span class="math display">
+\mathbf{V}_j =
+  \begin{pmatrix}
+    \boldsymbol{\Sigma}_{zz} &amp; \mathbf{1}_{n_j}^{\prime} \otimes \boldsymbol{\Sigma}_{zy} \\[4pt]
+    \mathbf{1}_{n_j} \otimes \boldsymbol{\Sigma}_{yz} &amp;
+      \mathbf{I}_{n_j} \otimes \boldsymbol{\Sigma}_W
+      + \mathbf{1}_{n_j}\mathbf{1}_{n_j}^{\prime} \otimes \boldsymbol{\Sigma}_B
+  \end{pmatrix},
+\tag{E.2}</span></span></p>
+<p>whose lower-right block is the matrix <span class="math inline">\boldsymbol{\Omega}_j</span> of <a href="16_multilevel.html#eq-mlsem-omegaj" class="quarto-xref">Equation&nbsp;<span>16.5</span></a>. Clusters are independent, so the log-likelihood is <span class="math inline">\sum_j \log L_j</span> with</p>
+<p><span id="eq-app-2l-loglik-raw"><span class="math display">
+\log L_j = -\frac{1}{2}\Bigl\{
+  (P_z + n_j P)\ln(2\pi) + \ln|\mathbf{V}_j|
+  + (\mathbf{v}_j - \mathrm{E}\,\mathbf{v}_j)^{\prime}\mathbf{V}_j^{-1}
+    (\mathbf{v}_j - \mathrm{E}\,\mathbf{v}_j)
+\Bigr\}.
+\tag{E.3}</span></span></p>
+<p>Evaluating <a href="#eq-app-2l-loglik-raw" class="quarto-xref">Equation&nbsp;<span>E.3</span></a> as it stands requires the inverse and the determinant of a matrix of order <span class="math inline">P_z + n_j P</span> for every cluster. The next section shows that both reduce to <span class="math inline">P \times P</span> quantities.</p>
+</section>
+<section id="sec-app-2l-loglik" class="level2" data-number="E.2">
+<h2 data-number="E.2" class="anchored" data-anchor-id="sec-app-2l-loglik"><span class="header-section-number">E.2</span> The log-likelihood in <span class="math inline">P \times P</span> terms</h2>
+<p>Three steps are needed. Throughout, let <span class="math inline">\boldsymbol{\Sigma}_{B \cdot z} = \boldsymbol{\Sigma}_B - \boldsymbol{\Sigma}_{yz}\boldsymbol{\Sigma}_{zz}^{-1}\boldsymbol{\Sigma}_{zy}</span> be the between covariance matrix conditional on the between-only variables (equal to <span class="math inline">\boldsymbol{\Sigma}_B</span> when there are none), and</p>
+<p><span id="eq-app-2l-sigmaj"><span class="math display">
+\boldsymbol{\Sigma}_j = \boldsymbol{\Sigma}_W + n_j\,\boldsymbol{\Sigma}_{B \cdot z}.
+\tag{E.4}</span></span></p>
+<p><em>The inverse.</em> Apply the partitioned-inverse identity to <a href="#eq-app-2l-Vj" class="quarto-xref">Equation&nbsp;<span>E.2</span></a>. The Schur complement of <span class="math inline">\boldsymbol{\Sigma}_{zz}</span> is <span class="math inline">\mathbf{I}_{n_j} \otimes \boldsymbol{\Sigma}_W + \mathbf{1}_{n_j}\mathbf{1}_{n_j}^{\prime} \otimes \boldsymbol{\Sigma}_{B \cdot z}</span>, a matrix of the form “identity-Kronecker plus rank-one-Kronecker” whose inverse follows from the Woodbury identity:</p>
+<p><span id="eq-app-2l-woodbury"><span class="math display">
+\Bigl[\mathbf{I}_{n_j} \otimes \boldsymbol{\Sigma}_W
+  + \mathbf{1}_{n_j}\mathbf{1}_{n_j}^{\prime} \otimes \boldsymbol{\Sigma}_{B \cdot z}\Bigr]^{-1}
+= \mathbf{I}_{n_j} \otimes \boldsymbol{\Sigma}_W^{-1}
+  - \mathbf{1}_{n_j}\mathbf{1}_{n_j}^{\prime} \otimes
+    \frac{1}{n_j}\bigl(\boldsymbol{\Sigma}_W^{-1} - \boldsymbol{\Sigma}_j^{-1}\bigr).
+\tag{E.5}</span></span></p>
+<p>The remaining blocks of <span class="math inline">\mathbf{V}_j^{-1}</span> follow from the same identity and collapse, after the Kronecker products are multiplied out, to <span class="math inline">-\boldsymbol{\Sigma}_{zz}^{-1}\bigl[\mathbf{1}_{n_j}^{\prime} \otimes
+\boldsymbol{\Sigma}_{zy}\boldsymbol{\Sigma}_j^{-1}\bigr]</span> for the off-diagonal block and <span class="math inline">\boldsymbol{\Sigma}_{zz}^{-1} + n_j\,\boldsymbol{\Sigma}_{zz}^{-1}\boldsymbol{\Sigma}_{zy}\boldsymbol{\Sigma}_j^{-1}
+\boldsymbol{\Sigma}_{yz}\boldsymbol{\Sigma}_{zz}^{-1}</span> for the <span class="math inline">z</span> block. Only <span class="math inline">P \times P</span> and <span class="math inline">P_z \times P_z</span> inverses appear.</p>
+<p><em>The quadratic form.</em> Substituting the blocks into <a href="#eq-app-2l-loglik-raw" class="quarto-xref">Equation&nbsp;<span>E.3</span></a> and using the vec and trace rules (<span class="math inline">\mathrm{tr}(\mathbf{A}\mathbf{B}) = \mathrm{vec}(\mathbf{A}^{\prime})^{\prime}
+\mathrm{vec}(\mathbf{B})</span> and <span class="math inline">\mathrm{vec}(\mathbf{A}\mathbf{X}\mathbf{B})
+= (\mathbf{B}^{\prime} \otimes \mathbf{A})\mathrm{vec}(\mathbf{X})</span>), every term becomes the trace of a <span class="math inline">P \times P</span> product. The terms that involve <span class="math inline">\mathbf{I}_{n_j} \otimes \boldsymbol{\Sigma}_W^{-1}</span> produce the within-cluster scatter matrix <span class="math inline">\mathbf{A}_j = \sum_i (\mathbf{y}_{ji} - \bar{\mathbf{y}}_j)
+(\mathbf{y}_{ji} - \bar{\mathbf{y}}_j)^{\prime}</span>, and all terms that involve <span class="math inline">\mathbf{1}_{n_j}\mathbf{1}_{n_j}^{\prime}</span> depend on the data only through the cluster mean <span class="math inline">\bar{\mathbf{y}}_j</span>. Collecting the latter with the <span class="math inline">z</span> terms, the quadratic form becomes</p>
+<p><span id="eq-app-2l-quadform"><span class="math display">
+(\mathbf{v}_j - \mathrm{E}\,\mathbf{v}_j)^{\prime}\mathbf{V}_j^{-1}
+    (\mathbf{v}_j - \mathrm{E}\,\mathbf{v}_j)
+= \mathrm{tr}\bigl[\boldsymbol{\Sigma}_W^{-1}\mathbf{A}_j\bigr]
+  + (\bar{\mathbf{v}}_j - \boldsymbol{\mu}_b)^{\prime}\mathbf{M}_j^{-1}(\bar{\mathbf{v}}_j - \boldsymbol{\mu}_b),
+\tag{E.6}</span></span></p>
+<p>where <span class="math inline">\bar{\mathbf{v}}_j = (\mathbf{z}_j^{\prime}, \bar{\mathbf{y}}_j^{\prime})^{\prime}</span> is the vector of cluster-level data, <span class="math inline">\boldsymbol{\mu}_b = (\boldsymbol{\mu}_z^{\prime},
+\boldsymbol{\mu}_y^{\prime})^{\prime}</span> its mean, and</p>
+<p><span id="eq-app-2l-Mj"><span class="math display">
+\mathbf{M}_j =
+  \begin{pmatrix}
+    \boldsymbol{\Sigma}_{zz} &amp; \boldsymbol{\Sigma}_{zy} \\
+    \boldsymbol{\Sigma}_{yz} &amp; \boldsymbol{\Sigma}_B + \boldsymbol{\Sigma}_W / n_j
+  \end{pmatrix}
+\tag{E.7}</span></span></p>
+<p>its covariance matrix: the cluster mean of <span class="math inline">n_j</span> units has covariance <span class="math inline">\boldsymbol{\Sigma}_B + \boldsymbol{\Sigma}_W/n_j</span>, and it covaries with <span class="math inline">\mathbf{z}_j</span> through <span class="math inline">\boldsymbol{\Sigma}_{yz}</span>. The Schur complement of <span class="math inline">\boldsymbol{\Sigma}_{zz}</span> in <span class="math inline">\mathbf{M}_j</span> is <span class="math inline">\boldsymbol{\Sigma}_j / n_j</span>, so the inverse of <span class="math inline">\mathbf{M}_j</span> again involves only <span class="math inline">\boldsymbol{\Sigma}_j^{-1}</span> and <span class="math inline">\boldsymbol{\Sigma}_{zz}^{-1}</span>.</p>
+<p><em>The determinant.</em> By the partitioned-determinant identity and a recursion over the units <span class="citation" data-cites="McDonaldGoldstein1989">(<a href="references.html#ref-McDonaldGoldstein1989" role="doc-biblioref">McDonald &amp; Goldstein, 1989</a>)</span>,</p>
+<p><span id="eq-app-2l-det"><span class="math display">
+|\mathbf{V}_j| = |\boldsymbol{\Sigma}_{zz}|\;|\boldsymbol{\Sigma}_W|^{\,n_j - 1}\;|\boldsymbol{\Sigma}_j|
+              = |\boldsymbol{\Sigma}_W|^{\,n_j - 1}\;|\mathbf{M}_j|\;n_j^{\,P}.
+\tag{E.8}</span></span></p>
+<p><em>The result.</em> The log-likelihood of cluster <span class="math inline">j</span> is therefore</p>
+<p><span id="eq-app-2l-loglik"><span class="math display">
+\begin{aligned}
+\log L_j = -\frac{1}{2}\Bigl\{\;
+  &amp; (P_z + n_j P)\ln(2\pi)
+  + (n_j - 1)\ln|\boldsymbol{\Sigma}_W| + \ln|\boldsymbol{\Sigma}_{zz}| + \ln|\boldsymbol{\Sigma}_j| \\
+  &amp; + \mathrm{tr}\bigl[\boldsymbol{\Sigma}_W^{-1}\mathbf{A}_j\bigr]
+  + (\bar{\mathbf{v}}_j - \boldsymbol{\mu}_b)^{\prime}\mathbf{M}_j^{-1}(\bar{\mathbf{v}}_j - \boldsymbol{\mu}_b)
+\;\Bigr\}.
+\end{aligned}
+\tag{E.9}</span></span></p>
+<p>Without between-only variables, <span class="math inline">\mathbf{M}_j = \boldsymbol{\Sigma}_j / n_j</span>, the quadratic form reduces to <span class="math inline">n_j (\bar{\mathbf{y}}_j - \boldsymbol{\mu}_y)^{\prime}
+\boldsymbol{\Sigma}_j^{-1}(\bar{\mathbf{y}}_j - \boldsymbol{\mu}_y)</span>, and <a href="#eq-app-2l-loglik" class="quarto-xref">Equation&nbsp;<span>E.9</span></a> is <a href="16_multilevel.html#eq-mlsem-loglik-j" class="quarto-xref">Equation&nbsp;<span>16.8</span></a>. Summing over clusters, the within terms combine into <span class="math inline">(N- N_J)\{\ln|\boldsymbol{\Sigma}_W| + \mathrm{tr}[\boldsymbol{\Sigma}_W^{-1}
+\mathbf{S}_{PW}]\}</span> with the pooled within covariance matrix <span class="math inline">\mathbf{S}_{PW}</span> of <a href="16_multilevel.html#eq-mlsem-spw" class="quarto-xref">Equation&nbsp;<span>16.9</span></a>, and the between terms depend on <span class="math inline">j</span> only through <span class="math inline">n_j</span>, so that clusters of equal size can be pooled (<a href="16_multilevel.html#eq-mlsem-stratum" class="quarto-xref">Equation&nbsp;<span>16.10</span></a>). This is the form given by <span class="citation" data-cites="MuthenB1990">Muthén (<a href="references.html#ref-MuthenB1990" role="doc-biblioref">1990</a>)</span>; <span class="pkg">lavaan</span> evaluates the equivalent per-stratum expression in terms of <span class="math inline">\boldsymbol{\Sigma}_{zz}</span>, <span class="math inline">\boldsymbol{\Sigma}_{B \cdot z}</span>, and <span class="math inline">\boldsymbol{\Sigma}_j</span>, without forming <span class="math inline">\mathbf{M}_j</span>. The following chunk evaluates <a href="#eq-app-2l-loglik" class="quarto-xref">Equation&nbsp;<span>E.9</span></a> cluster by cluster at the unrestricted estimates and compares the sum with the unrestricted log-likelihood reported by <span class="pkg">lavaan</span>:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>model <span class="ot">&lt;-</span> <span class="st">'</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="st">  level: within</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="st">    fw =~ y1 + y2 + y3</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="st">  level: between</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="st">    fb =~ y1 + y2 + y3</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="st">'</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>fit <span class="ot">&lt;-</span> <span class="fu">sem</span>(model, <span class="at">data =</span> Demo.twolevel, <span class="at">cluster =</span> <span class="st">"cluster"</span>)</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>h1 <span class="ot">&lt;-</span> <span class="fu">lavInspect</span>(fit, <span class="st">"h1"</span>)</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>Sw <span class="ot">&lt;-</span> h1<span class="sc">$</span>within<span class="sc">$</span>cov; Sb <span class="ot">&lt;-</span> h1<span class="sc">$</span>cluster<span class="sc">$</span>cov; mu <span class="ot">&lt;-</span> h1<span class="sc">$</span>cluster<span class="sc">$</span>mean</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>Y  <span class="ot">&lt;-</span> <span class="fu">as.matrix</span>(Demo.twolevel[, <span class="fu">c</span>(<span class="st">"y1"</span>, <span class="st">"y2"</span>, <span class="st">"y3"</span>)])</span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>cl <span class="ot">&lt;-</span> Demo.twolevel<span class="sc">$</span>cluster</span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>p  <span class="ot">&lt;-</span> <span class="fu">ncol</span>(Y); logl <span class="ot">&lt;-</span> <span class="dv">0</span></span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> (j <span class="cf">in</span> <span class="fu">unique</span>(cl)) {</span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>  Yj <span class="ot">&lt;-</span> Y[cl <span class="sc">==</span> j, , drop <span class="ot">=</span> <span class="cn">FALSE</span>]; nj <span class="ot">&lt;-</span> <span class="fu">nrow</span>(Yj); ybar <span class="ot">&lt;-</span> <span class="fu">colMeans</span>(Yj)</span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>  Aj <span class="ot">&lt;-</span> <span class="fu">crossprod</span>(<span class="fu">sweep</span>(Yj, <span class="dv">2</span>, ybar)); Sj <span class="ot">&lt;-</span> Sw <span class="sc">+</span> nj <span class="sc">*</span> Sb</span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>  logl <span class="ot">&lt;-</span> logl <span class="sc">-</span> <span class="fl">0.5</span> <span class="sc">*</span> (nj <span class="sc">*</span> p <span class="sc">*</span> <span class="fu">log</span>(<span class="dv">2</span> <span class="sc">*</span> pi) <span class="sc">+</span></span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a>            (nj <span class="sc">-</span> <span class="dv">1</span>) <span class="sc">*</span> <span class="fu">log</span>(<span class="fu">det</span>(Sw)) <span class="sc">+</span> <span class="fu">log</span>(<span class="fu">det</span>(Sj)) <span class="sc">+</span></span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a>            <span class="fu">sum</span>(<span class="fu">diag</span>(<span class="fu">solve</span>(Sw) <span class="sc">%*%</span> Aj)) <span class="sc">+</span></span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a>            nj <span class="sc">*</span> <span class="fu">drop</span>(<span class="fu">t</span>(ybar <span class="sc">-</span> mu) <span class="sc">%*%</span> <span class="fu">solve</span>(Sj) <span class="sc">%*%</span> (ybar <span class="sc">-</span> mu)))</span>
+<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(<span class="at">formula =</span> logl, <span class="at">lavaan =</span> <span class="fu">fitMeasures</span>(fit, <span class="st">"unrestricted_logl"</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>                 formula lavaan.unrestricted.logl 
+                -12513.7                 -12513.7 </code></pre>
+</div>
+</div>
+</section>
+<section id="sec-app-2l-em" class="level2" data-number="E.3">
+<h2 data-number="E.3" class="anchored" data-anchor-id="sec-app-2l-em"><span class="header-section-number">E.3</span> The EM algorithm for the unrestricted model</h2>
+<p>The unrestricted model leaves <span class="math inline">\boldsymbol{\mu}_W</span>, <span class="math inline">\boldsymbol{\Sigma}_W</span>, <span class="math inline">\boldsymbol{\mu}_B</span>, <span class="math inline">\boldsymbol{\Sigma}_B</span> (and the <span class="math inline">z</span> blocks) unrestricted. As explained in <a href="16_multilevel.html#sec-mlsem-h1-why" class="quarto-xref"><span>Section 16.6.1</span></a>, its ML estimates have no closed form when the cluster sizes differ, and <span class="pkg">lavaan</span> obtains them by an EM algorithm that treats the between components <span class="math inline">\boldsymbol{\nu}_j</span> as missing data. Both steps of the algorithm follow from <a href="#eq-app-2l-decomposition" class="quarto-xref">Equation&nbsp;<span>E.1</span></a>.</p>
+<p><em>The complete-data log-likelihood.</em> If the <span class="math inline">\boldsymbol{\nu}_j</span> were observed, the data of cluster <span class="math inline">j</span> would consist of <span class="math inline">n_j</span> independent within components <span class="math inline">\mathbf{d}_{ji} = \mathbf{y}_{ji} - \boldsymbol{\nu}_j
+\sim \mathcal{N}(\boldsymbol{\mu}_W, \boldsymbol{\Sigma}_W)</span> and one between component <span class="math inline">\boldsymbol{\nu}_j \sim \mathcal{N}(\boldsymbol{\mu}_B, \boldsymbol{\Sigma}_B)</span>. Up to a constant, minus twice the complete-data log-likelihood of the cluster is</p>
+<p><span id="eq-app-2l-complete"><span class="math display">
+-2\,\ell^{c}_j = n_j \ln|\boldsymbol{\Sigma}_W|
+      + \mathrm{tr}\Bigl[\boldsymbol{\Sigma}_W^{-1}\sum_{i=1}^{n_j}
+        (\mathbf{y}_{ji} - \boldsymbol{\nu}_j - \boldsymbol{\mu}_W)
+        (\mathbf{y}_{ji} - \boldsymbol{\nu}_j - \boldsymbol{\mu}_W)^{\prime}\Bigr]
+      + \ln|\boldsymbol{\Sigma}_B|
+      + (\boldsymbol{\nu}_j - \boldsymbol{\mu}_B)^{\prime}\boldsymbol{\Sigma}_B^{-1}(\boldsymbol{\nu}_j - \boldsymbol{\mu}_B),
+\tag{E.10}</span></span></p>
+<p>the sum of two ordinary normal log-likelihoods. Summed over clusters, the complete-data problem is a <em>two-group model</em>: one group of <span class="math inline">N</span> within components and one group of <span class="math inline">N_J</span> between components, without any coupling between them.</p>
+<p><em>The E-step.</em> The expectation of <a href="#eq-app-2l-complete" class="quarto-xref">Equation&nbsp;<span>E.10</span></a> given the observed data requires the posterior mean and covariance matrix of <span class="math inline">\boldsymbol{\nu}_j</span> given <span class="math inline">\mathbf{y}_{j1}, \ldots, \mathbf{y}_{jn_j}</span>, the rows of the <span class="math inline">n_j \times P</span> data matrix <span class="math inline">\mathbf{Y}_j</span> of the cluster. The two are jointly normal, with <span class="math inline">\mathrm{Cov}(\boldsymbol{\nu}_j,
+\mathrm{vec}\,\mathbf{Y}_j^{\prime}) = \mathbf{1}_{n_j}^{\prime}
+\otimes \boldsymbol{\Sigma}_B</span> and the covariance matrix of the stacked <span class="math inline">\mathbf{y}_{ji}</span> given by the lower-right block of <a href="#eq-app-2l-Vj" class="quarto-xref">Equation&nbsp;<span>E.2</span></a>. Applying <a href="#eq-app-2l-woodbury" class="quarto-xref">Equation&nbsp;<span>E.5</span></a> (with <span class="math inline">\boldsymbol{\Sigma}_{B \cdot z} = \boldsymbol{\Sigma}_B</span>) and multiplying out the Kronecker products, the regression of <span class="math inline">\boldsymbol{\nu}_j</span> on the stacked data simplifies to <span class="math inline">\mathbf{1}_{n_j}^{\prime} \otimes \boldsymbol{\Sigma}_B\boldsymbol{\Sigma}_j^{-1}</span>, so that only the cluster mean enters:</p>
+<p><span id="eq-app-2l-estep"><span class="math display">
+\mathrm{E}(\boldsymbol{\nu}_j \mid \mathbf{Y}_j)
+  = \boldsymbol{\mu}_B + n_j\,\boldsymbol{\Sigma}_B\boldsymbol{\Sigma}_j^{-1}(\bar{\mathbf{y}}_j - \boldsymbol{\mu}_y),
+\qquad
+\mathrm{Var}(\boldsymbol{\nu}_j \mid \mathbf{Y}_j)
+  = \boldsymbol{\Sigma}_B - n_j\,\boldsymbol{\Sigma}_B\boldsymbol{\Sigma}_j^{-1}\boldsymbol{\Sigma}_B,
+\tag{E.11}</span></span></p>
+<p>with <span class="math inline">\boldsymbol{\Sigma}_j = \boldsymbol{\Sigma}_W + n_j \boldsymbol{\Sigma}_B</span> (this is <a href="16_multilevel.html#eq-mlsem-estep" class="quarto-xref">Equation&nbsp;<span>16.12</span></a>). When between-only variables are present, <span class="math inline">\mathbf{z}_j</span> joins the conditioning set: the same expressions hold with <span class="math inline">\boldsymbol{\Sigma}_B</span>, <span class="math inline">\boldsymbol{\mu}_B</span>, and <span class="math inline">\boldsymbol{\mu}_y</span> replaced by their values conditional on <span class="math inline">\mathbf{z}_j</span>. Writing <span class="math inline">\mathbf{m}_{bj}</span> and <span class="math inline">\mathbf{C}_{bj}</span> for the posterior mean and covariance matrix in <a href="#eq-app-2l-estep" class="quarto-xref">Equation&nbsp;<span>E.11</span></a>, the expected sufficient statistics of the two groups are</p>
+<p><span id="eq-app-2l-estats"><span class="math display">
+\begin{aligned}
+\text{within: } &amp;
+  \mathbf{m}_{wj} = \bar{\mathbf{y}}_j - \mathbf{m}_{bj}, &amp;
+  \mathbf{C}_{wj} &amp;= \mathbf{A}_j / n_j + \mathbf{C}_{bj}, \\
+\text{between: } &amp;
+  \mathbf{m}_{bj}, &amp;
+  \mathbf{C}_{bj},
+\end{aligned}
+\tag{E.12}</span></span></p>
+<p>where the posterior variance enters the within statistics because each within component is observed only up to the unknown <span class="math inline">\boldsymbol{\nu}_j</span>. Pooled over clusters, with the within statistics weighted by <span class="math inline">n_j</span> and the between statistics weighted equally, the expected complete-data log-likelihood becomes</p>
+<p><span id="eq-app-2l-EC"><span class="math display">
+\begin{aligned}
+\mathrm{E}[-2\,\ell^{c}] =\;
+  &amp; N\Bigl\{\ln|\boldsymbol{\Sigma}_W|
+    + \mathrm{tr}[\boldsymbol{\Sigma}_W^{-1}\mathbf{C}_w]
+    + (\bar{\mathbf{m}}_w - \boldsymbol{\mu}_W)^{\prime}\boldsymbol{\Sigma}_W^{-1}(\bar{\mathbf{m}}_w - \boldsymbol{\mu}_W)\Bigr\} \\
+  &amp; + N_J\Bigl\{\ln|\boldsymbol{\Sigma}_B|
+    + \mathrm{tr}[\boldsymbol{\Sigma}_B^{-1}\mathbf{C}_b]
+    + (\bar{\mathbf{m}}_b - \boldsymbol{\mu}_B)^{\prime}\boldsymbol{\Sigma}_B^{-1}(\bar{\mathbf{m}}_b - \boldsymbol{\mu}_B)\Bigr\},
+\end{aligned}
+\tag{E.13}</span></span></p>
+<p>with <span class="math inline">\bar{\mathbf{m}}_w</span> and <span class="math inline">\bar{\mathbf{m}}_b</span> the (weighted) averages of the cluster-level means, and <span class="math inline">\mathbf{C}_w</span> and <span class="math inline">\mathbf{C}_b</span> the corresponding pooled covariance matrices (the weighted averages of <span class="math inline">\mathbf{C}_{wj} + \mathbf{m}_{wj}\mathbf{m}_{wj}^{\prime}</span> and <span class="math inline">\mathbf{C}_{bj} + \mathbf{m}_{bj}\mathbf{m}_{bj}^{\prime}</span>, centered at <span class="math inline">\bar{\mathbf{m}}_w</span> and <span class="math inline">\bar{\mathbf{m}}_b</span>). Because <a href="#eq-app-2l-estep" class="quarto-xref">Equation&nbsp;<span>E.11</span></a> depends on <span class="math inline">j</span> only through <span class="math inline">n_j</span> and <span class="math inline">\bar{\mathbf{y}}_j</span>, the E-step is carried out per cluster-size stratum, using the stratum statistics of <a href="16_multilevel.html#sec-mlsem-suffstats" class="quarto-xref"><span>Section 16.5.2</span></a>; its cost is driven by the number of distinct cluster sizes.</p>
+<p><em>The M-step.</em> Expression <a href="#eq-app-2l-EC" class="quarto-xref">Equation&nbsp;<span>E.13</span></a> is the ML discrepancy of a two-group model with sample statistics <span class="math inline">(\bar{\mathbf{m}}_w,
+\mathbf{C}_w)</span> and <span class="math inline">(\bar{\mathbf{m}}_b, \mathbf{C}_b)</span>. For the unrestricted model, its minimizers are these statistics themselves:</p>
+<p><span id="eq-app-2l-mstep"><span class="math display">
+\boldsymbol{\mu}_W = \bar{\mathbf{m}}_w, \quad \boldsymbol{\Sigma}_W = \mathbf{C}_w, \qquad
+\boldsymbol{\mu}_B = \bar{\mathbf{m}}_b, \quad \boldsymbol{\Sigma}_B = \mathbf{C}_b .
+\tag{E.14}</span></span></p>
+<p>(For a restricted model, the M-step would fit the two-group model to these statistics instead; this is the EM estimator for the <span class="math inline">\mathsf{H}_0</span> model of <a href="16_multilevel.html#sec-mlsem-h0-em" class="quarto-xref"><span>Section 16.7.2</span></a>.) The moments of the between-only block do not depend on the unobserved components and are computed once, outside the iterations; within-level variances that collapse towards zero are floored at the <code>min_variance</code> value; the iterations are accelerated by SQUAREM <span class="citation" data-cites="VaradhanRoland2008">(<a href="references.html#ref-VaradhanRoland2008" role="doc-biblioref">Varadhan &amp; Roland, 2008</a>)</span> and stopped when the increase of the observed-data log-likelihood <a href="#eq-app-2l-loglik" class="quarto-xref">Equation&nbsp;<span>E.9</span></a> drops below the tolerance (<a href="16_multilevel.html#sec-mlsem-h1-options" class="quarto-xref"><span>Section 16.6.3</span></a>). The two steps are short enough to be written out in full; the following chunk implements them for the example above (complete data, no between-only variables) and compares the converged moments with the <span class="math inline">\mathsf{H}_1</span> solution of <span class="pkg">lavaan</span>:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>N <span class="ot">&lt;-</span> <span class="fu">nrow</span>(Y); J <span class="ot">&lt;-</span> <span class="fu">length</span>(<span class="fu">unique</span>(cl))</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>n_j    <span class="ot">&lt;-</span> <span class="fu">as.numeric</span>(<span class="fu">table</span>(cl))</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>ybar_j <span class="ot">&lt;-</span> <span class="fu">t</span>(<span class="fu">sapply</span>(<span class="fu">split</span>(<span class="fu">as.data.frame</span>(Y), cl), colMeans))</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>A_sum  <span class="ot">&lt;-</span> <span class="fu">Reduce</span>(<span class="st">"+"</span>, <span class="fu">lapply</span>(<span class="fu">split</span>(<span class="fu">as.data.frame</span>(Y), cl), <span class="cf">function</span>(d)</span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>            <span class="fu">crossprod</span>(<span class="fu">sweep</span>(<span class="fu">as.matrix</span>(d), <span class="dv">2</span>, <span class="fu">colMeans</span>(d)))))</span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a><span class="co"># starting values</span></span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>mu_w <span class="ot">&lt;-</span> <span class="fu">rep</span>(<span class="dv">0</span>, p); mu_b <span class="ot">&lt;-</span> <span class="fu">colMeans</span>(Y)</span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>Sig_w <span class="ot">&lt;-</span> A_sum <span class="sc">/</span> (N <span class="sc">-</span> J); Sig_b <span class="ot">&lt;-</span> <span class="fu">diag</span>(p) <span class="sc">*</span> <span class="fl">0.1</span></span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> (it <span class="cf">in</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">500</span>) {</span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>  <span class="co"># E-step: posterior moments of nu_j, per cluster</span></span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a>  E_nu <span class="ot">&lt;-</span> <span class="fu">matrix</span>(<span class="dv">0</span>, J, p); C_b_sum <span class="ot">&lt;-</span> C_w_sum <span class="ot">&lt;-</span> <span class="fu">matrix</span>(<span class="dv">0</span>, p, p)</span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a>  <span class="cf">for</span> (j <span class="cf">in</span> <span class="dv">1</span><span class="sc">:</span>J) {</span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a>    K <span class="ot">&lt;-</span> n_j[j] <span class="sc">*</span> Sig_b <span class="sc">%*%</span> <span class="fu">solve</span>(Sig_w <span class="sc">+</span> n_j[j] <span class="sc">*</span> Sig_b)</span>
+<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a>    E_nu[j, ] <span class="ot">&lt;-</span> mu_b <span class="sc">+</span> K <span class="sc">%*%</span> (ybar_j[j, ] <span class="sc">-</span> mu_w <span class="sc">-</span> mu_b)</span>
+<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a>    C_nu <span class="ot">&lt;-</span> Sig_b <span class="sc">-</span> K <span class="sc">%*%</span> Sig_b</span>
+<span id="cb3-16"><a href="#cb3-16" aria-hidden="true" tabindex="-1"></a>    C_b_sum <span class="ot">&lt;-</span> C_b_sum <span class="sc">+</span> C_nu; C_w_sum <span class="ot">&lt;-</span> C_w_sum <span class="sc">+</span> n_j[j] <span class="sc">*</span> C_nu</span>
+<span id="cb3-17"><a href="#cb3-17" aria-hidden="true" tabindex="-1"></a>  }</span>
+<span id="cb3-18"><a href="#cb3-18" aria-hidden="true" tabindex="-1"></a>  <span class="co"># M-step: two-group sample moments of the expected components</span></span>
+<span id="cb3-19"><a href="#cb3-19" aria-hidden="true" tabindex="-1"></a>  D <span class="ot">&lt;-</span> Y <span class="sc">-</span> E_nu[<span class="fu">match</span>(cl, <span class="fu">unique</span>(cl)), ]</span>
+<span id="cb3-20"><a href="#cb3-20" aria-hidden="true" tabindex="-1"></a>  m_w <span class="ot">&lt;-</span> <span class="fu">colMeans</span>(D); S_w <span class="ot">&lt;-</span> (<span class="fu">crossprod</span>(<span class="fu">sweep</span>(D, <span class="dv">2</span>, m_w)) <span class="sc">+</span> C_w_sum) <span class="sc">/</span> N</span>
+<span id="cb3-21"><a href="#cb3-21" aria-hidden="true" tabindex="-1"></a>  m_b <span class="ot">&lt;-</span> <span class="fu">colMeans</span>(E_nu); S_b <span class="ot">&lt;-</span> (<span class="fu">crossprod</span>(<span class="fu">sweep</span>(E_nu, <span class="dv">2</span>, m_b)) <span class="sc">+</span> C_b_sum) <span class="sc">/</span> J</span>
+<span id="cb3-22"><a href="#cb3-22" aria-hidden="true" tabindex="-1"></a>  done <span class="ot">&lt;-</span> <span class="fu">max</span>(<span class="fu">abs</span>(<span class="fu">c</span>(S_w <span class="sc">-</span> Sig_w, S_b <span class="sc">-</span> Sig_b, m_b <span class="sc">-</span> mu_b))) <span class="sc">&lt;</span> <span class="fl">1e-8</span></span>
+<span id="cb3-23"><a href="#cb3-23" aria-hidden="true" tabindex="-1"></a>  mu_w <span class="ot">&lt;-</span> m_w; Sig_w <span class="ot">&lt;-</span> S_w; mu_b <span class="ot">&lt;-</span> m_b; Sig_b <span class="ot">&lt;-</span> S_b</span>
+<span id="cb3-24"><a href="#cb3-24" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (done) <span class="cf">break</span></span>
+<span id="cb3-25"><a href="#cb3-25" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb3-26"><a href="#cb3-26" aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(<span class="at">iterations =</span> it,</span>
+<span id="cb3-27"><a href="#cb3-27" aria-hidden="true" tabindex="-1"></a>  <span class="at">within =</span> <span class="fu">max</span>(<span class="fu">abs</span>(Sig_w <span class="sc">-</span> Sw)), <span class="at">between =</span> <span class="fu">max</span>(<span class="fu">abs</span>(Sig_b <span class="sc">-</span> Sb)),</span>
+<span id="cb3-28"><a href="#cb3-28" aria-hidden="true" tabindex="-1"></a>  <span class="at">mean =</span> <span class="fu">max</span>(<span class="fu">abs</span>(mu_w <span class="sc">+</span> mu_b <span class="sc">-</span> mu)))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>  iterations       within      between         mean 
+3.500000e+01 5.046949e-07 1.694960e-06 1.836921e-08 </code></pre>
+</div>
+</div>
+</section>
+<section id="sec-app-2l-em-missing" class="level2" data-number="E.4">
+<h2 data-number="E.4" class="anchored" data-anchor-id="sec-app-2l-em-missing"><span class="header-section-number">E.4</span> The EM algorithm with incomplete data</h2>
+<p>When some elements of the <span class="math inline">\mathbf{y}_{ji}</span> are missing (assumed MAR), there are two layers of unobserved information: the between components <span class="math inline">\boldsymbol{\nu}_j</span>, as before, and the missing elements <span class="math inline">\mathbf{y}_{ji[m]}</span>, where <span class="math inline">[o]</span> and <span class="math inline">[m]</span> denote the observed and missing entries of a unit; units with the same observed set form a missing pattern. If both layers were known, the data would be complete, so the complete-data log-likelihood <a href="#eq-app-2l-complete" class="quarto-xref">Equation&nbsp;<span>E.10</span></a> and the M-step <a href="#eq-app-2l-mstep" class="quarto-xref">Equation&nbsp;<span>E.14</span></a> are unchanged. Only the E-step changes: all expectations are now taken given the observed entries only. It is convenient to work with the centered between component <span class="math inline">\boldsymbol{\beta}_j = \boldsymbol{\nu}_j - \boldsymbol{\mu}_B \sim
+\mathcal{N}(\mathbf{0}, \boldsymbol{\Sigma}_B)</span>, so that <span class="math inline">\mathbf{y}_{ji} = \boldsymbol{\mu}_y +
+\boldsymbol{\beta}_j + \boldsymbol{\epsilon}_{ji}</span> with <span class="math inline">\boldsymbol{\epsilon}_{ji} \sim \mathcal{N}(\mathbf{0}, \boldsymbol{\Sigma}_W)</span>.</p>
+<p><em>Step 1: the posterior of the between component.</em> Given <span class="math inline">\boldsymbol{\beta}_j</span>, the units are independent, and the observed part of unit <span class="math inline">i</span> is a marginal of a normal: <span class="math inline">\mathbf{y}_{ji[o]} \mid \boldsymbol{\beta}_j \sim
+\mathcal{N}(\boldsymbol{\mu}_{y[o]} + \mathbf{S}_i\boldsymbol{\beta}_j, \boldsymbol{\Sigma}_{W,i})</span>, with <span class="math inline">\boldsymbol{\Sigma}_{W,i} = [\boldsymbol{\Sigma}_W]_{[o,o]}</span> the within covariance matrix of the observed entries of unit <span class="math inline">i</span>, and <span class="math inline">\mathbf{S}_i</span> the selection matrix of the observed rows. The matrix <span class="math inline">\boldsymbol{\Sigma}_{W,i}</span> is the same for all units of a missing pattern <span class="math inline">r</span>, and it is then written <span class="math inline">\boldsymbol{\Sigma}_{W,r}</span>. Each unit contributes a normal likelihood term for <span class="math inline">\boldsymbol{\beta}_j</span>; combined with the prior <span class="math inline">\mathcal{N}(\mathbf{0}, \boldsymbol{\Sigma}_B)</span>, standard Bayesian updating gives the posterior (with <span class="math inline">\mathbf{Y}_j^{obs}</span> the observed entries of the cluster) <span class="math inline">\boldsymbol{\beta}_j \mid \mathbf{Y}_j^{obs} \sim
+\mathcal{N}(\mathbf{m}_{1j}, \mathbf{C}_{1j})</span> with</p>
+<p><span id="eq-app-2l-posterior"><span class="math display">
+\mathbf{Q}_j = \sum_{i=1}^{n_j}\mathbf{S}_i^{\prime}\boldsymbol{\Sigma}_{W,i}^{-1}\mathbf{S}_i,
+\qquad
+\mathbf{p}_j = \sum_{i=1}^{n_j}\mathbf{S}_i^{\prime}\boldsymbol{\Sigma}_{W,i}^{-1}
+  \bigl(\mathbf{y}_{ji} - \boldsymbol{\mu}_y\bigr)_{[o]},
+\qquad
+\mathbf{C}_{1j} = (\mathbf{I} + \boldsymbol{\Sigma}_B\mathbf{Q}_j)^{-1}\boldsymbol{\Sigma}_B,
+\qquad
+\mathbf{m}_{1j} = \mathbf{C}_{1j}\,\mathbf{p}_j .
+\tag{E.15}</span></span></p>
+<p>The form based on <span class="math inline">\mathbf{I} + \boldsymbol{\Sigma}_B\mathbf{Q}_j</span> avoids inverting <span class="math inline">\boldsymbol{\Sigma}_B</span> and remains valid when <span class="math inline">\boldsymbol{\Sigma}_B</span> is singular (variables without a between component); the same matrix appears in the two-level FIML log-likelihood with missing data. With complete data, <span class="math inline">\boldsymbol{\Sigma}_{W,i} = \boldsymbol{\Sigma}_W</span> and <span class="math inline">\mathbf{S}_i =
+\mathbf{I}</span>, so <span class="math inline">\mathbf{Q}_j = n_j\boldsymbol{\Sigma}_W^{-1}</span> and <span class="math inline">\mathbf{p}_j =
+n_j\boldsymbol{\Sigma}_W^{-1}(\bar{\mathbf{y}}_j - \boldsymbol{\mu}_y)</span>, and <a href="#eq-app-2l-posterior" class="quarto-xref">Equation&nbsp;<span>E.15</span></a> reduces to <a href="#eq-app-2l-estep" class="quarto-xref">Equation&nbsp;<span>E.11</span></a>.</p>
+<p><em>Step 2: the missing elements within a unit.</em> Given <span class="math inline">\boldsymbol{\beta}_j</span> and the observed part of the same unit, the missing part follows the usual conditional-normal expressions; per pattern <span class="math inline">r</span> only two matrices are needed,</p>
+<p><span id="eq-app-2l-sweep"><span class="math display">
+\mathbf{B}_r = [\boldsymbol{\Sigma}_W]_{[m,o]}\boldsymbol{\Sigma}_{W,r}^{-1},
+\qquad
+\mathbf{C}_r = [\boldsymbol{\Sigma}_W]_{[m,m]} - \mathbf{B}_r[\boldsymbol{\Sigma}_W]_{[o,m]},
+\tag{E.16}</span></span></p>
+<p>so that <span class="math inline">\mathrm{E}[\mathbf{y}_{ji[m]} \mid \boldsymbol{\beta}_j, \mathbf{y}_{ji[o]}]
+= \boldsymbol{\mu}_{y[m]} + \boldsymbol{\beta}_{j[m]} + \mathbf{B}_r(\mathbf{y}_{ji[o]}
+- \boldsymbol{\mu}_{y[o]} - \boldsymbol{\beta}_{j[o]})</span> with conditional covariance <span class="math inline">\mathbf{C}_r</span>. The other units of the cluster inform <span class="math inline">\mathbf{y}_{ji[m]}</span> only through <span class="math inline">\boldsymbol{\beta}_j</span>, so that the computations remain at the <span class="math inline">P \times P</span> level.</p>
+<p><em>The E-step statistics.</em> Write the within residual as an affine function of <span class="math inline">\boldsymbol{\beta}_j</span> plus independent noise: for the observed rows, <span class="math inline">\mathbf{d}_{ji[o]} = \mathbf{y}_{ji[o]} - \boldsymbol{\mu}_{B[o]} -
+\boldsymbol{\beta}_{j[o]}</span>; for the missing rows, substituting the Step 2 expression, the <span class="math inline">\boldsymbol{\beta}_{j[m]}</span> terms cancel and <span class="math inline">\mathbf{d}_{ji[m]} = \boldsymbol{\mu}_{W[m]} + \mathbf{B}_r(\mathbf{y}_{ji[o]} -
+\boldsymbol{\mu}_{y[o]} - \boldsymbol{\beta}_{j[o]}) + \boldsymbol{\epsilon}^{\ast}</span> with <span class="math inline">\boldsymbol{\epsilon}^{\ast} \sim \mathcal{N}(\mathbf{0},
+\mathbf{C}_r)</span>. Taking expectations with <span class="math inline">\mathbf{f}_{ji} =
+\mathbf{y}_{ji[o]} - \boldsymbol{\mu}_{y[o]} - \mathbf{m}_{1j[o]}</span>,</p>
+<p><span id="eq-app-2l-dstats"><span class="math display">
+\mathrm{E}[\mathbf{d}_{ji[o]}] = \mathbf{f}_{ji} + \boldsymbol{\mu}_{W[o]},
+\qquad
+\mathrm{E}[\mathbf{d}_{ji[m]}] = \mathbf{B}_r\mathbf{f}_{ji} + \boldsymbol{\mu}_{W[m]},
+\qquad
+\mathrm{Var}(\mathbf{d}_{ji}) =
+  \begin{pmatrix}
+    \mathbf{G} &amp; \mathbf{G}\mathbf{B}_r^{\prime} \\
+    \mathbf{B}_r\mathbf{G} &amp; \mathbf{B}_r\mathbf{G}\mathbf{B}_r^{\prime} + \mathbf{C}_r
+  \end{pmatrix},
+\tag{E.17}</span></span></p>
+<p>with <span class="math inline">\mathbf{G} = \mathbf{S}_i\mathbf{C}_{1j}\mathbf{S}_i^{\prime}</span> the observed block of the posterior variance (rows and columns ordered as observed, missing), and <span class="math inline">\mathrm{E}[\mathbf{d}_{ji}\mathbf{d}_{ji}^{\prime}]
+= \mathrm{E}[\mathbf{d}_{ji}]\mathrm{E}[\mathbf{d}_{ji}]^{\prime} +
+\mathrm{Var}(\mathbf{d}_{ji})</span>. The covariance is the same for all units that share a pattern and a cluster, and the per-pattern quantities <span class="math inline">\boldsymbol{\Sigma}_{W,r}^{-1}</span>, <span class="math inline">\mathbf{B}_r</span>, <span class="math inline">\mathbf{C}_r</span> are computed once per iteration, which keeps the E-step inexpensive. Units with all variables missing contribute <span class="math inline">\mathrm{E}[\mathbf{d}_{ji}] = \boldsymbol{\mu}_W</span> and <span class="math inline">\mathrm{Var}(\mathbf{d}_{ji}) = \boldsymbol{\Sigma}_W</span>. The between statistics follow from Step 1: <span class="math inline">\mathrm{E}[\boldsymbol{\nu}_j] = \boldsymbol{\mu}_B +
+\mathbf{m}_{1j}</span> and <span class="math inline">\mathrm{E}[\boldsymbol{\nu}_j\boldsymbol{\nu}_j^{\prime}]
+= \mathbf{C}_{1j} + \mathrm{E}[\boldsymbol{\nu}_j]\mathrm{E}[\boldsymbol{\nu}_j]^{\prime}</span>. The M-step is <a href="#eq-app-2l-mstep" class="quarto-xref">Equation&nbsp;<span>E.14</span></a> applied to these expected statistics.</p>
+<p><em>Between-only variables.</em> When between-only variables are present, possibly with missing values themselves, the cluster-level unknowns are <span class="math inline">\mathbf{u}_j = (\boldsymbol{\beta}_j, \tilde{\mathbf{z}}_{j[m]})</span> with <span class="math inline">\tilde{\mathbf{z}}_j = \mathbf{z}_j - \boldsymbol{\mu}_z</span>. Conditioning the joint prior of <span class="math inline">(\boldsymbol{\beta}_j, \tilde{\mathbf{z}}_j)</span> on the observed <span class="math inline">\tilde{\mathbf{z}}_{j[o]}</span> gives a prior <span class="math inline">\mathcal{N}(\mathbf{m}_{0j},
+\mathbf{C}_0)</span> that depends only on the missing pattern of <span class="math inline">\mathbf{z}_j</span>. Since the level-1 data inform only <span class="math inline">\boldsymbol{\beta}_j</span>, the posterior follows from the same update as in Step 1, with <span class="math inline">\tilde{\mathbf{Q}}_j =
+\mathrm{blkdiag}(\mathbf{Q}_j, \mathbf{0})</span> and <span class="math inline">\tilde{\mathbf{p}}_j =
+(\mathbf{p}_j, \mathbf{0})</span>:</p>
+<p><span id="eq-app-2l-posterior-z"><span class="math display">
+\mathbf{C}_{1j} = (\mathbf{I} + \mathbf{C}_0\tilde{\mathbf{Q}}_j)^{-1}\mathbf{C}_0,
+\qquad
+\mathbf{m}_{1j} = (\mathbf{I} + \mathbf{C}_0\tilde{\mathbf{Q}}_j)^{-1}
+  (\mathbf{m}_{0j} + \mathbf{C}_0\tilde{\mathbf{p}}_j),
+\tag{E.18}</span></span></p>
+<p>again valid for singular <span class="math inline">\mathbf{C}_0</span>. The posterior moments of <span class="math inline">\mathbf{u}_j</span> supply the expected statistics for <span class="math inline">\boldsymbol{\mu}_z</span>, <span class="math inline">\boldsymbol{\Sigma}_{zz}</span>, and <span class="math inline">\boldsymbol{\Sigma}_{yz}</span> in the M-step.</p>
+<p><em>The observed-data log-likelihood as a by-product.</em> The EM iterations need the observed-data log-likelihood to monitor progress and to stop. Evaluating it with the generic FIML routine costs a second pass over all patterns and clusters, duplicating work the E-step has just done. Instead, the likelihood of a cluster can be factored into the marginal of the observed between-only variables and a Gaussian integral over <span class="math inline">\mathbf{u}_j</span> whose exponent is quadratic with precision <span class="math inline">\mathbf{C}_0^{-1} + \tilde{\mathbf{Q}}_j</span> and mean <span class="math inline">\mathbf{m}_{1j}</span>, the quantities of <a href="#eq-app-2l-posterior-z" class="quarto-xref">Equation&nbsp;<span>E.18</span></a>. Completing the square and evaluating the integral gives, in a form that does not require <span class="math inline">\mathbf{C}_0^{-1}</span>,</p>
+<p><span id="eq-app-2l-fused"><span class="math display">
+-2\log I_j =
+  \ln|\mathbf{I} + \mathbf{C}_0\tilde{\mathbf{Q}}_j|
+  - \bigl(\mathbf{m}_{0j}^{\prime}\tilde{\mathbf{p}}_j
+          + \tilde{\mathbf{p}}_j^{\prime}\mathbf{m}_{1j}
+          - \mathbf{m}_{0j}^{\prime}\tilde{\mathbf{Q}}_j\mathbf{m}_{1j}\bigr),
+\tag{E.19}</span></span></p>
+<p>so that <span class="math inline">-2\log L^{obs}</span> equals the sum over units of the per-pattern log-determinants <span class="math inline">\ln|\boldsymbol{\Sigma}_{W,r}|</span> and quadratic forms of the observed residuals, the corresponding terms for the observed between-only variables, and <span class="math inline">\sum_j (-2\log I_j)</span>, plus the constant. Every term is available when the E-step finishes; the only extra cost is one small determinant per cluster. The value is the log-likelihood at the parameter values at which the E-step was evaluated, one iteration behind the M-step update, which the implementation accounts for by looking one step ahead. The <code>fused</code> element of <code>em_h1_args</code> selects this route (the current default) or the stand-alone evaluation.</p>
+<p>This algorithm is the default for the <span class="math inline">\mathsf{H}_1</span> model with two-level incomplete data (<code>h1_missing_method = "em"</code>; see <a href="16_multilevel.html#sec-mlsem-missing" class="quarto-xref"><span>Section 16.9</span></a>). The matrices <span class="math inline">\mathbf{Q}_j</span> and <span class="math inline">\mathbf{p}_j</span> are the ones that appear in the two-level FIML log-likelihood, and the pattern inverses <span class="math inline">\boldsymbol{\Sigma}_{W,r}^{-1}</span> are obtained from <span class="math inline">\boldsymbol{\Sigma}_W^{-1}</span> by symmetric inverse updates. The resulting moments and <span class="math inline">\mathsf{H}_1</span> log-likelihood match the estimated sample statistics reported by <span class="pkg">Mplus</span>.</p>
+</section>
+<section id="sec-app-2l-louis" class="level2" data-number="E.5">
+<h2 data-number="E.5" class="anchored" data-anchor-id="sec-app-2l-louis"><span class="header-section-number">E.5</span> The observed information by Louis’s identity</h2>
+<p>Standard errors and robust test statistics need the observed information matrix, minus the Hessian of the observed-data log-likelihood <span class="math inline">\ell(\boldsymbol{\vartheta})</span>. Numerical differentiation of the analytic gradient requires four full passes over the data per free parameter, and the result is not exactly symmetric. <span class="citation" data-cites="Louis1982">Louis (<a href="references.html#ref-Louis1982" role="doc-biblioref">1982</a>)</span> showed that the observed information can be computed from quantities the E-step already delivers:</p>
+<p><span id="eq-app-2l-louis"><span class="math display">
+-\frac{\partial^2 \ell}{\partial\boldsymbol{\vartheta}\,\partial\boldsymbol{\vartheta}^{\prime}}
+  = \mathrm{E}\!\left[-\frac{\partial^2 \ell^{c}}{\partial\boldsymbol{\vartheta}\,\partial\boldsymbol{\vartheta}^{\prime}}
+      \,\Big|\, \mathbf{Y}^{obs}\right]
+  - \mathrm{Var}\!\left(\frac{\partial \ell^{c}}{\partial\boldsymbol{\vartheta}}
+      \,\Big|\, \mathbf{Y}^{obs}\right),
+\tag{E.20}</span></span></p>
+<p>where <span class="math inline">\ell^{c}</span> is the complete-data log-likelihood and the expectations are over the posterior of the unobserved quantities given the observed data, at the same <span class="math inline">\boldsymbol{\vartheta}</span>. The identity follows from writing <span class="math inline">\ell = \log\int
+e^{\ell^{c}}\,d\mathbf{Y}^{mis}</span> (with <span class="math inline">\mathbf{Y}^{obs}</span> the observed data and <span class="math inline">\mathbf{Y}^{mis}</span> all the unobserved quantities) and differentiating twice: the first derivative gives Fisher’s identity, <span class="math inline">\partial\ell/\partial\boldsymbol{\vartheta}=
+\mathrm{E}[\partial \ell^{c}/\partial\boldsymbol{\vartheta}\mid \mathbf{Y}^{obs}]</span> (the observed-data score is the posterior expectation of the complete-data score), and the second derivative adds, through the dependence of the posterior density on <span class="math inline">\boldsymbol{\vartheta}</span>, the posterior variance of the complete-data score. The interpretation is the missing-information principle: the less certain the posterior of the unobserved quantities, the larger the covariance term and the more information is lost relative to complete data.</p>
+<p>For the two-level model, the unobserved quantities are the between components, the missing level-1 values, and the missing between-only values; the complete-data model is the two-group model of <a href="#sec-app-2l-em" class="quarto-xref"><span>Section E.3</span></a>, so the first term of <a href="#eq-app-2l-louis" class="quarto-xref">Equation&nbsp;<span>E.20</span></a> is the information matrix of a two-group SEM evaluated at the expected sufficient statistics, which requires one additional E-step at the final estimates. The second term is a sum over clusters, because clusters are independent given the observed data. Within cluster <span class="math inline">j</span>, conditioning on the cluster-level unknowns <span class="math inline">\mathbf{u}_j = (\boldsymbol{\beta}_j,
+\tilde{\mathbf{z}}_{j[m]})</span>, whose posterior <span class="math inline">\mathcal{N}(\mathbf{m}_{1j},
+\mathbf{C}_{1j})</span> the E-step computes, and applying the law of total covariance splits the term into two parts. The <em>within-noise</em> part is the expected conditional variance: given <span class="math inline">\mathbf{u}_j</span>, only the conditional noise of the missing values remains random, the units are conditionally independent, and each unit’s score is a linear (mean) and quadratic (covariance) function of a normal vector, so the standard moment results for <span class="math inline">\mathbf{x} \sim \mathcal{N}(\mathbf{c}, \mathbf{V})</span>,</p>
+<p><span class="math display">
+\mathrm{Cov}(\mathbf{x}, \mathbf{x} \otimes \mathbf{x})
+  = \mathbf{c}^{\prime} \otimes \mathbf{V} + \mathbf{V} \otimes \mathbf{c}^{\prime},
+\qquad
+\mathrm{Var}(\mathbf{x} \otimes \mathbf{x})
+  = (\mathbf{I} + \mathbf{K})
+    \bigl(\mathbf{V} \otimes \mathbf{V} + \mathbf{V} \otimes \mathbf{c}\mathbf{c}^{\prime}
+    + \mathbf{c}\mathbf{c}^{\prime} \otimes \mathbf{V}\bigr),
+</span></p>
+<p>with <span class="math inline">\mathbf{K}</span> the commutation matrix, suffice; because the conditional noise covariance is constant within a pattern, everything aggregates pattern-wise. The <em>between</em> part is the covariance of the conditional expectation, a quadratic polynomial in the centered posterior variable <span class="math inline">\tilde{\mathbf{u}}_j \sim \mathcal{N}(\mathbf{0},
+\mathbf{C}_{1j})</span>, for which linear and quadratic parts are uncorrelated and</p>
+<p><span class="math display">
+\mathrm{Cov}\bigl(\mathbf{a}_1^{\prime}\tilde{\mathbf{u}}
+  + \tilde{\mathbf{u}}^{\prime}\mathbf{F}_1\tilde{\mathbf{u}},\;
+  \mathbf{a}_2^{\prime}\tilde{\mathbf{u}}
+  + \tilde{\mathbf{u}}^{\prime}\mathbf{F}_2\tilde{\mathbf{u}}\bigr)
+  = \mathbf{a}_1^{\prime}\mathbf{C}_{1j}\mathbf{a}_2
+    + 2\,\mathrm{tr}\bigl(\mathbf{F}_1\mathbf{C}_{1j}\mathbf{F}_2\mathbf{C}_{1j}\bigr).
+</span></p>
+<p>The same computation yields the expected complete-data score as a by-product, which by Fisher’s identity must equal the observed-data gradient computed independently; this check holds to machine precision and is used as an internal test. Finally, the chain rule maps the moment-level result to the model parameters: the covariance term is pre- and post-multiplied by the Jacobian <span class="math inline">\boldsymbol{\Delta}</span> of the four moment blocks with respect to <span class="math inline">\boldsymbol{\vartheta}</span>, and the complete-information term is obtained by differentiating the complete-data gradient, a function of the implied moments and the fixed expected statistics only, so that no further passes over the data are needed.</p>
+<p>Two details matter in the implementation. The complete-data model has one within term per level-1 unit <em>including</em> units for which all level-1 variables are missing, so the number of within terms can exceed the number of observations used elsewhere. In addition, two mean conventions coexist. In the formulas above, the expected between component is <span class="math inline">\boldsymbol{\mu}_B + \mathbf{m}_{1j}</span>. The implementation stores it on the scale of the total mean, <span class="math inline">\boldsymbol{\mu}_y + \mathbf{m}_{1j}</span>, while the complete-data score is naturally written in the implied convention with a possibly nonzero <span class="math inline">\boldsymbol{\mu}_W</span>; the score vector is the same under both, but the expected means differ by the fixed shift <span class="math inline">\boldsymbol{\mu}_W</span>, which only matters in models with within-level covariates. The identity is used for two-level models with <code>missing = "ml"</code>; the result matches the numerical Hessian to about six digits, is symmetric by construction, and is obtained roughly ten to twenty times faster for models with fifteen to twenty free parameters. If the computation fails for a particular model, <span class="pkg">lavaan</span> falls back to the numerical Hessian.</p>
+<p>The scaled test statistics also need the observed information of the unrestricted model, where the parameters are the moments themselves (<span class="math inline">\boldsymbol{\mu}_W</span>, <span class="math inline">\mathrm{vech}\,\boldsymbol{\Sigma}_W</span>, <span class="math inline">\boldsymbol{\mu}_B</span>, <span class="math inline">\mathrm{vech}\,\boldsymbol{\Sigma}_B</span>). The identity applies in the same way, and more simply, because no chain rule is needed: the first term of <a href="#eq-app-2l-louis" class="quarto-xref">Equation&nbsp;<span>E.20</span></a> is the observed information of two independent normal samples (the level-1 units and the clusters), evaluated at the expected complete-data moments of one E-step, and the second term is the moment-level covariance derived above, without the Jacobian <span class="math inline">\boldsymbol{\Delta}</span>. For the shared variables, only the sum of the within and the between mean is a parameter of the unrestricted model (it is stored in <span class="math inline">\boldsymbol{\mu}_B</span>), so the columns of their within means are set to zero. The numerical alternative differentiates the missing-data gradient once per unrestricted moment, which becomes very slow with many variables or clusters; it is kept as a fallback only.</p>
+</section>
+<section id="sec-app-2l-predict" class="level2" data-number="E.6">
+<h2 data-number="E.6" class="anchored" data-anchor-id="sec-app-2l-predict"><span class="header-section-number">E.6</span> Predictions</h2>
+<p>After estimation, three kinds of cluster- and unit-level predictions are of interest: the between components <span class="math inline">\boldsymbol{\nu}_j</span> (the random effects), the factor scores at both levels, and, with incomplete data, the missing values themselves. All three are functions of quantities whose posterior distribution given <em>all</em> the observed data the E-step already computes.</p>
+<p><em>Random effects.</em> From <a href="#eq-app-2l-posterior-z" class="quarto-xref">Equation&nbsp;<span>E.18</span></a>, the posterior of <span class="math inline">\boldsymbol{\nu}_j</span> has mean <span class="math inline">\boldsymbol{\mu}_B + \mathbf{m}_{1j[\beta]}</span> and covariance <span class="math inline">\mathbf{C}_{1j[\beta,\beta]}</span>; it conditions on the observed parts of every unit and on the observed between-only variables. With complete data, it reduces to the classical predictor <span class="math inline">\boldsymbol{\mu}_B + n_j\boldsymbol{\Sigma}_B\boldsymbol{\Sigma}_j^{-1}(\bar{\mathbf{y}}_j - \boldsymbol{\mu}_y)</span> of <a href="#eq-app-2l-estep" class="quarto-xref">Equation&nbsp;<span>E.11</span></a>, evaluated at the model-implied moments of the fitted model. This is what <code>lavInspect(fit, "ranef")</code> returns:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>ranef <span class="ot">&lt;-</span> <span class="fu">lavInspect</span>(fit, <span class="st">"ranef"</span>)</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>imp   <span class="ot">&lt;-</span> <span class="fu">lavInspect</span>(fit, <span class="st">"implied"</span>)</span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>Sw_h0 <span class="ot">&lt;-</span> imp<span class="sc">$</span>within<span class="sc">$</span>cov; Sb_h0 <span class="ot">&lt;-</span> imp<span class="sc">$</span>cluster<span class="sc">$</span>cov; mu_h0 <span class="ot">&lt;-</span> imp<span class="sc">$</span>cluster<span class="sc">$</span>mean</span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>pred  <span class="ot">&lt;-</span> <span class="fu">t</span>(<span class="fu">sapply</span>(<span class="dv">1</span><span class="sc">:</span>J, <span class="cf">function</span>(j) {</span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>  K <span class="ot">&lt;-</span> n_j[j] <span class="sc">*</span> Sb_h0 <span class="sc">%*%</span> <span class="fu">solve</span>(Sw_h0 <span class="sc">+</span> n_j[j] <span class="sc">*</span> Sb_h0)</span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>  mu_h0 <span class="sc">+</span> K <span class="sc">%*%</span> (ybar_j[j, ] <span class="sc">-</span> mu_h0)</span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>}))</span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a><span class="fu">max</span>(<span class="fu">abs</span>(pred <span class="sc">-</span> ranef))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 3.108624e-15</code></pre>
+</div>
+</div>
+<p><em>Imputations.</em> The conditional mean of the missing values of unit <span class="math inline">ji</span> given <span class="math inline">\boldsymbol{\beta}_j</span> and the unit’s observed part (Step 2 above) is linear in <span class="math inline">\boldsymbol{\beta}_j</span>, so replacing <span class="math inline">\boldsymbol{\beta}_j</span> by its posterior mean gives the exact posterior mean of the missing values given all observed data (the tower property); missing between-only values are imputed by <span class="math inline">\boldsymbol{\mu}_{z[m]} +
+\mathbf{m}_{1j[z]}</span>.</p>
+<p><em>Factor scores.</em> For two-level models, the level-1 scores are obtained by applying the factor-score coefficient matrix of the within model to the within-centered data <span class="math inline">\mathbf{y}_{ji} - \hat{\boldsymbol{\nu}}_j</span>, and the level-2 scores by applying that of the between model to the cluster-level data <span class="math inline">(\hat{\boldsymbol{\nu}}_j, \mathbf{z}_j)</span> (<a href="13_factorscores.html#sec-fs-multilevel" class="quarto-xref"><span>Section 13.3.10</span></a>). The whole map from the complete data to the scores is linear, so replacing the unobserved quantities (missing values, between components, missing between-only values) by their posterior means and then applying the complete-data expressions yields exactly the posterior mean of the complete-data factor scores given all observed data. The standard errors of the scores, however, are computed from the complete-data expressions and ignore the uncertainty in <span class="math inline">\hat{\boldsymbol{\nu}}_j</span> and in the imputed values; they are best regarded as lower bounds. The posterior computations are shared with the Louis computation, and the same E-step computations give the random effects, optionally with their posterior standard deviations and the posterior-mean completed data; <code>lavPredict()</code> and <code>lavInspect(fit, "ranef")</code> use this route for two-level models with <code>missing = "ml"</code>.</p>
+</section>
+<section id="sec-app-2l-rs" class="level2" data-number="E.7">
+<h2 data-number="E.7" class="anchored" data-anchor-id="sec-app-2l-rs"><span class="header-section-number">E.7</span> Random slopes</h2>
+<p>This section collects the computational details behind the two-level model with random slopes of <a href="16_multilevel.html#sec-mlsem-rv" class="quarto-xref"><span>Section 16.13</span></a>. The notation is that of <a href="16_multilevel.html#sec-mlsem-rv-model" class="quarto-xref"><span>Section 16.13.5</span></a>: <span class="math inline">\mathbf{u}_j</span> is the vector of cluster-level random variables, with mean <span class="math inline">\boldsymbol{\mu}_{u,j}</span> and covariance matrix <span class="math inline">\boldsymbol{\Sigma}_u</span> (<a href="16_multilevel.html#eq-mlsem-rs-prior" class="quarto-xref">Equation&nbsp;<span>16.16</span></a>), and the outcomes of unit <span class="math inline">i</span> in cluster <span class="math inline">j</span> have mean <span class="math inline">\boldsymbol{\mu}_y + \boldsymbol{\Pi}\,\mathbf{x}_{ji} + \mathbf{Q}_{ji}\,
+\mathbf{u}_j</span> and covariance matrix <span class="math inline">\boldsymbol{\Sigma}_W</span>, given <span class="math inline">\mathbf{u}_j</span> (<a href="16_multilevel.html#eq-mlsem-rs-conditional" class="quarto-xref">Equation&nbsp;<span>16.17</span></a>). Throughout this section, <span class="math inline">\mathbf{W} = \boldsymbol{\Sigma}_W^{-1}</span> is the within precision matrix. A few other symbols also have a meaning that differs from the one in the preceding sections: <span class="math inline">\mathbf{u}_j</span> (defined above), <span class="math inline">\mathbf{Q}_j</span> (the stacked design matrix of the random effects) and <span class="math inline">\mathbf{G}</span> (a matrix of between-level loadings). The main reference is <span class="citation" data-cites="Rockwood2020">Rockwood (<a href="references.html#ref-Rockwood2020" role="doc-biblioref">2020</a>)</span>, for the observed-data likelihood and the extension to latent covariates; the EM algorithm follows the general scheme of <span class="citation" data-cites="DempsterLairdRubin1977">Dempster et al. (<a href="references.html#ref-DempsterLairdRubin1977" role="doc-biblioref">1977</a>)</span>, with the cluster-level random effects as the missing data <span class="citation" data-cites="LairdWare1982 LiangBentler2004">(<a href="references.html#ref-LairdWare1982" role="doc-biblioref">Laird &amp; Ware, 1982</a>; <a href="references.html#ref-LiangBentler2004" role="doc-biblioref">Liang &amp; Bentler, 2004</a>)</span>.</p>
+<section id="sec-app-2l-rs-loglik" class="level3" data-number="E.7.1">
+<h3 data-number="E.7.1" class="anchored" data-anchor-id="sec-app-2l-rs-loglik"><span class="header-section-number">E.7.1</span> The log-likelihood of a cluster</h3>
+<p>The stacked outcomes <span class="math inline">\mathbf{y}_j</span> of a cluster have covariance matrix <span class="math inline">\mathbf{V}_j = \mathbf{I}_{n_j} \otimes \boldsymbol{\Sigma}_W + \mathbf{Q}_j
+\boldsymbol{\Sigma}_u \mathbf{Q}_j^{\prime}</span> (<a href="16_multilevel.html#eq-mlsem-rs-Vj" class="quarto-xref">Equation&nbsp;<span>16.19</span></a>). With <span class="math inline">\mathbf{H}_j = \mathbf{Q}_j^{\prime}(\mathbf{I}_{n_j} \otimes \mathbf{W})
+\mathbf{Q}_j</span>, the Woodbury identity and the matrix determinant lemma give, for a nonsingular <span class="math inline">\boldsymbol{\Sigma}_u</span>,</p>
+<p><span class="math display">
+\begin{aligned}
+\mathbf{V}_j^{-1} &amp;= (\mathbf{I}_{n_j} \otimes \mathbf{W})
+  - (\mathbf{I}_{n_j} \otimes \mathbf{W})\,\mathbf{Q}_j\,
+    (\boldsymbol{\Sigma}_u^{-1} + \mathbf{H}_j)^{-1}\,
+    \mathbf{Q}_j^{\prime}\,(\mathbf{I}_{n_j} \otimes \mathbf{W}), \\
+\ln|\mathbf{V}_j| &amp;= n_j \ln|\boldsymbol{\Sigma}_W| + \ln|\boldsymbol{\Sigma}_u|
+  + \ln|\boldsymbol{\Sigma}_u^{-1} + \mathbf{H}_j|.
+\end{aligned}
+</span></p>
+<p>The inverse of <span class="math inline">\boldsymbol{\Sigma}_u</span> is removed by the identity <span class="math inline">(\boldsymbol{\Sigma}_u^{-1} + \mathbf{H}_j)\boldsymbol{\Sigma}_u = \mathbf{I} +
+\mathbf{H}_j\boldsymbol{\Sigma}_u</span>, which gives</p>
+<p><span id="eq-app-2l-rs-inversefree"><span class="math display">
+\ln|\boldsymbol{\Sigma}_u| + \ln|\boldsymbol{\Sigma}_u^{-1} + \mathbf{H}_j|
+  = \ln|\mathbf{I} + \mathbf{H}_j\boldsymbol{\Sigma}_u|,
+\qquad
+(\boldsymbol{\Sigma}_u^{-1} + \mathbf{H}_j)^{-1}
+  = \boldsymbol{\Sigma}_u\,(\mathbf{I} + \mathbf{H}_j\boldsymbol{\Sigma}_u)^{-1},
+\tag{E.21}</span></span></p>
+<p>and the right-hand sides remain valid when <span class="math inline">\boldsymbol{\Sigma}_u</span> is singular (by continuity). Substituting them in the normal log-density of <span class="math inline">\mathbf{y}_j</span> gives <a href="16_multilevel.html#eq-mlsem-rs-loglik-j" class="quarto-xref">Equation&nbsp;<span>16.21</span></a>. The matrix <span class="math inline">\mathbf{I} +
+\mathbf{H}_j\boldsymbol{\Sigma}_u</span> is of order <span class="math inline">K</span> and not symmetric; its determinant and the solution of the linear system are obtained from an LU decomposition. The inverse-free form matters in practice. Between-level variances are often fixed to zero, or estimated at (or below) zero, and the version with <span class="math inline">\boldsymbol{\Sigma}_u^{-1}</span> makes the objective function jump to infinity at such a boundary, where an optimizer then fails. In the form used here, the only requirement is that every <span class="math inline">\mathbf{V}_j</span> is positive definite. If <span class="math inline">\boldsymbol{\Sigma}_u</span> is positive semidefinite, this is guaranteed, and <span class="math inline">|\mathbf{I} + \mathbf{H}_j\boldsymbol{\Sigma}_u| &gt; 0</span>; if <span class="math inline">\boldsymbol{\Sigma}_u</span> is indefinite, the eigenvalues of <span class="math inline">\mathbf{I} + \mathbf{H}_j\boldsymbol{\Sigma}_u</span> (which are real) must all be positive, and the objective function is set to infinity otherwise.</p>
+</section>
+<section id="sec-app-2l-rs-stats" class="level3" data-number="E.7.2">
+<h3 data-number="E.7.2" class="anchored" data-anchor-id="sec-app-2l-rs-stats"><span class="header-section-number">E.7.2</span> Per-cluster cross-products</h3>
+<p>Write <span class="math inline">\mathbf{e}_{ji} = \mathbf{y}_{ji} - \boldsymbol{\mu}_y - \boldsymbol{\Pi}\,
+\mathbf{x}_{ji}</span> for the residual of a unit before the cluster-level part is subtracted, and define the uncentered versions of the score and the sum of squares of <a href="16_multilevel.html#eq-mlsem-rs-Hgc" class="quarto-xref">Equation&nbsp;<span>16.20</span></a>,</p>
+<p><span class="math display">
+\mathbf{g}_j^{0} = \sum_{i=1}^{n_j}
+  \mathbf{Q}_{ji}^{\prime}\mathbf{W}\mathbf{e}_{ji},
+\qquad
+c_j^{0} = \sum_{i=1}^{n_j} \mathbf{e}_{ji}^{\prime}\mathbf{W}\mathbf{e}_{ji},
+</span></p>
+<p>so that <span class="math inline">\mathbf{g}_j = \mathbf{g}_j^{0} - \mathbf{H}_j\boldsymbol{\mu}_{u,j}</span> and <span class="math inline">c_j = c_j^{0} - 2\boldsymbol{\mu}_{u,j}^{\prime}\mathbf{g}_j^{0} +
+\boldsymbol{\mu}_{u,j}^{\prime}\mathbf{H}_j\boldsymbol{\mu}_{u,j}</span>. Because <span class="math inline">\mathbf{Q}_{ji} = \mathbf{Q}_0 + \sum_r x_{ji}^{(r)}\boldsymbol{\lambda}_r
+\mathbf{e}_{k(r)}^{\prime}</span> (<a href="16_multilevel.html#eq-mlsem-rs-Q" class="quarto-xref">Equation&nbsp;<span>16.18</span></a>, with <span class="math inline">\mathbf{e}_{k(r)}</span> a unit vector) and the residuals <span class="math inline">\mathbf{e}_{ji}</span> are linear in the data of the unit, the sums over the units of a cluster depend on the data only through the cross-products</p>
+<p><span id="eq-app-2l-rs-crossprod"><span class="math display">
+n_j, \quad
+\mathbf{s}^{x}_j = \sum_i \mathbf{x}_{ji}, \quad
+\mathbf{S}^{xx}_j = \sum_i \mathbf{x}_{ji}\mathbf{x}_{ji}^{\prime}, \quad
+\mathbf{s}^{y}_j = \sum_i \mathbf{y}_{ji}, \quad
+\mathbf{S}^{xy}_j = \sum_i \mathbf{x}_{ji}\mathbf{y}_{ji}^{\prime}, \quad
+\mathbf{S}^{yy}_j = \sum_i \mathbf{y}_{ji}\mathbf{y}_{ji}^{\prime},
+\tag{E.22}</span></span></p>
+<p>which are computed once, before the optimization starts. Writing <span class="math inline">s^{x(r)}_j</span> and <span class="math inline">\mathbf{S}^{xx}_{j[r,r']}</span> for the elements that belong to the covariates of the random-slope regressions <span class="math inline">r</span> and <span class="math inline">r'</span>, and <span class="math inline">\mathbf{U}_j = \sum_r s^{x(r)}_j\,\boldsymbol{\lambda}_r
+\mathbf{e}_{k(r)}^{\prime}</span>, we have</p>
+<p><span id="eq-app-2l-rs-collapse"><span class="math display">
+\begin{aligned}
+\mathbf{H}_j &amp;= n_j\,\mathbf{Q}_0^{\prime}\mathbf{W}\mathbf{Q}_0
+  + \mathbf{Q}_0^{\prime}\mathbf{W}\mathbf{U}_j
+  + \mathbf{U}_j^{\prime}\mathbf{W}\mathbf{Q}_0
+  + \sum_{r,r'} \bigl(\boldsymbol{\lambda}_r^{\prime}\mathbf{W}
+      \boldsymbol{\lambda}_{r'}\bigr)\,\mathbf{S}^{xx}_{j[r,r']}\,
+      \mathbf{e}_{k(r)}\mathbf{e}_{k(r')}^{\prime}, \\
+\mathbf{g}_j^{0} &amp;= \mathbf{Q}_0^{\prime}\mathbf{W}
+    \bigl(\mathbf{s}^{y}_j - n_j\boldsymbol{\mu}_y
+      - \boldsymbol{\Pi}\,\mathbf{s}^{x}_j\bigr)
+  + \sum_r \mathbf{e}_{k(r)}\,\boldsymbol{\lambda}_r^{\prime}\mathbf{W}
+    \bigl(\mathbf{S}^{xy}_{j[r,\cdot]} - s^{x(r)}_j\boldsymbol{\mu}_y^{\prime}
+      - [\mathbf{S}^{xx}_j\boldsymbol{\Pi}^{\prime}]_{[r,\cdot]}
+    \bigr)^{\prime}, \\
+c_j^{0} &amp;= \mathrm{tr}(\mathbf{W}\mathbf{S}^{yy}_j)
+  - 2\boldsymbol{\mu}_y^{\prime}\mathbf{W}\mathbf{s}^{y}_j
+  + n_j\,\boldsymbol{\mu}_y^{\prime}\mathbf{W}\boldsymbol{\mu}_y
+  - 2\,\mathrm{tr}(\mathbf{W}\boldsymbol{\Pi}\,\mathbf{S}^{xy}_j)
+  + 2\boldsymbol{\mu}_y^{\prime}\mathbf{W}\boldsymbol{\Pi}\,\mathbf{s}^{x}_j
+  + \mathrm{tr}(\boldsymbol{\Pi}^{\prime}\mathbf{W}\boldsymbol{\Pi}\,
+      \mathbf{S}^{xx}_j).
+\end{aligned}
+\tag{E.23}</span></span></p>
+<p>The matrices that do not depend on the cluster (<span class="math inline">\mathbf{Q}_0^{\prime}\mathbf{W}\mathbf{Q}_0</span>, <span class="math inline">\mathbf{Q}_0^{\prime}\mathbf{W}\boldsymbol{\lambda}_r</span>, <span class="math inline">\boldsymbol{\lambda}_r^{\prime}\mathbf{W}\boldsymbol{\lambda}_{r'}</span>, <span class="math inline">\mathbf{W}\boldsymbol{\Pi}</span>, and similar products) are computed once per evaluation. The cost of an evaluation of the log-likelihood is therefore of the order <span class="math inline">N_J (P + K)^3</span>, regardless of the cluster sizes; after the initial pass over the data, there are no loops over the units. These cross-products play the role that the pooled within matrix and the cluster means play in the random-intercept model.</p>
+</section>
+<section id="sec-app-2l-rs-z" class="level3" data-number="E.7.3">
+<h3 data-number="E.7.3" class="anchored" data-anchor-id="sec-app-2l-rs-z"><span class="header-section-number">E.7.3</span> Between-only endogenous variables</h3>
+<p>Between-only endogenous variables <span class="math inline">\mathbf{z}_j</span> (the indicators of a between-level factor) are observed once per cluster. Given <span class="math inline">\mathbf{u}_j</span>, they are one more independent normal observation of the cluster, next to its <span class="math inline">n_j</span> units:</p>
+<p><span class="math display">
+\mathbf{z}_j \mid \mathbf{u}_j \sim
+  \mathcal{N}\bigl(\boldsymbol{\mu}_z + \mathbf{G}\,\mathbf{u}_j,\; \boldsymbol{\Sigma}_z\bigr),
+</span></p>
+<p>where <span class="math inline">\mathbf{G}</span> contains the between-level loadings of these variables (and zeros in the columns of the between residuals of the shared variables), <span class="math inline">\boldsymbol{\mu}_z</span> their intercepts, and <span class="math inline">\boldsymbol{\Sigma}_z</span> their block of <span class="math inline">\boldsymbol{\Theta}_B</span>. Completing the square in <span class="math inline">\mathbf{u}_j</span> shows that each of the three quantities of the cluster receives an extra term, with <span class="math inline">\mathbf{e}_{zj} = \mathbf{z}_j - \boldsymbol{\mu}_z</span>:</p>
+<p><span class="math display">
+\mathbf{H}_j \leftarrow \mathbf{H}_j
+  + \mathbf{G}^{\prime}\boldsymbol{\Sigma}_z^{-1}\mathbf{G},
+\qquad
+\mathbf{g}_j^{0} \leftarrow \mathbf{g}_j^{0}
+  + \mathbf{G}^{\prime}\boldsymbol{\Sigma}_z^{-1}\mathbf{e}_{zj},
+\qquad
+c_j^{0} \leftarrow c_j^{0}
+  + \mathbf{e}_{zj}^{\prime}\boldsymbol{\Sigma}_z^{-1}\mathbf{e}_{zj},
+</span></p>
+<p>and <span class="math inline">\ln|\boldsymbol{\Sigma}_z| + P_z\ln(2\pi)</span> is added to the constant of the cluster. Everything else is unchanged. This formulation requires a positive definite <span class="math inline">\boldsymbol{\Sigma}_z</span>, which is why these variables must have a residual variance that is not fixed to zero.</p>
+</section>
+<section id="sec-app-2l-rs-missing" class="level3" data-number="E.7.4">
+<h3 data-number="E.7.4" class="anchored" data-anchor-id="sec-app-2l-rs-missing"><span class="header-section-number">E.7.4</span> Missing data</h3>
+<p>With <code>missing = "ml"</code>, a unit contributes the subset of its outcomes that is observed. Given <span class="math inline">\mathbf{u}_j</span>, the units are independent, so that deleting the missing elements of a unit only changes its weight matrix. For a missing-data pattern with observed elements <span class="math inline">o</span>, let <span class="math inline">\mathbf{W}_o</span> be the <span class="math inline">P \times P</span> matrix that contains <span class="math inline">[\boldsymbol{\Sigma}_W]_{[o,o]}^{-1}</span> in the rows and columns of the observed elements, and zeros elsewhere. The expressions of <a href="#eq-app-2l-rs-collapse" class="quarto-xref">Equation&nbsp;<span>E.23</span></a> then hold for each combination of a cluster and a pattern, with <span class="math inline">\mathbf{W}</span> replaced by <span class="math inline">\mathbf{W}_o</span> and the missing values replaced by zeros in the cross-products: the zero rows and columns of <span class="math inline">\mathbf{W}_o</span> remove exactly the terms that involve a missing value. The quantities <span class="math inline">\mathbf{H}_j</span>, <span class="math inline">\mathbf{g}_j^{0}</span> and <span class="math inline">c_j^{0}</span> of a cluster are the sums over the patterns that occur in the cluster, the term <span class="math inline">n_j \ln|\boldsymbol{\Sigma}_W|</span> becomes a sum of <span class="math inline">\ln|[\boldsymbol{\Sigma}_W]_{[o,o]}|</span> over the units, and the integration over <span class="math inline">\mathbf{u}_j</span> proceeds as before. The covariates must be complete: a unit with a missing covariate has no conditional likelihood, and is removed. A unit of which all outcomes are missing carries no information and is removed as well.</p>
+</section>
+<section id="sec-app-2l-rs-gradient" class="level3" data-number="E.7.5">
+<h3 data-number="E.7.5" class="anchored" data-anchor-id="sec-app-2l-rs-gradient"><span class="header-section-number">E.7.5</span> The analytic gradient</h3>
+<p>The model parameters enter the log-likelihood only through the vector of ingredients</p>
+<p><span class="math display">
+\boldsymbol{\varphi}(\boldsymbol{\vartheta}) = \bigl(\boldsymbol{\Sigma}_W,\, \boldsymbol{\mu}_y,\,
+  \boldsymbol{\Pi},\, \{\boldsymbol{\lambda}_r\},\, \mathbf{Q}_0,\,
+  \boldsymbol{\Sigma}_u,\, \boldsymbol{\mu}_u,\, \mathbf{C},\, \boldsymbol{\mu}_w \bigr),
+</span></p>
+<p>and the gradient is computed in two layers, as the product of the derivatives of the log-likelihood with respect to <span class="math inline">\boldsymbol{\varphi}</span> and the Jacobian <span class="math inline">\partial\boldsymbol{\varphi}/\partial\boldsymbol{\vartheta}^{\prime}</span>. For the first layer, write <span class="math inline">F_j = -2\log L_j</span> (without the constant), and consider it first as a function of the quantities of the cluster. With the posterior moments of <a href="16_multilevel.html#eq-mlsem-rs-posterior" class="quarto-xref">Equation&nbsp;<span>16.22</span></a> and <span class="math inline">\mathbf{M}_{u \mid j} =
+\boldsymbol{\Sigma}_{u \mid j} + \boldsymbol{\mu}_{u \mid j}\boldsymbol{\mu}_{u \mid j}^{\prime}</span>, the derivatives are</p>
+<p><span id="eq-app-2l-rs-adjoints"><span class="math display">
+\frac{\partial F_j}{\partial \mathbf{H}_j} = \mathbf{M}_{u \mid j},
+\qquad
+\frac{\partial F_j}{\partial \mathbf{g}_j^{0}} = -2\,\boldsymbol{\mu}_{u \mid j},
+\qquad
+\frac{\partial F_j}{\partial c_j^{0}} = 1,
+\qquad
+\frac{\partial F_j}{\partial \boldsymbol{\mu}_{u,j}} =
+  -2\,\bigl(\mathbf{g}_j^{0} - \mathbf{H}_j\boldsymbol{\mu}_{u \mid j}\bigr),
+\tag{E.24}</span></span></p>
+<p>together with a similar expression for <span class="math inline">\boldsymbol{\Sigma}_u</span>. The derivative with respect to the information matrix <span class="math inline">\mathbf{H}_j</span> is the posterior second moment of the random effects, and the derivative with respect to the score is (minus twice) their posterior mean. This is an instance of Fisher’s identity: the gradient of the observed-data log-likelihood is the posterior expectation of the gradient of the complete-data log-likelihood, so that the derivatives must be the statistics of the E-step below. These derivatives are then passed on to the elements of <span class="math inline">\boldsymbol{\varphi}</span> through <a href="#eq-app-2l-rs-collapse" class="quarto-xref">Equation&nbsp;<span>E.23</span></a>, which again involves only the per-cluster cross-products; the cost of the first layer is that of one evaluation of the log-likelihood. The second layer, the Jacobian of <span class="math inline">\boldsymbol{\varphi}</span>, does not involve the data: it is the derivative of a few products of small model matrices, and it is computed by central differences in the current implementation. If the derivatives of the first layer are kept per cluster instead of being summed, the same computation gives the cluster scores <span class="math inline">\mathbf{s}_j</span> that the sandwich estimator of <a href="16_multilevel.html#eq-mlsem-rs-sandwich" class="quarto-xref">Equation&nbsp;<span>16.24</span></a> and the scaling factor of <a href="16_multilevel.html#eq-mlsem-rs-scaling" class="quarto-xref">Equation&nbsp;<span>16.25</span></a> need.</p>
+</section>
+<section id="sec-app-2l-rs-em" class="level3" data-number="E.7.6">
+<h3 data-number="E.7.6" class="anchored" data-anchor-id="sec-app-2l-rs-em"><span class="header-section-number">E.7.6</span> The EM algorithm</h3>
+<p>The EM algorithm treats the cluster-level vector <span class="math inline">\mathbf{u}_j</span> as the missing data, as is common for mixed models <span class="citation" data-cites="LairdWare1982">(<a href="references.html#ref-LairdWare1982" role="doc-biblioref">Laird &amp; Ware, 1982</a>)</span> and for two-level structural equation models <span class="citation" data-cites="LiangBentler2004">(<a href="references.html#ref-LiangBentler2004" role="doc-biblioref">Liang &amp; Bentler, 2004</a>)</span>; the within-level latent variables are not completed, and stay inside <span class="math inline">\boldsymbol{\Sigma}_W(\boldsymbol{\vartheta})</span>. If <span class="math inline">\mathbf{u}_j</span> were observed, two quantities would be known for every unit: the outcome minus its cluster-level part, and, for each random slope, the product of the slope of the cluster and the covariate value of the unit,</p>
+<p><span id="eq-app-2l-rs-complete"><span class="math display">
+\mathbf{y}^{W}_{ji} = \mathbf{y}_{ji} - \boldsymbol{\mu}_B - \mathbf{Q}_0\mathbf{u}_j,
+\qquad
+\zeta_{ji,r} = u_{j,k(r)}\; x^{(r)}_{ji},
+\tag{E.25}</span></span></p>
+<p>where <span class="math inline">\boldsymbol{\mu}_B</span> contains, in this section, the between-level intercepts of the shared variables. The product <span class="math inline">\zeta_{ji,r}</span> is all that a regression with a random slope contributes to the within part of a unit: where the definition-variable approach represents a random slope as a factor whose loading is the covariate value of the unit <span class="citation" data-cites="MehtaNeale2005">(<a href="references.html#ref-MehtaNeale2005" role="doc-biblioref">Mehta &amp; Neale, 2005</a>)</span>, here the slope is known, the product is an ordinary variable, and its regression coefficient is one. With these complete data, the model separates into two ordinary structural equation models. Given the <span class="math inline">\boldsymbol{\zeta}_{ji}</span>, the vectors <span class="math inline">\mathbf{y}^{W}_{ji}</span> are independent across all <span class="math inline">N</span> units and follow the within model, in which each regression with a random slope is replaced by a regression on the variable <span class="math inline">\zeta_{ji,r}</span> with a coefficient fixed to one. For each cluster, the between-level vector consists of the between components of the shared variables, the random slopes, and the covariates <span class="math inline">\mathbf{w}_j</span>; these vectors are independent across the <span class="math inline">N_J</span> clusters and follow the between model, in which the random slopes are observed variables.</p>
+<p>The within part of the complete-data log-likelihood is thus a conditional one: the log-likelihood of the <span class="math inline">\mathbf{y}^{W}_{ji}</span> given the <span class="math inline">\boldsymbol{\zeta}_{ji}</span>. To fit it with the routines for an ordinary (joint) model, we use the fact that a conditional log-likelihood is a joint log-likelihood minus a marginal one,</p>
+<p><span class="math display">
+\log f(\mathbf{y}^{W}_{ji} \mid \boldsymbol{\zeta}_{ji}; \boldsymbol{\vartheta}) =
+  \log f(\mathbf{y}^{W}_{ji}, \boldsymbol{\zeta}_{ji}; \boldsymbol{\vartheta})
+  - \log f(\boldsymbol{\zeta}_{ji}),
+</span></p>
+<p>and that this holds for any choice of the marginal distribution of <span class="math inline">\boldsymbol{\zeta}_{ji}</span>. As long as this distribution does not contain free parameters, the last term is a constant in the M-step, and maximizing the joint log-likelihood is the same as maximizing the conditional one. The same reasoning is behind the treatment of exogenous covariates as fixed: their marginal distribution carries no model parameters. The simplest choice is taken: in the within model, the variables <span class="math inline">\zeta_{ji,r}</span> have zero means, unit variances and zero covariances, all fixed.</p>
+<p>In the E-step, the posterior moments <span class="math inline">\boldsymbol{\mu}_{u \mid j}</span> and <span class="math inline">\mathbf{M}_{u \mid j}</span> of every cluster are computed from <a href="16_multilevel.html#eq-mlsem-rs-posterior" class="quarto-xref">Equation&nbsp;<span>16.22</span></a>, and the expected sums of the first and second moments of the complete data follow from them and the cross-products of <a href="#eq-app-2l-rs-crossprod" class="quarto-xref">Equation&nbsp;<span>E.22</span></a>. With <span class="math inline">\mathbf{a}_{ji} = \mathbf{y}_{ji} - \boldsymbol{\mu}_B</span>,</p>
+<p><span id="eq-app-2l-rs-estep"><span class="math display">
+\begin{aligned}
+\sum_i \mathrm{E}[\mathbf{y}^{W}_{ji}] &amp;=
+  \sum_i \mathbf{a}_{ji} - n_j\,\mathbf{Q}_0\boldsymbol{\mu}_{u \mid j}, \\
+\sum_i \mathrm{E}[\mathbf{y}^{W}_{ji}\mathbf{y}^{W\prime}_{ji}] &amp;=
+  \sum_i \mathbf{a}_{ji}\mathbf{a}_{ji}^{\prime}
+  - \Bigl(\sum_i \mathbf{a}_{ji}\Bigr)
+    (\mathbf{Q}_0\boldsymbol{\mu}_{u \mid j})^{\prime}
+  - (\mathbf{Q}_0\boldsymbol{\mu}_{u \mid j})
+    \Bigl(\sum_i \mathbf{a}_{ji}\Bigr)^{\prime}
+  + n_j\,\mathbf{Q}_0\mathbf{M}_{u \mid j}\mathbf{Q}_0^{\prime}, \\
+\sum_i \mathrm{E}[\zeta_{ji,r}] &amp;= \mu_{u \mid j,k(r)}\; s^{x(r)}_j, \\
+\sum_i \mathrm{E}[\zeta_{ji,r}\,\zeta_{ji,r'}] &amp;=
+  M_{u \mid j,k(r)k(r')}\; \mathbf{S}^{xx}_{j[r,r']}, \\
+\sum_i \mathrm{E}[\mathbf{y}^{W}_{ji}\,\zeta_{ji,r}] &amp;=
+  \Bigl(\sum_i x^{(r)}_{ji}\mathbf{a}_{ji}\Bigr)\,\mu_{u \mid j,k(r)}
+  - s^{x(r)}_j\,\mathbf{Q}_0\,[\mathbf{M}_{u \mid j}]_{[\cdot,k(r)]}.
+\end{aligned}
+\tag{E.26}</span></span></p>
+<p>The between-level vector is a linear function of <span class="math inline">\mathbf{u}_j</span> and <span class="math inline">\mathbf{w}_j</span>, so that its expected moments follow directly from <span class="math inline">\boldsymbol{\mu}_{u \mid j}</span> and <span class="math inline">\mathbf{M}_{u \mid j}</span>. Summing over the clusters gives a mean vector and a covariance matrix for a within group of size <span class="math inline">N</span> and for a between group of size <span class="math inline">N_J</span>. The M-step maximizes the expected complete-data log-likelihood, which is the log-likelihood of a two-group single-level model fitted to these moments, as in <a href="16_multilevel.html#sec-mlsem-h0-em" class="quarto-xref"><span>Section 16.7.2</span></a>. Its parameter table is derived from the two-level one: in the within group, the covariates with a random slope are replaced by the variables <span class="math inline">\zeta_r</span>, with fixed unit coefficients, unit variances, and zero means and covariances; in the between group, the rows that declare the random slopes as latent variables are removed, so that they become observed. All added and removed rows are fixed, and the free parameters of the two-group model are those of the two-level model, in the same order. The M-step is an iterative fit, started at the current values, and not a closed-form update. With missing outcomes, the E-step also completes the missing values of each unit, given <span class="math inline">\mathbf{u}_j</span> and its observed outcomes; the M-step is unchanged.</p>
+<p>Each EM cycle increases the observed-data log-likelihood of <a href="16_multilevel.html#eq-mlsem-rs-loglik-j" class="quarto-xref">Equation&nbsp;<span>16.21</span></a>, and the acceleration schemes, the offset for variances that are fixed to zero, and the final quasi-Newton run of <a href="16_multilevel.html#sec-mlsem-h0-em" class="quarto-xref"><span>Section 16.7.2</span></a> apply. The two-group device cannot accommodate a fixed effect of a covariate that also carries a random slope (<span class="math inline">\boldsymbol{\Pi} \neq \mathbf{0}</span> for such a covariate), for a random slope that is shared by several regressions, or for between-only endogenous variables; in these cases, and for random slopes with latent covariates, the quasi-Newton optimizer is used.</p>
+</section>
+<section id="sec-app-2l-rs-quadrature" class="level3" data-number="E.7.7">
+<h3 data-number="E.7.7" class="anchored" data-anchor-id="sec-app-2l-rs-quadrature"><span class="header-section-number">E.7.7</span> Quadrature for latent covariates</h3>
+<p>Partition <span class="math inline">\mathbf{u}_j</span> into the slopes <span class="math inline">\mathbf{u}_{s}</span> that multiply a latent covariate and the remaining (linear) part <span class="math inline">\mathbf{u}_{l}</span>, with the corresponding partition of <span class="math inline">\boldsymbol{\mu}_{u,j}</span> and <span class="math inline">\boldsymbol{\Sigma}_u</span>. Fixing <span class="math inline">\mathbf{u}_{s} = \mathbf{b}</span> has two effects. In the within model, the slopes are now known numbers: they are written into their cells of <span class="math inline">\mathbf{B}_W</span>, and the ingredients <span class="math inline">\boldsymbol{\Sigma}_W(\mathbf{b})</span>, <span class="math inline">\boldsymbol{\lambda}_r(\mathbf{b})</span>, <span class="math inline">\boldsymbol{\Pi}(\mathbf{b})</span> and <span class="math inline">\boldsymbol{\mu}_y(\mathbf{b})</span> are computed as before. The latent covariate remains an ordinary within-level factor, and its variance now reaches the outcomes through the slope. In the between model, the linear part has the conditional distribution</p>
+<p><span class="math display">
+\mathbf{u}_{l} \mid \mathbf{u}_{s} = \mathbf{b} \;\sim\;
+  \mathcal{N}\bigl(\boldsymbol{\mu}_{l,j} + \boldsymbol{\Sigma}_{ls}\boldsymbol{\Sigma}_{ss}^{-1}
+    (\mathbf{b} - \boldsymbol{\mu}_{s,j}),\;
+    \boldsymbol{\Sigma}_{ll} - \boldsymbol{\Sigma}_{ls}\boldsymbol{\Sigma}_{ss}^{-1}\boldsymbol{\Sigma}_{sl}\bigr),
+</span></p>
+<p>with a covariance matrix that is the same for all clusters and all values of <span class="math inline">\mathbf{b}</span>. The conditional log-likelihood <span class="math inline">\log L_j(\mathbf{b})</span> is then <a href="16_multilevel.html#eq-mlsem-rs-loglik-j" class="quarto-xref">Equation&nbsp;<span>16.21</span></a> for the reduced vector <span class="math inline">\mathbf{u}_{l}</span>, computed from the same cross-products (<a href="#eq-app-2l-rs-crossprod" class="quarto-xref">Equation&nbsp;<span>E.22</span></a>). The marginal likelihood of <a href="16_multilevel.html#eq-mlsem-rs-quadrature" class="quarto-xref">Equation&nbsp;<span>16.23</span></a> is approximated with standard Gauss–Hermite nodes <span class="math inline">\mathbf{t}_d</span> and weights <span class="math inline">\omega_d</span> (a product rule over the dimensions), located at the prior distribution of the slopes: <span class="math inline">\mathbf{b}_d = \boldsymbol{\mu}_s + \mathbf{L}\mathbf{t}_d</span>, where <span class="math inline">\mathbf{L}\mathbf{L}^{\prime} = \boldsymbol{\Sigma}_{ss}</span> is a Cholesky factorization. The sum is computed in the log domain,</p>
+<p><span id="eq-app-2l-rs-logsumexp"><span class="math display">
+\log L_j = \log \sum_{d=1}^{D}
+  \exp\bigl\{\log L_j(\mathbf{b}_d) + \log\omega_d\bigr\}.
+\tag{E.27}</span></span></p>
+<p>The nodes are not adapted to the clusters: the ingredients that depend on <span class="math inline">\mathbf{b}</span> are then computed once per node instead of once per node and cluster, and with a single dimension of integration, adding nodes is the cheaper way to gain accuracy. Since the Cholesky factor locates the nodes, <span class="math inline">\boldsymbol{\Sigma}_{ss}</span> must be positive definite; the tolerance for zero variances of the closed-form case applies to the linear part only.</p>
+<p>If the slopes are predicted by cluster-level covariates, their prior mean <span class="math inline">\boldsymbol{\mu}_{s,j}</span> differs across clusters. The nodes are still shared by all clusters, but the weights are corrected: for any set of nodes <span class="math inline">\mathbf{b}_d = \mathbf{c} + \mathbf{A}\mathbf{t}_d</span>, adding</p>
+<p><span class="math display">
+\log\phi(\mathbf{b}_d;\, \boldsymbol{\mu}_{s,j}, \boldsymbol{\Sigma}_{ss})
+  + \log|\mathbf{A}| - \log\phi(\mathbf{t}_d;\, \mathbf{0}, \mathbf{I})
+</span></p>
+<p>to the exponent of <a href="#eq-app-2l-rs-logsumexp" class="quarto-xref">Equation&nbsp;<span>E.27</span></a> gives an approximation of the same integral (a change of variables). The nodes are centered at the average of the prior means, and <span class="math inline">\mathbf{A}\mathbf{A}^{\prime}</span> is the sum of <span class="math inline">\boldsymbol{\Sigma}_{ss}</span> and the covariance matrix of the prior means over the clusters, so that the nodes cover the prior distribution of every cluster.</p>
+<p>The derivative of <a href="#eq-app-2l-rs-logsumexp" class="quarto-xref">Equation&nbsp;<span>E.27</span></a> is a weighted sum of the derivatives of its terms, with the posterior probabilities of the nodes as weights,</p>
+<p><span class="math display">
+\frac{\partial \log L_j}{\partial \boldsymbol{\vartheta}} =
+  \sum_{d=1}^{D} \pi_{jd}\,
+  \frac{\partial \{\log L_j(\mathbf{b}_d) + \log\omega_d\}}
+       {\partial \boldsymbol{\vartheta}},
+\qquad
+\pi_{jd} = \frac{\omega_d\, L_j(\mathbf{b}_d)}{L_j},
+</span></p>
+<p>where each term is obtained from the two-layer computation of the previous section, applied to the conditional model at node <span class="math inline">d</span>; the dependence of the nodes themselves on the parameters is part of the Jacobian of the second layer. The same posterior probabilities give the predictions: the posterior distribution of <span class="math inline">\mathbf{u}_j</span> is a mixture of the normal distributions of <a href="16_multilevel.html#eq-mlsem-rs-posterior" class="quarto-xref">Equation&nbsp;<span>16.22</span></a> of the conditional models, and its mean is <span class="math inline">\sum_d \pi_{jd}\,\mathbf{b}_d</span> for the slopes and <span class="math inline">\sum_d \pi_{jd}\,\boldsymbol{\mu}_{l \mid j}(\mathbf{b}_d)</span> for the linear part.</p>
+</section>
+<section id="sec-app-2l-rs-predict" class="level3" data-number="E.7.8">
+<h3 data-number="E.7.8" class="anchored" data-anchor-id="sec-app-2l-rs-predict"><span class="header-section-number">E.7.8</span> Predictions</h3>
+<p>The predictions of the cluster-level variables are the posterior means <span class="math inline">\boldsymbol{\mu}_{u \mid j}</span> of <a href="16_multilevel.html#eq-mlsem-rs-posterior" class="quarto-xref">Equation&nbsp;<span>16.22</span></a>, evaluated at the estimates, and their posterior standard deviations are the square roots of the diagonal elements of <span class="math inline">\boldsymbol{\Sigma}_{u \mid j}</span>. For a model with a single outcome, these are the conditional modes and conditional variances of the linear mixed model. The elements that correspond to the between-level latent variables are returned, and they include the means: for a random slope, the prediction is the slope of the cluster, not its deviation from the mean slope.</p>
+<p>For the within-level factor scores, the law of iterated expectations gives <span class="math inline">\mathrm{E}[\boldsymbol{\eta}_{W,ji} \mid \mathbf{y}_j] = \mathrm{E}\bigl[\mathrm{E}[\boldsymbol{\eta}_{W,ji}
+\mid \mathbf{u}_j, \mathbf{y}_{ji}] \mid \mathbf{y}_j\bigr]</span>: given <span class="math inline">\mathbf{u}_j</span>, only the data of the unit itself matter. The inner expectation is a regression factor score of the within model, in which the mean of the outcomes is <span class="math inline">\boldsymbol{\mu}_y + \boldsymbol{\Pi}\,\mathbf{x}_{ji} +
+\mathbf{Q}_{ji}\mathbf{u}_j</span> and the mean of the latent variables includes the contributions <span class="math inline">u_{j,k(r)}\,x^{(r)}_{ji}</span> of the random slopes. It is linear in <span class="math inline">\mathbf{u}_j</span>, with coefficients that do not depend on <span class="math inline">\mathbf{u}_j</span>, so that the outer expectation amounts to replacing <span class="math inline">\mathbf{u}_j</span> by its posterior mean. The scores that are computed in this way are therefore the exact posterior means given all the data of the cluster. Their posterior variance, however, contains an additional term for the uncertainty about <span class="math inline">\mathbf{u}_j</span>, which is not computed in version 0.7-3; this is why no standard errors are available at the within level.</p>
+
+
+<div id="refs" class="references csl-bib-body hanging-indent" data-entry-spacing="0" data-line-spacing="2" role="list" style="display: none">
+<div id="ref-DempsterLairdRubin1977" class="csl-entry" role="listitem">
+Dempster, A. P., Laird, N. M., &amp; Rubin, D. B. (1977). Maximum likelihood from incomplete data via the <span>EM</span> algorithm. <em>Journal of the Royal Statistical Society: Series B (Methodological)</em>, <em>39</em>(1), 1–38. <a href="https://doi.org/10.1111/j.2517-6161.1977.tb01600.x">https://doi.org/10.1111/j.2517-6161.1977.tb01600.x</a>
+</div>
+<div id="ref-LairdWare1982" class="csl-entry" role="listitem">
+Laird, N. M., &amp; Ware, J. H. (1982). Random-effects models for longitudinal data. <em>Biometrics</em>, <em>38</em>(4), 963–974.
+</div>
+<div id="ref-LiangBentler2004" class="csl-entry" role="listitem">
+Liang, J., &amp; Bentler, P. M. (2004). An <span>EM</span> algorithm for fitting two-level structural equation models. <em>Psychometrika</em>, <em>69</em>(1), 101–122.
+</div>
+<div id="ref-Louis1982" class="csl-entry" role="listitem">
+Louis, T. A. (1982). Finding the observed information matrix when using the <span>EM</span> algorithm. <em>Journal of the Royal Statistical Society: Series B (Methodological)</em>, <em>44</em>(2), 226–233. <a href="https://doi.org/10.1111/j.2517-6161.1982.tb01203.x">https://doi.org/10.1111/j.2517-6161.1982.tb01203.x</a>
+</div>
+<div id="ref-McDonaldGoldstein1989" class="csl-entry" role="listitem">
+McDonald, R. P., &amp; Goldstein, H. (1989). Balanced versus unbalanced designs for linear structural relations in two-level data. <em>British Journal of Mathematical and Statistical Psychology</em>, <em>42</em>(2), 215–232. <a href="https://doi.org/10.1111/j.2044-8317.1989.tb00911.x">https://doi.org/10.1111/j.2044-8317.1989.tb00911.x</a>
+</div>
+<div id="ref-MehtaNeale2005" class="csl-entry" role="listitem">
+Mehta, P. D., &amp; Neale, M. C. (2005). People are variables too: Multilevel structural equations modeling. <em>Psychological Methods</em>, <em>10</em>(3), 259–284. <a href="https://doi.org/10.1037/1082-989X.10.3.259">https://doi.org/10.1037/1082-989X.10.3.259</a>
+</div>
+<div id="ref-MuthenB1990" class="csl-entry" role="listitem">
+Muthén, B. O. (1990). <em>Mean and covariance structure analysis of hierarchical data</em> (UCLA Statistics Series No. 62). University of California, Los Angeles.
+</div>
+<div id="ref-Rockwood2020" class="csl-entry" role="listitem">
+Rockwood, N. J. (2020). Maximum likelihood estimation of multilevel structural equation models with random slopes for latent covariates. <em>Psychometrika</em>, <em>85</em>(2), 275–300. <a href="https://doi.org/10.1007/s11336-020-09702-9">https://doi.org/10.1007/s11336-020-09702-9</a>
+</div>
+<div id="ref-VaradhanRoland2008" class="csl-entry" role="listitem">
+Varadhan, R., &amp; Roland, C. (2008). Simple and globally convergent methods for accelerating the convergence of any <span>EM</span> algorithm. <em>Scandinavian Journal of Statistics</em>, <em>35</em>(2), 335–353. <a href="https://doi.org/10.1111/j.1467-9469.2007.00585.x">https://doi.org/10.1111/j.1467-9469.2007.00585.x</a>
+</div>
+</div>
+</section>
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+<nav class="page-navigation">
+  <div class="nav-page nav-page-previous">
+      <a href="./A4_mvnormal.html" class="pagination-link" aria-label="The multivariate normal distribution">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">D</span>&nbsp; <span class="chapter-title">The multivariate normal distribution</span></span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="./A6_options.html" class="pagination-link" aria-label="Options reference">
+        <span class="nav-page-text"><span class="chapter-number">F</span>&nbsp; <span class="chapter-title">Options reference</span></span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+      &nbsp;
+    </div>   
+    <div class="nav-footer-center">
+<p>The <span class="pkg">lavaan</span> book © 2026 Yves Rosseel. This online version is licensed under <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>.</p>
+</div>
+    <div class="nav-footer-right">
+      &nbsp;
+    </div>
+  </div>
+</footer>
+
+
+
+
+</body></html>

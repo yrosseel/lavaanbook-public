@@ -1,0 +1,1019 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.9.37">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>1&nbsp; Introduction – The lavaan book</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+/* CSS for citations */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+  margin-bottom: 0em;
+}
+.hanging-indent div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}</style>
+
+
+<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/quarto-nav/headroom.min.js"></script>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="site_libs/quarto-search/fuse.min.js"></script>
+<script src="site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="./">
+<link href="./02_model_syntax.html" rel="next">
+<link href="./index.html" rel="prev">
+<script src="site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-7f8f88aac4f3542376d5c11b86a4c14d.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap-a2ce6c4e261be1e7d425e7642dd564b3.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+
+  <script>window.backupDefine = window.define; window.define = undefined;</script><script src="https://cdn.jsdelivr.net/npm/katex@latest/dist/katex.min.js"></script>
+  <script>document.addEventListener("DOMContentLoaded", function () {
+ var mathElements = document.getElementsByClassName("math");
+ var macros = [];
+ for (var i = 0; i < mathElements.length; i++) {
+  var texText = mathElements[i].firstChild;
+  if (mathElements[i].tagName == "SPAN") {
+   katex.render(texText.data, mathElements[i], {
+    displayMode: mathElements[i].classList.contains('display'),
+    throwOnError: false,
+    macros: macros,
+    fleqn: false
+   });
+}}});
+  </script>
+  <script>window.define = window.backupDefine; window.backupDefine = undefined;</script><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@latest/dist/katex.min.css">
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<link rel="stylesheet" href="custom.css">
+</head>
+
+<body class="nav-sidebar floating quarto-light">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+  <nav class="quarto-secondary-nav">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./01_introduction.html"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">Introduction</span></a></li></ol></nav>
+        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header">
+    <div class="sidebar-title mb-0 py-0">
+      <a href="./">The <span class="pkg">lavaan</span> book</a> 
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Search"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Preface</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./01_introduction.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">Introduction</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./02_model_syntax.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">The <span class="pkg">lavaan</span> model syntax</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./03_parameter_table.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">The parameter table</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./04_matrix_representation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">The matrix representation</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./05_data_samplestats_h1.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">Data handling and sample statistics</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./06_start_bounds.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">Starting values and parameter bounds</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./07_estimation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Parameter estimation</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./08_setest.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Standard errors and test statistics</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./09_lavobject.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">The <span class="pkg">lavaan</span> object</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./10_fitresdiag.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">10</span>&nbsp; <span class="chapter-title">Fit measures, residuals, and other diagnostics</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./11_lrtwaldscore.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">11</span>&nbsp; <span class="chapter-title">Hypothesis testing</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./12_stdcor.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">12</span>&nbsp; <span class="chapter-title">Standardized solutions and correlation structures</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./13_factorscores.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">13</span>&nbsp; <span class="chapter-title">Factor scores</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./14_categorical.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">14</span>&nbsp; <span class="chapter-title">Categorical data in the SEM framework</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./15_rotation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">15</span>&nbsp; <span class="chapter-title">Rotation, EFA and ESEM</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./16_multilevel.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">16</span>&nbsp; <span class="chapter-title">Multilevel SEM</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./17_multistage.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">17</span>&nbsp; <span class="chapter-title">Multi-stage estimators</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./18_sam.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">18</span>&nbsp; <span class="chapter-title">The SAM approach to SEM</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./19_simulation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">19</span>&nbsp; <span class="chapter-title">Simulation studies with <span class="pkg">lavaan</span></span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./21_epilogue.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">20</span>&nbsp; <span class="chapter-title">Epilogue</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true">
+ <span class="menu-text">Appendices</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-1" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./A1_notation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">A</span>&nbsp; <span class="chapter-title">Notation</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./A2_matrix.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">B</span>&nbsp; <span class="chapter-title">Matrix algebra</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./A3_uvbvreg.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">C</span>&nbsp; <span class="chapter-title">Univariate and bivariate regression models</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./A4_mvnormal.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">D</span>&nbsp; <span class="chapter-title">The multivariate normal distribution</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./A5_twolevel.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">E</span>&nbsp; <span class="chapter-title">The two-level normal model</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./A6_options.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">F</span>&nbsp; <span class="chapter-title">Options reference</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./A7_inspect.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">G</span>&nbsp; <span class="chapter-title">The <code>lavInspect()</code> / <code>lavTech()</code> keyword catalog</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./references.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">References</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">Table of contents</h2>
+   
+  <ul>
+  <li><a href="#what-this-book-is-and-what-it-is-not" id="toc-what-this-book-is-and-what-it-is-not" class="nav-link active" data-scroll-target="#what-this-book-is-and-what-it-is-not"><span class="header-section-number">1.1</span> What this book is, and what it is not</a></li>
+  <li><a href="#who-this-book-is-for" id="toc-who-this-book-is-for" class="nav-link" data-scroll-target="#who-this-book-is-for"><span class="header-section-number">1.2</span> Who this book is for</a></li>
+  <li><a href="#a-first-example" id="toc-a-first-example" class="nav-link" data-scroll-target="#a-first-example"><span class="header-section-number">1.3</span> A first example</a></li>
+  <li><a href="#sec-intro-snakecase" id="toc-sec-intro-snakecase" class="nav-link" data-scroll-target="#sec-intro-snakecase"><span class="header-section-number">1.4</span> A note on naming conventions</a></li>
+  <li><a href="#a-roadmap-of-the-book" id="toc-a-roadmap-of-the-book" class="nav-link" data-scroll-target="#a-roadmap-of-the-book"><span class="header-section-number">1.5</span> A roadmap of the book</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title"><span id="sec-intro" class="quarto-section-identifier"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">Introduction</span></span></h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<section id="what-this-book-is-and-what-it-is-not" class="level2" data-number="1.1">
+<h2 data-number="1.1" class="anchored" data-anchor-id="what-this-book-is-and-what-it-is-not"><span class="header-section-number">1.1</span> What this book is, and what it is not</h2>
+<p>This is a book about <span class="pkg">lavaan</span>, a software package for latent variable analysis, and in particular for structural equation modeling (SEM). The book documents what <span class="pkg">lavaan</span> does and, perhaps more importantly, how it does it: the data structures it builds internally, the choices it makes when translating a model from formula syntax to a numerical computation, the estimators and test statistics it implements, and the various ways the results can be accessed and interpreted.</p>
+<p>The book is not a textbook on structural equation modeling. Readers who are new to SEM are encouraged to first work through an introduction to the field. Many good introductions are available, and any of them provides the background (latent variables, path diagrams, estimation, model fit) that this book takes for granted.</p>
+<p>The book is also not a tutorial for first-time users of <span class="pkg">lavaan</span>. Such material is already available elsewhere: <span class="citation" data-cites="Rosseel2012">Rosseel (<a href="references.html#ref-Rosseel2012" role="doc-biblioref">2012</a>)</span> is the original <em>Journal of Statistical Software</em> paper, <span class="citation" data-cites="RosseelVidal2025">Rosseel and Vidal (<a href="references.html#ref-RosseelVidal2025" role="doc-biblioref">2025</a>)</span> is a recent tutorial that also explains the statistical theory behind SEM, and the <span class="pkg">lavaan</span> website (<a href="https://lavaan.org" class="uri">https://lavaan.org</a>) provides an extensive, step-by-step introduction to using the package.</p>
+<p>This book offers a single technical account of the internals of <span class="pkg">lavaan</span>. It is written for researchers extending the package, methodologists wishing to implement their own SEM ideas, advanced students who need more than the output of <code>summary()</code>, and applied users who would like to know what exactly happens between calling <code>cfa()</code> and obtaining a parameter estimate.</p>
+<p>The package these readers will encounter was not designed in full before it was implemented: <span class="pkg">lavaan</span> first appeared on CRAN in 2010, and many of the design choices made in those early days are still visible in the code today. Some of them still seem sound in retrospect, and others do not. We have tried, throughout the book, to describe the package as it is (version 0.7-3 of the R package, with its current internal design) rather than as it might, in retrospect, have been designed. All examples in the book were produced with that version of <span class="pkg">lavaan</span>, running under R 4.6.1. The history of the package is described in the epilogue (<a href="21_epilogue.html#sec-epilogue-history" class="quarto-xref"><span>Section 20.3</span></a>).</p>
+<p>Because <span class="pkg">lavaan</span> continues to evolve, it is worth stating explicitly which parts of this account are expected to remain valid. The model syntax, the parameter table and the meaning of its columns, the user-facing functions and their output, the public accessor functions (<code>parTable()</code>, <code>lavInspect()</code>, <code>lavTech()</code>, <code>fitMeasures()</code>, …), and above all the statistical theory: these constitute <span class="pkg">lavaan</span>’s specification, and they are stable by design. How that specification is implemented (which internal R functions do the work, in which files they live, which numerical routines they call) is a different matter: it reflects the current implementation, and it will change as the package evolves. Throughout the book, passages that describe the current implementation rather than the specification are marked as such, usually in a section titled “Implementation notes” at the end of the chapter. Readers who want a durable mental model of <span class="pkg">lavaan</span> can skip these sections. Readers who want to study or modify the current code base will find in them a description that is not available in any other document.</p>
+</section>
+<section id="who-this-book-is-for" class="level2" data-number="1.2">
+<h2 data-number="1.2" class="anchored" data-anchor-id="who-this-book-is-for"><span class="header-section-number">1.2</span> Who this book is for</h2>
+<p>When the package was first released, three groups of users were explicitly in mind. The same three groups are still useful for understanding the aims of <span class="pkg">lavaan</span>, and for understanding who this book is written for.</p>
+<p>The first group consists of researchers and methodologists working in the field of structural equation modeling. New developments in SEM are often hindered by the lack of open-source software in which the latest ideas can be implemented, tested, and shared with the wider community. By making its internals visible and extensible, <span class="pkg">lavaan</span> tries to lower this barrier. Readers in this group will typically be most interested in the chapters on the parameter table, the matrix representation, and estimation and inference.</p>
+<p>The second group consists of teachers. Teaching SEM at the graduate level should not require students to purchase a commercial license, nor should it force a choice between competing closed-source products. <span class="pkg">lavaan</span> was designed to be free, and runnable on a student laptop. Teachers preparing course material will find a careful description of what <span class="pkg">lavaan</span> computes, how it computes it, and where the textbook formulas appear in the output.</p>
+<p>The third group consists of applied researchers. For this group, the priority is the opposite of the first: the syntax should be simple, the defaults should be sensible, and the output should be informative without being overwhelming. Most users of <span class="pkg">lavaan</span> never need to read this book; the package is intended to be useful with its default settings. But for the subset of applied users who, at some point, want to know what happens internally (because a coefficient looks surprising, because two software packages disagree, or because a referee asks a difficult question), this book aims to be a reliable reference.</p>
+</section>
+<section id="a-first-example" class="level2" data-number="1.3">
+<h2 data-number="1.3" class="anchored" data-anchor-id="a-first-example"><span class="header-section-number">1.3</span> A first example</h2>
+<p>A complete worked example may help to fix ideas. The classical <span class="citation" data-cites="HolzingerSwineford1939">Holzinger and Swineford (<a href="references.html#ref-HolzingerSwineford1939" role="doc-biblioref">1939</a>)</span> data set contains the scores of 301 seventh- and eighth-grade students on nine cognitive tests. A three-factor confirmatory factor model can be specified, fitted, and inspected in three steps:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>HS_model <span class="ot">&lt;-</span> <span class="st">'</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="st">  visual  =~ x1 + x2 + x3</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="st">  textual =~ x4 + x5 + x6</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="st">  speed   =~ x7 + x8 + x9</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="st">'</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>fit <span class="ot">&lt;-</span> <span class="fu">cfa</span>(HS_model, <span class="at">data =</span> HolzingerSwineford1939)</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(fit)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>lavaan 0.7-3 ended normally after 35 iterations
+
+  Estimator                                         ML
+  Optimization method                           NLMINB
+  Number of model parameters                        21
+
+  Number of observations                           301
+
+Model Test User Model:
+                                                      
+  Test statistic                                85.306
+  Degrees of freedom                                24
+  P-value (Chi-square)                           0.000
+                                                      
+  Browne's residual (NT model-based) test             
+  Test statistic                                81.368
+  Degrees of freedom                                24
+  P-value (Chi-square)                           0.000
+
+Parameter Estimates:
+
+  Standard errors                             Standard
+  Information                                 Expected
+  Information saturated (h1) model          Structured
+
+Latent Variables:
+                   Estimate  Std.Err  z-value  P(&gt;|z|)
+  visual =~                                           
+    x1                1.000                           
+    x2                0.554    0.100    5.554    0.000
+    x3                0.729    0.109    6.685    0.000
+  textual =~                                          
+    x4                1.000                           
+    x5                1.113    0.065   17.014    0.000
+    x6                0.926    0.055   16.703    0.000
+  speed =~                                            
+    x7                1.000                           
+    x8                1.180    0.165    7.152    0.000
+    x9                1.082    0.151    7.155    0.000
+
+Covariances:
+                   Estimate  Std.Err  z-value  P(&gt;|z|)
+  visual ~~                                           
+    textual           0.408    0.074    5.552    0.000
+    speed             0.262    0.056    4.660    0.000
+  textual ~~                                          
+    speed             0.173    0.049    3.518    0.000
+
+Variances:
+                   Estimate  Std.Err  z-value  P(&gt;|z|)
+   .x1                0.549    0.114    4.833    0.000
+   .x2                1.134    0.102   11.146    0.000
+   .x3                0.844    0.091    9.317    0.000
+   .x4                0.371    0.048    7.779    0.000
+   .x5                0.446    0.058    7.642    0.000
+   .x6                0.356    0.043    8.277    0.000
+   .x7                0.799    0.081    9.823    0.000
+   .x8                0.488    0.074    6.573    0.000
+   .x9                0.566    0.071    8.003    0.000
+    visual            0.809    0.145    5.564    0.000
+    textual           0.979    0.112    8.737    0.000
+    speed             0.384    0.086    4.451    0.000</code></pre>
+</div>
+</div>
+<p>The remainder of this book is, in a sense, an extended commentary on this small example. Chapters <a href="02_model_syntax.html" class="quarto-xref"><span>2</span></a> to <a href="04_matrix_representation.html" class="quarto-xref"><span>4</span></a> explain what happens to the model syntax before any data are touched. Chapters <a href="05_data_samplestats_h1.html" class="quarto-xref"><span>5</span></a> and <a href="06_start_bounds.html" class="quarto-xref"><span>6</span></a> explain how the data are processed and how starting values are obtained. Chapters <a href="07_estimation.html" class="quarto-xref"><span>7</span></a> and <a href="08_setest.html" class="quarto-xref"><span>8</span></a> explain how the call to <code>cfa()</code> produces point estimates, standard errors, and test statistics. Chapter <a href="09_lavobject.html" class="quarto-xref"><span>9</span></a> explains the object <code>fit</code> itself and what is stored in it. Subsequent chapters explain fit measures, residuals, hypothesis tests, factor scores, and a number of more specialized topics.</p>
+</section>
+<section id="sec-intro-snakecase" class="level2" data-number="1.4">
+<h2 data-number="1.4" class="anchored" data-anchor-id="sec-intro-snakecase"><span class="header-section-number">1.4</span> A note on naming conventions</h2>
+<p>Earlier versions of <span class="pkg">lavaan</span> used argument names such as <code>std.lv</code>, <code>group.equal</code>, and <code>fixed.x</code>. When <span class="pkg">lavaan</span> was written (around 2010), this dotted style was the norm in base R itself (as in <code>na.rm</code> or <code>read.csv()</code>), and <span class="pkg">lavaan</span> adopted the same style. Since then, the R community has adopted a different convention: the style guides that have become standard among R users (none of which existed in 2010) recommend <code>snake_case</code> names, using underscores instead of dots. The dot also has a technical drawback in R, because it doubles as the separator for S3 methods (<code>print.data.frame()</code> is the <code>print()</code> method for data frames), so a dot in a name can be ambiguous in a way an underscore never is.</p>
+<p>As of version 0.7-2, the formal arguments of all user-facing <span class="pkg">lavaan</span> functions therefore follow the <code>snake_case</code> convention: <code>std_lv</code>, <code>group_equal</code>, <code>fixed_x</code>, and so on. These are the names shown on the help pages, and they are the names used throughout this book. The change is fully backward compatible: the traditional dotted names are silently translated to their <code>snake_case</code> equivalents on entry, and will remain supported, so that existing scripts, syllabi, and textbook examples continue to run unchanged.</p>
+<p>A related change concerns the names of <span class="pkg">lavaan</span>’s helper functions. Many of these were shortened in version 0.7-2: the <code>lav_partable_*</code> family became <code>lav_pt_*</code>, the <code>lav_matrix_*</code> family became <code>lav_mat_*</code>, and so on. This book uses the short names. The longer names that were exported in earlier versions (such as <code>lav_partable_npar()</code> or <code>lav_matrix_vech()</code>) remain exported as aliases, so older code continues to work.</p>
+<p>The same convention applies to the keywords that select a piece of output: the <code>what=</code> keywords of <code>lavInspect()</code> and <code>lavTech()</code>, the <code>type=</code> values of <code>lavNames()</code>, <code>lavResiduals()</code>, and <code>standardizedSolution()</code>, the <code>standardized=</code> values of <code>parameterEstimates()</code>, and the names of the fit measures requested from <code>fitMeasures()</code>. Since version 0.7-2, these keywords are matched without regard to case, and dots and underscores are interchangeable: <code>"cov_lv"</code>, <code>"cov.lv"</code>, and <code>"COV_LV"</code> select the same result. The help pages, and this book, use the <code>snake_case</code> spelling (<code>"cov_lv"</code>, <code>"ov_x"</code>, <code>"std_all"</code>, <code>"rmsea_ci_upper"</code>). The dotted spelling remains accepted without a warning, and this will not change. Note that a keyword may thus be written with underscores while the returned name is spelled with dots: <code>fitMeasures(fit, "rmsea_ci_upper")</code> returns an element named <code>rmsea.ci.upper</code>, for the reason given below.</p>
+<p>Several categories of names deliberately remain in the traditional dotted style, because for each of them a rename would break something that the silent translation cannot repair:</p>
+<ul>
+<li><p>Option values: the values of options, such as <code>se = "robust.sem"</code>, <code>missing = "two.stage"</code>, or <code>test = "satorra.bentler"</code>, keep their dotted spelling on the help pages and in this book. These strings name a method rather than an argument, and many existing scripts contain them as literals.</p></li>
+<li><p>Names in <span class="pkg">lavaan</span>’s output: the names of the fit measures as returned by <code>fitMeasures()</code> (<code>rmsea.ci.upper</code>), the column names of <code>parameterEstimates()</code> and its relatives (<code>est.std</code>, <code>ci.lower</code>, …), and the element names of the lists returned by <code>lavInspect()</code> (<code>res.cov</code>, <code>cov.x</code>, …) are kept, because existing scripts select results by exactly these names.</p></li>
+<li><p>The stored option names: internally, and in the output of <code>lavOptions()</code> (see appendix <a href="A6_options.html" class="quarto-xref"><span>F</span></a>), the options are still stored under their historical dotted names, because add-on packages read them from fitted objects. Both spellings are accepted in every function call.</p></li>
+<li><p>Slot names of the S4 classes: slots such as <code>@Model@con.jac</code> or <code>@Model@ceq.function</code> keep their dotted names: renaming a slot changes the class definition, which would invalidate fitted objects saved with an earlier version of <span class="pkg">lavaan</span> and break add-on packages that read slots directly.</p></li>
+<li><p>S3 class names: objects returned by <span class="pkg">lavaan</span> carry classes such as <code>lavaan.data.frame</code> and <code>lavaan.matrix.symmetric</code>; here the dot is not merely historical, it is the separator on which S3 method dispatch (<code>print.lavaan.data.frame()</code>) is built.</p></li>
+<li><p>Names frozen by R itself: methods for dotted generics that <span class="pkg">lavaan</span> does not own, such as <code>fitted.values()</code> (whose generic lives in the stats package), must keep the name and signature of their generic.</p></li>
+<li><p>Data set names: the example data sets shipped with the package (<code>Demo.twolevel</code>, …) keep their names; renaming them would break every script and tutorial that loads them.</p></li>
+</ul>
+</section>
+<section id="a-roadmap-of-the-book" class="level2" data-number="1.5">
+<h2 data-number="1.5" class="anchored" data-anchor-id="a-roadmap-of-the-book"><span class="header-section-number">1.5</span> A roadmap of the book</h2>
+<p><a href="#fig-lavaan-pipeline" class="quarto-xref">Figure&nbsp;<span>1.1</span></a> summarizes the main pipeline through which <span class="pkg">lavaan</span> transforms a model specification and a data set into a fitted <span class="pkg">lavaan</span> object. Almost every chapter of the book corresponds to one of the boxes, or to one of the arrows between them.</p>
+<!-- pre-rendered TikZ figure; source in figures/lavaan-pipeline.tex -->
+<div id="fig-lavaan-pipeline" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-lavaan-pipeline-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="figures/lavaan-pipeline.svg" class="img-fluid figure-img">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-lavaan-pipeline-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;1.1: From model syntax to <span class="pkg">lavaan</span> object: the main pipeline followed by the book.
+</figcaption>
+</figure>
+</div>
+<p>The chapters group naturally into five parts and a set of appendices:</p>
+<ul>
+<li>Specification (Chapters <a href="02_model_syntax.html" class="quarto-xref"><span>2</span></a> to <a href="04_matrix_representation.html" class="quarto-xref"><span>4</span></a>): how a model is described in text, and how that description is converted into a parameter table and, ultimately, into a matrix representation suitable for numerical computation.</li>
+<li>Preparation (Chapters <a href="05_data_samplestats_h1.html" class="quarto-xref"><span>5</span></a> and <a href="06_start_bounds.html" class="quarto-xref"><span>6</span></a>): how data are read in, how the sample statistics and the unrestricted (<span class="math inline">\mathsf{H}_1</span>) model are computed, and how starting values and parameter bounds are obtained.</li>
+<li>Estimation and inference (Chapters <a href="07_estimation.html" class="quarto-xref"><span>7</span></a> and <a href="08_setest.html" class="quarto-xref"><span>8</span></a>): the estimators available in <span class="pkg">lavaan</span>, the optimizers used to minimize the fit function, and the methods for standard errors and test statistics.</li>
+<li>Working with results (Chapters <a href="09_lavobject.html" class="quarto-xref"><span>9</span></a> to <a href="13_factorscores.html" class="quarto-xref"><span>13</span></a>): the <span class="pkg">lavaan</span> object, fit measures and residual analysis, hypothesis tests beyond the global chi-square statistic, standardized solutions and correlation structures, and factor-score prediction.</li>
+<li>Advanced topics (Chapters <a href="14_categorical.html" class="quarto-xref"><span>14</span></a> to <a href="19_simulation.html" class="quarto-xref"><span>19</span></a>): categorical data, rotation and exploratory SEM, multilevel SEM, multi-stage estimators, structural-after-measurement (SAM) estimation, and using <span class="pkg">lavaan</span> as an engine for Monte Carlo simulation studies.</li>
+<li>Appendices: a summary of the mathematical notation used throughout the book (appendix <a href="A1_notation.html" class="quarto-xref"><span>A</span></a>), a collection of matrix-algebra results (appendix <a href="A2_matrix.html" class="quarto-xref"><span>B</span></a>), the univariate and bivariate regression models behind the analysis of categorical data (appendix <a href="A3_uvbvreg.html" class="quarto-xref"><span>C</span></a>), a self-contained treatment of the multivariate normal distribution (appendix <a href="A4_mvnormal.html" class="quarto-xref"><span>D</span></a>), the derivations behind the two-level model (appendix <a href="A5_twolevel.html" class="quarto-xref"><span>E</span></a>), a thematic reference guide to the options of the fitting functions (appendix <a href="A6_options.html" class="quarto-xref"><span>F</span></a>), and a catalog of the <code>lavInspect()</code> and <code>lavTech()</code> keywords (appendix <a href="A7_inspect.html" class="quarto-xref"><span>G</span></a>).</li>
+</ul>
+<p>The chapters can be read in order, in which case the reader follows the pipeline of <a href="#fig-lavaan-pipeline" class="quarto-xref">Figure&nbsp;<span>1.1</span></a> from the first line of model syntax to the final diagnostic plot. They can also be consulted individually, as reference material, when a particular option, a line of output, or an unexpected result raises a question. To support this second style of reading, chapters are largely self-contained, and forward and backward cross-references are used liberally. In the same spirit, appendix <a href="A1_notation.html" class="quarto-xref"><span>A</span></a> lists every mathematical symbol used in the book together with its definition, and is intended to be consulted whenever an unfamiliar symbol appears.</p>
+
+
+<div id="refs" class="references csl-bib-body hanging-indent" data-entry-spacing="0" data-line-spacing="2" role="list" style="display: none">
+<div id="ref-HolzingerSwineford1939" class="csl-entry" role="listitem">
+Holzinger, K. J., &amp; Swineford, F. (1939). <em>A study in factor analysis: The stability of a bi-factor solution.</em> Supplementary educational monographs, No. 48. University of Chicago Press.
+</div>
+<div id="ref-Rosseel2012" class="csl-entry" role="listitem">
+Rosseel, Y. (2012). <span class="nocase">lavaan</span>: An <span>R</span> package for structural equation modeling. <em>Journal of Statistical Software</em>, <em>48</em>(2), 1–36. <a href="https://doi.org/10.18637/jss.v048.i02">https://doi.org/10.18637/jss.v048.i02</a>
+</div>
+<div id="ref-RosseelVidal2025" class="csl-entry" role="listitem">
+Rosseel, Y., &amp; Vidal, D. (2025). A tutorial for understanding <span>SEM</span> using <span>R</span>: Where do all the numbers come from? <em>British Journal of Mathematical and Statistical Psychology</em>. <a href="https://doi.org/10.1111/bmsp.70003">https://doi.org/10.1111/bmsp.70003</a>
+</div>
+</div>
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+<nav class="page-navigation">
+  <div class="nav-page nav-page-previous">
+      <a href="./index.html" class="pagination-link" aria-label="Preface">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text">Preface</span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="./02_model_syntax.html" class="pagination-link" aria-label="The lavaan model syntax">
+        <span class="nav-page-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">The <span class="pkg">lavaan</span> model syntax</span></span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+      &nbsp;
+    </div>   
+    <div class="nav-footer-center">
+<p>The <span class="pkg">lavaan</span> book © 2026 Yves Rosseel. This online version is licensed under <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>.</p>
+</div>
+    <div class="nav-footer-right">
+      &nbsp;
+    </div>
+  </div>
+</footer>
+
+
+
+
+</body></html>

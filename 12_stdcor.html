@@ -1,0 +1,1588 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.9.37">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>12&nbsp; Standardized solutions and correlation structures – The lavaan book</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+/* CSS for citations */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+  margin-bottom: 0em;
+}
+.hanging-indent div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}</style>
+
+
+<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/quarto-nav/headroom.min.js"></script>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="site_libs/quarto-search/fuse.min.js"></script>
+<script src="site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="./">
+<link href="./13_factorscores.html" rel="next">
+<link href="./11_lrtwaldscore.html" rel="prev">
+<script src="site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-7f8f88aac4f3542376d5c11b86a4c14d.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap-a2ce6c4e261be1e7d425e7642dd564b3.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+
+  <script>window.backupDefine = window.define; window.define = undefined;</script><script src="https://cdn.jsdelivr.net/npm/katex@latest/dist/katex.min.js"></script>
+  <script>document.addEventListener("DOMContentLoaded", function () {
+ var mathElements = document.getElementsByClassName("math");
+ var macros = [];
+ for (var i = 0; i < mathElements.length; i++) {
+  var texText = mathElements[i].firstChild;
+  if (mathElements[i].tagName == "SPAN") {
+   katex.render(texText.data, mathElements[i], {
+    displayMode: mathElements[i].classList.contains('display'),
+    throwOnError: false,
+    macros: macros,
+    fleqn: false
+   });
+}}});
+  </script>
+  <script>window.define = window.backupDefine; window.backupDefine = undefined;</script><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@latest/dist/katex.min.css">
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<link rel="stylesheet" href="custom.css">
+</head>
+
+<body class="nav-sidebar floating quarto-light">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+  <nav class="quarto-secondary-nav">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./12_stdcor.html"><span class="chapter-number">12</span>&nbsp; <span class="chapter-title">Standardized solutions and correlation structures</span></a></li></ol></nav>
+        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header">
+    <div class="sidebar-title mb-0 py-0">
+      <a href="./">The <span class="pkg">lavaan</span> book</a> 
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Search"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Preface</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./01_introduction.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">Introduction</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./02_model_syntax.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">The <span class="pkg">lavaan</span> model syntax</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./03_parameter_table.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">The parameter table</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./04_matrix_representation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">The matrix representation</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./05_data_samplestats_h1.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">Data handling and sample statistics</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./06_start_bounds.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">Starting values and parameter bounds</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./07_estimation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Parameter estimation</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./08_setest.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Standard errors and test statistics</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./09_lavobject.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">The <span class="pkg">lavaan</span> object</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./10_fitresdiag.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">10</span>&nbsp; <span class="chapter-title">Fit measures, residuals, and other diagnostics</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./11_lrtwaldscore.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">11</span>&nbsp; <span class="chapter-title">Hypothesis testing</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./12_stdcor.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text"><span class="chapter-number">12</span>&nbsp; <span class="chapter-title">Standardized solutions and correlation structures</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./13_factorscores.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">13</span>&nbsp; <span class="chapter-title">Factor scores</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./14_categorical.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">14</span>&nbsp; <span class="chapter-title">Categorical data in the SEM framework</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./15_rotation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">15</span>&nbsp; <span class="chapter-title">Rotation, EFA and ESEM</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./16_multilevel.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">16</span>&nbsp; <span class="chapter-title">Multilevel SEM</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./17_multistage.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">17</span>&nbsp; <span class="chapter-title">Multi-stage estimators</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./18_sam.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">18</span>&nbsp; <span class="chapter-title">The SAM approach to SEM</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./19_simulation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">19</span>&nbsp; <span class="chapter-title">Simulation studies with <span class="pkg">lavaan</span></span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./21_epilogue.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">20</span>&nbsp; <span class="chapter-title">Epilogue</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true">
+ <span class="menu-text">Appendices</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-1" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./A1_notation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">A</span>&nbsp; <span class="chapter-title">Notation</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./A2_matrix.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">B</span>&nbsp; <span class="chapter-title">Matrix algebra</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./A3_uvbvreg.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">C</span>&nbsp; <span class="chapter-title">Univariate and bivariate regression models</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./A4_mvnormal.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">D</span>&nbsp; <span class="chapter-title">The multivariate normal distribution</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./A5_twolevel.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">E</span>&nbsp; <span class="chapter-title">The two-level normal model</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./A6_options.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">F</span>&nbsp; <span class="chapter-title">Options reference</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./A7_inspect.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">G</span>&nbsp; <span class="chapter-title">The <code>lavInspect()</code> / <code>lavTech()</code> keyword catalog</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./references.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">References</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">Table of contents</h2>
+   
+  <ul>
+  <li><a href="#sec-standardized" id="toc-sec-standardized" class="nav-link active" data-scroll-target="#sec-standardized"><span class="header-section-number">12.1</span> Standardized parameter estimates</a>
+  <ul class="collapse">
+  <li><a href="#sec-stdlv-notation" id="toc-sec-stdlv-notation" class="nav-link" data-scroll-target="#sec-stdlv-notation"><span class="header-section-number">12.1.1</span> Notation</a></li>
+  <li><a href="#sec-stdlv-stdlv" id="toc-sec-stdlv-stdlv" class="nav-link" data-scroll-target="#sec-stdlv-stdlv"><span class="header-section-number">12.1.2</span> <code>std.lv</code></a></li>
+  <li><a href="#sec-stdlv-stdall" id="toc-sec-stdlv-stdall" class="nav-link" data-scroll-target="#sec-stdlv-stdall"><span class="header-section-number">12.1.3</span> <code>std.all</code></a></li>
+  <li><a href="#sec-stdlv-stdnox" id="toc-sec-stdlv-stdnox" class="nav-link" data-scroll-target="#sec-stdlv-stdnox"><span class="header-section-number">12.1.4</span> <code>std.nox</code></a></li>
+  <li><a href="#sec-stdlv-covstd" id="toc-sec-stdlv-covstd" class="nav-link" data-scroll-target="#sec-stdlv-covstd"><span class="header-section-number">12.1.5</span> The <code>cov_std</code> option</a></li>
+  <li><a href="#sec-stdlv-products" id="toc-sec-stdlv-products" class="nav-link" data-scroll-target="#sec-stdlv-products"><span class="header-section-number">12.1.6</span> Product terms</a></li>
+  <li><a href="#sec-stdlv-defined" id="toc-sec-stdlv-defined" class="nav-link" data-scroll-target="#sec-stdlv-defined"><span class="header-section-number">12.1.7</span> Defined parameters and constraints</a></li>
+  <li><a href="#sec-stdlv-usage" id="toc-sec-stdlv-usage" class="nav-link" data-scroll-target="#sec-stdlv-usage"><span class="header-section-number">12.1.8</span> Usage in lavaan</a></li>
+  </ul></li>
+  <li><a href="#sec-se-standardized" id="toc-sec-se-standardized" class="nav-link" data-scroll-target="#sec-se-standardized"><span class="header-section-number">12.2</span> Standard errors for standardized estimates</a></li>
+  <li><a href="#sec-scale-invariance" id="toc-sec-scale-invariance" class="nav-link" data-scroll-target="#sec-scale-invariance"><span class="header-section-number">12.3</span> Scale invariance and scale equivariance</a>
+  <ul class="collapse">
+  <li><a href="#sec-scale-invariant-models" id="toc-sec-scale-invariant-models" class="nav-link" data-scroll-target="#sec-scale-invariant-models"><span class="header-section-number">12.3.1</span> Scale-invariant models</a></li>
+  <li><a href="#sec-scale-equivariant" id="toc-sec-scale-equivariant" class="nav-link" data-scroll-target="#sec-scale-equivariant"><span class="header-section-number">12.3.2</span> Invariant, equivariant and dependent quantities</a></li>
+  <li><a href="#sec-scale-estimator" id="toc-sec-scale-estimator" class="nav-link" data-scroll-target="#sec-scale-estimator"><span class="header-section-number">12.3.3</span> The role of the estimator</a></li>
+  <li><a href="#sec-scale-free" id="toc-sec-scale-free" class="nav-link" data-scroll-target="#sec-scale-free"><span class="header-section-number">12.3.4</span> The term scale-free</a></li>
+  <li><a href="#sec-scale-example" id="toc-sec-scale-example" class="nav-link" data-scroll-target="#sec-scale-example"><span class="header-section-number">12.3.5</span> An example</a></li>
+  </ul></li>
+  <li><a href="#sec-std-vs-cor" id="toc-sec-std-vs-cor" class="nav-link" data-scroll-target="#sec-std-vs-cor"><span class="header-section-number">12.4</span> Standardizing versus fitting a correlation structure</a></li>
+  <li><a href="#sec-correlation-structures" id="toc-sec-correlation-structures" class="nav-link" data-scroll-target="#sec-correlation-structures"><span class="header-section-number">12.5</span> Correlation structures</a>
+  <ul class="collapse">
+  <li><a href="#sec-cor-model" id="toc-sec-cor-model" class="nav-link" data-scroll-target="#sec-cor-model"><span class="header-section-number">12.5.1</span> The model</a></li>
+  <li><a href="#sec-cor-data" id="toc-sec-cor-data" class="nav-link" data-scroll-target="#sec-cor-data"><span class="header-section-number">12.5.2</span> What counts as data</a></li>
+  <li><a href="#sec-cor-gamma" id="toc-sec-cor-gamma" class="nav-link" data-scroll-target="#sec-cor-gamma"><span class="header-section-number">12.5.3</span> Sampling variability</a></li>
+  <li><a href="#sec-cor-estimation" id="toc-sec-cor-estimation" class="nav-link" data-scroll-target="#sec-cor-estimation"><span class="header-section-number">12.5.4</span> Estimation</a></li>
+  <li><a href="#sec-cor-setest" id="toc-sec-cor-setest" class="nav-link" data-scroll-target="#sec-cor-setest"><span class="header-section-number">12.5.5</span> Standard errors and the model test</a></li>
+  <li><a href="#sec-cor-after" id="toc-sec-cor-after" class="nav-link" data-scroll-target="#sec-cor-after"><span class="header-section-number">12.5.6</span> Standardization, fit measures and residuals</a></li>
+  <li><a href="#sec-cor-partial" id="toc-sec-cor-partial" class="nav-link" data-scroll-target="#sec-cor-partial"><span class="header-section-number">12.5.7</span> Partial correlation structures</a></li>
+  <li><a href="#sec-cor-combinations" id="toc-sec-cor-combinations" class="nav-link" data-scroll-target="#sec-cor-combinations"><span class="header-section-number">12.5.8</span> Combining with other features</a></li>
+  <li><a href="#sec-cor-cudeck" id="toc-sec-cor-cudeck" class="nav-link" data-scroll-target="#sec-cor-cudeck"><span class="header-section-number">12.5.9</span> Cudeck’s school-subjects example</a></li>
+  </ul></li>
+  <li><a href="#sec-stdcor-impl" id="toc-sec-stdcor-impl" class="nav-link" data-scroll-target="#sec-stdcor-impl"><span class="header-section-number">12.6</span> Implementation notes</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title"><span id="sec-stdcor" class="quarto-section-identifier"><span class="chapter-number">12</span>&nbsp; <span class="chapter-title">Standardized solutions and correlation structures</span></span></h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<p>The estimation chapter produced parameter estimates in the metric of the data, and the chapter on standard errors and test statistics quantified their uncertainty. This chapter is about the correlation metric: the metric in which loadings are correlations between indicators and factors, regression coefficients are expressed in standard-deviation (SD) units, and the variances of the variables are fixed to unity. This metric can be reached in two ways. The first is to standardize after estimation: the model is fitted in the covariance metric and the estimates are rescaled afterwards (<a href="#sec-standardized" class="quarto-xref"><span>Section 12.1</span></a>), with standard errors obtained by the delta method (<a href="#sec-se-standardized" class="quarto-xref"><span>Section 12.2</span></a>). Whether the units of the observed variables matter at all is the question of scale invariance, and <a href="#sec-scale-invariance" class="quarto-xref"><span>Section 12.3</span></a> fixes the vocabulary that the rest of the chapter relies on. The second is to fit a correlation structure from the start, treating the unit variances as constraints of the model rather than as data (<a href="#sec-correlation-structures" class="quarto-xref"><span>Section 12.5</span></a>). The two routes are closely related, and <a href="#sec-std-vs-cor" class="quarto-xref"><span>Section 12.4</span></a> explains when they agree and why analyzing a correlation matrix as if it were a covariance matrix is neither of them.</p>
+<section id="sec-standardized" class="level2" data-number="12.1">
+<h2 data-number="12.1" class="anchored" data-anchor-id="sec-standardized"><span class="header-section-number">12.1</span> Standardized parameter estimates</h2>
+<p>In SEM, the units of the observed and latent variables often have no intrinsic meaning (for example, a sum score of Likert items, or a factor whose metric has been fixed by a freed marker indicator). It is then customary to report standardized parameter estimates alongside the unstandardized estimates, so that loadings and regression coefficients are expressed in standardized units of their predictor and outcome. <span class="pkg">lavaan</span> provides three standardization schemes, requested through the <code>type</code> argument of <code>standardizedSolution()</code>:</p>
+<ul>
+<li><code>"std_lv"</code>: only the latent variables are rescaled to unit (model-implied) variance; observed variables are left in their original metric;</li>
+<li><code>"std_all"</code>: both latent and observed variables are rescaled to unit variance;</li>
+<li><code>"std_nox"</code>: like <code>"std_all"</code>, except that exogenous observed covariates are kept in their original metric. This is the recommended choice when the exogenous predictors are dummy-coded or have no natural standardized interpretation.</li>
+</ul>
+<p>The standardization is applied after estimation: the unstandardized estimates are left unchanged, and the standardized values appear next to them, as the <code>Std.lv</code> and <code>Std.all</code> columns of the <code>summary()</code> output (or a <code>Std.nox</code> column on request) or as the <code>est.std</code> column of <code>standardizedSolution()</code>. Standard errors and confidence intervals for the standardized estimates are obtained via the delta method (see <a href="08_setest.html#sec-se-defined" class="quarto-xref"><span>Section 8.4.14</span></a>).</p>
+<section id="sec-stdlv-notation" class="level3" data-number="12.1.1">
+<h3 data-number="12.1.1" class="anchored" data-anchor-id="sec-stdlv-notation"><span class="header-section-number">12.1.1</span> Notation</h3>
+<p>Let <span class="math inline">\hat{\boldsymbol{\vartheta}}</span> be the parameter estimates, <span class="math inline">\boldsymbol{\Sigma}(\boldsymbol{\hat{\vartheta})}</span> the model-implied covariance matrix of the observed variables, and let <span class="math inline">\widehat{\mathrm{Var}}(\boldsymbol{\eta})</span> be the model-implied covariance matrix of the latent variables (taken from the reduced form <span class="math inline">(\mathbf{I} -
+\mathbf{B})^{-1}\boldsymbol{\Psi}(\mathbf{I} - \mathbf{B}^{\prime})^{-1}</span>, plus the <span class="math inline">\boldsymbol{\Gamma}</span> contribution when <code>conditional_x = TRUE</code>). Define:</p>
+<ul>
+<li><span class="math inline">\hat\sigma_{y_p} = \sqrt{[\boldsymbol{\Sigma}(\boldsymbol{\hat{\vartheta})}]_{pp}}</span>: the model-implied SD of observed variable <span class="math inline">y_p</span>.</li>
+<li><span class="math inline">\hat\sigma_{\eta_m} = \sqrt{[\widehat{\mathrm{Var}}(\boldsymbol{\eta})]_{mm}}</span>: the model-implied SD of latent variable <span class="math inline">\eta_m</span>.</li>
+<li><span class="math inline">\hat\sigma_{x_q} = \sqrt{[\mathbf{S}_x]_{qq}}</span>: the (sample-based) SD of exogenous observed covariate <span class="math inline">x_q</span>. This appears only when an exogenous observed covariate is used as a predictor (i.e.&nbsp;when <code>conditional_x = TRUE</code>).</li>
+</ul>
+<p>Parameter labels follow the <span class="pkg">LISREL</span> representation of <a href="04_matrix_representation.html#sec-lisrel-notation" class="quarto-xref"><span>Section 4.1</span></a>: <span class="math inline">\lambda_{pm}</span> for the loading of indicator <span class="math inline">y_p</span> on factor <span class="math inline">\eta_m</span>, <span class="math inline">\beta_{mm'}</span> and <span class="math inline">\gamma_{mq}</span> for regression coefficients, <span class="math inline">\psi_{mm'}</span> for residual (co)variances of latent variables, <span class="math inline">\theta_{pp'}</span> for residual (co)variances of observed variables, <span class="math inline">\alpha_m</span> and <span class="math inline">\nu_p</span> for intercepts of latent and observed variables, respectively.</p>
+<p>The rescaling rules below are stated in terms of a predictor and an outcome. Every parameter that represents a directed effect has both: a loading <span class="math inline">\lambda_{pm}</span> has the factor <span class="math inline">\eta_m</span> as predictor and the indicator <span class="math inline">y_p</span> as outcome; a regression coefficient <span class="math inline">\beta_{mm'}</span> has <span class="math inline">\eta_{m'}</span> as predictor and <span class="math inline">\eta_m</span> as outcome; a coefficient <span class="math inline">\gamma_{mq}</span> has the covariate <span class="math inline">x_q</span> as predictor. (In the regression literature the predictor is also called the regressor and the outcome the regressand; we use the plainer terms.) Standardizing such a parameter always follows the same recipe: multiply by the SD of the predictor and divide by the SD of the outcome, each only insofar as that variable is being standardized. The three schemes differ only in which variables that is.</p>
+</section>
+<section id="sec-stdlv-stdlv" class="level3" data-number="12.1.2">
+<h3 data-number="12.1.2" class="anchored" data-anchor-id="sec-stdlv-stdlv"><span class="header-section-number">12.1.2</span> <code>std.lv</code></h3>
+<p>In the <code>std.lv</code> solution, every latent variable is rescaled so that its total (model-implied) variance equals one. Parameters that involve only observed variables are left unchanged.</p>
+<p>A loading <span class="math inline">\lambda_{pm}</span> from <span class="math inline">\eta_m</span> to a manifest indicator <span class="math inline">y_p</span> is rescaled by the SD of the latent predictor:</p>
+<p><span id="eq-stdlv-load"><span class="math display">
+\lambda_{pm}^{(\text{lv})} = \lambda_{pm}\,\hat\sigma_{\eta_m}.
+\tag{12.1}</span></span></p>
+<p>For higher-order loadings (a higher-order factor <span class="math inline">\eta_m</span> predicting a lower-order factor <span class="math inline">\eta_{m'}</span>), the rescaling involves both factor SDs:</p>
+<p><span class="math display">
+\lambda_{m'm}^{(\text{lv})}
+  = \lambda_{m'm}\,\hat\sigma_{\eta_m}/\hat\sigma_{\eta_{m'}}.
+</span></p>
+<p>A regression <span class="math inline">\eta_m \sim \eta_{m'}</span> is rescaled by both the SD of the predictor and the inverse SD of the outcome:</p>
+<p><span id="eq-stdlv-reg"><span class="math display">
+\beta_{mm'}^{(\text{lv})}
+  = \beta_{mm'}\,\hat\sigma_{\eta_{m'}}/\hat\sigma_{\eta_m}.
+\tag{12.2}</span></span></p>
+<p>For mixed regressions (only one of LHS/RHS is latent), only the corresponding factor SD enters the rescaling.</p>
+<p>A residual variance <span class="math inline">\psi_{mm}</span> becomes a proportion of unexplained variance:</p>
+<p><span id="eq-stdlv-var"><span class="math display">
+\psi_{mm}^{(\text{lv})} = \psi_{mm}/\hat\sigma_{\eta_m}^2.
+\tag{12.3}</span></span></p>
+<p>For an off-diagonal residual covariance <span class="math inline">\psi_{mm'}</span> (<span class="math inline">m \ne m'</span>), two conventions are available; see <a href="#sec-stdlv-covstd" class="quarto-xref"><span>Section 12.1.5</span></a> below.</p>
+<p>A latent intercept becomes <span class="math inline">\alpha_m^{(\text{lv})} = \alpha_m/\hat\sigma_{\eta_m}</span>.</p>
+</section>
+<section id="sec-stdlv-stdall" class="level3" data-number="12.1.3">
+<h3 data-number="12.1.3" class="anchored" data-anchor-id="sec-stdlv-stdall"><span class="header-section-number">12.1.3</span> <code>std.all</code></h3>
+<p>The <code>std.all</code> solution starts from <code>std.lv</code> and additionally rescales every observed variable to unit (model-implied) variance. Parameters that already received the latent rescaling get rescaled once more by the appropriate observed-variable SD; parameters that do not involve a latent variable are rescaled only at this step.</p>
+<p>For the indicator loadings, combining <a href="#eq-stdlv-load" class="quarto-xref">Equation&nbsp;<span>12.1</span></a> with the observed rescaling,</p>
+<p><span id="eq-stdall-load"><span class="math display">
+\lambda_{pm}^{(\text{all})}
+  = \lambda_{pm}^{(\text{lv})}/\hat\sigma_{y_p}
+  = \lambda_{pm}\,\hat\sigma_{\eta_m}/\hat\sigma_{y_p}.
+\tag{12.4}</span></span></p>
+<p>This is the familiar standardized factor loading, interpretable as the correlation between <span class="math inline">y_p</span> and <span class="math inline">\eta_m</span> in a single-factor model.</p>
+<p>A regression of an observed endogenous <span class="math inline">y_p</span> on an observed predictor <span class="math inline">z</span> (where <span class="math inline">z</span> may be either endogenous or exogenous) is rescaled as</p>
+<p><span id="eq-stdall-reg"><span class="math display">
+\beta_{pz}^{(\text{all})}
+  = \beta_{pz}\,\hat\sigma_{z}/\hat\sigma_{y_p}.
+\tag{12.5}</span></span></p>
+<p>When the predictor is latent, the multiplication by <span class="math inline">\hat\sigma_{\eta_m}</span> already took place at the <code>std.lv</code> step, so <span class="math inline">\beta_{pm}^{(\text{all})} = \beta_{pm}\,\hat\sigma_{\eta_m}/\hat\sigma_{y_p}</span>.</p>
+<p>A residual variance <span class="math inline">\theta_{pp}</span> becomes a proportion of unexplained variance of <span class="math inline">y_p</span>:</p>
+<p><span id="eq-stdall-var"><span class="math display">
+\theta_{pp}^{(\text{all})} = \theta_{pp}/\hat\sigma_{y_p}^2.
+\tag{12.6}</span></span></p>
+<p>For an off-diagonal <span class="math inline">\theta_{pp'}</span> (<span class="math inline">p \ne p'</span>), the same two conventions apply as for <span class="math inline">\psi_{mm'}</span>; see <a href="#sec-stdlv-covstd" class="quarto-xref"><span>Section 12.1.5</span></a>.</p>
+<p>An observed intercept becomes <span class="math inline">\nu_p^{(\text{all})} = \nu_p/\hat\sigma_{y_p}</span>.</p>
+<p>For an ordinal indicator <span class="math inline">y_p</span> with thresholds <span class="math inline">\tau_{p,c}</span> on the underlying continuous <span class="math inline">y_p^{\star}</span>, the thresholds are rescaled by the SD of <span class="math inline">y_p^{\star}</span>: <span class="math inline">\tau_{p,c}^{(\text{all})} = \tau_{p,c}/\hat\sigma_{y_p^{\star}}</span>. The scaling parameters (the <code>~*~</code> operator), which under the Theta parameterization carry the reciprocal of the SD of <span class="math inline">y_p^{\star}</span> in the unstandardized solution, are set to one.</p>
+</section>
+<section id="sec-stdlv-stdnox" class="level3" data-number="12.1.4">
+<h3 data-number="12.1.4" class="anchored" data-anchor-id="sec-stdlv-stdnox"><span class="header-section-number">12.1.4</span> <code>std.nox</code></h3>
+<p>The <code>std.nox</code> solution is identical to <code>std.all</code> except that exogenous observed covariates (<span class="math inline">x</span>-variables) are kept in their original metric. In the regression rescaling, the multiplication by the SD of the predictor is skipped whenever the predictor is an exogenous observed covariate:</p>
+<p><span id="eq-stdnox-reg"><span class="math display">
+\beta_{p x_q}^{(\text{nox})} = \beta_{p x_q}/\hat\sigma_{y_p}.
+\tag{12.7}</span></span></p>
+<p>Variances, covariances and intercepts of <span class="math inline">x</span>-variables are likewise left unchanged. Standardized loadings, latent regressions, and residual (co)variances of endogenous variables are computed exactly as in <code>std.all</code>. The exogenous covariates are recognized as such only under <code>fixed_x = TRUE</code> (the current default when covariates are present); with <code>fixed_x = FALSE</code> they are ordinary observed variables, <code>std.nox</code> coincides with <code>std.all</code>, and <span class="pkg">lavaan</span> gives a warning to that effect.</p>
+<p>This option is convenient when some of the predictors are dummy variables, binary indicators, or experimental conditions, for which a “raw-unit” interpretation of the slope is more meaningful than a standardized one.</p>
+<p>The <code>std.nox</code> scheme is a special case of a more general facility: the <code>type</code> argument also accepts a character vector of observed variable names, as in <code>standardizedSolution(fit, type = c("x1", "x2"))</code>. The latent variables and the listed observed variables are then standardized, and every other observed variable keeps its original metric. In these terms, <code>"std_nox"</code> is the choice where the list contains all observed variables except the exogenous covariates. The general form covers, for example, a model whose exogenous covariates mix dummy-coded and continuous variables, or an endogenous count variable with a scale of its own. The same vector can be passed to the <code>standardized</code> argument of <code>parameterEstimates()</code>, which then adds a <code>std.user</code> column.</p>
+</section>
+<section id="sec-stdlv-covstd" class="level3" data-number="12.1.5">
+<h3 data-number="12.1.5" class="anchored" data-anchor-id="sec-stdlv-covstd"><span class="header-section-number">12.1.5</span> The <code>cov_std</code> option</h3>
+<p>For off-diagonal (co)variance entries, that is, residual covariances between latent variables (<span class="math inline">\psi_{mm'}</span>) or between observed variables (<span class="math inline">\theta_{pp'}</span>), <span class="pkg">lavaan</span> offers two conventions, controlled by the <code>cov_std</code> argument of <code>standardizedSolution()</code> (default <code>TRUE</code>).</p>
+<p>Total-SD rescaling (<code>cov_std = FALSE</code>) divides by the total model-implied SDs of the two variables:</p>
+<p><span class="math display">
+\psi_{mm'}^{(\text{lv})}
+  = \psi_{mm'}/(\hat\sigma_{\eta_m}\hat\sigma_{\eta_{m'}}),
+\qquad
+\theta_{pp'}^{(\text{all})}
+  = \theta_{pp'}/(\hat\sigma_{y_p}\hat\sigma_{y_{p'}}).
+</span></p>
+<p>The result is the model-implied correlation between <span class="math inline">\eta_m</span> and <span class="math inline">\eta_{m'}</span> (or between <span class="math inline">y_p</span> and <span class="math inline">y_{p'}</span>).</p>
+<p>Residual-SD rescaling (<code>cov_std = TRUE</code>, the default) divides by the SDs of the residual parts only, that is, by the square roots of the diagonal entries of <span class="math inline">\boldsymbol{\Psi}</span> (resp. <span class="math inline">\boldsymbol{\Theta}</span>):</p>
+<p><span class="math display">
+\psi_{mm'}^{(\text{lv})}
+  = \psi_{mm'}/\sqrt{\psi_{mm}\psi_{m'm'}},
+\qquad
+\theta_{pp'}^{(\text{all})}
+  = \theta_{pp'}/\sqrt{\theta_{pp}\theta_{p'p'}}.
+</span></p>
+<p>The result is a partial correlation between the disturbances (<span class="math inline">\zeta_m,
+\zeta_{m'}</span> or <span class="math inline">\epsilon_p, \epsilon_{p'}</span>), conditional on every other variable that enters their structural equation. The default agrees with the convention used in <span class="pkg">Mplus</span> 6.1, AMOS, and <span class="pkg">EQS</span>; older versions of <span class="pkg">Mplus</span> (4.1 and earlier) used the <code>cov_std = FALSE</code> convention.</p>
+<p>The <code>cov_std</code> argument has no effect on diagonal (variance) entries or on parameters that do not involve a covariance.</p>
+</section>
+<section id="sec-stdlv-products" class="level3" data-number="12.1.6">
+<h3 data-number="12.1.6" class="anchored" data-anchor-id="sec-stdlv-products"><span class="header-section-number">12.1.6</span> Product terms</h3>
+<p>Standardization is easily misinterpreted when the model contains product terms (interaction or quadratic terms, written with a colon in the syntax; <a href="04_matrix_representation.html#sec-latent-interactions" class="quarto-xref"><span>Section 4.9</span></a>), because the naive procedure does not produce what the textbook “standardized interaction” means. The naive procedure treats a product term such as <code>x2:x3</code> as a variable in its own right: the interaction coefficient is divided by the standard deviation <em>of the product itself</em>, and the main-effect coefficients are left unchanged. Both steps are wrong. First, <span class="math inline">SD(x_2 x_3) \neq
+SD(x_2)\,SD(x_3)</span> in general (equality holds for independent, zero-mean components, not otherwise), and “one standard deviation of <span class="math inline">x_2 x_3</span>, holding <span class="math inline">x_2</span> and <span class="math inline">x_3</span> fixed” is not a meaningful change; the conventional standardized coefficient rescales the <em>components</em>: <span class="math inline">b \cdot SD(x_2)\,SD(x_3)/SD(y)</span> <span class="citation" data-cites="Friedrich1982">(<a href="references.html#ref-Friedrich1982" role="doc-biblioref">Friedrich, 1982</a>)</span>. Second, with uncentered components, the raw main effect of <span class="math inline">x_2</span> is the slope at <span class="math inline">x_3 = 0</span>, an arbitrary point, possibly far outside the data, and the naive procedure inherits that reference point.</p>
+<p><span class="pkg">lavaan</span> therefore applies a component-based treatment to every product term, whether its components are latent, observed, or one of each. Three corrections are made relative to the naive procedure. First, a product term <span class="math inline">a{:}b</span> is scaled by <span class="math inline">SD(a)\,SD(b)</span>, not by the standard deviation of the product. Second, the main effects are reported as simple slopes at the component means: for <span class="math inline">y \sim b_1 x + b_2 z + b_3\, x{:}z + b_4\, x{:}x</span>, the standardized solution standardizes <span class="math inline">\partial y/\partial x = b_1 + b_3 z + 2 b_4 x</span> evaluated at <span class="math inline">E(x)</span> and <span class="math inline">E(z)</span>, rather than the raw <span class="math inline">b_1</span> (the slope at zero). Third, the (co)variances and means involving the product terms are mean-centered before standardization, so that the result does not depend on how the mean structure happens to be parameterized. A component that is not standardized (an exogenous covariate under <code>std.nox</code>) keeps its metric and is not centered. The Holzinger–Swineford data, where the variables are far from zero-mean, illustrate the observed case:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>fit_prod <span class="ot">&lt;-</span> <span class="fu">sem</span>(<span class="st">'x1 ~ x2 + x3 + x2:x3'</span>, <span class="at">data =</span> HolzingerSwineford1939)</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="fu">standardizedSolution</span>(fit_prod)[<span class="dv">1</span><span class="sc">:</span><span class="dv">3</span>, <span class="fu">c</span>(<span class="st">"lhs"</span>, <span class="st">"op"</span>, <span class="st">"rhs"</span>, <span class="st">"est.std"</span>)]</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>  lhs op   rhs est.std
+1  x1  ~    x2   0.203
+2  x1  ~    x3   0.392
+3  x1  ~ x2:x3  -0.130</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>b <span class="ot">&lt;-</span> <span class="fu">coef</span>(fit_prod)[[<span class="st">"x1~x2:x3"</span>]]</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>b <span class="sc">*</span> <span class="fu">sd</span>(HolzingerSwineford1939<span class="sc">$</span>x2) <span class="sc">*</span> <span class="fu">sd</span>(HolzingerSwineford1939<span class="sc">$</span>x3) <span class="sc">/</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>    <span class="fu">sd</span>(HolzingerSwineford1939<span class="sc">$</span>x1)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] -0.1303216</code></pre>
+</div>
+</div>
+<p>The interaction row reproduces the component-based value computed by hand (to three decimals: <span class="pkg">lavaan</span>’s model-implied SDs use the <span class="math inline">N</span> denominator, the sample <code>sd()</code> the <span class="math inline">N-1</span> one), and the main effects are the simple slopes at the means of the other component. The same numbers are obtained by standardizing the three variables in the data and refitting: since <span class="math inline">(x_2/s_2)(x_3/s_3) = x_2 x_3/(s_2 s_3)</span>, the raw coefficients of the refitted model <em>are</em> the component-based standardized ones, and the main effects are automatically slopes at the (now zero) means.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>HS_z <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="fu">scale</span>(HolzingerSwineford1939[<span class="fu">c</span>(<span class="st">"x1"</span>, <span class="st">"x2"</span>, <span class="st">"x3"</span>)]))</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="fu">coef</span>(<span class="fu">sem</span>(<span class="st">'x1 ~ x2 + x3 + x2:x3'</span>, <span class="at">data =</span> HS_z, <span class="at">correlation =</span> <span class="cn">FALSE</span>))[<span class="dv">1</span><span class="sc">:</span><span class="dv">3</span>]</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>     x1~x2      x1~x3   x1~x2:x3 
+ 0.2028168  0.3915700 -0.1303216 </code></pre>
+</div>
+</div>
+<p>The explicit <code>correlation = FALSE</code> tells <span class="pkg">lavaan</span> that the standardized variables are to be analyzed as ordinary data; without it, a warning asks whether a correlation structure was intended (<a href="#sec-std-vs-cor" class="quarto-xref"><span>Section 12.4</span></a>).</p>
+<p>The standardized columns of a product row can thus be read directly, for observed and latent product terms alike; they are the quantities the applied literature intends. Under <code>std.nox</code>, a product of exogenous covariates is treated differently by design: the covariates are neither rescaled nor centered, so the interaction coefficient is divided by <span class="math inline">SD(y)</span> alone, and the main effects remain slopes at zero, as in the unstandardized solution.</p>
+<p>For product terms with at least one observed component (<code>x2:x3</code>, but also a mixed term <code>f1:x2</code>, which like a latent product term is only available through <code>sam()</code>), the treatment is governed by the <code>std_ov_interaction</code> option. The current default, <code>"component"</code>, is the treatment just described. The alternative, <code>"product"</code>, treats such a product term as a variable in its own right (the naive procedure above) and reproduces the output of earlier releases; see the implementation notes at the end of this chapter. The option is set when the model is fitted (<code>sem(..., std_ov_interaction = "product")</code>); <code>standardizedSolution()</code> reads it from the fitted object. Product terms with only latent components (available through <code>sam()</code>, see <a href="18_sam.html#sec-sam-interactions" class="quarto-xref"><span>Section 18.10</span></a>) always receive the component-based treatment.</p>
+</section>
+<section id="sec-stdlv-defined" class="level3" data-number="12.1.7">
+<h3 data-number="12.1.7" class="anchored" data-anchor-id="sec-stdlv-defined"><span class="header-section-number">12.1.7</span> Defined parameters and constraints</h3>
+<p>User-defined parameters (<code>:=</code>) are recomputed by applying their defining function to the standardized free parameters; equality (<code>==</code>) and inequality (<code>&lt;</code>, <code>&gt;</code>) constraint expressions are evaluated likewise (<code>standardizedSolution()</code> drops these rows by default; <code>remove_eq = FALSE</code> and <code>remove_ineq = FALSE</code> keep them). A constraint that holds for the unstandardized estimates therefore does not generally hold for the standardized estimates.</p>
+</section>
+<section id="sec-stdlv-usage" class="level3" data-number="12.1.8">
+<h3 data-number="12.1.8" class="anchored" data-anchor-id="sec-stdlv-usage"><span class="header-section-number">12.1.8</span> Usage in lavaan</h3>
+<p>Most users meet the standardized solution through <code>summary()</code>, called with <code>standardized = TRUE</code>. We use a one-factor model with three indicators, and suppress the header of the output to save space:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>model <span class="ot">&lt;-</span> <span class="st">' visual =~ x1 + x2 + x3 '</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>fit <span class="ot">&lt;-</span> <span class="fu">cfa</span>(model, <span class="at">data =</span> HolzingerSwineford1939)</span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(fit, <span class="at">standardized =</span> <span class="cn">TRUE</span>, <span class="at">header =</span> <span class="cn">FALSE</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Parameter Estimates:
+
+  Standard errors                             Standard
+  Information                                 Expected
+  Information saturated (h1) model          Structured
+
+Latent Variables:
+                   Estimate  Std.Err  z-value  P(&gt;|z|)   Std.lv  Std.all
+  visual =~                                                             
+    x1                1.000                               0.724    0.621
+    x2                0.778    0.141    5.532    0.000    0.563    0.479
+    x3                1.107    0.214    5.173    0.000    0.801    0.710
+
+Variances:
+                   Estimate  Std.Err  z-value  P(&gt;|z|)   Std.lv  Std.all
+   .x1                0.835    0.118    7.064    0.000    0.835    0.614
+   .x2                1.065    0.105   10.177    0.000    1.065    0.771
+   .x3                0.633    0.129    4.899    0.000    0.633    0.496
+    visual            0.524    0.130    4.021    0.000    1.000    1.000</code></pre>
+</div>
+</div>
+<p>Two columns are added to the estimates: <code>Std.lv</code> and <code>Std.all</code>. The standard errors, <span class="math inline">z</span>-statistics and <span class="math inline">p</span>-values remain those of the unstandardized estimates; the standardized values are printed alongside for interpretation only. A single type can be requested by name (<code>standardized = "std_nox"</code>), which prints one column.</p>
+<p>When the standardized estimates themselves are the quantities of interest, for instance to report them with confidence intervals, <code>standardizedSolution()</code> returns them as a data frame, one row per parameter, with the <code>est.std</code> column followed by standard errors, <span class="math inline">z</span>-statistics, <span class="math inline">p</span>-values and confidence intervals computed for the standardized estimates:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="fu">standardizedSolution</span>(fit)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>     lhs op    rhs est.std    se      z pvalue ci.lower ci.upper
+1 visual =~     x1   0.621 0.067  9.223      0    0.489    0.753
+2 visual =~     x2   0.479 0.063  7.645      0    0.356    0.602
+3 visual =~     x3   0.710 0.071  9.936      0    0.570    0.850
+4     x1 ~~     x1   0.614 0.084  7.349      0    0.451    0.778
+5     x2 ~~     x2   0.771 0.060 12.847      0    0.653    0.888
+6     x3 ~~     x3   0.496 0.101  4.896      0    0.298    0.695
+7 visual ~~ visual   1.000 0.000     NA     NA    1.000    1.000</code></pre>
+</div>
+</div>
+<p>The <code>type</code> argument selects the variant (<code>"std_all"</code>, the default, <code>"std_lv"</code> or <code>"std_nox"</code>). The standard errors use the delta method, with the Jacobian of the standardization mapping evaluated at <span class="math inline">\hat{\boldsymbol{\vartheta}}</span> (see <a href="08_setest.html#sec-se-defined" class="quarto-xref"><span>Section 8.4.14</span></a> and the next section). Note that the standard error of a loading in this table differs from the one in the <code>summary()</code> output: the former belongs to the standardized loading, the latter to the unstandardized one. The fixed variance of the latent variable has a standard error of zero and no <span class="math inline">z</span>-statistic.</p>
+<p>When the model contains product terms (interaction or quadratic terms), both functions apply the component-based corrections of <a href="#sec-stdlv-products" class="quarto-xref"><span>Section 12.1.6</span></a> automatically: the product term is scaled by the product of the component standard deviations, the main effects are reported as simple slopes at the component means, and the moments involving the product term are centered first. No extra argument is needed; for product terms with an observed component this is the current default of the <code>std_ov_interaction</code> option.</p>
+</section>
+</section>
+<section id="sec-se-standardized" class="level2" data-number="12.2">
+<h2 data-number="12.2" class="anchored" data-anchor-id="sec-se-standardized"><span class="header-section-number">12.2</span> Standard errors for standardized estimates</h2>
+<p>Standardized parameter estimates are themselves smooth functions of the free parameters <span class="math inline">\boldsymbol{\vartheta}</span>: each <code>std.lv</code>, <code>std.all</code>, or <code>std.nox</code> value is obtained by rescaling the corresponding raw estimate with model-implied standard deviations of the latent and observed variables. Their standard errors therefore arise from the same delta-method construction as for user-defined parameters (<a href="08_setest.html#sec-se-defined" class="quarto-xref"><span>Section 8.4.14</span></a>). Writing <span class="math inline">\mathbf{s}_{\text{type}}(\boldsymbol{\vartheta})</span> for the standardization mapping associated with the requested <code>type</code> (<code>"std_lv"</code>, <code>"std_all"</code> or <code>"std_nox"</code>),</p>
+<p><span id="eq-delta-method-std"><span class="math display">
+\widehat{\mathrm{Var}}(\hat{\boldsymbol{\vartheta}}^{(z)})
+  = \mathbf{J}_{\text{type}}(\hat{\boldsymbol{\vartheta}})\,
+    \widehat{\mathrm{Var}}(\hat{\boldsymbol{\vartheta}})\,
+    \mathbf{J}_{\text{type}}(\hat{\boldsymbol{\vartheta}})^{\prime},
+\qquad
+\mathbf{J}_{\text{type}}(\boldsymbol{\vartheta})
+  = \frac{\partial \mathbf{s}_{\text{type}}(\boldsymbol{\vartheta})}{\partial \boldsymbol{\vartheta}^{\prime}}.
+\tag{12.8}</span></span></p>
+<p>The resulting standard errors for the standardized model parameters are shown in the <code>se</code> column of the <code>standardizedSolution()</code> output:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>model <span class="ot">&lt;-</span> <span class="st">'</span></span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a><span class="st">  visual  =~ x1 + x2 + x3</span></span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a><span class="st">  textual =~ x4 + x5 + x6</span></span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a><span class="st">  speed   =~ x7 + x8 + x9</span></span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a><span class="st">'</span></span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a>fit_ml <span class="ot">&lt;-</span> <span class="fu">cfa</span>(model, <span class="at">data =</span> HolzingerSwineford1939)</span>
+<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a><span class="fu">standardizedSolution</span>(fit_ml)[<span class="dv">1</span><span class="sc">:</span><span class="dv">5</span>, ]</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>      lhs op rhs est.std    se      z pvalue ci.lower ci.upper
+1  visual =~  x1   0.772 0.055 14.041      0    0.664    0.880
+2  visual =~  x2   0.424 0.060  7.105      0    0.307    0.540
+3  visual =~  x3   0.581 0.055 10.539      0    0.473    0.689
+4 textual =~  x4   0.852 0.023 37.776      0    0.807    0.896
+5 textual =~  x5   0.855 0.022 38.273      0    0.811    0.899</code></pre>
+</div>
+</div>
+<p>Two practical remarks are in order. First, the sampling distribution of standardized parameters is not the same as the sampling distribution of unstandardized parameters. Therefore, the corresponding standard errors (and <span class="math inline">p</span>-values) may differ and lead to conflicting conclusions (e.g., the unstandardized regression coefficient is significantly different from zero, while the standardized coefficient is not). Second, the resulting Wald-type SEs and symmetric confidence intervals are only appropriate when <span class="math inline">\hat{\mathbf{s}}_{\text{type}}</span> is well-approximated by a normal distribution. For standardized estimates that lie near a natural boundary (e.g., a standardized loading close to <span class="math inline">1</span> or a standardized variance close to <span class="math inline">0</span>), this approximation can be poor; in such cases bootstrap-based confidence intervals are preferred. When the model was fitted with <code>se = "bootstrap"</code>, <code>standardizedSolution()</code> reports them automatically, by standardizing every bootstrap draw.</p>
+<p>As for defined parameters, the delta method used in <a href="#eq-delta-method-std" class="quarto-xref">Equation&nbsp;<span>12.8</span></a> is by default the first-order delta method. Because the standardization mapping <span class="math inline">\mathbf{s}_{\text{type}}</span> is a nonlinear function of <span class="math inline">\boldsymbol{\vartheta}</span>, the option <code>se_delta_second_order = TRUE</code> (see <a href="08_setest.html#sec-se-defined" class="quarto-xref"><span>Section 8.4.14</span></a>) also applies here: it adds the second-order curvature term of <a href="08_setest.html#eq-delta-method-second-order" class="quarto-xref">Equation&nbsp;<span>8.36</span></a> to the variance approximation used by <code>standardizedSolution()</code>.</p>
+</section>
+<section id="sec-scale-invariance" class="level2" data-number="12.3">
+<h2 data-number="12.3" class="anchored" data-anchor-id="sec-scale-invariance"><span class="header-section-number">12.3</span> Scale invariance and scale equivariance</h2>
+<p>The units of the observed variables in SEM are often arbitrary: a sum score or an average of the same items, a response time in seconds or in milliseconds, a test score on its raw scale or divided by its standard deviation. It is natural to ask what happens to the results of an analysis when the units change. Suppose every observed variable <span class="math inline">y_p</span> is multiplied by a positive constant <span class="math inline">c_p</span>, so that the rescaled vector is <span class="math inline">\mathbf{y}^{\star} = \mathbf{C}\mathbf{y}</span> with <span class="math inline">\mathbf{C} =
+\mathrm{diag}(c_1, \ldots, c_{P})</span>. The sample covariance matrix of the rescaled variables is <span class="math inline">\mathbf{S}^{\star} =
+\mathbf{C}\mathbf{S}\mathbf{C}</span>, and their population covariance matrix is <span class="math inline">\boldsymbol{\Sigma}^{\star} = \mathbf{C}\boldsymbol{\Sigma}\mathbf{C}</span>. The literature that studies this question uses the terms scale-free, scale-invariant and scale-equivariant, but not consistently: the same word has been used for different properties, and different words for the same property. This section fixes the vocabulary, following <span class="citation" data-cites="YuanLingZhang2024">Yuan et al. (<a href="references.html#ref-YuanLingZhang2024" role="doc-biblioref">2024</a>)</span> and <span class="citation" data-cites="YuanZhang2025">Yuan and Zhang (<a href="references.html#ref-YuanZhang2025" role="doc-biblioref">2025</a>)</span>, and illustrates it in <span class="pkg">lavaan</span>. The terms return in the remainder of the chapter, because whether standardizing after estimation and fitting a correlation structure give the same results depends on them.</p>
+<section id="sec-scale-invariant-models" class="level3" data-number="12.3.1">
+<h3 data-number="12.3.1" class="anchored" data-anchor-id="sec-scale-invariant-models"><span class="header-section-number">12.3.1</span> Scale-invariant models</h3>
+<p>The first property belongs to the model, not to the data or to the estimator. A covariance structure <span class="math inline">\boldsymbol{\Sigma}(\boldsymbol{\vartheta})</span> is scale-invariant (with respect to the observed variables) if, for every positive diagonal <span class="math inline">\mathbf{C}</span> and every admissible parameter vector <span class="math inline">\boldsymbol{\vartheta}</span>, there is another admissible parameter vector <span class="math inline">\boldsymbol{\vartheta}^{\star}</span> such that</p>
+<p><span id="eq-scale-invariant-model"><span class="math display">
+\boldsymbol{\Sigma}(\boldsymbol{\vartheta}^{\star}) = \mathbf{C}\,\boldsymbol{\Sigma}(\boldsymbol{\vartheta})\,\mathbf{C}.
+\tag{12.9}</span></span></p>
+<p>In words: the set of covariance matrices the model can produce is closed under a change of units. The definition is due to <span class="citation" data-cites="Browne1982">Browne (<a href="references.html#ref-Browne1982" role="doc-biblioref">1982</a>)</span>; the property had been studied for factor models by <span class="citation" data-cites="KraneMcDonald1978">Krane and McDonald (<a href="references.html#ref-KraneMcDonald1978" role="doc-biblioref">1978</a>)</span> and was established for the full <span class="pkg">LISREL</span> model by <span class="citation" data-cites="Dijkstra1990">Dijkstra (<a href="references.html#ref-Dijkstra1990" role="doc-biblioref">1990</a>)</span>. Its consequences are immediate. If the model holds for <span class="math inline">\mathbf{y}</span>, it holds for <span class="math inline">\mathbf{y}^{\star}</span>, with the parameter values adjusted. If the model is misspecified for <span class="math inline">\mathbf{y}</span>, it is misspecified for <span class="math inline">\mathbf{y}^{\star}</span>, and by the same amount: the minimum of the ML discrepancy function does not depend on <span class="math inline">\mathbf{C}</span>, so neither do the noncentrality parameter and everything that is computed from it.</p>
+<p>A model is scale-invariant when its only fixed values and constraints are those needed to identify the scales of the latent variables (a marker loading or a latent variance fixed per factor), with free loadings, free residual (co)variances, and free (co)variances and regression coefficients among the latent variables. <span class="citation" data-cites="YuanLingZhang2024">Yuan et al. (<a href="references.html#ref-YuanLingZhang2024" role="doc-biblioref">2024</a>)</span> call such a model a standard model. Rescaling <span class="math inline">y_p</span> then only changes the values of the parameters in which <span class="math inline">y_p</span> is involved, by rules given in the next subsection. Scale invariance is lost as soon as the model contains constraints that tie together parameters of variables with different units, or fixed values beyond those needed for identification: equality constraints on loadings or residual variances across indicators (the tau-equivalent and parallel measurement models), loadings fixed at nonzero values other than the marker (the growth curve model, whose fixed loading pattern <span class="math inline">0, 1, 2, 3</span> presumes that every occasion is measured in the same unit), or a residual variance fixed at a given value (a single indicator with a fixed reliability). For such a model, rescaling one variable changes what the constraint says, and in general changes the fit. The constraint is not wrong; it is a statement about the variables in their original units and a different statement in other units, and the two statements cannot both hold unless the variables involved are rescaled by the same factor <span class="citation" data-cites="YuanZhang2025">(<a href="references.html#ref-YuanZhang2025" role="doc-biblioref">Yuan &amp; Zhang, 2025</a>)</span>.</p>
+</section>
+<section id="sec-scale-equivariant" class="level3" data-number="12.3.2">
+<h3 data-number="12.3.2" class="anchored" data-anchor-id="sec-scale-equivariant"><span class="header-section-number">12.3.2</span> Invariant, equivariant and dependent quantities</h3>
+<p>The second set of properties belongs to the quantities computed from a fit: parameter estimates, standard errors, test statistics and fit measures. A quantity is scale-invariant if its value does not change when the observed variables are rescaled. It is scale-equivariant if it changes in the same way as the variables do: the new value is the old value times a known product or ratio of the <span class="math inline">c_p</span>. A standard error is parallel-scale-equivariant if it changes in the same way as the estimate it belongs to, so that their ratio, the <span class="math inline">z</span> statistic, is scale-invariant. A quantity that is neither invariant nor equivariant is scale-dependent.</p>
+<p>For a scale-invariant model fitted by ML, <span class="citation" data-cites="YuanLingZhang2024">Yuan et al. (<a href="references.html#ref-YuanLingZhang2024" role="doc-biblioref">2024</a>)</span> establish the following.</p>
+<ul>
+<li>The chi-square statistic, and every fit measure derived from it, is scale-invariant, because the ML discrepancy function satisfies <span class="math inline">F_{\mathrm{ML}}(\mathbf{C}\mathbf{S}\mathbf{C},
+\mathbf{C}\boldsymbol{\Sigma}\mathbf{C}) = F_{\mathrm{ML}}(\mathbf{S},
+\boldsymbol{\Sigma})</span>. The loglikelihood is not invariant: it shifts by the constant <span class="math inline">-N\sum_p \log c_p</span>, and so do AIC and BIC. Differences in loglikelihood, AIC or BIC between models fitted to the same rescaled data are invariant, so model comparisons are not affected.</li>
+<li>The parameter estimates are scale-equivariant. The rules are the ones the standardized solution of <a href="#sec-standardized" class="quarto-xref"><span>Section 12.1</span></a> applies with the inverse standard deviations in the role of the <span class="math inline">c_p</span>: a residual (co)variance <span class="math inline">\theta_{pp'}</span> becomes <span class="math inline">c_p c_{p'} \theta_{pp'}</span>; a loading <span class="math inline">\lambda_{pm}</span> becomes <span class="math inline">c_p \lambda_{pm} / c^{(\eta)}_m</span>, where <span class="math inline">c^{(\eta)}_m</span> is the factor by which the latent variable <span class="math inline">\eta_m</span> is rescaled; a latent (co)variance <span class="math inline">\psi_{mm'}</span> becomes <span class="math inline">c^{(\eta)}_m c^{(\eta)}_{m'} \psi_{mm'}</span>, and a regression coefficient <span class="math inline">\beta_{mm'}</span> becomes <span class="math inline">c^{(\eta)}_m \beta_{mm'} / c^{(\eta)}_{m'}</span>. A latent variable has no unit of its own, so <span class="math inline">c^{(\eta)}_m</span> is dictated by the way its scale is identified. With a marker indicator (the default), the latent variable inherits the rescaling of its marker: <span class="math inline">c^{(\eta)}_m</span> equals the <span class="math inline">c_p</span> of the marker, and rescaling an indicator that is not a marker leaves the latent part of the model untouched. With <code>std_lv = TRUE</code>, the (residual) variances of the latent variables are fixed at one, which does not change when the indicators are rescaled, so <span class="math inline">c^{(\eta)}_m = 1</span> for every factor: the latent (co)variances and the regression coefficients among latent variables are then scale-invariant, and only the loadings and residual variances of the rescaled indicators change.</li>
+<li>The standard errors are parallel-scale-equivariant. All <span class="math inline">z</span> statistics and <span class="math inline">p</span>-values are therefore scale-invariant, and confidence intervals rescale together with their estimates.</li>
+<li>The <code>std.all</code> solution, with its standard errors, is scale-invariant: it depends on the data only through the sample correlations. The <code>std.lv</code> solution keeps the observed variables in their own units, so its loadings and residual variances are equivariant, and only its latent part is invariant.</li>
+</ul>
+<p>The same vocabulary applies to a change of scale of the latent variables themselves: fixing the marker loading at a value other than one, fixing the latent variance instead of a loading, or choosing a different indicator as the marker. The estimates are again equivariant and the chi-square statistic is invariant. The standard errors, however, are parallel-scale-equivariant only as long as the set of anchors stays the same. When a different indicator is chosen as the marker, the <span class="math inline">z</span> statistics of the parameters directly connected to that latent variable (its loadings, its variance, its covariances, and the regression coefficients to and from it) change, while the parameters that are not directly connected to it keep their <span class="math inline">z</span> statistics <span class="citation" data-cites="GonzalezGriffin2001 YuanLingZhang2024">(<a href="references.html#ref-GonzalezGriffin2001" role="doc-biblioref">Gonzalez &amp; Griffin, 2001</a>; <a href="references.html#ref-YuanLingZhang2024" role="doc-biblioref">Yuan et al., 2024</a>)</span>. This is the lack of invariance of the Wald test under reparameterization discussed in <a href="11_lrtwaldscore.html#sec-htest-wald-z" class="quarto-xref"><span>Section 11.3.3</span></a>, seen from a different angle; the likelihood ratio test does not suffer from it.</p>
+</section>
+<section id="sec-scale-estimator" class="level3" data-number="12.3.3">
+<h3 data-number="12.3.3" class="anchored" data-anchor-id="sec-scale-estimator"><span class="header-section-number">12.3.3</span> The role of the estimator</h3>
+<p>Scale invariance of the model does not by itself make the estimates equivariant. That also requires the discrepancy function to be unaffected by the change of units, <span class="math inline">F(\mathbf{C}\mathbf{S}\mathbf{C}, \mathbf{C}\boldsymbol{\Sigma}\mathbf{C}) =
+F(\mathbf{S}, \boldsymbol{\Sigma})</span>, a property <span class="citation" data-cites="Browne1982">Browne (<a href="references.html#ref-Browne1982" role="doc-biblioref">1982</a>)</span> called a scale-free estimation process. The ML discrepancy function has it, and so do GLS, WLS and DWLS: their weight matrices are built from the sample moments (or from <span class="math inline">\boldsymbol{\Gamma}</span>) and transform along with the residuals. The robust corrections of the MLM and MLR families inherit the property as well. The exception is ULS, which minimizes the unweighted sum of squared residuals <span class="math inline">\sum_{p \le p'} (s_{pp'} - \sigma_{pp'})^2</span>: after rescaling, the residuals of the variables with the largest <span class="math inline">c_p</span> dominate the sum, and the minimizer moves. ULS estimates are therefore scale-dependent even for a scale-invariant model, and the standardized solution of a ULS fit changes with the units of the data. For ULS, standardizing the data beforehand (or fitting the correlation structure, <a href="#sec-correlation-structures" class="quarto-xref"><span>Section 12.5</span></a>) is not a cosmetic choice but part of the model specification.</p>
+</section>
+<section id="sec-scale-free" class="level3" data-number="12.3.4">
+<h3 data-number="12.3.4" class="anchored" data-anchor-id="sec-scale-free"><span class="header-section-number">12.3.4</span> The term scale-free</h3>
+<p>The older term scale-free has been used for several of the properties above, which is why this book avoids it. <span class="citation" data-cites="KraneMcDonald1978">Krane and McDonald (<a href="references.html#ref-KraneMcDonald1978" role="doc-biblioref">1978</a>)</span> called an estimation method scale-free when a change of units merely rescales the estimates (scale-equivariant estimates in the vocabulary above), and called an estimator scale-invariant when its value is unaltered. <span class="citation" data-cites="SwaminathanAlgina1978">Swaminathan and Algina (<a href="references.html#ref-SwaminathanAlgina1978" role="doc-biblioref">1978</a>)</span> used scale freeness for the loadings and unique variances of a factor model that rescale together with the variables (again equivariance), and noted that the property depends on the identification constraints, not just on the estimation method. <span class="citation" data-cites="Browne1982">Browne (<a href="references.html#ref-Browne1982" role="doc-biblioref">1982</a>)</span> used it for the discrepancy function, as above. <span class="citation" data-cites="Cudeck1989">Cudeck (<a href="references.html#ref-Cudeck1989" role="doc-biblioref">1989</a>)</span>, the reference for the hybrid analysis discussed in the next section, used scale-free for parameters whose values do not change under rescaling (scale-invariant parameters, such as the factor correlations of a model with unit-variance factors), and scale-dependent for all others. His statement that the standard errors of the scale-free parameters stay correct when a correlation matrix is analyzed as if it were a covariance matrix, while those of the scale-dependent parameters do not, must be read with that meaning. In short: scale-invariant is a property of a model, or of a quantity whose value does not change; scale-equivariant is a property of a quantity that changes in step with the units; and scale-free is best avoided, or defined when used.</p>
+</section>
+<section id="sec-scale-example" class="level3" data-number="12.3.5">
+<h3 data-number="12.3.5" class="anchored" data-anchor-id="sec-scale-example"><span class="header-section-number">12.3.5</span> An example</h3>
+<p>We rescale two variables of the Holzinger and Swineford data: <code>x1</code> is multiplied by ten and <code>x4</code> is divided by two. Both are markers in the three-factor model of <a href="#sec-se-standardized" class="quarto-xref"><span>Section 12.2</span></a>, so the factors <code>visual</code> and <code>textual</code> inherit the factors ten and one half. The test statistic and the fit measures derived from it do not change; the loglikelihood does:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a>HS_star  <span class="ot">&lt;-</span> <span class="fu">transform</span>(HolzingerSwineford1939, <span class="at">x1 =</span> <span class="dv">10</span> <span class="sc">*</span> x1, <span class="at">x4 =</span> x4 <span class="sc">/</span> <span class="dv">2</span>)</span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>fit_star <span class="ot">&lt;-</span> <span class="fu">cfa</span>(model, <span class="at">data =</span> HS_star)</span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a>fm <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"chisq"</span>, <span class="st">"df"</span>, <span class="st">"pvalue"</span>, <span class="st">"cfi"</span>, <span class="st">"rmsea"</span>, <span class="st">"logl"</span>)</span>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a><span class="fu">rbind</span>(<span class="at">original =</span> <span class="fu">fitMeasures</span>(fit_ml, fm), <span class="at">rescaled =</span> <span class="fu">fitMeasures</span>(fit_star, fm))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>            chisq df       pvalue       cfi      rmsea      logl
+original 85.30552 24 8.502553e-09 0.9305597 0.09212148 -3737.745
+rescaled 85.30552 24 8.502553e-09 0.9305597 0.09212148 -4222.186</code></pre>
+</div>
+</div>
+<p>The estimates change by the factors predicted by the rules above, and the <span class="math inline">z</span> statistics do not change at all:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a>pe      <span class="ot">&lt;-</span> <span class="fu">parameterEstimates</span>(fit_ml)</span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>pe_star <span class="ot">&lt;-</span> <span class="fu">parameterEstimates</span>(fit_star)</span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>cmp <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(pe[, <span class="dv">1</span><span class="sc">:</span><span class="dv">3</span>], <span class="at">est =</span> pe<span class="sc">$</span>est, <span class="at">est_star =</span> pe_star<span class="sc">$</span>est,</span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a>                  <span class="at">ratio =</span> pe_star<span class="sc">$</span>est <span class="sc">/</span> pe<span class="sc">$</span>est, <span class="at">z =</span> pe<span class="sc">$</span>z, <span class="at">z_star =</span> pe_star<span class="sc">$</span>z)</span>
+<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(<span class="fu">subset</span>(cmp, lhs <span class="sc">%in%</span> <span class="fu">c</span>(<span class="st">"visual"</span>, <span class="st">"textual"</span>) <span class="sc">|</span> rhs <span class="sc">%in%</span> <span class="fu">c</span>(<span class="st">"x1"</span>, <span class="st">"x2"</span>)),</span>
+<span id="cb15-6"><a href="#cb15-6" aria-hidden="true" tabindex="-1"></a>      <span class="at">digits =</span> <span class="dv">3</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>       lhs op     rhs   est est_star  ratio     z z_star
+1   visual =~      x1 1.000   1.0000   1.00    NA     NA
+2   visual =~      x2 0.554   0.0554   0.10  5.55   5.55
+3   visual =~      x3 0.729   0.0729   0.10  6.68   6.68
+4  textual =~      x4 1.000   1.0000   1.00    NA     NA
+5  textual =~      x5 1.113   2.2262   2.00 17.01  17.01
+6  textual =~      x6 0.926   1.8523   2.00 16.70  16.70
+10      x1 ~~      x1 0.549  54.9055 100.00  4.83   4.83
+11      x2 ~~      x2 1.134   1.1338   1.00 11.15  11.15
+19  visual ~~  visual 0.809  80.9314 100.00  5.56   5.56
+20 textual ~~ textual 0.979   0.2449   0.25  8.74   8.74
+22  visual ~~ textual 0.408   2.0412   5.00  5.55   5.55
+23  visual ~~   speed 0.262   2.6222  10.00  4.66   4.66
+24 textual ~~   speed 0.173   0.0867   0.50  3.52   3.52</code></pre>
+</div>
+</div>
+<p>The loading of <code>x2</code> on <code>visual</code> is divided by ten, because <code>visual</code> itself is now measured in the units of the rescaled <code>x1</code>; the loading of <code>x5</code> is doubled; the residual variance of <code>x1</code> and the variance of <code>visual</code> are multiplied by a hundred, the variance of <code>textual</code> by a quarter, and their covariance by five. The residual variance of <code>x2</code>, which was not rescaled, is unchanged. The <code>std.all</code> solution is the same for both fits:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb17"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="fu">max</span>(<span class="fu">abs</span>(<span class="fu">standardizedSolution</span>(fit_ml)<span class="sc">$</span>est.std <span class="sc">-</span></span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a>        <span class="fu">standardizedSolution</span>(fit_star)<span class="sc">$</span>est.std))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 9.725404e-07</code></pre>
+</div>
+</div>
+<p>Now consider a model that is not scale-invariant: the loadings of <code>x2</code> and <code>x3</code> are constrained to be equal. Rescaling <code>x2</code> alone changes the meaning of the constraint, and with it the fit:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb19"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a>model_eq <span class="ot">&lt;-</span> <span class="st">'</span></span>
+<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a><span class="st">  visual  =~ x1 + a*x2 + a*x3</span></span>
+<span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a><span class="st">  textual =~ x4 + x5 + x6</span></span>
+<span id="cb19-4"><a href="#cb19-4" aria-hidden="true" tabindex="-1"></a><span class="st">  speed   =~ x7 + x8 + x9</span></span>
+<span id="cb19-5"><a href="#cb19-5" aria-hidden="true" tabindex="-1"></a><span class="st">'</span></span>
+<span id="cb19-6"><a href="#cb19-6" aria-hidden="true" tabindex="-1"></a>HS_x2 <span class="ot">&lt;-</span> <span class="fu">transform</span>(HolzingerSwineford1939, <span class="at">x2 =</span> <span class="dv">10</span> <span class="sc">*</span> x2)</span>
+<span id="cb19-7"><a href="#cb19-7" aria-hidden="true" tabindex="-1"></a>fit_eq      <span class="ot">&lt;-</span> <span class="fu">cfa</span>(model_eq, <span class="at">data =</span> HolzingerSwineford1939)</span>
+<span id="cb19-8"><a href="#cb19-8" aria-hidden="true" tabindex="-1"></a>fit_eq_star <span class="ot">&lt;-</span> <span class="fu">cfa</span>(model_eq, <span class="at">data =</span> HS_x2)</span>
+<span id="cb19-9"><a href="#cb19-9" aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(<span class="at">original =</span> <span class="fu">fitMeasures</span>(fit_eq, <span class="st">"chisq"</span>)[[<span class="dv">1</span>]],</span>
+<span id="cb19-10"><a href="#cb19-10" aria-hidden="true" tabindex="-1"></a>  <span class="at">rescaled =</span> <span class="fu">fitMeasures</span>(fit_eq_star, <span class="st">"chisq"</span>)[[<span class="dv">1</span>]])</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code> original  rescaled 
+ 87.97051 115.31495 </code></pre>
+</div>
+</div>
+<p>Finally, the estimator matters. We return to the scale-invariant three-factor model, but fit it by ULS, and merely double <code>x1</code>. The minimum of the discrepancy function moves, and so does the standardized solution:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb21"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a>HS_two       <span class="ot">&lt;-</span> <span class="fu">transform</span>(HolzingerSwineford1939, <span class="at">x1 =</span> <span class="dv">2</span> <span class="sc">*</span> x1)</span>
+<span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a>fit_uls      <span class="ot">&lt;-</span> <span class="fu">cfa</span>(model, <span class="at">data =</span> HolzingerSwineford1939, <span class="at">estimator =</span> <span class="st">"ULS"</span>)</span>
+<span id="cb21-3"><a href="#cb21-3" aria-hidden="true" tabindex="-1"></a>fit_uls_star <span class="ot">&lt;-</span> <span class="fu">cfa</span>(model, <span class="at">data =</span> HS_two, <span class="at">estimator =</span> <span class="st">"ULS"</span>)</span>
+<span id="cb21-4"><a href="#cb21-4" aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(<span class="at">fmin      =</span> <span class="fu">fitMeasures</span>(fit_uls, <span class="st">"fmin"</span>)[[<span class="dv">1</span>]],</span>
+<span id="cb21-5"><a href="#cb21-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">fmin_star =</span> <span class="fu">fitMeasures</span>(fit_uls_star, <span class="st">"fmin"</span>)[[<span class="dv">1</span>]])</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>     fmin fmin_star 
+0.1197645 0.1521443 </code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb23"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a><span class="fu">cbind</span>(<span class="fu">standardizedSolution</span>(fit_uls)[<span class="dv">1</span><span class="sc">:</span><span class="dv">3</span>, <span class="dv">1</span><span class="sc">:</span><span class="dv">4</span>],</span>
+<span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a>      <span class="at">est.std_star =</span> <span class="fu">standardizedSolution</span>(fit_uls_star)<span class="sc">$</span>est.std[<span class="dv">1</span><span class="sc">:</span><span class="dv">3</span>])</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>     lhs op rhs   est.std est.std_star
+1 visual =~  x1 0.8377222    0.8287132
+2 visual =~  x2 0.4158661    0.3827695
+3 visual =~  x3 0.5440373    0.5323605</code></pre>
+</div>
+</div>
+<p>With ML, GLS or WLS, the same change of units leaves the standardized loadings untouched.</p>
+</section>
+</section>
+<section id="sec-std-vs-cor" class="level2" data-number="12.4">
+<h2 data-number="12.4" class="anchored" data-anchor-id="sec-std-vs-cor"><span class="header-section-number">12.4</span> Standardizing versus fitting a correlation structure</h2>
+<p>Sometimes the object of interest is a correlation structure: the variances of the observed variables carry no information about the model (or no meaning at all, as with standardized test scores), and the model is meant to reproduce the correlation matrix. A widespread practice used to be to analyze the sample correlation matrix with a covariance-structure program as if it were a covariance matrix. The consequences of this practice were documented by <span class="citation" data-cites="Cudeck1989">Cudeck (<a href="references.html#ref-Cudeck1989" role="doc-biblioref">1989</a>)</span>: for scale-invariant models the parameter estimates and the test statistic are correct, but the standard errors are not, and for models that are not scale-invariant even the estimates and the test are distorted. The reason is straightforward. A covariance-structure analysis assumes that every sample moment, diagonal included, varies from sample to sample, whereas the diagonal of a correlation matrix is fixed at one by construction; and each off-diagonal <span class="math inline">r_{pp'}</span> reflects the sampling variability of the three moments it is computed from (<span class="math inline">s_{pp'}</span>, <span class="math inline">s_{pp}</span>, <span class="math inline">s_{p'p'}</span>), not just one. Both facts change the sampling variability of the input, and standard errors that ignore them are wrong, in either direction.</p>
+<p>A correlation-structure analysis is related to, but not the same as, the standardized solution of the previous sections. The <code>std.all</code> solution rescales the estimates of a covariance-structure fit after estimation, and its standard errors (<a href="#sec-se-standardized" class="quarto-xref"><span>Section 12.2</span></a>) are delta-method transformations of the covariance-metric standard errors. A correlation-structure analysis fits the model to the correlations directly, treating the unit diagonal as a constraint rather than as data. For scale-invariant models (<a href="#sec-scale-invariant-models" class="quarto-xref"><span>Section 12.3.1</span></a>), the two routes agree: the correlation-metric maximum likelihood estimates coincide with the <code>std.all</code> solution of the covariance-metric fit, and so do their standard errors and the test statistic. A two-factor model for the Holzinger and Swineford data illustrates this. We fit it once in the covariance metric, and once as a correlation structure (<code>correlation = TRUE</code>, with <code>std_lv = TRUE</code> so that the factors are standardized as well), and put the <code>std.all</code> solution of the first fit next to the estimates of the second, for the loadings and the factor correlation:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb25"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a>model <span class="ot">&lt;-</span> <span class="st">' visual  =~ x1 + x2 + x3</span></span>
+<span id="cb25-2"><a href="#cb25-2" aria-hidden="true" tabindex="-1"></a><span class="st">           textual =~ x4 + x5 + x6 '</span></span>
+<span id="cb25-3"><a href="#cb25-3" aria-hidden="true" tabindex="-1"></a>fit_cov <span class="ot">&lt;-</span> <span class="fu">cfa</span>(model, <span class="at">data =</span> HolzingerSwineford1939)</span>
+<span id="cb25-4"><a href="#cb25-4" aria-hidden="true" tabindex="-1"></a>fit_cor <span class="ot">&lt;-</span> <span class="fu">cfa</span>(model, <span class="at">data =</span> HolzingerSwineford1939,</span>
+<span id="cb25-5"><a href="#cb25-5" aria-hidden="true" tabindex="-1"></a>               <span class="at">correlation =</span> <span class="cn">TRUE</span>, <span class="at">std_lv =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb25-6"><a href="#cb25-6" aria-hidden="true" tabindex="-1"></a>std <span class="ot">&lt;-</span> <span class="fu">standardizedSolution</span>(fit_cov)</span>
+<span id="cb25-7"><a href="#cb25-7" aria-hidden="true" tabindex="-1"></a>pe  <span class="ot">&lt;-</span> <span class="fu">parameterEstimates</span>(fit_cor)</span>
+<span id="cb25-8"><a href="#cb25-8" aria-hidden="true" tabindex="-1"></a>idx <span class="ot">&lt;-</span> <span class="fu">which</span>(std<span class="sc">$</span>op <span class="sc">==</span> <span class="st">"=~"</span> <span class="sc">|</span> (std<span class="sc">$</span>op <span class="sc">==</span> <span class="st">"~~"</span> <span class="sc">&amp;</span> std<span class="sc">$</span>lhs <span class="sc">!=</span> std<span class="sc">$</span>rhs))</span>
+<span id="cb25-9"><a href="#cb25-9" aria-hidden="true" tabindex="-1"></a>num <span class="ot">&lt;-</span> <span class="fu">round</span>(<span class="fu">cbind</span>(<span class="at">cov =</span> std[idx, <span class="fu">c</span>(<span class="st">"est.std"</span>, <span class="st">"se"</span>)],</span>
+<span id="cb25-10"><a href="#cb25-10" aria-hidden="true" tabindex="-1"></a>                   <span class="at">cor =</span> pe[idx, <span class="fu">c</span>(<span class="st">"est"</span>, <span class="st">"se"</span>)]), <span class="dv">3</span>)</span>
+<span id="cb25-11"><a href="#cb25-11" aria-hidden="true" tabindex="-1"></a><span class="fu">cbind</span>(std[idx, <span class="fu">c</span>(<span class="st">"lhs"</span>, <span class="st">"op"</span>, <span class="st">"rhs"</span>)], num)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>       lhs op     rhs cov.est.std cov.se cor.est cor.se
+1   visual =~      x1       0.778  0.062   0.778  0.062
+2   visual =~      x2       0.431  0.061   0.431  0.061
+3   visual =~      x3       0.568  0.059   0.568  0.059
+4  textual =~      x4       0.852  0.023   0.852  0.023
+5  textual =~      x5       0.854  0.022   0.854  0.022
+6  textual =~      x6       0.838  0.023   0.838  0.023
+15  visual ~~ textual       0.461  0.064   0.461  0.064</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb27"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">c</span>(<span class="at">cov =</span> <span class="fu">fitMeasures</span>(fit_cov, <span class="st">"chisq"</span>),</span>
+<span id="cb27-2"><a href="#cb27-2" aria-hidden="true" tabindex="-1"></a>        <span class="at">cor =</span> <span class="fu">fitMeasures</span>(fit_cor, <span class="st">"chisq"</span>)), <span class="dv">3</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>cov.chisq cor.chisq 
+   24.361    24.361 </code></pre>
+</div>
+</div>
+<p>Estimates, standard errors and the chi-square statistic agree (to six decimals; the remaining difference is optimizer precision). The residual variances of the correlation-structure fit are derived quantities, one minus the explained variance, and are reported without standard errors. The two routes differ in two situations. When the model is not scale-invariant, for instance when loadings or residual variances are constrained to be equal across variables with different variances, the constraints mean different things in the two metrics, and only the correlation-structure analysis imposes them in the metric the user intends. And when the only available input is a correlation matrix, there is no covariance-structure fit to standardize, and the question is how to analyze the correlations properly. In both situations the answer is to fit the correlation structure, which is what <code>correlation = TRUE</code> does. What is never correct is the hybrid that <span class="citation" data-cites="Cudeck1989">Cudeck (<a href="references.html#ref-Cudeck1989" role="doc-biblioref">1989</a>)</span> warns against, in which a correlation matrix is submitted to a covariance-structure analysis as if it were a covariance matrix. <span class="pkg">lavaan</span> guards against the accidental version of this mistake: when every variance in <code>sample_cov</code> equals one and the <code>correlation</code> argument was not given, a warning suggests <code>correlation = TRUE</code>, or an explicit <code>correlation = FALSE</code> for those who do want the covariance-structure analysis. The same warning is given for raw data in which all the continuous variables of the model were standardized to unit variance beforehand (product terms are not counted).</p>
+<p>A small simulation illustrates the consequences. We generate data from a standardized one-factor model, and compare, over 200 replications, the actual sampling variability of the first (standardized) loading with the standard errors reported by (a) the proper correlation-structure analysis and (b) the analysis that treats the correlation matrix as if it were a covariance matrix:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb29"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a>pop <span class="ot">&lt;-</span> <span class="st">'</span></span>
+<span id="cb29-2"><a href="#cb29-2" aria-hidden="true" tabindex="-1"></a><span class="st">  f =~ 0.8*y1 + 0.7*y2 + 0.6*y3</span></span>
+<span id="cb29-3"><a href="#cb29-3" aria-hidden="true" tabindex="-1"></a><span class="st">  y1 ~~ 0.36*y1</span></span>
+<span id="cb29-4"><a href="#cb29-4" aria-hidden="true" tabindex="-1"></a><span class="st">  y2 ~~ 0.51*y2</span></span>
+<span id="cb29-5"><a href="#cb29-5" aria-hidden="true" tabindex="-1"></a><span class="st">  y3 ~~ 0.64*y3</span></span>
+<span id="cb29-6"><a href="#cb29-6" aria-hidden="true" tabindex="-1"></a><span class="st">'</span></span>
+<span id="cb29-7"><a href="#cb29-7" aria-hidden="true" tabindex="-1"></a>mod <span class="ot">&lt;-</span> <span class="st">' f =~ y1 + y2 + y3 '</span></span>
+<span id="cb29-8"><a href="#cb29-8" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">1</span>)</span>
+<span id="cb29-9"><a href="#cb29-9" aria-hidden="true" tabindex="-1"></a>res <span class="ot">&lt;-</span> <span class="fu">t</span>(<span class="fu">sapply</span>(<span class="dv">1</span><span class="sc">:</span><span class="dv">200</span>, <span class="cf">function</span>(r) {</span>
+<span id="cb29-10"><a href="#cb29-10" aria-hidden="true" tabindex="-1"></a>  D  <span class="ot">&lt;-</span> <span class="fu">lavSimulateData</span>(pop, <span class="at">sample_nobs =</span> <span class="dv">300</span>)</span>
+<span id="cb29-11"><a href="#cb29-11" aria-hidden="true" tabindex="-1"></a>  fr <span class="ot">&lt;-</span> <span class="fu">sem</span>(mod, <span class="at">data =</span> D, <span class="at">correlation =</span> <span class="cn">TRUE</span>,             <span class="co"># proper</span></span>
+<span id="cb29-12"><a href="#cb29-12" aria-hidden="true" tabindex="-1"></a>            <span class="at">std_lv =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb29-13"><a href="#cb29-13" aria-hidden="true" tabindex="-1"></a>  fw <span class="ot">&lt;-</span> <span class="fu">sem</span>(mod, <span class="at">sample_cov =</span> <span class="fu">cov2cor</span>(<span class="fu">cov</span>(D)),             <span class="co"># as-if</span></span>
+<span id="cb29-14"><a href="#cb29-14" aria-hidden="true" tabindex="-1"></a>            <span class="at">sample_nobs =</span> <span class="dv">300</span>, <span class="at">std_lv =</span> <span class="cn">TRUE</span>, <span class="at">estimator =</span> <span class="st">"ML"</span>,</span>
+<span id="cb29-15"><a href="#cb29-15" aria-hidden="true" tabindex="-1"></a>            <span class="at">sample_cov_rescale =</span> <span class="cn">FALSE</span>, <span class="at">correlation =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb29-16"><a href="#cb29-16" aria-hidden="true" tabindex="-1"></a>  pr <span class="ot">&lt;-</span> <span class="fu">parameterEstimates</span>(fr); pw <span class="ot">&lt;-</span> <span class="fu">parameterEstimates</span>(fw)</span>
+<span id="cb29-17"><a href="#cb29-17" aria-hidden="true" tabindex="-1"></a>  <span class="fu">c</span>(<span class="at">est =</span> pr<span class="sc">$</span>est[<span class="dv">1</span>], <span class="at">se_proper =</span> pr<span class="sc">$</span>se[<span class="dv">1</span>], <span class="at">se_asif =</span> pw<span class="sc">$</span>se[<span class="dv">1</span>])</span>
+<span id="cb29-18"><a href="#cb29-18" aria-hidden="true" tabindex="-1"></a>}))</span>
+<span id="cb29-19"><a href="#cb29-19" aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(<span class="at">empirical_SD =</span> <span class="fu">sd</span>(res[, <span class="st">"est"</span>]),</span>
+<span id="cb29-20"><a href="#cb29-20" aria-hidden="true" tabindex="-1"></a>  <span class="at">mean_SE_proper =</span> <span class="fu">mean</span>(res[, <span class="st">"se_proper"</span>]),</span>
+<span id="cb29-21"><a href="#cb29-21" aria-hidden="true" tabindex="-1"></a>  <span class="at">mean_SE_asif   =</span> <span class="fu">mean</span>(res[, <span class="st">"se_asif"</span>]))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>  empirical_SD mean_SE_proper   mean_SE_asif 
+    0.04773612     0.04862831     0.06476734 </code></pre>
+</div>
+</div>
+<p>The model is scale-invariant, so both analyses return the same estimate of the loading in every replication. The standard error from the correlation-structure analysis stays close to the true sampling variability of that estimate; the standard error from the naive analysis is about a third too large here. The direction of the error is not predictable: depending on the model and the parameter, the naive standard errors can be too large or too small <span class="citation" data-cites="Cudeck1989">(<a href="references.html#ref-Cudeck1989" role="doc-biblioref">Cudeck, 1989</a>)</span>.</p>
+</section>
+<section id="sec-correlation-structures" class="level2" data-number="12.5">
+<h2 data-number="12.5" class="anchored" data-anchor-id="sec-correlation-structures"><span class="header-section-number">12.5</span> Correlation structures</h2>
+<p>Setting <code>correlation = TRUE</code> makes <span class="pkg">lavaan</span> fit the correlation structure properly. This changes more than the input matrix. The model gains a constraint and loses parameters, the set of summary statistics that counts as data shrinks, the sampling variability of those statistics is no longer that of covariances, and the discrepancy functions, the standard errors, the test statistic and the standardized solution all follow. This section discusses these changes one by one, with the two-factor model of the previous section as the running example: <code>fit_cov</code> is the covariance-metric fit, and <code>fit_cor</code> the correlation-structure fit with <code>std_lv = TRUE</code>. The header of the <code>summary()</code> output reports <code>Correlation structure TRUE</code> (or <code>Partial</code>, see <a href="#sec-cor-partial" class="quarto-xref"><span>Section 12.5.7</span></a>) for such a fit, so that the metric of the estimates is visible at a glance. The estimators and the features that combine with a correlation structure are discussed at the end.</p>
+<section id="sec-cor-model" class="level3" data-number="12.5.1">
+<h3 data-number="12.5.1" class="anchored" data-anchor-id="sec-cor-model"><span class="header-section-number">12.5.1</span> The model</h3>
+<p>A correlation structure is a covariance structure with one extra requirement: the model-implied variances of the standardized observed variables must equal one. The specification side is described in <a href="03_parameter_table.html#sec-partable-correlation" class="quarto-xref"><span>Section 3.2.11</span></a>; the effect of the requirement on the parameter table of the running example is shown below:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb31"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb31-1"><a href="#cb31-1" aria-hidden="true" tabindex="-1"></a><span class="fu">parTable</span>(fit_cor)[, <span class="fu">c</span>(<span class="st">"lhs"</span>, <span class="st">"op"</span>, <span class="st">"rhs"</span>, <span class="st">"user"</span>, <span class="st">"free"</span>, <span class="st">"est"</span>)]</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>       lhs  op     rhs user free   est
+1   visual  =~      x1    1    1 0.778
+2   visual  =~      x2    1    2 0.431
+3   visual  =~      x3    1    3 0.568
+4  textual  =~      x4    1    4 0.852
+5  textual  =~      x5    1    5 0.854
+6  textual  =~      x6    1    6 0.838
+7       x1  ~~      x1    0    0 0.395
+8       x2  ~~      x2    0    0 0.814
+9       x3  ~~      x3    0    0 0.677
+10      x4  ~~      x4    0    0 0.274
+11      x5  ~~      x5    0    0 0.270
+12      x6  ~~      x6    0    0 0.298
+13  visual  ~~  visual    0    0 1.000
+14 textual  ~~ textual    0    0 1.000
+15  visual  ~~ textual    0    7 0.461
+16      x1 ~*~      x1    0    8 1.165
+17      x2 ~*~      x2    0    9 1.175
+18      x3 ~*~      x3    0   10 1.129
+19      x4 ~*~      x4    0   11 1.162
+20      x5 ~*~      x5    0   12 1.288
+21      x6 ~*~      x6    0   13 1.094</code></pre>
+</div>
+</div>
+<p>The table differs from the covariance-metric table in three respects. The residual variances of the observed variables are no longer free parameters (their <code>free</code> entry is zero): each is a derived quantity, one minus the variance explained by the model, filled in after estimation so that the implied variance equals one. A scaling row (<code>~*~</code>) is added for every standardized variable; under the default ML estimator these rows are free parameters (the reason is given in <a href="#sec-cor-estimation" class="quarto-xref"><span>Section 12.5.4</span></a>), under the least-squares estimators they are fixed to one. The latent part of the model is untouched: with <code>std_lv = TRUE</code> the factor variances are fixed to one and the factor covariance is a correlation; with the marker method the factor variances would be free parameters instead, expressed in the metric of the standardized marker. The model-implied correlation matrix is available through <code>lavInspect(fit_cor, "cor_ov")</code>, and has a unit diagonal whatever the estimator.</p>
+</section>
+<section id="sec-cor-data" class="level3" data-number="12.5.2">
+<h3 data-number="12.5.2" class="anchored" data-anchor-id="sec-cor-data"><span class="header-section-number">12.5.2</span> What counts as data</h3>
+<p>In a covariance-structure analysis the data are the <span class="math inline">P(P+1)/2</span> nonduplicated elements of the sample covariance matrix. In a correlation structure the diagonal carries no information, since every sample correlation matrix has ones there, and the data are the <span class="math inline">P(P-1)/2</span> sample correlations. The count of summary statistics of <a href="03_parameter_table.html#sec-df" class="quarto-xref"><span>Section 3.4</span></a> drops by <span class="math inline">P</span>, and so does the count of free parameters, which loses the <span class="math inline">P</span> residual variances; the degrees of freedom are unchanged. The ML route reaches the same degrees of freedom by a different bookkeeping: it keeps the full set of <span class="math inline">P(P+1)/2</span> moments and adds the <span class="math inline">P</span> scaling parameters to the free parameters instead. The two bookkeepings are visible in the fitted objects:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb33"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb33-1"><a href="#cb33-1" aria-hidden="true" tabindex="-1"></a>fit_gls <span class="ot">&lt;-</span> <span class="fu">cfa</span>(model, <span class="at">data =</span> HolzingerSwineford1939,</span>
+<span id="cb33-2"><a href="#cb33-2" aria-hidden="true" tabindex="-1"></a>               <span class="at">correlation =</span> <span class="cn">TRUE</span>, <span class="at">std_lv =</span> <span class="cn">TRUE</span>, <span class="at">estimator =</span> <span class="st">"GLS"</span>)</span>
+<span id="cb33-3"><a href="#cb33-3" aria-hidden="true" tabindex="-1"></a><span class="fu">sapply</span>(<span class="fu">list</span>(<span class="at">cov =</span> fit_cov, <span class="at">cor_ml =</span> fit_cor, <span class="at">cor_gls =</span> fit_gls),</span>
+<span id="cb33-4"><a href="#cb33-4" aria-hidden="true" tabindex="-1"></a>       fitMeasures, <span class="fu">c</span>(<span class="st">"npar"</span>, <span class="st">"df"</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>     cov cor_ml cor_gls
+npar  13     13       7
+df     8      8       8</code></pre>
+</div>
+</div>
+<p>The covariance fit has thirteen parameters (six loadings, one factor correlation, six residual variances) for twenty-one statistics. The ML correlation fit also reports thirteen (the six residual variances are replaced by six scaling parameters) for the same twenty-one statistics. The GLS correlation fit reports seven parameters for the fifteen correlations. All three have eight degrees of freedom.</p>
+</section>
+<section id="sec-cor-gamma" class="level3" data-number="12.5.3">
+<h3 data-number="12.5.3" class="anchored" data-anchor-id="sec-cor-gamma"><span class="header-section-number">12.5.3</span> Sampling variability</h3>
+<p>Since the statistics have changed, so has their sampling variability. A sample correlation <span class="math inline">r_{pp'}</span> is a function of three sample moments, the covariance <span class="math inline">s_{pp'}</span> and the two variances <span class="math inline">s_{pp}</span> and <span class="math inline">s_{p'p'}</span>, and it does not vary from sample to sample like a rescaled covariance would; this is the source of the wrong standard errors of <a href="#sec-std-vs-cor" class="quarto-xref"><span>Section 12.4</span></a>. The asymptotic covariance matrix of the correlations follows from the raw <span class="math inline">\boldsymbol{\Gamma}</span> by the delta method, <span class="math inline">\boldsymbol{\Gamma}_R = \mathbf{J} \boldsymbol{\Gamma}\mathbf{J}'</span> (<a href="05_data_samplestats_h1.html#eq-gamma-cor" class="quarto-xref">Equation&nbsp;<span>5.1</span></a>), with the Jacobian of <a href="05_data_samplestats_h1.html#sec-gamma-cor" class="quarto-xref"><span>Section 5.6.5</span></a>. Applied to the normal-theory <span class="math inline">\boldsymbol{\Gamma}</span>, the transformation gives the normal-theory covariance matrix of the correlations <span class="citation" data-cites="NeudeckerWesselman1990">(<a href="references.html#ref-NeudeckerWesselman1990" role="doc-biblioref">Neudecker &amp; Wesselman, 1990</a>)</span>, whose inverse is the GLS weight matrix and on which the normal-theory standard errors are based; applied to the distribution-free estimate of <a href="08_setest.html#sec-gamma-est" class="quarto-xref"><span>Section 8.3</span></a>, it gives the weight matrix of WLS and the sandwich ingredient of the robust standard errors and tests. In the running example, <code>lavTech(fit_gls, "gamma")</code> is the distribution-free <span class="math inline">15 \times 15</span> estimate for the correlations. The ML route does not form <span class="math inline">\boldsymbol{\Gamma}_R</span> at all: it works with the raw moments and, for its robust variants, with the raw <span class="math inline">21 \times 21</span> <span class="math inline">\boldsymbol{\Gamma}</span>, and lets the free scaling parameters absorb the variances.</p>
+</section>
+<section id="sec-cor-estimation" class="level3" data-number="12.5.4">
+<h3 data-number="12.5.4" class="anchored" data-anchor-id="sec-cor-estimation"><span class="header-section-number">12.5.4</span> Estimation</h3>
+<p>The default estimator for a correlation structure is maximum likelihood, implemented by what we call Delta-augmentation: internally, <span class="pkg">lavaan</span> fits the covariance structure <span class="math inline">\boldsymbol{\Sigma}= \boldsymbol{\Delta}\, \mathbf{P}(\boldsymbol{\vartheta}) \, \boldsymbol{\Delta}</span>, where the scaling factors on the diagonal of <span class="math inline">\boldsymbol{\Delta}</span> (the <code>~*~</code> rows of the parameter table) are treated as free parameters and <span class="math inline">\mathbf{P}(\boldsymbol{\vartheta})</span> is the model-implied correlation matrix with unit diagonal, and maximizes the ordinary likelihood in the full moment space. The augmented model is scale-invariant by construction (the scaling factors absorb any change of units), so the correlation-metric estimates, standard errors, and test statistic are scale-invariant themselves: identical whether the input is raw data, a covariance matrix, or a correlation matrix. For scale-invariant models they coincide with the <code>std.all</code> solution of a plain covariance-metric ML fit, as <a href="#sec-std-vs-cor" class="quarto-xref"><span>Section 12.4</span></a> showed. All likelihood-based quantities then carry over: the loglikelihood (and with it AIC and BIC), the likelihood-ratio test, and the robust <code>"MLM"</code> and <code>"MLR"</code> variants.</p>
+<p>The least-squares estimators of the estimation chapter (<a href="07_estimation.html#sec-wls" class="quarto-xref"><span>Section 7.4</span></a>) remain available on request, and work directly in the correlation metric: the observed variables are standardized first, the statistics are the sample correlations, and the discrepancy function is the quadratic form of <a href="07_estimation.html#sec-wls-framework" class="quarto-xref"><span>Section 7.4.1</span></a> in the vector of correlation residuals, <span class="math inline">[\mathbf{r} - \boldsymbol{\rho}(\boldsymbol{\vartheta})]' \mathbf{W}
+[\mathbf{r} - \boldsymbol{\rho}(\boldsymbol{\vartheta})]</span>. The weight matrix <span class="math inline">\mathbf{W}</span> is the inverse of the normal-theory <span class="math inline">\boldsymbol{\Gamma}_R</span> for <code>"GLS"</code> (so that the standard errors and the test are correct under normality), the inverse of the distribution-free <span class="math inline">\boldsymbol{\Gamma}_R</span> for <code>"WLS"</code> (correct under nonnormality), and the identity for <code>"ULS"</code>. The estimates of the different estimators differ slightly, as they do for a covariance structure, since they minimize different discrepancy functions:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb35"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb35-1"><a href="#cb35-1" aria-hidden="true" tabindex="-1"></a>fit_wls <span class="ot">&lt;-</span> <span class="fu">cfa</span>(model, <span class="at">data =</span> HolzingerSwineford1939,</span>
+<span id="cb35-2"><a href="#cb35-2" aria-hidden="true" tabindex="-1"></a>               <span class="at">correlation =</span> <span class="cn">TRUE</span>, <span class="at">std_lv =</span> <span class="cn">TRUE</span>, <span class="at">estimator =</span> <span class="st">"WLS"</span>)</span>
+<span id="cb35-3"><a href="#cb35-3" aria-hidden="true" tabindex="-1"></a>pe  <span class="ot">&lt;-</span> <span class="cf">function</span>(fit) <span class="fu">parameterEstimates</span>(fit)[<span class="fu">c</span>(<span class="dv">1</span><span class="sc">:</span><span class="dv">6</span>, <span class="dv">15</span>), <span class="fu">c</span>(<span class="st">"est"</span>, <span class="st">"se"</span>)]</span>
+<span id="cb35-4"><a href="#cb35-4" aria-hidden="true" tabindex="-1"></a>num <span class="ot">&lt;-</span> <span class="fu">round</span>(<span class="fu">cbind</span>(<span class="at">ml =</span> <span class="fu">pe</span>(fit_cor), <span class="at">gls =</span> <span class="fu">pe</span>(fit_gls), <span class="at">wls =</span> <span class="fu">pe</span>(fit_wls)), <span class="dv">3</span>)</span>
+<span id="cb35-5"><a href="#cb35-5" aria-hidden="true" tabindex="-1"></a><span class="fu">cbind</span>(<span class="fu">parTable</span>(fit_cor)[<span class="fu">c</span>(<span class="dv">1</span><span class="sc">:</span><span class="dv">6</span>, <span class="dv">15</span>), <span class="fu">c</span>(<span class="st">"lhs"</span>, <span class="st">"op"</span>, <span class="st">"rhs"</span>)], num)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>       lhs op     rhs ml.est ml.se gls.est gls.se wls.est wls.se
+1   visual =~      x1  0.778 0.062   0.784  0.057   0.754  0.066
+2   visual =~      x2  0.431 0.061   0.455  0.057   0.457  0.052
+3   visual =~      x3  0.568 0.059   0.589  0.055   0.614  0.055
+4  textual =~      x4  0.852 0.023   0.855  0.022   0.859  0.024
+5  textual =~      x5  0.854 0.022   0.866  0.022   0.858  0.021
+6  textual =~      x6  0.838 0.023   0.849  0.023   0.844  0.022
+15  visual ~~ textual  0.461 0.064   0.495  0.062   0.450  0.068</code></pre>
+</div>
+</div>
+<p>In the few settings the ML approach does not cover in version 0.7-3, a defaulted estimator falls back to GLS without a message; an explicitly requested ML-family estimator that must fall back issues a warning (with the robust variants mapped to their GLS analogues).</p>
+</section>
+<section id="sec-cor-setest" class="level3" data-number="12.5.5">
+<h3 data-number="12.5.5" class="anchored" data-anchor-id="sec-cor-setest"><span class="header-section-number">12.5.5</span> Standard errors and the model test</h3>
+<p>Under ML, the standard errors come from the information matrix of the augmented model (expected or observed, <a href="08_setest.html#sec-information-expected" class="quarto-xref"><span>Section 8.2.1</span></a>), inverted as usual. The scaling parameters are estimated jointly with the correlation-metric parameters, and the <code>summary()</code> output reports them in a block of their own; for the parameters of interest, the relevant rows and columns of the inverse are read off. For scale-invariant models these standard errors equal the delta-method standard errors of the <code>std.all</code> solution. The robust variants apply the sandwich of <a href="08_setest.html#sec-se-robust" class="quarto-xref"><span>Section 8.4.4</span></a> with the raw <span class="math inline">\boldsymbol{\Gamma}</span>. Under GLS and WLS, the standard errors are the usual <span class="math inline">(\boldsymbol{\Delta}' \mathbf{W}\boldsymbol{\Delta})^{-1}</span> of <a href="08_setest.html#sec-se-standard" class="quarto-xref"><span>Section 8.4.2</span></a>, with <span class="math inline">\boldsymbol{\Delta}</span> the Jacobian of the model-implied correlations, and the robust versions use <span class="math inline">\boldsymbol{\Gamma}_R</span> in the sandwich. The derived residual variances have no standard error in the parameter table under any estimator; the standardized solution supplies one (<a href="#sec-cor-after" class="quarto-xref"><span>Section 12.5.6</span></a>).</p>
+<p>The model test follows the same split. Under ML it is the likelihood-ratio test of the augmented model against the saturated model in the full moment space, and it equals the covariance-metric test for scale-invariant models. Under GLS and WLS it is <span class="math inline">N</span> times the minimum of the discrepancy function (<a href="08_setest.html#sec-test-standard" class="quarto-xref"><span>Section 8.5.2</span></a>); the scaled test statistics of the <code>WLSM</code>, <code>WLSMV</code>, <code>ULSM</code> and <code>ULSMV</code> variants (<a href="08_setest.html#sec-test-robust" class="quarto-xref"><span>Section 8.5.3</span></a>) and the distribution-free residual-based test of <a href="08_setest.html#sec-test-residual" class="quarto-xref"><span>Section 8.5.10</span></a> use <span class="math inline">\boldsymbol{\Gamma}_R</span>:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb37"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb37-1"><a href="#cb37-1" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">sapply</span>(<span class="fu">list</span>(<span class="at">cov =</span> fit_cov, <span class="at">cor_ml =</span> fit_cor,</span>
+<span id="cb37-2"><a href="#cb37-2" aria-hidden="true" tabindex="-1"></a>                  <span class="at">cor_gls =</span> fit_gls, <span class="at">cor_wls =</span> fit_wls),</span>
+<span id="cb37-3"><a href="#cb37-3" aria-hidden="true" tabindex="-1"></a>             fitMeasures, <span class="fu">c</span>(<span class="st">"chisq"</span>, <span class="st">"df"</span>, <span class="st">"pvalue"</span>)), <span class="dv">3</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>          cov cor_ml cor_gls cor_wls
+chisq  24.361 24.361  23.844  22.585
+df      8.000  8.000   8.000   8.000
+pvalue  0.002  0.002   0.002   0.004</code></pre>
+</div>
+</div>
+</section>
+<section id="sec-cor-after" class="level3" data-number="12.5.6">
+<h3 data-number="12.5.6" class="anchored" data-anchor-id="sec-cor-after"><span class="header-section-number">12.5.6</span> Standardization, fit measures and residuals</h3>
+<p>The estimates of a correlation structure are already in the <code>std.all</code> metric, and <code>standardizedSolution()</code> applied to <code>fit_cor</code> returns them unchanged in its <code>est.std</code> column (the scaling parameters are set to one). It is still useful, because it attaches a delta-method standard error to the derived residual variances, which the parameter table reports without one:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb39"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb39-1"><a href="#cb39-1" aria-hidden="true" tabindex="-1"></a><span class="fu">standardizedSolution</span>(fit_cor)[<span class="dv">7</span><span class="sc">:</span><span class="dv">9</span>, ]</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>  lhs op rhs est.std    se      z pvalue ci.lower ci.upper
+7  x1 ~~  x1   0.395 0.096  4.106      0    0.206    0.583
+8  x2 ~~  x2   0.814 0.052 15.536      0    0.711    0.917
+9  x3 ~~  x3   0.677 0.067 10.119      0    0.546    0.808</code></pre>
+</div>
+</div>
+<p>These are the same values as in the <code>std.all</code> solution of the covariance fit. The <code>std.lv</code> solution standardizes the latent variables only, which changes nothing here since the factors already have unit variance; with the marker method it would rescale the loadings and the factor covariance to the unit-variance metric of the factors.</p>
+<p>Fit measures are computed from the test statistic and the degrees of freedom in the usual way. The likelihood-based ones (loglikelihood, AIC, BIC) exist only under ML, where they belong to the augmented model. The incremental indices (<a href="10_fitresdiag.html#sec-fit-baseline" class="quarto-xref"><span>Section 10.2.1</span></a>) compare against the independence model fitted in the same metric and with the same estimator, so that CFI and TLI of the GLS fit are not comparable to those of the ML fit. The SRMR is based on the correlation residuals (<a href="10_fitresdiag.html#sec-fit-srmr" class="quarto-xref"><span>Section 10.5</span></a>), as always. The residuals of <a href="10_fitresdiag.html#sec-residuals" class="quarto-xref"><span>Section 10.8</span></a> are correlation residuals by construction: <code>lavResiduals(fit_cor)</code> reports the difference between the sample correlations and the model-implied correlations, with the <code>cor_bentler</code> type selected by default, and can be standardized (<code>zstat = TRUE</code>) with the correlation-metric standard errors.</p>
+</section>
+<section id="sec-cor-partial" class="level3" data-number="12.5.7">
+<h3 data-number="12.5.7" class="anchored" data-anchor-id="sec-cor-partial"><span class="header-section-number">12.5.7</span> Partial correlation structures</h3>
+<p>The <code>correlation</code> argument also accepts a character vector of variable names: a partial correlation structure, in which only the listed variables are standardized while the others keep their original metric (useful when some variables, such as dummy indicators or count variables, have a meaningful scale of their own). The delta-method transformation of <a href="05_data_samplestats_h1.html#sec-gamma-cor" class="quarto-xref"><span>Section 5.6.5</span></a> covers this case with the same Jacobian.</p>
+</section>
+<section id="sec-cor-combinations" class="level3" data-number="12.5.8">
+<h3 data-number="12.5.8" class="anchored" data-anchor-id="sec-cor-combinations"><span class="header-section-number">12.5.8</span> Combining with other features</h3>
+<p>The ML approach can be combined with most other features: a mean structure (the intercepts are then expressed in the standardized metric, as the sample means divided by the scaling parameters, while the implied means in the original metric still reproduce the sample means; under the least-squares estimators, which standardize the data beforehand, the intercepts are zero; the correlation structure is unaffected either way), incomplete data by full-information ML (<code>missing = "ml"</code>, which requires <code>conditional_x = FALSE</code>; combine with <code>estimator = "MLR"</code> for sandwich standard errors), <code>conditional_x = TRUE</code> (the exogenous covariates are standardized internally, and the unit-variance constraint then applies to the marginal outcome variances, so the result matches the joint <code>fixed_x = TRUE</code> fit), and composite (<code>&lt;~</code>) models. It remains limited to single-level, continuous analyses, and a few combinations stop early with an informative error message: two-stage missing data, the estimators that use their own moment computations (IV, JS, MGM, DLS, …), models that mix ordered and continuous endogenous variables, and <code>sam()</code>. For ordinal variables, the polychoric correlation matrix is a correlation structure by construction, and the procedures of the categorical-data chapter (which the <code>estimator = "catML"</code> alias combines with <code>correlation = TRUE</code> internally) are used instead.</p>
+<p>If the model contains observed product terms (<code>x1:y1</code>, <a href="04_matrix_representation.html#sec-latent-interactions" class="quarto-xref"><span>Section 4.9</span></a>) under <code>correlation = TRUE</code>, the product terms are automatically excluded from the correlation set (the product of two standardized variables does not have unit variance) and, since product moments are typically strongly nonnormal, the normal-theory standard errors for their rows can be too small; consider <code>se = "robust.sem"</code> in that case.</p>
+</section>
+<section id="sec-cor-cudeck" class="level3" data-number="12.5.9">
+<h3 data-number="12.5.9" class="anchored" data-anchor-id="sec-cor-cudeck"><span class="header-section-number">12.5.9</span> Cudeck’s school-subjects example</h3>
+<p>To close the section, we reproduce the example with which <span class="citation" data-cites="Cudeck1989">Cudeck (<a href="references.html#ref-Cudeck1989" role="doc-biblioref">1989</a>)</span> demonstrated the effect of the input matrix on the standard errors (his Table 4). The data are the correlations among six school subjects for 220 pupils, taken from <span class="citation" data-cites="Everitt1984">Everitt (<a href="references.html#ref-Everitt1984" role="doc-biblioref">1984</a>)</span> and listed as the third data set of Cudeck’s Table 1. The model has a verbal factor (French, English, History) and a mathematics factor (Arithmetic, Algebra, Geometry), with unit factor variances and a free factor correlation. Cudeck fitted it with <span class="pkg">LISREL</span>, which uses the Wishart likelihood (the test statistic is <span class="math inline">N-1</span> times the minimum of the discrepancy function, <a href="07_estimation.html#sec-wml" class="quarto-xref"><span>Section 7.3.6</span></a>), and reported the maximum likelihood estimates, the standard errors that <span class="pkg">LISREL</span> printed when the correlation matrix was treated as a covariance matrix, and the corrected standard errors for a correlation structure, computed from the formulas in <span class="citation" data-cites="LawleyMaxwell1971">Lawley and Maxwell (<a href="references.html#ref-LawleyMaxwell1971" role="doc-biblioref">1971, sec. 7.7</a>)</span>. We fit the model twice, once as if the correlations were covariances and once as a correlation structure, with <code>likelihood = "wishart"</code> in both cases to match the test statistic:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb41"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb41-1"><a href="#cb41-1" aria-hidden="true" tabindex="-1"></a>lower <span class="ot">&lt;-</span> <span class="st">'</span></span>
+<span id="cb41-2"><a href="#cb41-2" aria-hidden="true" tabindex="-1"></a><span class="st"> 1.00</span></span>
+<span id="cb41-3"><a href="#cb41-3" aria-hidden="true" tabindex="-1"></a><span class="st">  .44 1.00</span></span>
+<span id="cb41-4"><a href="#cb41-4" aria-hidden="true" tabindex="-1"></a><span class="st">  .41  .35 1.00</span></span>
+<span id="cb41-5"><a href="#cb41-5" aria-hidden="true" tabindex="-1"></a><span class="st">  .29  .35  .16 1.00</span></span>
+<span id="cb41-6"><a href="#cb41-6" aria-hidden="true" tabindex="-1"></a><span class="st">  .33  .32  .19  .59 1.00</span></span>
+<span id="cb41-7"><a href="#cb41-7" aria-hidden="true" tabindex="-1"></a><span class="st">  .25  .33  .18  .47  .46 1.00 '</span></span>
+<span id="cb41-8"><a href="#cb41-8" aria-hidden="true" tabindex="-1"></a>R <span class="ot">&lt;-</span> <span class="fu">lav_getcov</span>(lower, <span class="at">names =</span> <span class="fu">c</span>(<span class="st">"French"</span>, <span class="st">"English"</span>, <span class="st">"History"</span>,</span>
+<span id="cb41-9"><a href="#cb41-9" aria-hidden="true" tabindex="-1"></a>                                 <span class="st">"Arithmetic"</span>, <span class="st">"Algebra"</span>, <span class="st">"Geometry"</span>))</span>
+<span id="cb41-10"><a href="#cb41-10" aria-hidden="true" tabindex="-1"></a>model <span class="ot">&lt;-</span> <span class="st">' verbal =~ French + English + History</span></span>
+<span id="cb41-11"><a href="#cb41-11" aria-hidden="true" tabindex="-1"></a><span class="st">           math   =~ Arithmetic + Algebra + Geometry '</span></span>
+<span id="cb41-12"><a href="#cb41-12" aria-hidden="true" tabindex="-1"></a>fit_asif <span class="ot">&lt;-</span> <span class="fu">cfa</span>(model, <span class="at">sample_cov =</span> R, <span class="at">sample_nobs =</span> <span class="dv">220</span>, <span class="at">std_lv =</span> <span class="cn">TRUE</span>,</span>
+<span id="cb41-13"><a href="#cb41-13" aria-hidden="true" tabindex="-1"></a>                <span class="at">correlation =</span> <span class="cn">FALSE</span>, <span class="at">likelihood =</span> <span class="st">"wishart"</span>)</span>
+<span id="cb41-14"><a href="#cb41-14" aria-hidden="true" tabindex="-1"></a>fit_cor  <span class="ot">&lt;-</span> <span class="fu">cfa</span>(model, <span class="at">sample_cov =</span> R, <span class="at">sample_nobs =</span> <span class="dv">220</span>, <span class="at">std_lv =</span> <span class="cn">TRUE</span>,</span>
+<span id="cb41-15"><a href="#cb41-15" aria-hidden="true" tabindex="-1"></a>                <span class="at">correlation =</span> <span class="cn">TRUE</span>, <span class="at">likelihood =</span> <span class="st">"wishart"</span>)</span>
+<span id="cb41-16"><a href="#cb41-16" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">c</span>(<span class="at">asif =</span> <span class="fu">fitMeasures</span>(fit_asif, <span class="st">"chisq"</span>),</span>
+<span id="cb41-17"><a href="#cb41-17" aria-hidden="true" tabindex="-1"></a>        <span class="at">cor  =</span> <span class="fu">fitMeasures</span>(fit_cor, <span class="st">"chisq"</span>)), <span class="dv">3</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>asif.chisq  cor.chisq 
+     7.918      7.918 </code></pre>
+</div>
+</div>
+<p>Both fits give the chi-square statistic of 7.92 on 8 degrees of freedom reported in the paper: the model is scale-invariant, and the test does not depend on the route. The standard errors do. We collect the estimates with the standard errors of both fits, taking the correlation-structure values from <code>standardizedSolution()</code> so that the derived residual variances get a standard error as well:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb43"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb43-1"><a href="#cb43-1" aria-hidden="true" tabindex="-1"></a>idx  <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="dv">1</span><span class="sc">:</span><span class="dv">6</span>, <span class="dv">15</span>, <span class="dv">7</span><span class="sc">:</span><span class="dv">12</span>)</span>
+<span id="cb43-2"><a href="#cb43-2" aria-hidden="true" tabindex="-1"></a>asif <span class="ot">&lt;-</span> <span class="fu">parameterEstimates</span>(fit_asif)[idx, ]</span>
+<span id="cb43-3"><a href="#cb43-3" aria-hidden="true" tabindex="-1"></a>std  <span class="ot">&lt;-</span> <span class="fu">standardizedSolution</span>(fit_cor)[idx, ]</span>
+<span id="cb43-4"><a href="#cb43-4" aria-hidden="true" tabindex="-1"></a><span class="fu">data.frame</span>(asif[, <span class="fu">c</span>(<span class="st">"lhs"</span>, <span class="st">"op"</span>, <span class="st">"rhs"</span>)], <span class="at">est =</span> <span class="fu">round</span>(asif<span class="sc">$</span>est, <span class="dv">3</span>),</span>
+<span id="cb43-5"><a href="#cb43-5" aria-hidden="true" tabindex="-1"></a>           <span class="at">se_asif =</span> <span class="fu">round</span>(asif<span class="sc">$</span>se, <span class="dv">3</span>), <span class="at">se_cor =</span> <span class="fu">round</span>(std<span class="sc">$</span>se, <span class="dv">3</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>          lhs op        rhs   est se_asif se_cor
+1      verbal =~     French 0.690   0.076  0.059
+2      verbal =~    English 0.671   0.076  0.060
+3      verbal =~    History 0.531   0.076  0.064
+4        math =~ Arithmetic 0.764   0.068  0.046
+5        math =~    Algebra 0.764   0.068  0.046
+6        math =~   Geometry 0.616   0.069  0.053
+15     verbal ~~       math 0.598   0.072  0.072
+7      French ~~     French 0.524   0.082  0.082
+8     English ~~    English 0.550   0.082  0.080
+9     History ~~    History 0.718   0.082  0.068
+10 Arithmetic ~~ Arithmetic 0.416   0.069  0.070
+11    Algebra ~~    Algebra 0.416   0.069  0.070
+12   Geometry ~~   Geometry 0.620   0.072  0.065</code></pre>
+</div>
+</div>
+<p>The three numeric columns reproduce the estimate, uncorrected and corrected columns of Cudeck’s Table 4 to the three decimals printed there, with a single exception: for the residual variance of History the table prints a corrected standard error of .080, where <span class="pkg">lavaan</span> gives .068 (the other five residual variances agree, which suggests a misprint). The pattern is the one Cudeck describes. The factor correlation is the only scale-invariant parameter of the model (the only “scale-free” one in Cudeck’s terminology, <a href="#sec-scale-free" class="quarto-xref"><span>Section 12.3.4</span></a>), and its standard error is the same in both columns. The standard errors of the loadings are too large when the correlations are treated as covariances, by up to 48% (on the printed values) for the two largest loadings of the mathematics factor, and the residual-variance standard errors deviate by smaller amounts in either direction.</p>
+</section>
+</section>
+<section id="sec-stdcor-impl" class="level2" data-number="12.6">
+<h2 data-number="12.6" class="anchored" data-anchor-id="sec-stdcor-impl"><span class="header-section-number">12.6</span> Implementation notes</h2>
+<p>This section collects details that are tied to the current implementation of <span class="pkg">lavaan</span> (the R package, version 0.7-3) rather than to the concepts of the main text. Internal file and function names may change or move at any release, while everything reachable through the user interface stays put. <a href="#tbl-stdcor-files" class="quarto-xref">Table&nbsp;<span>12.1</span></a> maps the procedures of this chapter to their source files.</p>
+<p>Product terms with an observed component were standardized differently before version 0.7-3. A product term with at least one observed component (<code>x2:x3</code>, but also a mixed term <code>f1:x2</code>) was treated as a variable in its own right: the interaction coefficient was divided by the model-implied standard deviation of the product itself, the main effects of its components were not adjusted, and the (co)variances and means involving the product term were not centered. Only product terms with two latent components received the component-based corrections of <a href="#sec-stdlv-products" class="quarto-xref"><span>Section 12.1.6</span></a>. Setting <code>std_ov_interaction = "product"</code> when fitting the model reproduces that output; on the example of <a href="#sec-stdlv-products" class="quarto-xref"><span>Section 12.1.6</span></a>:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb45"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb45-1"><a href="#cb45-1" aria-hidden="true" tabindex="-1"></a>fit_old <span class="ot">&lt;-</span> <span class="fu">sem</span>(<span class="st">'x1 ~ x2 + x3 + x2:x3'</span>, <span class="at">data =</span> HolzingerSwineford1939,</span>
+<span id="cb45-2"><a href="#cb45-2" aria-hidden="true" tabindex="-1"></a>               <span class="at">std_ov_interaction =</span> <span class="st">"product"</span>)</span>
+<span id="cb45-3"><a href="#cb45-3" aria-hidden="true" tabindex="-1"></a><span class="fu">standardizedSolution</span>(fit_old)[<span class="dv">1</span><span class="sc">:</span><span class="dv">3</span>, <span class="fu">c</span>(<span class="st">"lhs"</span>, <span class="st">"op"</span>, <span class="st">"rhs"</span>, <span class="st">"est.std"</span>)]</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>  lhs op   rhs est.std
+1  x1  ~    x2   0.462
+2  x1  ~    x3   1.065
+3  x1  ~ x2:x3  -0.840</code></pre>
+</div>
+</div>
+<p>The “standardized” interaction is more than six times the component-based value, and the main effect of <code>x3</code> exceeds one: it is a simple slope at <code>x2 = 0</code>, a value far outside the range observed in the sample. Readers of output produced by older versions should keep this in mind. Under the old convention, the practical advice was to ignore the product row of the <code>std.all</code> column and to standardize (or at least mean-center) the component variables in the data before fitting; with the current default, this gives the same result as the standardized solution of the raw-data fit. Fitted objects saved by older versions carry no <code>std_ov_interaction</code> option; <code>standardizedSolution()</code> then falls back to <code>"product"</code>, so that their standardized solution does not change when it is recomputed under the current version.</p>
+<p>In the current R implementation, the three corrections are applied for all product terms by <code>lav_standardize_int_terms()</code>, and <code>lav_standardize_ov_int_mode()</code> reads the option from the fitted object; both are defined in <code>lav_standardize.R</code>.</p>
+<div class="tbl-hang">
+<div id="tbl-stdcor-files" class="quarto-float quarto-figure quarto-figure-center anchored" data-tbl-colwidths="[62,38]">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-stdcor-files-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;12.1: Source files behind the standardized solution and the correlation-structure analysis.
+</figcaption>
+<div aria-describedby="tbl-stdcor-files-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 62%">
+<col style="width: 38%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Topic</th>
+<th style="text-align: left;">File(s)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">standardized estimates (<code>Std.lv</code>, <code>Std.all</code>, <code>Std.nox</code>); product terms in <code>lav_standardize_int_terms()</code></td>
+<td style="text-align: left;"><code>lav_standardize.R</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">model-implied standard deviations used by the standardization (<code>lav_model_vy()</code>, <code>lav_model_veta()</code>)</td>
+<td style="text-align: left;"><code>lav_model_compute.R</code></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">delta-method standard errors of the standardized solution (<code>standardizedSolution()</code>)</td>
+<td style="text-align: left;"><code>lav_standardize.R</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">correlation structures: scaling-factor rows (<code>~*~</code>), the Delta-augmented model and its objective</td>
+<td style="text-align: left;"><code>lav_partable_flat.R</code><br>
+<code>lav_partable_unrestricted.R</code><br>
+<code>lav_model.R</code><br>
+<code>lav_model_objective.R</code></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Gamma matrix of the correlations (delta-method Jacobian)</td>
+<td style="text-align: left;">see the implementation notes of the chapter on data and sample statistics (<a href="05_data_samplestats_h1.html#sec-data-impl" class="quarto-xref"><span>Section 5.8</span></a>)</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+</div>
+
+
+<div id="refs" class="references csl-bib-body hanging-indent" data-entry-spacing="0" data-line-spacing="2" role="list" style="display: none">
+<div id="ref-Browne1982" class="csl-entry" role="listitem">
+Browne, M. W. (1982). Covariance structures. In D. M. Hawkins (Ed.), <em>Topics in applied multivariate analysis</em> (pp. 72–141). Cambridge University Press.
+</div>
+<div id="ref-Cudeck1989" class="csl-entry" role="listitem">
+Cudeck, R. (1989). Analysis of correlation matrices using covariance structure models. <em>Psychological Bulletin</em>, <em>105</em>(2), 317–327. <a href="https://doi.org/10.1037/0033-2909.105.2.317">https://doi.org/10.1037/0033-2909.105.2.317</a>
+</div>
+<div id="ref-Dijkstra1990" class="csl-entry" role="listitem">
+Dijkstra, T. K. (1990). Some properties of estimated scale invariant covariance structures. <em>Psychometrika</em>, <em>55</em>(2), 327–336. <a href="https://doi.org/10.1007/BF02295290">https://doi.org/10.1007/BF02295290</a>
+</div>
+<div id="ref-Everitt1984" class="csl-entry" role="listitem">
+Everitt, B. S. (1984). <em>An introduction to latent variable models</em>. Chapman; Hall.
+</div>
+<div id="ref-Friedrich1982" class="csl-entry" role="listitem">
+Friedrich, R. J. (1982). In defense of multiplicative terms in multiple regression equations. <em>American Journal of Political Science</em>, <em>26</em>(4), 797–833. <a href="https://doi.org/10.2307/2110973">https://doi.org/10.2307/2110973</a>
+</div>
+<div id="ref-GonzalezGriffin2001" class="csl-entry" role="listitem">
+Gonzalez, R., &amp; Griffin, D. (2001). Testing parameters in structural equation modeling: Every <span>“one”</span> matters. <em>Psychological Methods</em>, <em>6</em>(3), 258–269. <a href="https://doi.org/10.1037/1082-989X.6.3.258">https://doi.org/10.1037/1082-989X.6.3.258</a>
+</div>
+<div id="ref-KraneMcDonald1978" class="csl-entry" role="listitem">
+Krane, W. R., &amp; McDonald, R. P. (1978). Scale invariance and the factor analysis of covariance matrices. <em>British Journal of Mathematical and Statistical Psychology</em>, <em>31</em>(2), 218–228. <a href="https://doi.org/10.1111/j.2044-8317.1978.tb00586.x">https://doi.org/10.1111/j.2044-8317.1978.tb00586.x</a>
+</div>
+<div id="ref-LawleyMaxwell1971" class="csl-entry" role="listitem">
+Lawley, D. N., &amp; Maxwell, A. E. (1971). <em>Factor analysis as a statistical method</em> (2nd ed.). Butterworth.
+</div>
+<div id="ref-NeudeckerWesselman1990" class="csl-entry" role="listitem">
+Neudecker, H., &amp; Wesselman, A. M. (1990). The asymptotic variance matrix of the sample correlation matrix. <em>Linear Algebra and Its Applications</em>, <em>127</em>, 589–599. <a href="https://doi.org/10.1016/0024-3795(90)90363-H">https://doi.org/10.1016/0024-3795(90)90363-H</a>
+</div>
+<div id="ref-SwaminathanAlgina1978" class="csl-entry" role="listitem">
+Swaminathan, H., &amp; Algina, J. (1978). Scale freeness in factor analysis. <em>Psychometrika</em>, <em>43</em>(4), 581–583. <a href="https://doi.org/10.1007/BF02293816">https://doi.org/10.1007/BF02293816</a>
+</div>
+<div id="ref-YuanLingZhang2024" class="csl-entry" role="listitem">
+Yuan, K.-H., Ling, L., &amp; Zhang, Z. (2024). Scale-invariance, equivariance and dependency of structural equation models. <em>Structural Equation Modeling: A Multidisciplinary Journal</em>, <em>31</em>(6), 1027–1042. <a href="https://doi.org/10.1080/10705511.2024.2353168">https://doi.org/10.1080/10705511.2024.2353168</a>
+</div>
+<div id="ref-YuanZhang2025" class="csl-entry" role="listitem">
+Yuan, K.-H., &amp; Zhang, Z. (2025). Parameterizing the <span>LISREL</span> model as a correlation structure model for more efficient parameter estimates and more powerful statistical tests. <em>Structural Equation Modeling: A Multidisciplinary Journal</em>. <a href="https://doi.org/10.1080/10705511.2025.2450323">https://doi.org/10.1080/10705511.2025.2450323</a>
+</div>
+</div>
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+<nav class="page-navigation">
+  <div class="nav-page nav-page-previous">
+      <a href="./11_lrtwaldscore.html" class="pagination-link" aria-label="Hypothesis testing">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">11</span>&nbsp; <span class="chapter-title">Hypothesis testing</span></span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="./13_factorscores.html" class="pagination-link" aria-label="Factor scores">
+        <span class="nav-page-text"><span class="chapter-number">13</span>&nbsp; <span class="chapter-title">Factor scores</span></span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+      &nbsp;
+    </div>   
+    <div class="nav-footer-center">
+<p>The <span class="pkg">lavaan</span> book © 2026 Yves Rosseel. This online version is licensed under <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>.</p>
+</div>
+    <div class="nav-footer-right">
+      &nbsp;
+    </div>
+  </div>
+</footer>
+
+
+
+
+</body></html>

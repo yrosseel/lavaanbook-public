@@ -1,0 +1,2208 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.9.37">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>Appendix D — The multivariate normal distribution – The lavaan book</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+/* CSS for citations */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+  margin-bottom: 0em;
+}
+.hanging-indent div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}</style>
+
+
+<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/quarto-nav/headroom.min.js"></script>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="site_libs/quarto-search/fuse.min.js"></script>
+<script src="site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="./">
+<link href="./A5_twolevel.html" rel="next">
+<link href="./A3_uvbvreg.html" rel="prev">
+<script src="site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-7f8f88aac4f3542376d5c11b86a4c14d.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap-a2ce6c4e261be1e7d425e7642dd564b3.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+
+  <script>window.backupDefine = window.define; window.define = undefined;</script><script src="https://cdn.jsdelivr.net/npm/katex@latest/dist/katex.min.js"></script>
+  <script>document.addEventListener("DOMContentLoaded", function () {
+ var mathElements = document.getElementsByClassName("math");
+ var macros = [];
+ for (var i = 0; i < mathElements.length; i++) {
+  var texText = mathElements[i].firstChild;
+  if (mathElements[i].tagName == "SPAN") {
+   katex.render(texText.data, mathElements[i], {
+    displayMode: mathElements[i].classList.contains('display'),
+    throwOnError: false,
+    macros: macros,
+    fleqn: false
+   });
+}}});
+  </script>
+  <script>window.define = window.backupDefine; window.backupDefine = undefined;</script><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@latest/dist/katex.min.css">
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<link rel="stylesheet" href="custom.css">
+</head>
+
+<body class="nav-sidebar floating quarto-light">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+  <nav class="quarto-secondary-nav">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./A1_notation.html">Appendices</a></li><li class="breadcrumb-item"><a href="./A4_mvnormal.html"><span class="chapter-number">D</span>&nbsp; <span class="chapter-title">The multivariate normal distribution</span></a></li></ol></nav>
+        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header">
+    <div class="sidebar-title mb-0 py-0">
+      <a href="./">The <span class="pkg">lavaan</span> book</a> 
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Search"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Preface</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./01_introduction.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">Introduction</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./02_model_syntax.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">The <span class="pkg">lavaan</span> model syntax</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./03_parameter_table.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">The parameter table</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./04_matrix_representation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">The matrix representation</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./05_data_samplestats_h1.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">Data handling and sample statistics</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./06_start_bounds.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">Starting values and parameter bounds</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./07_estimation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Parameter estimation</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./08_setest.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Standard errors and test statistics</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./09_lavobject.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">The <span class="pkg">lavaan</span> object</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./10_fitresdiag.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">10</span>&nbsp; <span class="chapter-title">Fit measures, residuals, and other diagnostics</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./11_lrtwaldscore.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">11</span>&nbsp; <span class="chapter-title">Hypothesis testing</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./12_stdcor.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">12</span>&nbsp; <span class="chapter-title">Standardized solutions and correlation structures</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./13_factorscores.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">13</span>&nbsp; <span class="chapter-title">Factor scores</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./14_categorical.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">14</span>&nbsp; <span class="chapter-title">Categorical data in the SEM framework</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./15_rotation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">15</span>&nbsp; <span class="chapter-title">Rotation, EFA and ESEM</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./16_multilevel.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">16</span>&nbsp; <span class="chapter-title">Multilevel SEM</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./17_multistage.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">17</span>&nbsp; <span class="chapter-title">Multi-stage estimators</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./18_sam.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">18</span>&nbsp; <span class="chapter-title">The SAM approach to SEM</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./19_simulation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">19</span>&nbsp; <span class="chapter-title">Simulation studies with <span class="pkg">lavaan</span></span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./21_epilogue.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">20</span>&nbsp; <span class="chapter-title">Epilogue</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true">
+ <span class="menu-text">Appendices</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-1" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./A1_notation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">A</span>&nbsp; <span class="chapter-title">Notation</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./A2_matrix.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">B</span>&nbsp; <span class="chapter-title">Matrix algebra</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./A3_uvbvreg.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">C</span>&nbsp; <span class="chapter-title">Univariate and bivariate regression models</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./A4_mvnormal.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text"><span class="chapter-number">D</span>&nbsp; <span class="chapter-title">The multivariate normal distribution</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./A5_twolevel.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">E</span>&nbsp; <span class="chapter-title">The two-level normal model</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./A6_options.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">F</span>&nbsp; <span class="chapter-title">Options reference</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./A7_inspect.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">G</span>&nbsp; <span class="chapter-title">The <code>lavInspect()</code> / <code>lavTech()</code> keyword catalog</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./references.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">References</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">Table of contents</h2>
+   
+  <ul>
+  <li><a href="#the-density-function" id="toc-the-density-function" class="nav-link active" data-scroll-target="#the-density-function"><span class="header-section-number">D.1</span> The density function</a></li>
+  <li><a href="#likelihood-and-log-likelihood" id="toc-likelihood-and-log-likelihood" class="nav-link" data-scroll-target="#likelihood-and-log-likelihood"><span class="header-section-number">D.2</span> Likelihood and log-likelihood</a></li>
+  <li><a href="#sec-mvn-quadform" id="toc-sec-mvn-quadform" class="nav-link" data-scroll-target="#sec-mvn-quadform"><span class="header-section-number">D.3</span> The quadratic form</a>
+  <ul class="collapse">
+  <li><a href="#using-raw-data" id="toc-using-raw-data" class="nav-link" data-scroll-target="#using-raw-data"><span class="header-section-number">D.3.1</span> Using raw data</a></li>
+  <li><a href="#using-sample-statistics" id="toc-using-sample-statistics" class="nav-link" data-scroll-target="#using-sample-statistics"><span class="header-section-number">D.3.2</span> Using sample statistics</a></li>
+  </ul></li>
+  <li><a href="#sec-mvn-derivatives" id="toc-sec-mvn-derivatives" class="nav-link" data-scroll-target="#sec-mvn-derivatives"><span class="header-section-number">D.4</span> Derivatives of the log-likelihood</a>
+  <ul class="collapse">
+  <li><a href="#sec-mvn-dmu" id="toc-sec-mvn-dmu" class="nav-link" data-scroll-target="#sec-mvn-dmu"><span class="header-section-number">D.4.1</span> With respect to <span class="math inline">\boldsymbol{\mu}</span></a></li>
+  <li><a href="#sec-mvn-dsigma" id="toc-sec-mvn-dsigma" class="nav-link" data-scroll-target="#sec-mvn-dsigma"><span class="header-section-number">D.4.2</span> With respect to <span class="math inline">\boldsymbol{\Sigma}</span></a></li>
+  <li><a href="#sec-mvn-score" id="toc-sec-mvn-score" class="nav-link" data-scroll-target="#sec-mvn-score"><span class="header-section-number">D.4.3</span> The combined score vector</a></li>
+  </ul></li>
+  <li><a href="#sec-mvn-hessian" id="toc-sec-mvn-hessian" class="nav-link" data-scroll-target="#sec-mvn-hessian"><span class="header-section-number">D.5</span> The Hessian</a></li>
+  <li><a href="#sec-mvn-information" id="toc-sec-mvn-information" class="nav-link" data-scroll-target="#sec-mvn-information"><span class="header-section-number">D.6</span> Information matrices</a>
+  <ul class="collapse">
+  <li><a href="#sec-mvn-expected-info" id="toc-sec-mvn-expected-info" class="nav-link" data-scroll-target="#sec-mvn-expected-info"><span class="header-section-number">D.6.1</span> The unit expected information matrix</a></li>
+  <li><a href="#sec-mvn-observed-info" id="toc-sec-mvn-observed-info" class="nav-link" data-scroll-target="#sec-mvn-observed-info"><span class="header-section-number">D.6.2</span> The unit observed information matrix</a></li>
+  <li><a href="#sec-mvn-firstorder-info" id="toc-sec-mvn-firstorder-info" class="nav-link" data-scroll-target="#sec-mvn-firstorder-info"><span class="header-section-number">D.6.3</span> The unit first-order information matrix</a></li>
+  <li><a href="#sec-mvn-info-h1" id="toc-sec-mvn-info-h1" class="nav-link" data-scroll-target="#sec-mvn-info-h1"><span class="header-section-number">D.6.4</span> Evaluation at the unrestricted model</a></li>
+  </ul></li>
+  <li><a href="#sec-mvn-gamma" id="toc-sec-mvn-gamma" class="nav-link" data-scroll-target="#sec-mvn-gamma"><span class="header-section-number">D.7</span> The asymptotic covariance matrix of the sample moments</a>
+  <ul class="collapse">
+  <li><a href="#sec-mvn-gamma-nt" id="toc-sec-mvn-gamma-nt" class="nav-link" data-scroll-target="#sec-mvn-gamma-nt"><span class="header-section-number">D.7.1</span> The normal-theory form</a></li>
+  <li><a href="#sec-mvn-gamma-adf" id="toc-sec-mvn-gamma-adf" class="nav-link" data-scroll-target="#sec-mvn-gamma-adf"><span class="header-section-number">D.7.2</span> The distribution-free estimator and the sandwich identity</a></li>
+  <li><a href="#sec-mvn-gamma-mod" id="toc-sec-mvn-gamma-mod" class="nav-link" data-scroll-target="#sec-mvn-gamma-mod"><span class="header-section-number">D.7.3</span> Model-based versions</a></li>
+  <li><a href="#sec-mvn-gamma-corrections" id="toc-sec-mvn-gamma-corrections" class="nav-link" data-scroll-target="#sec-mvn-gamma-corrections"><span class="header-section-number">D.7.4</span> Finite-sample corrections</a></li>
+  <li><a href="#sec-mvn-gamma-weights" id="toc-sec-mvn-gamma-weights" class="nav-link" data-scroll-target="#sec-mvn-gamma-weights"><span class="header-section-number">D.7.5</span> Sampling weights and clustering</a></li>
+  <li><a href="#sec-mvn-gamma-other" id="toc-sec-mvn-gamma-other" class="nav-link" data-scroll-target="#sec-mvn-gamma-other"><span class="header-section-number">D.7.6</span> Other settings</a></li>
+  </ul></li>
+  <li><a href="#sec-mvreg" id="toc-sec-mvreg" class="nav-link" data-scroll-target="#sec-mvreg"><span class="header-section-number">D.8</span> Conditional approach (continuous covariates)</a>
+  <ul class="collapse">
+  <li><a href="#sec-mvreg-notation" id="toc-sec-mvreg-notation" class="nav-link" data-scroll-target="#sec-mvreg-notation"><span class="header-section-number">D.8.1</span> Model and notation</a></li>
+  <li><a href="#sec-mvreg-logl" id="toc-sec-mvreg-logl" class="nav-link" data-scroll-target="#sec-mvreg-logl"><span class="header-section-number">D.8.2</span> Likelihood and log-likelihood</a></li>
+  <li><a href="#sec-mvreg-derivatives" id="toc-sec-mvreg-derivatives" class="nav-link" data-scroll-target="#sec-mvreg-derivatives"><span class="header-section-number">D.8.3</span> Derivatives</a></li>
+  <li><a href="#sec-mvreg-hessian" id="toc-sec-mvreg-hessian" class="nav-link" data-scroll-target="#sec-mvreg-hessian"><span class="header-section-number">D.8.4</span> The Hessian</a></li>
+  <li><a href="#sec-mvreg-information" id="toc-sec-mvreg-information" class="nav-link" data-scroll-target="#sec-mvreg-information"><span class="header-section-number">D.8.5</span> Information matrices</a></li>
+  </ul></li>
+  <li><a href="#sec-mvn-fiml" id="toc-sec-mvn-fiml" class="nav-link" data-scroll-target="#sec-mvn-fiml"><span class="header-section-number">D.9</span> Incomplete data (FIML)</a>
+  <ul class="collapse">
+  <li><a href="#sec-mvn-fiml-patterns" id="toc-sec-mvn-fiml-patterns" class="nav-link" data-scroll-target="#sec-mvn-fiml-patterns"><span class="header-section-number">D.9.1</span> Missing-data patterns and notation</a></li>
+  <li><a href="#sec-mvn-fiml-logl" id="toc-sec-mvn-fiml-logl" class="nav-link" data-scroll-target="#sec-mvn-fiml-logl"><span class="header-section-number">D.9.2</span> The FIML log-likelihood</a></li>
+  <li><a href="#sec-mvn-fiml-scores" id="toc-sec-mvn-fiml-scores" class="nav-link" data-scroll-target="#sec-mvn-fiml-scores"><span class="header-section-number">D.9.3</span> Score functions</a></li>
+  <li><a href="#sec-mvn-fiml-hessian" id="toc-sec-mvn-fiml-hessian" class="nav-link" data-scroll-target="#sec-mvn-fiml-hessian"><span class="header-section-number">D.9.4</span> The Hessian</a></li>
+  <li><a href="#sec-mvn-fiml-information" id="toc-sec-mvn-fiml-information" class="nav-link" data-scroll-target="#sec-mvn-fiml-information"><span class="header-section-number">D.9.5</span> Information matrices</a></li>
+  <li><a href="#sec-mvn-fiml-sandwich" id="toc-sec-mvn-fiml-sandwich" class="nav-link" data-scroll-target="#sec-mvn-fiml-sandwich"><span class="header-section-number">D.9.6</span> Sandwich covariance for the unrestricted estimates</a></li>
+  <li><a href="#sec-mvn-fiml-em" id="toc-sec-mvn-fiml-em" class="nav-link" data-scroll-target="#sec-mvn-fiml-em"><span class="header-section-number">D.9.7</span> EM algorithm for the unrestricted moments</a></li>
+  </ul></li>
+  <li><a href="#sec-mvreg-fiml" id="toc-sec-mvreg-fiml" class="nav-link" data-scroll-target="#sec-mvreg-fiml"><span class="header-section-number">D.10</span> Conditional approach with incomplete data</a>
+  <ul class="collapse">
+  <li><a href="#sec-mvreg-fiml-setting" id="toc-sec-mvreg-fiml-setting" class="nav-link" data-scroll-target="#sec-mvreg-fiml-setting"><span class="header-section-number">D.10.1</span> Setting and notation</a></li>
+  <li><a href="#sec-mvreg-fiml-logl" id="toc-sec-mvreg-fiml-logl" class="nav-link" data-scroll-target="#sec-mvreg-fiml-logl"><span class="header-section-number">D.10.2</span> The log-likelihood</a></li>
+  <li><a href="#sec-mvreg-fiml-h1" id="toc-sec-mvreg-fiml-h1" class="nav-link" data-scroll-target="#sec-mvreg-fiml-h1"><span class="header-section-number">D.10.3</span> The unrestricted model</a></li>
+  <li><a href="#sec-mvreg-fiml-derivatives" id="toc-sec-mvreg-fiml-derivatives" class="nav-link" data-scroll-target="#sec-mvreg-fiml-derivatives"><span class="header-section-number">D.10.4</span> Derivatives and information matrices</a></li>
+  <li><a href="#sec-mvreg-fiml-twostage" id="toc-sec-mvreg-fiml-twostage" class="nav-link" data-scroll-target="#sec-mvreg-fiml-twostage"><span class="header-section-number">D.10.5</span> Two-stage estimation</a></li>
+  <li><a href="#sec-mvreg-fiml-agreement" id="toc-sec-mvreg-fiml-agreement" class="nav-link" data-scroll-target="#sec-mvreg-fiml-agreement"><span class="header-section-number">D.10.6</span> What agrees with the joint <code>fixed_x = TRUE</code> fit</a></li>
+  </ul></li>
+  <li><a href="#sec-mvn-impl" id="toc-sec-mvn-impl" class="nav-link" data-scroll-target="#sec-mvn-impl"><span class="header-section-number">D.11</span> Implementation notes</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./A1_notation.html">Appendices</a></li><li class="breadcrumb-item"><a href="./A4_mvnormal.html"><span class="chapter-number">D</span>&nbsp; <span class="chapter-title">The multivariate normal distribution</span></a></li></ol></nav>
+<div class="quarto-title">
+<h1 class="title"><span id="sec-app-mvn" class="quarto-section-identifier">Appendix D — The multivariate normal distribution</span></h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<div style="display:none">
+<p>$$</p>
+<p>$$</p>
+</div>
+<p>This appendix collects results for the multivariate normal distribution that underlie the standard-error and test-statistic calculations in <a href="08_setest.html#sec-se-overview" class="quarto-xref"><span>Section 8.1</span></a>. Proofs are omitted; the reader is referred to <span class="citation" data-cites="MagnusNeudecker2019">Magnus and Neudecker (<a href="references.html#ref-MagnusNeudecker2019" role="doc-biblioref">2019</a>)</span> for a comprehensive treatment.</p>
+<section id="the-density-function" class="level2" data-number="D.1">
+<h2 data-number="D.1" class="anchored" data-anchor-id="the-density-function"><span class="header-section-number">D.1</span> The density function</h2>
+<p>A <span class="math inline">P</span>-dimensional random vector <span class="math inline">\mathbf{y}</span> follows a <em>multivariate normal distribution</em> with mean vector <span class="math inline">\boldsymbol{\mu}</span> (<span class="math inline">P\times 1</span>) and positive definite covariance matrix <span class="math inline">\boldsymbol{\Sigma}</span> (<span class="math inline">P\times P</span>), written <span class="math inline">\mathbf{y}\sim \mathcal{N}(\boldsymbol{\mu}, \boldsymbol{\Sigma})</span>, if its probability density function is</p>
+<p><span id="eq-mvn-density"><span class="math display">
+p(\mathbf{y};\, \boldsymbol{\mu}, \boldsymbol{\Sigma})
+  = \frac{1}{(2\pi)^{P/2}\, |\boldsymbol{\Sigma}|^{1/2}}
+    \exp\!\left\{-\frac{1}{2}
+      (\mathbf{y}- \boldsymbol{\mu})^{\prime} \boldsymbol{\Sigma}^{-1}(\mathbf{y}- \boldsymbol{\mu})
+    \right\}.
+\tag{D.1}</span></span></p>
+<p>The exponent <span class="math inline">(\mathbf{y}- \boldsymbol{\mu})^{\prime} \boldsymbol{\Sigma}^{-1}(\mathbf{y}- \boldsymbol{\mu})</span> is the squared <em>Mahalanobis distance</em> between <span class="math inline">\mathbf{y}</span> and <span class="math inline">\boldsymbol{\mu}</span>. The expectation and covariance of <span class="math inline">\mathbf{y}</span> are <span class="math inline">\mathrm{E}[\mathbf{y}] = \boldsymbol{\mu}</span> and <span class="math inline">\mathrm{Var}(\mathbf{y}) = \boldsymbol{\Sigma}</span>.</p>
+</section>
+<section id="likelihood-and-log-likelihood" class="level2" data-number="D.2">
+<h2 data-number="D.2" class="anchored" data-anchor-id="likelihood-and-log-likelihood"><span class="header-section-number">D.2</span> Likelihood and log-likelihood</h2>
+<p>Given a random sample <span class="math inline">\mathcal{Y} = \{\mathbf{y}_1, \mathbf{y}_2, \ldots,
+\mathbf{y}_{N}\}</span> of <span class="math inline">N</span> independent observations from <span class="math inline">\mathcal{N}(\boldsymbol{\mu}, \boldsymbol{\Sigma})</span>, the <em>likelihood function</em> is the product of the individual densities:</p>
+<p><span class="math display">
+l(\boldsymbol{\mu}, \boldsymbol{\Sigma}\mid \mathcal{Y})
+  = \prod_{i=1}^{N}
+    \frac{1}{(2\pi)^{P/2}\, |\boldsymbol{\Sigma}|^{1/2}}
+    \exp\!\left\{-\frac{1}{2}
+      (\mathbf{y}_i - \boldsymbol{\mu})^{\prime} \boldsymbol{\Sigma}^{-1}(\mathbf{y}_i - \boldsymbol{\mu})
+    \right\}.
+</span></p>
+<p>Taking logarithms and collecting terms gives the <em>log-likelihood</em>:</p>
+<p><span id="eq-mvn-logl-raw"><span class="math display">
+\text{logl}(\boldsymbol{\mu}, \boldsymbol{\Sigma}\mid \mathcal{Y})
+  = -\frac{NP}{2}\ln(2\pi)
+    - \frac{N}{2}\ln|\boldsymbol{\Sigma}|
+    - \frac{1}{2}
+      \sum_{i=1}^{N}
+      (\mathbf{y}_i - \boldsymbol{\mu})^{\prime} \boldsymbol{\Sigma}^{-1}(\mathbf{y}_i - \boldsymbol{\mu}).
+\tag{D.2}</span></span></p>
+</section>
+<section id="sec-mvn-quadform" class="level2" data-number="D.3">
+<h2 data-number="D.3" class="anchored" data-anchor-id="sec-mvn-quadform"><span class="header-section-number">D.3</span> The quadratic form</h2>
+<p>It is useful to write the quadratic term in <a href="#eq-mvn-logl-raw" class="quarto-xref">Equation&nbsp;<span>D.2</span></a> in various equivalent ways, both in terms of raw data and in terms of sample statistics.</p>
+<section id="using-raw-data" class="level3" data-number="D.3.1">
+<h3 data-number="D.3.1" class="anchored" data-anchor-id="using-raw-data"><span class="header-section-number">D.3.1</span> Using raw data</h3>
+<p>Denote the sum of squared Mahalanobis distances by</p>
+<p><span class="math display">
+\Delta^2
+  = \sum_{i=1}^{N}
+    (\mathbf{y}_i - \boldsymbol{\mu})^{\prime} \boldsymbol{\Sigma}^{-1}(\mathbf{y}_i - \boldsymbol{\mu}).
+</span></p>
+<p>Because <span class="math inline">(\mathbf{y}_i - \boldsymbol{\mu})^{\prime}\boldsymbol{\Sigma}^{-1}(\mathbf{y}_i - \boldsymbol{\mu})</span> is a <span class="math inline">1 \times 1</span> scalar it equals its own trace, and the cyclic property of the trace (see appendix <a href="A2_matrix.html" class="quarto-xref"><span>B</span></a>) gives</p>
+<p><span class="math display">
+(\mathbf{y}_i - \boldsymbol{\mu})^{\prime} \boldsymbol{\Sigma}^{-1}(\mathbf{y}_i - \boldsymbol{\mu})
+  = \text{tr}\!\left[
+      \boldsymbol{\Sigma}^{-1}(\mathbf{y}_i - \boldsymbol{\mu})(\mathbf{y}_i - \boldsymbol{\mu})^{\prime}
+    \right].
+</span></p>
+<p>Summing over observations and pulling the constant <span class="math inline">\boldsymbol{\Sigma}^{-1}</span> outside,</p>
+<p><span class="math display">
+\Delta^2
+  = \text{tr}\!\left[
+      \boldsymbol{\Sigma}^{-1}
+      \sum_{i=1}^{N}
+      (\mathbf{y}_i - \boldsymbol{\mu})(\mathbf{y}_i - \boldsymbol{\mu})^{\prime}
+    \right].
+</span></p>
+</section>
+<section id="using-sample-statistics" class="level3" data-number="D.3.2">
+<h3 data-number="D.3.2" class="anchored" data-anchor-id="using-sample-statistics"><span class="header-section-number">D.3.2</span> Using sample statistics</h3>
+<p>Let <span class="math inline">\bar{\mathbf{y}}= \frac{1}{N}\sum_{i=1}^{N}\mathbf{y}_i</span> be the sample mean vector and <span class="math inline">\mathbf{S}= \frac{1}{N}\sum_{i=1}^{N}
+(\mathbf{y}_i - \bar{\mathbf{y}})(\mathbf{y}_i - \bar{\mathbf{y}})^{\prime}</span> be the (maximum-likelihood) sample covariance matrix. Adding and subtracting <span class="math inline">\bar{\mathbf{y}}</span> inside each term and expanding, the quadratic form separates into two parts:</p>
+<p><span id="eq-delta2-ss"><span class="math display">
+\Delta^2
+  = N\,
+    \text{tr}\!\left[\boldsymbol{\Sigma}^{-1}\mathbf{S}\right]
+    + N\,
+    (\bar{\mathbf{y}}- \boldsymbol{\mu})^{\prime} \boldsymbol{\Sigma}^{-1}
+    (\bar{\mathbf{y}}- \boldsymbol{\mu}).
+\tag{D.3}</span></span></p>
+<p>Defining the matrix</p>
+<p><span id="eq-W-def"><span class="math display">
+\mathbf{W}
+  = \mathbf{S}+ (\bar{\mathbf{y}}- \boldsymbol{\mu})(\bar{\mathbf{y}}- \boldsymbol{\mu})^{\prime}
+  = \frac{1}{N}
+    \sum_{i=1}^{N}
+    (\mathbf{y}_i - \boldsymbol{\mu})(\mathbf{y}_i - \boldsymbol{\mu})^{\prime},
+\tag{D.4}</span></span></p>
+<p>the quadratic form collapses to <span class="math inline">\Delta^2 = N\,\text{tr}[\boldsymbol{\Sigma}^{-1}\mathbf{W}]</span>, and the log-likelihood <a href="#eq-mvn-logl-raw" class="quarto-xref">Equation&nbsp;<span>D.2</span></a> becomes</p>
+<p><span id="eq-mvn-logl-ss"><span class="math display">
+\text{logl}(\boldsymbol{\mu}, \boldsymbol{\Sigma}\mid \mathcal{Y})
+  = c
+    - \frac{N}{2}\ln|\boldsymbol{\Sigma}|
+    - \frac{N}{2}
+      \text{tr}\!\left[\boldsymbol{\Sigma}^{-1}\mathbf{S}\right]
+    - \frac{N}{2}
+      (\bar{\mathbf{y}}- \boldsymbol{\mu})^{\prime} \boldsymbol{\Sigma}^{-1}
+      (\bar{\mathbf{y}}- \boldsymbol{\mu}),
+\tag{D.5}</span></span></p>
+<p>where <span class="math inline">c = -\frac{NP}{2}\ln(2\pi)</span> is a constant that does not depend on <span class="math inline">\boldsymbol{\mu}</span> or <span class="math inline">\boldsymbol{\Sigma}</span>. The parametric information in the data thus enters entirely through the three sufficient statistics <span class="math inline">\bar{\mathbf{y}}</span>, <span class="math inline">\mathbf{S}</span>, and <span class="math inline">N</span>.</p>
+</section>
+</section>
+<section id="sec-mvn-derivatives" class="level2" data-number="D.4">
+<h2 data-number="D.4" class="anchored" data-anchor-id="sec-mvn-derivatives"><span class="header-section-number">D.4</span> Derivatives of the log-likelihood</h2>
+<section id="sec-mvn-dmu" class="level3" data-number="D.4.1">
+<h3 data-number="D.4.1" class="anchored" data-anchor-id="sec-mvn-dmu"><span class="header-section-number">D.4.1</span> With respect to <span class="math inline">\boldsymbol{\mu}</span></h3>
+<p>Using the identity <span class="math inline">\partial\,(\mathbf{x} - \mathbf{a})^{\prime}\mathbf{A}(\mathbf{x}-\mathbf{a})/\partial \mathbf{a}
+= -2\mathbf{A}(\mathbf{x}-\mathbf{a})</span> (with <span class="math inline">\mathbf{A} = \boldsymbol{\Sigma}^{-1}</span> symmetric), the gradient of the log-likelihood with respect to <span class="math inline">\boldsymbol{\mu}</span> is</p>
+<p><span id="eq-dlogl-dmu"><span class="math display">
+\frac{\partial \text{logl}(\boldsymbol{\mu}, \boldsymbol{\Sigma}\mid \mathcal{Y})}
+     {\partial \boldsymbol{\mu}}
+  = N\, \boldsymbol{\Sigma}^{-1}(\bar{\mathbf{y}}- \boldsymbol{\mu}).
+\tag{D.6}</span></span></p>
+<p>Setting this to zero gives the maximum likelihood estimate <span class="math inline">\hat{\boldsymbol{\mu}} = \bar{\mathbf{y}}</span>.</p>
+<p>The <em>casewise score</em> with respect to <span class="math inline">\boldsymbol{\mu}</span> is the gradient of the log-likelihood for a single observation <span class="math inline">i</span>:</p>
+<p><span id="eq-score-mu"><span class="math display">
+l_i(\boldsymbol{\mu}\mid \mathbf{y}_i)
+  = \frac{\partial \text{logl}(\boldsymbol{\mu}, \boldsymbol{\Sigma}\mid \mathbf{y}_i)}{\partial \boldsymbol{\mu}}
+  = \boldsymbol{\Sigma}^{-1}(\mathbf{y}_i - \boldsymbol{\mu}).
+\tag{D.7}</span></span></p>
+<p>The full gradient equals the sum of casewise scores: <span class="math inline">\partial \text{logl}/ \partial \boldsymbol{\mu}
+  = \sum_{i=1}^{N} l_i(\boldsymbol{\mu}\mid \mathbf{y}_i)
+  = N\,\boldsymbol{\Sigma}^{-1}(\bar{\mathbf{y}}- \boldsymbol{\mu})</span>.</p>
+</section>
+<section id="sec-mvn-dsigma" class="level3" data-number="D.4.2">
+<h3 data-number="D.4.2" class="anchored" data-anchor-id="sec-mvn-dsigma"><span class="header-section-number">D.4.2</span> With respect to <span class="math inline">\boldsymbol{\Sigma}</span></h3>
+<p>Using the matrix derivative rules <span class="math inline">\partial \ln|\mathbf{X}|/\partial \mathbf{X} = (\mathbf{X}^{-1})^{\prime}</span> and <span class="math inline">\partial\,\text{tr}[\mathbf{X}^{-1}\mathbf{C}]/\partial \mathbf{X}
+  = -(\mathbf{X}^{-1}\mathbf{C}\mathbf{X}^{-1})^{\prime}</span>, and treating <span class="math inline">\boldsymbol{\Sigma}</span> as an unconstrained matrix (symmetry is accounted for below), the derivative of <a href="#eq-mvn-logl-ss" class="quarto-xref">Equation&nbsp;<span>D.5</span></a> with respect to <span class="math inline">\boldsymbol{\Sigma}</span> is</p>
+<p><span id="eq-dlogl-dsigma"><span class="math display">
+\frac{\partial \text{logl}(\boldsymbol{\mu}, \boldsymbol{\Sigma}\mid \mathcal{Y})}
+     {\partial \boldsymbol{\Sigma}}
+  = \frac{N}{2}\boldsymbol{\Sigma}^{-1}(\mathbf{W} - \boldsymbol{\Sigma})\boldsymbol{\Sigma}^{-1},
+\tag{D.8}</span></span></p>
+<p>where <span class="math inline">\mathbf{W}</span> is defined in <a href="#eq-W-def" class="quarto-xref">Equation&nbsp;<span>D.4</span></a>. Setting this to zero gives <span class="math inline">\mathbf{W} = \boldsymbol{\Sigma}</span>; when <span class="math inline">\boldsymbol{\mu}</span> is also at its ML value <span class="math inline">\bar{\mathbf{y}}</span>, we have <span class="math inline">\mathbf{W} = \mathbf{S}</span> and hence <span class="math inline">\hat{\boldsymbol{\Sigma}} = \mathbf{S}</span>.</p>
+<p>Accounting for the symmetry of <span class="math inline">\boldsymbol{\Sigma}</span> by reparametrizing through <span class="math inline">\text{vech}(\boldsymbol{\Sigma})</span>, the gradient with respect to the free elements is</p>
+<p><span id="eq-dlogl-dvechsigma"><span class="math display">
+\frac{\partial \text{logl}(\boldsymbol{\mu}, \boldsymbol{\Sigma}\mid \mathcal{Y})}
+     {\partial\,(\text{vech}\,\boldsymbol{\Sigma})^{\prime}}
+  = \frac{N}{2}
+    \mathbf{D}^{\prime}(\boldsymbol{\Sigma}^{-1}\otimes \boldsymbol{\Sigma}^{-1})
+    \mathbf{D}\,\text{vech}(\mathbf{W} - \boldsymbol{\Sigma}),
+\tag{D.9}</span></span></p>
+<p>where <span class="math inline">\mathbf{D}</span> is the <span class="math inline">P^2 \times P(P+1)/2</span> duplication matrix (see appendix <a href="A2_matrix.html" class="quarto-xref"><span>B</span></a>). The casewise score with respect to <span class="math inline">\text{vech}(\boldsymbol{\Sigma})</span> for observation <span class="math inline">i</span> is</p>
+<p><span id="eq-score-sigma"><span class="math display">
+l_i(\text{vech}\,\boldsymbol{\Sigma}\mid \mathbf{y}_i)
+  = \frac{1}{2}
+    \mathbf{D}^{\prime}(\boldsymbol{\Sigma}^{-1}\otimes \boldsymbol{\Sigma}^{-1})
+    \mathbf{D}\,\text{vech}\!\left[
+      (\mathbf{y}_i - \boldsymbol{\mu})(\mathbf{y}_i - \boldsymbol{\mu})^{\prime} - \boldsymbol{\Sigma}
+    \right].
+\tag{D.10}</span></span></p>
+</section>
+<section id="sec-mvn-score" class="level3" data-number="D.4.3">
+<h3 data-number="D.4.3" class="anchored" data-anchor-id="sec-mvn-score"><span class="header-section-number">D.4.3</span> The combined score vector</h3>
+<p>Stacking the two sets of parameters into <span class="math inline">\boldsymbol{\beta}
+  = \bigl[\boldsymbol{\mu}^{\prime},\;(\text{vech}\,\boldsymbol{\Sigma})^{\prime}\bigr]^{\prime}</span>, a vector of length <span class="math inline">P^{\star} = P+ P(P+1)/2</span>, the gradient of the log-likelihood with respect to <span class="math inline">\boldsymbol{\beta}</span> can be written compactly as</p>
+<p><span id="eq-score-combined"><span class="math display">
+\frac{\partial \text{logl}(\boldsymbol{\mu}, \boldsymbol{\Sigma}\mid \mathcal{Y})}
+     {\partial \boldsymbol{\beta}}
+  = N
+    \underbrace{
+      \begin{pmatrix}
+        \boldsymbol{\Sigma}^{-1}&amp; \mathbf{0} \\[2pt]
+        \mathbf{0}^{\prime} &amp;
+          \frac{1}{2}\mathbf{D}^{\prime}(\boldsymbol{\Sigma}^{-1}\otimes \boldsymbol{\Sigma}^{-1})\mathbf{D}
+      \end{pmatrix}
+    }_{\mathcal{I}_1}
+    \begin{pmatrix}
+      \bar{\mathbf{y}}- \boldsymbol{\mu}\\[2pt]
+      \text{vech}(\mathbf{W} - \boldsymbol{\Sigma})
+    \end{pmatrix}.
+\tag{D.11}</span></span></p>
+<p>(The block-diagonal matrix in <a href="#eq-score-combined" class="quarto-xref">Equation&nbsp;<span>D.11</span></a> is the unit expected information matrix <span class="math inline">\mathcal{I}_1</span>, derived in <a href="#sec-mvn-expected-info" class="quarto-xref"><span>Section D.6.1</span></a> below.) The corresponding casewise score for observation <span class="math inline">i</span> is</p>
+<p><span id="eq-casewise-score"><span class="math display">
+\mathbf{g}_i(\boldsymbol{\beta})
+  \equiv l_i(\boldsymbol{\beta} \mid \mathbf{y}_i)
+  = \begin{pmatrix}
+      \boldsymbol{\Sigma}^{-1}&amp; \mathbf{0} \\[2pt]
+      \mathbf{0}^{\prime} &amp;
+        \frac{1}{2}\mathbf{D}^{\prime}(\boldsymbol{\Sigma}^{-1}\otimes \boldsymbol{\Sigma}^{-1})\mathbf{D}
+    \end{pmatrix}
+    \begin{pmatrix}
+      \mathbf{y}_i - \boldsymbol{\mu}\\[2pt]
+      \text{vech}\!\left[
+        (\mathbf{y}_i - \boldsymbol{\mu})(\mathbf{y}_i - \boldsymbol{\mu})^{\prime} - \boldsymbol{\Sigma}
+      \right]
+    \end{pmatrix}.
+\tag{D.12}</span></span></p>
+<p>The total gradient satisfies <span class="math inline">\partial\text{logl}/\partial\boldsymbol{\beta}
+  = \sum_{i=1}^{N} \mathbf{g}_i(\boldsymbol{\beta})</span>.</p>
+</section>
+</section>
+<section id="sec-mvn-hessian" class="level2" data-number="D.5">
+<h2 data-number="D.5" class="anchored" data-anchor-id="sec-mvn-hessian"><span class="header-section-number">D.5</span> The Hessian</h2>
+<p>The matrix of second-order partial derivatives of the log-likelihood with respect to <span class="math inline">\boldsymbol{\beta}</span> is the <em>Hessian</em>. For the multivariate normal log-likelihood it takes the block form</p>
+<p><span id="eq-hessian"><span class="math display">
+H_{N}
+  = -N
+    \begin{bmatrix}
+      \boldsymbol{\Sigma}^{-1}&amp;
+        \bigl[(\bar{\mathbf{y}}- \boldsymbol{\mu})^{\prime}\boldsymbol{\Sigma}^{-1}
+              \otimes \boldsymbol{\Sigma}^{-1}\bigr]\mathbf{D}\\[6pt]
+      \mathbf{D}^{\prime}\bigl[\boldsymbol{\Sigma}^{-1}(\bar{\mathbf{y}}- \boldsymbol{\mu})
+              \otimes \boldsymbol{\Sigma}^{-1}\bigr] &amp;
+        \tfrac{1}{2}\mathbf{D}^{\prime}
+          (\boldsymbol{\Sigma}^{-1}\otimes \mathbf{A})\mathbf{D}
+    \end{bmatrix},
+\tag{D.13}</span></span></p>
+<p>where</p>
+<p><span class="math display">
+\mathbf{A}
+  = \boldsymbol{\Sigma}^{-1}(2\mathbf{W} - \boldsymbol{\Sigma})\boldsymbol{\Sigma}^{-1}.
+</span></p>
+<p>(A proof can be found in <span class="citation" data-cites="MagnusNeudecker2019">Magnus and Neudecker (<a href="references.html#ref-MagnusNeudecker2019" role="doc-biblioref">2019</a>)</span>, p.&nbsp;319.) Note that the off-diagonal blocks of <span class="math inline">H_{N}</span> involve <span class="math inline">(\bar{\mathbf{y}}- \boldsymbol{\mu})</span>: they vanish when <span class="math inline">\boldsymbol{\mu}</span> is at its ML value <span class="math inline">\bar{\mathbf{y}}</span>, and <span class="math inline">H_{N}</span> becomes block-diagonal.</p>
+</section>
+<section id="sec-mvn-information" class="level2" data-number="D.6">
+<h2 data-number="D.6" class="anchored" data-anchor-id="sec-mvn-information"><span class="header-section-number">D.6</span> Information matrices</h2>
+<p>The three information quantities used in <a href="08_setest.html#sec-se-matrices" class="quarto-xref"><span>Section 8.2</span></a> are defined as unit quantities (i.e., per observation). Here we give their explicit forms under the multivariate normal for the parameter vector <span class="math inline">\boldsymbol{\beta} = [\boldsymbol{\mu}^{\prime}, (\text{vech}\,\boldsymbol{\Sigma})^{\prime}]^{\prime}</span>.</p>
+<section id="sec-mvn-expected-info" class="level3" data-number="D.6.1">
+<h3 data-number="D.6.1" class="anchored" data-anchor-id="sec-mvn-expected-info"><span class="header-section-number">D.6.1</span> The unit expected information matrix</h3>
+<p>The <em>unit expected information matrix</em> is the negative expected Hessian per observation:</p>
+<p><span id="eq-expected-info"><span class="math display">
+\mathcal{I}_1
+  = -\frac{1}{N}
+    \mathrm{E}\!\left[H_{N}\right]
+  = \begin{pmatrix}
+      \boldsymbol{\Sigma}^{-1}&amp; \mathbf{0} \\[4pt]
+      \mathbf{0}^{\prime} &amp;
+        \frac{1}{2}\mathbf{D}^{\prime}(\boldsymbol{\Sigma}^{-1}\otimes \boldsymbol{\Sigma}^{-1})\mathbf{D}
+    \end{pmatrix}.
+\tag{D.14}</span></span></p>
+<p>The off-diagonal blocks vanish because <span class="math inline">\mathrm{E}[\bar{\mathbf{y}}- \boldsymbol{\mu}] = \mathbf{0}</span> and <span class="math inline">\mathrm{E}[\mathbf{W} - \boldsymbol{\Sigma}] = \mathbf{0}</span>. The inverse of <span class="math inline">\mathcal{I}_1</span> has the convenient closed form</p>
+<p><span id="eq-expected-info-inv"><span class="math display">
+\mathcal{I}_1^{-1}
+  = \begin{pmatrix}
+      \boldsymbol{\Sigma}&amp; \mathbf{0} \\[4pt]
+      \mathbf{0}^{\prime} &amp;
+        2\mathbf{D}^{+}(\boldsymbol{\Sigma}\otimes \boldsymbol{\Sigma})\mathbf{D}^{+\prime}
+    \end{pmatrix},
+\tag{D.15}</span></span></p>
+<p>where <span class="math inline">\mathbf{D}^{+} = (\mathbf{D}^{\prime}\mathbf{D})^{-1}\mathbf{D}^{\prime}</span> is the Moore–Penrose generalized inverse of the duplication matrix (see appendix <a href="A2_matrix.html" class="quarto-xref"><span>B</span></a>).</p>
+</section>
+<section id="sec-mvn-observed-info" class="level3" data-number="D.6.2">
+<h3 data-number="D.6.2" class="anchored" data-anchor-id="sec-mvn-observed-info"><span class="header-section-number">D.6.2</span> The unit observed information matrix</h3>
+<p>The <em>unit observed information matrix</em> is minus the Hessian divided by <span class="math inline">N</span>, evaluated at the parameter estimates:</p>
+<p><span id="eq-observed-info"><span class="math display">
+I_1
+  = -\frac{1}{N} H_{N}
+  = \begin{bmatrix}
+      \boldsymbol{\Sigma}^{-1}&amp;
+        \bigl[(\bar{\mathbf{y}}- \boldsymbol{\mu})^{\prime}\boldsymbol{\Sigma}^{-1}
+              \otimes \boldsymbol{\Sigma}^{-1}\bigr]\mathbf{D}\\[6pt]
+      \mathbf{D}^{\prime}\bigl[\boldsymbol{\Sigma}^{-1}(\bar{\mathbf{y}}- \boldsymbol{\mu})
+              \otimes \boldsymbol{\Sigma}^{-1}\bigr] &amp;
+        \tfrac{1}{2}\mathbf{D}^{\prime}
+          (\boldsymbol{\Sigma}^{-1}\otimes \mathbf{A})\mathbf{D}
+    \end{bmatrix}.
+\tag{D.16}</span></span></p>
+<p>When <span class="math inline">\boldsymbol{\mu}</span> is replaced by its ML estimate <span class="math inline">\bar{\mathbf{y}}</span>, the off-diagonal blocks vanish and <span class="math inline">\mathbf{A} = \boldsymbol{\Sigma}^{-1}(2\mathbf{S}- \boldsymbol{\Sigma})\boldsymbol{\Sigma}^{-1}</span>; if additionally <span class="math inline">\boldsymbol{\Sigma}= \mathbf{S}</span> then <span class="math inline">\mathbf{A} = \boldsymbol{\Sigma}^{-1}</span> and <span class="math inline">I_1 = \mathcal{I}_1</span>.</p>
+</section>
+<section id="sec-mvn-firstorder-info" class="level3" data-number="D.6.3">
+<h3 data-number="D.6.3" class="anchored" data-anchor-id="sec-mvn-firstorder-info"><span class="header-section-number">D.6.3</span> The unit first-order information matrix</h3>
+<p>The <em>unit first-order information matrix</em> (also called the outer-product-of-scores matrix) is the average outer product of the casewise score vectors <a href="#eq-casewise-score" class="quarto-xref">Equation&nbsp;<span>D.12</span></a>:</p>
+<p><span id="eq-firstorder-info"><span class="math display">
+\mathbb{I}_1
+  = \frac{1}{N}
+    \sum_{i=1}^{N}
+    \mathbf{g}_i(\boldsymbol{\beta})\,
+    \mathbf{g}_i(\boldsymbol{\beta})^{\prime}.
+\tag{D.17}</span></span></p>
+<p>Substituting the casewise scores gives</p>
+<p><span class="math display">
+\mathbb{I}_1
+  = \mathcal{I}_1\,
+    \boldsymbol{\Gamma}^{\mathrm{MOD}}\,
+    \mathcal{I}_1,
+</span></p>
+<p>where <span class="math inline">\boldsymbol{\Gamma}^{\mathrm{MOD}}</span> is the sample covariance matrix of the vectors <span class="math inline">\bigl[(\mathbf{y}_i - \boldsymbol{\mu})^{\prime},\;
+  \text{vech}[(\mathbf{y}_i - \boldsymbol{\mu})(\mathbf{y}_i - \boldsymbol{\mu})^{\prime}
+  - \boldsymbol{\Sigma}]^{\prime}\bigr]^{\prime}</span>. Under multivariate normality, <span class="math inline">\mathrm{E}[\boldsymbol{\Gamma}^{\mathrm{MOD}}] = \mathcal{I}_1^{-1}</span>, so in expectation <span class="math inline">\mathbb{I}_1 = \mathcal{I}_1</span>: the three unit information matrices agree when the model is correctly specified.</p>
+</section>
+<section id="sec-mvn-info-h1" class="level3" data-number="D.6.4">
+<h3 data-number="D.6.4" class="anchored" data-anchor-id="sec-mvn-info-h1"><span class="header-section-number">D.6.4</span> Evaluation at the unrestricted model</h3>
+<p>When <span class="math inline">\boldsymbol{\mu}</span> and <span class="math inline">\boldsymbol{\Sigma}</span> are replaced by their unrestricted ML estimates <span class="math inline">\bar{\mathbf{y}}</span> and <span class="math inline">\mathbf{S}</span> (the so-called <span class="math inline">\mathsf{H}_1</span> model), the expected and the observed unit information matrices reduce to the same quantity:</p>
+<p><span id="eq-info-h1"><span class="math display">
+\mathcal{I}_1\big|_{\bar{\mathbf{y}},\,\mathbf{S}}
+  = I_1\big|_{\bar{\mathbf{y}},\,\mathbf{S}}
+  = \begin{pmatrix}
+      \mathbf{S}^{-1}&amp; \mathbf{0} \\[4pt]
+      \mathbf{0} &amp;
+        \frac{1}{2}\mathbf{D}^{\prime}
+          (\mathbf{S}^{-1}\otimes \mathbf{S}^{-1})\mathbf{D}
+    \end{pmatrix}
+  = \bigl[\boldsymbol{\Gamma}^{\mathrm{NT}}\bigr]^{-1},
+\tag{D.18}</span></span></p>
+<p>where <span class="math inline">\boldsymbol{\Gamma}^{\mathrm{NT}}</span> is the asymptotic covariance matrix of the sample statistics <span class="math inline">(\bar{\mathbf{y}}, \text{vech}(\mathbf{S}))</span> under normality. It has the same block structure as <a href="#eq-expected-info-inv" class="quarto-xref">Equation&nbsp;<span>D.15</span></a>, with <span class="math inline">\boldsymbol{\Sigma}</span> replaced by <span class="math inline">\mathbf{S}</span>:</p>
+<p><span class="math display">
+\bigl[\boldsymbol{\Gamma}^{\mathrm{NT}}\bigr]
+  = \begin{pmatrix}
+      \mathbf{S}&amp; \mathbf{0} \\[4pt]
+      \mathbf{0}^{\prime} &amp;
+        2\mathbf{D}^{+}(\mathbf{S}\otimes \mathbf{S})\mathbf{D}^{+\prime}
+    \end{pmatrix}.
+</span></p>
+<p>The quantity <span class="math inline">\boldsymbol{\Gamma}^{\mathrm{NT}}</span> (or <span class="math inline">N</span> times its unit version) plays a central role in the construction of test statistics for model fit; it represents the variability of the sample statistics under normality against which the model is assessed.</p>
+</section>
+</section>
+<section id="sec-mvn-gamma" class="level2" data-number="D.7">
+<h2 data-number="D.7" class="anchored" data-anchor-id="sec-mvn-gamma"><span class="header-section-number">D.7</span> The asymptotic covariance matrix of the sample moments</h2>
+<p>Throughout the book, <span class="math inline">\boldsymbol{\Gamma}</span> denotes the asymptotic covariance matrix of the vector of sample moments <span class="math inline">\mathbf{s}</span>, scaled by the sample size: <span class="math inline">\boldsymbol{\Gamma}= N\cdot \mathrm{ACOV}(\mathbf{s})</span>, with <span class="math inline">\mathbf{s}= (\bar{\mathbf{y}}, \text{vech}\,\mathbf{S})</span> when a mean structure is present and <span class="math inline">\mathbf{s}= \text{vech}\,
+\mathbf{S}</span> otherwise. The estimators of <span class="math inline">\boldsymbol{\Gamma}</span> are introduced in <a href="05_data_samplestats_h1.html#sec-gamma" class="quarto-xref"><span>Section 5.6.2</span></a> and collected in <a href="08_setest.html#tbl-gamma-est" class="quarto-xref">Table&nbsp;<span>8.2</span></a>. This section connects them to the information matrices of <a href="#sec-mvn-information" class="quarto-xref"><span>Section D.6</span></a>, gives the finite-sample corrections that <span class="pkg">lavaan</span> offers, and points to the settings in which <span class="math inline">\boldsymbol{\Gamma}</span> takes a different form.</p>
+<section id="sec-mvn-gamma-nt" class="level3" data-number="D.7.1">
+<h3 data-number="D.7.1" class="anchored" data-anchor-id="sec-mvn-gamma-nt"><span class="header-section-number">D.7.1</span> The normal-theory form</h3>
+<p>At the unrestricted model, the ML estimates of <span class="math inline">(\boldsymbol{\mu}, \boldsymbol{\Sigma})</span> are the sample moments themselves, and their asymptotic covariance matrix is the inverse of the unit expected information. By <a href="#eq-info-h1" class="quarto-xref">Equation&nbsp;<span>D.18</span></a>,</p>
+<p><span id="eq-mvn-gamma-nt"><span class="math display">
+\boldsymbol{\Gamma}^{\mathrm{NT}}
+  = \mathcal{I}_1^{-1}
+  = \begin{pmatrix}
+      \boldsymbol{\Sigma}&amp; \mathbf{0} \\[4pt]
+      \mathbf{0}^{\prime} &amp;
+        2\mathbf{D}^{+}(\boldsymbol{\Sigma}\otimes \boldsymbol{\Sigma})\mathbf{D}^{+\prime}
+    \end{pmatrix},
+\tag{D.19}</span></span></p>
+<p>estimated by substituting <span class="math inline">\mathbf{S}</span> for <span class="math inline">\boldsymbol{\Sigma}</span>. The lower-right block is the covariance matrix of <span class="math inline">\sqrt{N}\,\text{vech}\,\mathbf{S}</span> under normality, where the fourth-order moments reduce to products of second-order moments; the off-diagonal blocks vanish because the third-order central moments of a normal distribution are zero, so that the sample mean and the sample covariance matrix are asymptotically independent.</p>
+</section>
+<section id="sec-mvn-gamma-adf" class="level3" data-number="D.7.2">
+<h3 data-number="D.7.2" class="anchored" data-anchor-id="sec-mvn-gamma-adf"><span class="header-section-number">D.7.2</span> The distribution-free estimator and the sandwich identity</h3>
+<p>Without a distributional assumption, <span class="math inline">\boldsymbol{\Gamma}</span> is estimated by the sample covariance matrix of the casewise moment contributions (<a href="08_setest.html#eq-gamma-adf" class="quarto-xref">Equation&nbsp;<span>8.16</span></a>),</p>
+<p><span id="eq-mvn-gamma-adf"><span class="math display">
+\hat{\boldsymbol{\Gamma}}
+  = \frac{1}{N}\sum_{i=1}^{N}
+    (\mathbf{v}_i - \bar{\mathbf{v}})(\mathbf{v}_i - \bar{\mathbf{v}})^{\prime},
+\qquad
+\mathbf{v}_i
+  = \begin{pmatrix}
+      \mathbf{y}_i \\
+      \text{vech}\!\left[(\mathbf{y}_i - \bar{\mathbf{y}})(\mathbf{y}_i - \bar{\mathbf{y}})^{\prime}\right]
+    \end{pmatrix},
+\tag{D.20}</span></span></p>
+<p>where <span class="math inline">\bar{\mathbf{v}} = \mathbf{s}</span> exactly, because the contributions average to the sample moments. This estimator is related to the information matrices by an identity that holds in every finite sample, not only asymptotically. Evaluate the casewise score <a href="#eq-casewise-score" class="quarto-xref">Equation&nbsp;<span>D.12</span></a> at the unrestricted estimates <span class="math inline">\boldsymbol{\mu}= \bar{\mathbf{y}}</span> and <span class="math inline">\boldsymbol{\Sigma}= \mathbf{S}</span>. The vector it multiplies is then exactly <span class="math inline">\mathbf{v}_i - \mathbf{s}</span>, so that</p>
+<p><span class="math display">
+\mathbf{g}_i(\mathbf{s}) = \mathcal{I}_1\,
+  (\mathbf{v}_i - \mathbf{s}),
+\qquad\text{hence}\qquad
+\mathbb{I}_1
+  = \frac{1}{N}\sum_{i} \mathbf{g}_i \mathbf{g}_i^{\prime}
+  = \mathcal{I}_1\, \hat{\boldsymbol{\Gamma}}\, \mathcal{I}_1,
+</span></p>
+<p>and therefore</p>
+<p><span id="eq-mvn-gamma-sandwich"><span class="math display">
+\hat{\boldsymbol{\Gamma}}
+  = \mathcal{I}_1^{-1}\,
+    \mathbb{I}_1\,
+    \mathcal{I}_1^{-1},
+\tag{D.21}</span></span></p>
+<p>with both information matrices evaluated at the sample moments. Two consequences follow. First, <span class="pkg">lavaan</span> has two computational routes to the same matrix: the direct crossproduct <a href="#eq-mvn-gamma-adf" class="quarto-xref">Equation&nbsp;<span>D.20</span></a>, used for complete single-level data because it is fast, and the sandwich <a href="#eq-mvn-gamma-sandwich" class="quarto-xref">Equation&nbsp;<span>D.21</span></a>, used whenever the casewise contributions are not independent and identically distributed moment vectors (sampling weights, incomplete data, two-level data), because the sandwich only requires an information matrix and casewise scores. Second, under normality <span class="math inline">\mathrm{E}[\mathbb{I}_1] = \mathcal{I}_1</span>, so that <span class="math inline">\hat{\boldsymbol{\Gamma}}</span> converges to <span class="math inline">\boldsymbol{\Gamma}^{\mathrm{NT}}</span>; in a finite sample the two differ by the sampling variability of the third- and fourth-order moments, which is why <span class="math inline">\hat{\boldsymbol{\Gamma}}</span> needs large samples. The identity can be verified numerically; the implementation notes (<a href="#sec-mvn-impl" class="quarto-xref"><span>Section D.11</span></a>) show the check with the internal routines.</p>
+</section>
+<section id="sec-mvn-gamma-mod" class="level3" data-number="D.7.3">
+<h3 data-number="D.7.3" class="anchored" data-anchor-id="sec-mvn-gamma-mod"><span class="header-section-number">D.7.3</span> Model-based versions</h3>
+<p>The same construction can be carried out at an arbitrary point <span class="math inline">(\boldsymbol{\mu}, \boldsymbol{\Sigma})</span> instead of the sample moments, typically at the model-implied moments of a fitted model. With <span class="math inline">\boldsymbol{\beta} = (\boldsymbol{\mu}, \text{vech}\,\boldsymbol{\Sigma})</span> as before, and with <span class="math inline">\mathbf{v}_i(\boldsymbol{\mu}) = (\mathbf{y}_i, \text{vech}[(\mathbf{y}_i - \boldsymbol{\mu})(\mathbf{y}_i - \boldsymbol{\mu})^{\prime}])</span> the vector <span class="math inline">\mathbf{v}_i</span> of <a href="#eq-mvn-gamma-adf" class="quarto-xref">Equation&nbsp;<span>D.20</span></a> in which <span class="math inline">\bar{\mathbf{y}}</span> is replaced by <span class="math inline">\boldsymbol{\mu}</span>,</p>
+<p><span id="eq-mvn-gamma-mod"><span class="math display">
+\boldsymbol{\Gamma}^{\mathrm{MOD}}(\boldsymbol{\mu}, \boldsymbol{\Sigma})
+  = \frac{1}{N}\sum_{i=1}^{N}
+    (\mathbf{v}_i(\boldsymbol{\mu}) - \boldsymbol{\beta})(\mathbf{v}_i(\boldsymbol{\mu}) - \boldsymbol{\beta})^{\prime},
+\tag{D.22}</span></span></p>
+<p>which is the matrix appearing in <a href="#sec-mvn-firstorder-info" class="quarto-xref"><span>Section D.6.3</span></a>. The identity <span class="math inline">\mathbb{I}_1(\boldsymbol{\mu}, \boldsymbol{\Sigma}) =
+\mathcal{I}_1(\boldsymbol{\Sigma})\,\boldsymbol{\Gamma}^{\mathrm{MOD}}\,
+\mathcal{I}_1(\boldsymbol{\Sigma})</span> holds at every <span class="math inline">(\boldsymbol{\mu}, \boldsymbol{\Sigma})</span>, so <a href="#eq-mvn-gamma-mod" class="quarto-xref">Equation&nbsp;<span>D.22</span></a> coincides with the triple-product form <a href="08_setest.html#eq-gamma-mod" class="quarto-xref">Equation&nbsp;<span>8.19</span></a> when the expected information is used as the outer factor, and reduces to <a href="#eq-mvn-gamma-adf" class="quarto-xref">Equation&nbsp;<span>D.20</span></a> at the sample moments. Its normal-theory counterpart is <span class="math inline">\boldsymbol{\Gamma}^{\mathrm{MOD,NT}}(\boldsymbol{\Sigma}) = \mathcal{I}_1(\boldsymbol{\Sigma})^{-1}</span>, which is <a href="08_setest.html#eq-gamma-mod-nt" class="quarto-xref">Equation&nbsp;<span>8.20</span></a>. Both are evaluated at the model-implied moments and are used by the model-based test statistics of <a href="08_setest.html#sec-test-robust" class="quarto-xref"><span>Section 8.5.3</span></a>.</p>
+</section>
+<section id="sec-mvn-gamma-corrections" class="level3" data-number="D.7.4">
+<h3 data-number="D.7.4" class="anchored" data-anchor-id="sec-mvn-gamma-corrections"><span class="header-section-number">D.7.4</span> Finite-sample corrections</h3>
+<p>Three options modify the plain estimator <a href="#eq-mvn-gamma-adf" class="quarto-xref">Equation&nbsp;<span>D.20</span></a>.</p>
+<ul>
+<li><p><code>gamma_n_minus_one = TRUE</code> divides the crossproduct by <span class="math inline">N- 1</span> instead of <span class="math inline">N</span>. Both conventions appear in the literature; the difference is immaterial asymptotically but affects the comparison with other software.</p></li>
+<li><p><code>gamma_unbiased = TRUE</code> replaces the covariance block of <span class="math inline">\hat{\boldsymbol{\Gamma}}</span> by the unbiased estimator of <span class="citation" data-cites="Browne1984">Browne (<a href="references.html#ref-Browne1984" role="doc-biblioref">1984</a>)</span>. Writing <span class="math inline">\hat{\boldsymbol{\Gamma}}_{22}</span> for the covariance block of <a href="#eq-mvn-gamma-adf" class="quarto-xref">Equation&nbsp;<span>D.20</span></a>, <span class="math inline">\hat{\boldsymbol{\Gamma}}^{\mathrm{NT}}_{22}</span> for that of <a href="#eq-mvn-gamma-nt" class="quarto-xref">Equation&nbsp;<span>D.19</span></a> (with <span class="math inline">\mathbf{S}</span> substituted), and <span class="math inline">\mathbf{s}_2 = \text{vech}\,\mathbf{S}</span>, <span id="eq-mvn-gamma-unbiased"><span class="math display">
+\hat{\boldsymbol{\Gamma}}^{U}_{22}
+  = \frac{N(N-1)}{(N-2)(N-3)}\,
+    \hat{\boldsymbol{\Gamma}}_{22}
+  - \frac{N}{(N-2)(N-3)}
+    \left(\hat{\boldsymbol{\Gamma}}^{\mathrm{NT}}_{22}
+          - \frac{2}{N-1}\,\mathbf{s}_2\mathbf{s}_2^{\prime}\right).
+\tag{D.23}</span></span> When a mean structure is present, the mean block is <span class="math inline">\mathbf{S}</span> and the cross block of <a href="#eq-mvn-gamma-adf" class="quarto-xref">Equation&nbsp;<span>D.20</span></a> is multiplied by <span class="math inline">N/(N-2)</span>. The option is only available in the plain setting (no <code>fixed_x</code>, <code>conditional_x</code>, clustering, or model-based evaluation), and is used by the unbiased variants of the regularized test statistics of <a href="08_setest.html#sec-test-robust" class="quarto-xref"><span>Section 8.5.3</span></a>.</p></li>
+<li><p><code>gamma_wls_mplus = TRUE</code> (only for the (D)WLS family with continuous data) reproduces the convention of <span class="pkg">Mplus</span>: with <span class="math inline">\mathbf{s}_u = \text{vech}</span> of the unbiased sample covariance matrix and <span class="math inline">\mathbf{s}_b = \frac{N-1}{N}\mathbf{s}_u</span>, the covariance block becomes <span class="math inline">\hat{\boldsymbol{\Gamma}}_{22} - (\mathbf{s}_u\mathbf{s}_u^{\prime} -
+\mathbf{s}_b\mathbf{s}_b^{\prime})</span>, and the cross block is multiplied by <span class="math inline">(N-1)/N</span>.</p></li>
+</ul>
+</section>
+<section id="sec-mvn-gamma-weights" class="level3" data-number="D.7.5">
+<h3 data-number="D.7.5" class="anchored" data-anchor-id="sec-mvn-gamma-weights"><span class="header-section-number">D.7.5</span> Sampling weights and clustering</h3>
+<p>With sampling weights <span class="math inline">w_i</span>, <span class="pkg">lavaan</span> uses the sandwich route: <span class="math inline">\hat{\boldsymbol{\Gamma}} = \mathcal{I}_{1,w}^{-1}\,
+\mathbb{I}_{1,w}\,\mathcal{I}_{1,w}^{-1}</span>, where the expected information is evaluated at the weighted sample moments, and the first-order term is a weighted crossproduct of the unweighted casewise scores, divided by <span class="math inline">\sum_i w_i</span>. Under the current default <code>sampling_weights_type = "design"</code>, each score is multiplied by <span class="math inline">w_i</span> before the crossproduct is taken (so that the result is invariant to the scale of the weights); under <code>"frequency"</code>, by <span class="math inline">\sqrt{w_i}</span>, which treats the weights as case multiplicities. Under normality the sandwich collapses to the weighted normal-theory form.</p>
+<p>When the cases are clustered but no level structure is modeled (<code>cluster=</code> without <code>level:</code> blocks), the casewise contributions are first summed within clusters, and the crossproduct of the cluster sums is multiplied by <span class="math inline">N_J/(N_J-1)</span>, with <span class="math inline">N_J</span> the number of clusters. This is the cluster-corrected estimator <a href="08_setest.html#eq-gamma-clus" class="quarto-xref">Equation&nbsp;<span>8.23</span></a>.</p>
+</section>
+<section id="sec-mvn-gamma-other" class="level3" data-number="D.7.6">
+<h3 data-number="D.7.6" class="anchored" data-anchor-id="sec-mvn-gamma-other"><span class="header-section-number">D.7.6</span> Other settings</h3>
+<p>The remaining variants are derived where the corresponding setting is introduced:</p>
+<ul>
+<li><p><code>fixed_x = TRUE</code>: the rows and columns of the covariate moments are masked, and the inverse of the masked information is used, as described in <a href="05_data_samplestats_h1.html#sec-gamma" class="quarto-xref"><span>Section 5.6.2</span></a>;</p></li>
+<li><p><code>conditional_x = TRUE</code>: the moment vector is <span class="math inline">(\text{vec}\,\hat{\mathbf{B}}, \text{vech}\,\mathbf{S}_{y|x})</span> and <span class="math inline">\boldsymbol{\Gamma}</span> takes the residual form <a href="#eq-mvreg-acov-h1" class="quarto-xref">Equation&nbsp;<span>D.40</span></a> (normal theory) or its distribution-free analogue (<a href="05_data_samplestats_h1.html#sec-samplestats-conditional-x" class="quarto-xref"><span>Section 5.6.4</span></a>); the incomplete-data case is treated in <a href="#sec-mvreg-fiml" class="quarto-xref"><span>Section D.10</span></a>;</p></li>
+<li><p>correlation structures: the delta method <a href="05_data_samplestats_h1.html#eq-gamma-cor" class="quarto-xref">Equation&nbsp;<span>5.1</span></a> transforms any of the above;</p></li>
+<li><p>incomplete data: the sandwich for the unrestricted FIML estimates <a href="#eq-mvn-fiml-sandwich" class="quarto-xref">Equation&nbsp;<span>D.51</span></a>, with the observed information as bread;</p></li>
+<li><p>two-level data: the same sandwich, with the two-level <span class="math inline">\mathsf{H}_1</span> information matrices of <a href="16_multilevel.html#sec-mlsem-information" class="quarto-xref"><span>Section 16.8.1</span></a> and one score per cluster;</p></li>
+<li><p>ordered categorical data: the asymptotic covariance matrix of the stage-wise estimates, <a href="14_categorical.html#eq-cat-gamma-sandwich" class="quarto-xref">Equation&nbsp;<span>14.7</span></a>, derived in <a href="14_categorical.html#sec-cat-gamma" class="quarto-xref"><span>Section 14.4.3</span></a>.</p></li>
+</ul>
+</section>
+</section>
+<section id="sec-mvreg" class="level2" data-number="D.8">
+<h2 data-number="D.8" class="anchored" data-anchor-id="sec-mvreg"><span class="header-section-number">D.8</span> Conditional approach (continuous covariates)</h2>
+<p>In the <em>conditional</em> approach, the model specifies the distribution of the <span class="math inline">P</span>-dimensional response vector <span class="math inline">\mathbf{y}</span> given a <span class="math inline">Q</span>-dimensional vector <span class="math inline">\mathbf{x}</span> of observed exogenous covariates, rather than the joint distribution of <span class="math inline">(\mathbf{y}, \mathbf{x})</span>. Conditional on <span class="math inline">\mathbf{x}</span>, the responses follow a multivariate linear regression with normal residuals:</p>
+<p><span id="eq-mvreg-model"><span class="math display">
+\mathbf{y}_i \mid \mathbf{x}_i \sim
+  \mathcal{N}\!\bigl(\boldsymbol{\gamma}+ \boldsymbol{\Pi}\mathbf{x}_i,\,
+                    \boldsymbol{\Sigma}_{y|x}\bigr),
+\qquad i = 1, \ldots, N.
+\tag{D.24}</span></span></p>
+<p>The vectors <span class="math inline">\mathbf{y}_1, \ldots, \mathbf{y}_{N}</span> are independent given the covariates. Throughout this section, <em>all data are assumed complete</em> (no missing values); the FIML extension is treated separately in <a href="#sec-mvn-fiml" class="quarto-xref"><span>Section D.9</span></a>. The pattern of results parallels the complete-data joint sections, with the conditional mean <span class="math inline">\boldsymbol{\gamma}+ \boldsymbol{\Pi}\mathbf{x}_i</span> playing the role of <span class="math inline">\boldsymbol{\mu}</span> and the residual covariance <span class="math inline">\boldsymbol{\Sigma}_{y|x}</span> that of <span class="math inline">\boldsymbol{\Sigma}</span>.</p>
+<p>In what follows, <span class="math inline">P</span> refers to the dimension of the response vector <span class="math inline">\mathbf{y}</span> (the number of outcomes), and <span class="math inline">Q</span> to the dimension of the covariate vector <span class="math inline">\mathbf{x}</span>. Outside of this section, <span class="math inline">P</span> retains its usual meaning of the total number of variables in the (joint) analysis.</p>
+<section id="sec-mvreg-notation" class="level3" data-number="D.8.1">
+<h3 data-number="D.8.1" class="anchored" data-anchor-id="sec-mvreg-notation"><span class="header-section-number">D.8.1</span> Model and notation</h3>
+<p>The model can be written compactly in matrix form. Stack the responses and covariates rowwise: <span class="math inline">\mathbf{Y} = (\mathbf{y}_1, \ldots, \mathbf{y}_{N})^{\prime}</span> (<span class="math inline">N\times P</span>) and <span class="math inline">\mathbf{X} = (\mathbf{x}_1, \ldots, \mathbf{x}_{N})^{\prime}</span> (<span class="math inline">N\times Q</span>). Adjoining a leading column of ones for the intercept yields the <em>augmented design matrix</em></p>
+<p><span class="math display">
+\mathbf{X}_1 = (\mathbf{1}, \mathbf{X}),
+\qquad N\times (Q+ 1).
+</span></p>
+<p>Collect the conditional intercept <span class="math inline">\boldsymbol{\gamma}</span> (<span class="math inline">P\times 1</span>) and the conditional slopes <span class="math inline">\boldsymbol{\Pi}</span> (<span class="math inline">P\times Q</span>) into a single <span class="math inline">(Q+ 1) \times P</span> matrix</p>
+<p><span id="eq-mvreg-B-def"><span class="math display">
+\mathbf{B}
+  = \begin{pmatrix}
+      \boldsymbol{\gamma}^{\prime} \\
+      \boldsymbol{\Pi}^{\prime}
+    \end{pmatrix},
+\tag{D.25}</span></span></p>
+<p>so that the conditional mean of case <span class="math inline">i</span> is <span class="math inline">\boldsymbol{\gamma}+ \boldsymbol{\Pi}\mathbf{x}_i = \mathbf{B}^{\prime}\mathbf{x}_{1,i}</span>, where <span class="math inline">\mathbf{x}_{1,i} = (1, \mathbf{x}_i^{\prime})^{\prime}</span>. The conditional model then reads <span class="math inline">\mathbf{Y} = \mathbf{X}_1 \mathbf{B} + \mathbf{E}</span>, with the rows of <span class="math inline">\mathbf{E}</span> independently <span class="math inline">\mathcal{N}(\mathbf{0},
+\boldsymbol{\Sigma}_{y|x})</span>. This is exactly the parameterization used internally: the first row of <span class="math inline">\mathbf{B}</span> holds the intercepts and the remaining rows the transposed slopes (see the implementation notes, <a href="#sec-mvn-impl" class="quarto-xref"><span>Section D.11</span></a>).</p>
+<p>It is convenient to define, alongside the population <span class="math inline">\mathbf{B}</span> and <span class="math inline">\boldsymbol{\Sigma}_{y|x}</span>, the corresponding sample (OLS / ML) quantities</p>
+<p><span id="eq-mvreg-ols"><span class="math display">
+\hat{\mathbf{B}}
+  = (\mathbf{X}_1^{\prime}\mathbf{X}_1)^{-1}\mathbf{X}_1^{\prime}\mathbf{Y},
+\qquad
+\mathbf{S}_{y|x}
+  = \frac{1}{N}
+    (\mathbf{Y} - \mathbf{X}_1\hat{\mathbf{B}})^{\prime}
+    (\mathbf{Y} - \mathbf{X}_1\hat{\mathbf{B}}),
+\tag{D.26}</span></span></p>
+<p>i.e., the columnwise OLS regression coefficients and the (ML) residual sample covariance matrix. The <span class="math inline">(Q+1) \times (Q+1)</span> Gram matrix of the covariates,</p>
+<p><span id="eq-mvreg-XX"><span class="math display">
+\frac{1}{N}\mathbf{X}_1^{\prime}\mathbf{X}_1
+  = \begin{pmatrix}
+      1 &amp; \bar{\mathbf{x}}^{\prime} \\
+      \bar{\mathbf{x}}&amp;
+        \mathbf{S}_x+ \bar{\mathbf{x}}\bar{\mathbf{x}}^{\prime}
+    \end{pmatrix},
+\tag{D.27}</span></span></p>
+<p>is fully recovered from the sample mean <span class="math inline">\bar{\mathbf{x}}</span> and the (ML) sample covariance <span class="math inline">\mathbf{S}_x</span> of the covariates, plus <span class="math inline">N</span>. Together, the quintuple <span class="math inline">(\hat{\mathbf{B}}, \mathbf{S}_{y|x}, \bar{\mathbf{x}}, \mathbf{S}_x,
+N)</span> constitutes the sufficient statistics for the conditional model.</p>
+<p>The combined parameter vector is</p>
+<p><span id="eq-mvreg-beta"><span class="math display">
+\boldsymbol{\beta}
+  = \bigl[
+      \mathrm{vec}(\mathbf{B})^{\prime},\,
+      (\mathrm{vech}\,\boldsymbol{\Sigma}_{y|x})^{\prime}
+    \bigr]^{\prime},
+\tag{D.28}</span></span></p>
+<p>of length <span class="math inline">P(Q+ 1) + P(P+ 1)/2</span>. The ordering of <span class="math inline">\mathrm{vec}(\mathbf{B})</span> groups the parameters by outcome: intercept and slopes for <span class="math inline">y_1</span> first, then for <span class="math inline">y_2</span>, and so on. (Below, the symbol <span class="math inline">\boldsymbol{\beta}</span> denotes this stacked parameter vector and should not be confused with the regression coefficient matrix <span class="math inline">\mathbf{B}</span>.)</p>
+</section>
+<section id="sec-mvreg-logl" class="level3" data-number="D.8.2">
+<h3 data-number="D.8.2" class="anchored" data-anchor-id="sec-mvreg-logl"><span class="header-section-number">D.8.2</span> Likelihood and log-likelihood</h3>
+<p>Conditional on <span class="math inline">\mathbf{X}</span>, the joint density of the responses factorizes, giving the conditional log-likelihood</p>
+<p><span id="eq-mvreg-logl-data"><span class="math display">
+\text{logl}(\mathbf{B}, \boldsymbol{\Sigma}_{y|x} \mid \mathcal{Y}, \mathbf{X})
+  = -\frac{NP}{2}\ln(2\pi)
+    - \frac{N}{2}\ln|\boldsymbol{\Sigma}_{y|x}|
+    - \frac{1}{2}
+      \mathrm{tr}\!\left[
+        (\mathbf{Y} - \mathbf{X}_1\mathbf{B})
+        \boldsymbol{\Sigma}_{y|x}^{-1}
+        (\mathbf{Y} - \mathbf{X}_1\mathbf{B})^{\prime}
+      \right].
+\tag{D.29}</span></span></p>
+<p>The trace term is the conditional analogue of the sum of Mahalanobis distances in <a href="#eq-mvn-logl-raw" class="quarto-xref">Equation&nbsp;<span>D.2</span></a> and is the form evaluated directly from the raw data. By adding and subtracting <span class="math inline">\mathbf{X}_1\hat{\mathbf{B}}</span> inside each residual and expanding (the conditional analogue of the manipulation in <a href="#sec-mvn-quadform" class="quarto-xref"><span>Section D.3</span></a>), the trace separates into two pieces:</p>
+<p><span id="eq-mvreg-W"><span class="math display">
+\frac{1}{N}
+  (\mathbf{Y} - \mathbf{X}_1\mathbf{B})^{\prime}
+  (\mathbf{Y} - \mathbf{X}_1\mathbf{B})
+  = \mathbf{S}_{y|x}
+  + (\hat{\mathbf{B}} - \mathbf{B})^{\prime}
+    \frac{\mathbf{X}_1^{\prime}\mathbf{X}_1}{N}
+    (\hat{\mathbf{B}} - \mathbf{B})
+  \;\equiv\; \widetilde{\mathbf{W}},
+\tag{D.30}</span></span></p>
+<p>which is the conditional analogue of the matrix <span class="math inline">\mathbf{W}</span> in <a href="#eq-W-def" class="quarto-xref">Equation&nbsp;<span>D.4</span></a>: when <span class="math inline">\mathbf{X}_1 = \mathbf{1}</span> and <span class="math inline">\mathbf{B}</span> collapses to <span class="math inline">\boldsymbol{\mu}^{\prime}</span>, <a href="#eq-mvreg-W" class="quarto-xref">Equation&nbsp;<span>D.30</span></a> reduces exactly to <a href="#eq-W-def" class="quarto-xref">Equation&nbsp;<span>D.4</span></a>. The log-likelihood then takes the sample-statistics form</p>
+<p><span id="eq-mvreg-logl-ss"><span class="math display">
+\text{logl}
+  = c
+    - \frac{N}{2}\ln|\boldsymbol{\Sigma}_{y|x}|
+    - \frac{N}{2}
+      \mathrm{tr}\!\left[\boldsymbol{\Sigma}_{y|x}^{-1}\mathbf{S}_{y|x}\right]
+    - \frac{N}{2}
+      \mathrm{tr}\!\left[
+        \boldsymbol{\Sigma}_{y|x}^{-1}
+        (\hat{\mathbf{B}} - \mathbf{B})^{\prime}
+        \frac{\mathbf{X}_1^{\prime}\mathbf{X}_1}{N}
+        (\hat{\mathbf{B}} - \mathbf{B})
+      \right],
+\tag{D.31}</span></span></p>
+<p>with constant <span class="math inline">c = -(NP/2)\ln(2\pi)</span>. In this form, the parametric information in the data enters only through the sufficient statistics <span class="math inline">\hat{\mathbf{B}}</span>, <span class="math inline">\mathbf{S}_{y|x}</span>, <span class="math inline">\bar{\mathbf{x}}</span>, <span class="math inline">\mathbf{S}_x</span>, and <span class="math inline">N</span>.</p>
+</section>
+<section id="sec-mvreg-derivatives" class="level3" data-number="D.8.3">
+<h3 data-number="D.8.3" class="anchored" data-anchor-id="sec-mvreg-derivatives"><span class="header-section-number">D.8.3</span> Derivatives</h3>
+<p>Differentiating <a href="#eq-mvreg-logl-data" class="quarto-xref">Equation&nbsp;<span>D.29</span></a> with respect to <span class="math inline">\mathbf{B}</span> (holding <span class="math inline">\boldsymbol{\Sigma}_{y|x}</span> fixed) gives a matrix gradient analogous to <a href="#eq-dlogl-dmu" class="quarto-xref">Equation&nbsp;<span>D.6</span></a>:</p>
+<p><span id="eq-mvreg-dbeta"><span class="math display">
+\frac{\partial \text{logl}(\mathbf{B}, \boldsymbol{\Sigma}_{y|x} \mid \mathcal{Y}, \mathbf{X})}
+     {\partial \mathbf{B}}
+  = \mathbf{X}_1^{\prime}(\mathbf{Y} - \mathbf{X}_1\mathbf{B})
+    \boldsymbol{\Sigma}_{y|x}^{-1}.
+\tag{D.32}</span></span></p>
+<p>Setting <a href="#eq-mvreg-dbeta" class="quarto-xref">Equation&nbsp;<span>D.32</span></a> to zero gives the closed-form ML estimate <span class="math inline">\hat{\mathbf{B}} = (\mathbf{X}_1^{\prime}\mathbf{X}_1)^{-1}
+\mathbf{X}_1^{\prime}\mathbf{Y}</span>. Differentiating <a href="#eq-mvreg-logl-data" class="quarto-xref">Equation&nbsp;<span>D.29</span></a> with respect to <span class="math inline">\boldsymbol{\Sigma}_{y|x}</span> (treated as unconstrained, with symmetry handled below) gives the conditional analogue of <a href="#eq-dlogl-dsigma" class="quarto-xref">Equation&nbsp;<span>D.8</span></a>:</p>
+<p><span id="eq-mvreg-drescov"><span class="math display">
+\frac{\partial \text{logl}}{\partial \boldsymbol{\Sigma}_{y|x}}
+  = \frac{N}{2}\,
+    \boldsymbol{\Sigma}_{y|x}^{-1}
+    \bigl(\widetilde{\mathbf{W}} - \boldsymbol{\Sigma}_{y|x}\bigr)
+    \boldsymbol{\Sigma}_{y|x}^{-1}.
+\tag{D.33}</span></span></p>
+<p>Setting <a href="#eq-mvreg-drescov" class="quarto-xref">Equation&nbsp;<span>D.33</span></a> to zero gives <span class="math inline">\widetilde{\mathbf{W}} = \boldsymbol{\Sigma}_{y|x}</span>; combined with <span class="math inline">\mathbf{B} =
+\hat{\mathbf{B}}</span> this yields <span class="math inline">\hat{\boldsymbol{\Sigma}}_{y|x} =
+\mathbf{S}_{y|x}</span>. Unlike the joint case under FIML, the conditional ML estimates have a closed form: the OLS regression on <span class="math inline">\mathbf{X}_1</span> followed by the ML residual covariance.</p>
+<p>The gradient with respect to <span class="math inline">\mathrm{vech}(\boldsymbol{\Sigma}_{y|x})</span> (the free elements of the symmetric matrix) is obtained by applying <span class="math inline">\mathbf{D}^{\prime}</span> to the vec of <a href="#eq-mvreg-drescov" class="quarto-xref">Equation&nbsp;<span>D.33</span></a>, in analogy with <a href="#eq-dlogl-dvechsigma" class="quarto-xref">Equation&nbsp;<span>D.9</span></a>.</p>
+<p>The casewise score for case <span class="math inline">i</span>, the building block of the first-order information matrix, generalizes <a href="#eq-casewise-score" class="quarto-xref">Equation&nbsp;<span>D.12</span></a>:</p>
+<p><span id="eq-mvreg-casewise-score"><span class="math display">
+\mathbf{g}_i(\boldsymbol{\beta})
+  = \begin{pmatrix}
+      \boldsymbol{\Sigma}_{y|x}^{-1}\!
+      \bigl(\mathbf{y}_i - \mathbf{B}^{\prime}\mathbf{x}_{1,i}\bigr)
+        \otimes \mathbf{x}_{1,i} \\[6pt]
+      \frac{1}{2}\mathbf{D}^{\prime}\!
+        \bigl(\boldsymbol{\Sigma}_{y|x}^{-1} \otimes \boldsymbol{\Sigma}_{y|x}^{-1}\bigr)\mathbf{D}\,
+        \mathrm{vech}\!\bigl[
+          (\mathbf{y}_i - \mathbf{B}^{\prime}\mathbf{x}_{1,i})
+          (\mathbf{y}_i - \mathbf{B}^{\prime}\mathbf{x}_{1,i})^{\prime}
+            - \boldsymbol{\Sigma}_{y|x}
+        \bigr]
+    \end{pmatrix}.
+\tag{D.34}</span></span></p>
+<p>The first block is the score for <span class="math inline">\mathrm{vec}(\mathbf{B})</span>, the second block the score for <span class="math inline">\mathrm{vech}(\boldsymbol{\Sigma}_{y|x})</span>. The total gradient satisfies <span class="math inline">\partial\text{logl}/\partial\boldsymbol{\beta}
+  = \sum_{i=1}^{N} \mathbf{g}_i(\boldsymbol{\beta})</span>.</p>
+</section>
+<section id="sec-mvreg-hessian" class="level3" data-number="D.8.4">
+<h3 data-number="D.8.4" class="anchored" data-anchor-id="sec-mvreg-hessian"><span class="header-section-number">D.8.4</span> The Hessian</h3>
+<p>Differentiating the score equations <a href="#eq-mvreg-dbeta" class="quarto-xref">Equation&nbsp;<span>D.32</span></a> and <a href="#eq-mvreg-drescov" class="quarto-xref">Equation&nbsp;<span>D.33</span></a> a second time and collecting blocks yields the Hessian of the conditional log-likelihood:</p>
+<p><span id="eq-mvreg-hessian"><span class="math display">
+H_{N}
+  = -N
+    \begin{bmatrix}
+      \boldsymbol{\Sigma}_{y|x}^{-1} \otimes
+        \dfrac{\mathbf{X}_1^{\prime}\mathbf{X}_1}{N} &amp;
+      \mathbf{H}_{12} \\[10pt]
+      \mathbf{H}_{12}^{\prime} &amp;
+      \tfrac{1}{2}\mathbf{D}^{\prime}
+        \bigl(\boldsymbol{\Sigma}_{y|x}^{-1} \otimes \mathbf{A}\bigr)\mathbf{D}
+    \end{bmatrix},
+\tag{D.35}</span></span></p>
+<p>where, in analogy with <a href="#sec-mvn-hessian" class="quarto-xref"><span>Section D.5</span></a>,</p>
+<p><span class="math display">
+\mathbf{A}
+  = \boldsymbol{\Sigma}_{y|x}^{-1}
+    \bigl(2\widetilde{\mathbf{W}} - \boldsymbol{\Sigma}_{y|x}\bigr)
+    \boldsymbol{\Sigma}_{y|x}^{-1},
+</span></p>
+<p>and the off-diagonal block</p>
+<p><span class="math display">
+\mathbf{H}_{12}^{\prime}
+  = \mathbf{D}^{\prime}
+    \biggl[
+      \boldsymbol{\Sigma}_{y|x}^{-1}
+      \otimes
+      \boldsymbol{\Sigma}_{y|x}^{-1}
+      (\hat{\mathbf{B}} - \mathbf{B})^{\prime}\,
+      \frac{\mathbf{X}_1^{\prime}\mathbf{X}_1}{N}
+    \biggr]
+</span></p>
+<p>is proportional to the OLS residual <span class="math inline">\hat{\mathbf{B}} - \mathbf{B}</span> and vanishes whenever <span class="math inline">\mathbf{B} = \hat{\mathbf{B}}</span>, in particular at the unrestricted (<span class="math inline">\mathsf{H}_1</span>) ML estimates. With <span class="math inline">\mathbf{X}_1 = \mathbf{1}</span> and <span class="math inline">\mathbf{B}
+\to \boldsymbol{\mu}^{\prime}</span>, <a href="#eq-mvreg-hessian" class="quarto-xref">Equation&nbsp;<span>D.35</span></a> reduces to <a href="#eq-hessian" class="quarto-xref">Equation&nbsp;<span>D.13</span></a>. The Hessian <a href="#eq-mvreg-hessian" class="quarto-xref">Equation&nbsp;<span>D.35</span></a> differs from the unit observed information matrix below by the factor <span class="math inline">-N</span>.</p>
+</section>
+<section id="sec-mvreg-information" class="level3" data-number="D.8.5">
+<h3 data-number="D.8.5" class="anchored" data-anchor-id="sec-mvreg-information"><span class="header-section-number">D.8.5</span> Information matrices</h3>
+<p>The three unit information quantities for the conditional model follow the same definitions as in <a href="#sec-mvn-information" class="quarto-xref"><span>Section D.6</span></a>, applied now to the parameter vector <a href="#eq-mvreg-beta" class="quarto-xref">Equation&nbsp;<span>D.28</span></a>.</p>
+<section id="sec-mvreg-expected-info" class="level4" data-number="D.8.5.1">
+<h4 data-number="D.8.5.1" class="anchored" data-anchor-id="sec-mvreg-expected-info"><span class="header-section-number">D.8.5.1</span> The unit expected information matrix</h4>
+<p>Taking the expectation of <a href="#eq-mvreg-hessian" class="quarto-xref">Equation&nbsp;<span>D.35</span></a> removes the off-diagonal blocks because <span class="math inline">\mathrm{E}[\hat{\mathbf{B}} - \mathbf{B}] = \mathbf{0}</span>, and substitutes <span class="math inline">\mathrm{E}[\widetilde{\mathbf{W}}] = \boldsymbol{\Sigma}_{y|x}</span> in <span class="math inline">\mathbf{A}</span> (so that <span class="math inline">\mathbf{A} \to \boldsymbol{\Sigma}_{y|x}^{-1}</span>). The unit expected information matrix is therefore block-diagonal:</p>
+<p><span id="eq-mvreg-expected-info"><span class="math display">
+\mathcal{I}_1
+  = \begin{pmatrix}
+      \boldsymbol{\Sigma}_{y|x}^{-1} \otimes
+        \dfrac{\mathbf{X}_1^{\prime}\mathbf{X}_1}{N} &amp;
+      \mathbf{0} \\[10pt]
+      \mathbf{0}^{\prime} &amp;
+        \frac{1}{2}\mathbf{D}^{\prime}
+        \bigl(\boldsymbol{\Sigma}_{y|x}^{-1} \otimes \boldsymbol{\Sigma}_{y|x}^{-1}\bigr)\mathbf{D}
+    \end{pmatrix}.
+\tag{D.36}</span></span></p>
+<p>Its inverse has the convenient closed form</p>
+<p><span id="eq-mvreg-expected-info-inv"><span class="math display">
+\mathcal{I}_1^{-1}
+  = \begin{pmatrix}
+      \boldsymbol{\Sigma}_{y|x} \otimes
+        N(\mathbf{X}_1^{\prime}\mathbf{X}_1)^{-1} &amp;
+      \mathbf{0} \\[8pt]
+      \mathbf{0}^{\prime} &amp;
+        2\mathbf{D}^{+}
+        \bigl(\boldsymbol{\Sigma}_{y|x} \otimes \boldsymbol{\Sigma}_{y|x}\bigr)\mathbf{D}^{+\prime}
+    \end{pmatrix}.
+\tag{D.37}</span></span></p>
+</section>
+<section id="sec-mvreg-observed-info" class="level4" data-number="D.8.5.2">
+<h4 data-number="D.8.5.2" class="anchored" data-anchor-id="sec-mvreg-observed-info"><span class="header-section-number">D.8.5.2</span> The unit observed information matrix</h4>
+<p>The unit observed information matrix is <span class="math inline">-H_{N}/N</span> evaluated at the parameter estimates, i.e.,</p>
+<p><span id="eq-mvreg-observed-info"><span class="math display">
+I_1
+  = -\frac{1}{N} H_{N},
+\tag{D.38}</span></span></p>
+<p>with <span class="math inline">H_{N}</span> given in <a href="#eq-mvreg-hessian" class="quarto-xref">Equation&nbsp;<span>D.35</span></a>. It can be computed either from the raw data or from the sample statistics. At the unrestricted (<span class="math inline">\mathsf{H}_1</span>) ML estimates the off-diagonal blocks vanish (because <span class="math inline">\mathbf{B} = \hat{\mathbf{B}}</span>) and <span class="math inline">\mathbf{A}</span> collapses to <span class="math inline">\boldsymbol{\Sigma}_{y|x}^{-1}</span>; the observed information then equals the expected information.</p>
+</section>
+<section id="sec-mvreg-firstorder-info" class="level4" data-number="D.8.5.3">
+<h4 data-number="D.8.5.3" class="anchored" data-anchor-id="sec-mvreg-firstorder-info"><span class="header-section-number">D.8.5.3</span> The unit first-order information matrix</h4>
+<p>The unit first-order (outer-product-of-scores) information matrix is the average outer product of the casewise scores <a href="#eq-mvreg-casewise-score" class="quarto-xref">Equation&nbsp;<span>D.34</span></a>:</p>
+<p><span id="eq-mvreg-firstorder-info"><span class="math display">
+\mathbb{I}_1
+  = \frac{1}{N}
+    \sum_{i=1}^{N}
+    \mathbf{g}_i(\boldsymbol{\beta})\,
+    \mathbf{g}_i(\boldsymbol{\beta})^{\prime}.
+\tag{D.39}</span></span></p>
+<p>Equivalently, <span class="math inline">\mathbb{I}_1 = \mathbf{G}^{\prime}\mathbf{G}/
+N</span> with <span class="math inline">\mathbf{G}</span> the <span class="math inline">N\times [P(Q+1) + P(P+1)/2]</span> matrix of casewise scores.</p>
+</section>
+<section id="sec-mvreg-info-h1" class="level4" data-number="D.8.5.4">
+<h4 data-number="D.8.5.4" class="anchored" data-anchor-id="sec-mvreg-info-h1"><span class="header-section-number">D.8.5.4</span> Evaluation at the unrestricted model</h4>
+<p>When <span class="math inline">\mathbf{B}</span> and <span class="math inline">\boldsymbol{\Sigma}_{y|x}</span> are replaced by their unrestricted ML estimates <span class="math inline">\hat{\mathbf{B}}</span> and <span class="math inline">\mathbf{S}_{y|x}</span>, the expected and the observed unit information matrices coincide and reduce to <a href="#eq-mvreg-expected-info" class="quarto-xref">Equation&nbsp;<span>D.36</span></a> with <span class="math inline">\boldsymbol{\Sigma}_{y|x}</span> replaced by <span class="math inline">\mathbf{S}_{y|x}</span>. The inverse <a href="#eq-mvreg-expected-info-inv" class="quarto-xref">Equation&nbsp;<span>D.37</span></a>, evaluated at the sample moments, is the asymptotic covariance matrix of the unrestricted estimates <span class="math inline">(\mathrm{vec}\,\hat{\mathbf{B}}, \mathrm{vech}\,\mathbf{S}_{y|x})</span> under conditional normality:</p>
+<p><span id="eq-mvreg-acov-h1"><span class="math display">
+\mathcal{I}_1^{-1}\big|_{\hat{\mathbf{B}},\,\mathbf{S}_{y|x}}
+  = \begin{pmatrix}
+      \mathbf{S}_{y|x}\otimes
+        N(\mathbf{X}_1^{\prime}\mathbf{X}_1)^{-1} &amp;
+      \mathbf{0} \\[6pt]
+      \mathbf{0}^{\prime} &amp;
+        2\mathbf{D}^{+}
+        \bigl(\mathbf{S}_{y|x}\otimes \mathbf{S}_{y|x}\bigr)\mathbf{D}^{+\prime}
+    \end{pmatrix}.
+\tag{D.40}</span></span></p>
+<p>This is the conditional (“residual”) counterpart of the joint normal-theory <span class="math inline">\boldsymbol{\Gamma}^{\mathrm{NT}}</span> in <a href="#eq-info-h1" class="quarto-xref">Equation&nbsp;<span>D.18</span></a>, and plays the same role in the construction of test statistics for model fit when the analysis is conditional on the covariates.</p>
+</section>
+</section>
+</section>
+<section id="sec-mvn-fiml" class="level2" data-number="D.9">
+<h2 data-number="D.9" class="anchored" data-anchor-id="sec-mvn-fiml"><span class="header-section-number">D.9</span> Incomplete data (FIML)</h2>
+<p>The previous sections assumed that all <span class="math inline">P</span> variables are observed for every case. When some entries of the data matrix are missing, <em>full information maximum likelihood</em> (FIML) bases inference on the marginal density of the observed entries for each case. Because any subvector of a multivariate normal vector is itself multivariate normal, with mean and covariance taken from the corresponding rows and columns of <span class="math inline">\boldsymbol{\mu}</span> and <span class="math inline">\boldsymbol{\Sigma}</span>, nearly all results of the previous sections carry over, with the sums-over-cases of the complete-data formulas replaced by sums-over-patterns of pattern analogues.</p>
+<section id="sec-mvn-fiml-patterns" class="level3" data-number="D.9.1">
+<h3 data-number="D.9.1" class="anchored" data-anchor-id="sec-mvn-fiml-patterns"><span class="header-section-number">D.9.1</span> Missing-data patterns and notation</h3>
+<p>For each case <span class="math inline">i = 1, \ldots, N</span>, let <span class="math inline">\mathcal{O}_i \subseteq \{1, \ldots, P\}</span> denote the set of indices of the variables that are observed. Two cases share a missing-data pattern when their observed-variable index sets coincide. Cases with all variables missing carry no information about <span class="math inline">\boldsymbol{\mu}</span> or <span class="math inline">\boldsymbol{\Sigma}</span> and are dropped; <span class="math inline">N</span> refers henceforth to the post-deletion sample size. Distinct patterns are indexed by <span class="math inline">r = 1, \ldots, R</span>. For pattern <span class="math inline">r</span> we write:</p>
+<ul>
+<li><span class="math inline">\mathcal{O}_r \subseteq \{1, \ldots, P\}</span>: the indices of variables observed in this pattern, with <span class="math inline">P_r = |\mathcal{O}_r|</span>;</li>
+<li><span class="math inline">n_r</span>: the number of cases sharing this pattern, with <span class="math inline">\sum_{r=1}^{R} n_r = N</span>;</li>
+<li><span class="math inline">\mathbf{T}_r</span> (<span class="math inline">P_r \times P</span>): the <em>selection matrix</em> obtained by retaining the rows of <span class="math inline">\mathbf{I}_{P}</span> indexed by <span class="math inline">\mathcal{O}_r</span>. For any <span class="math inline">P</span>-vector <span class="math inline">\mathbf{a}</span> and <span class="math inline">P\times P</span> matrix <span class="math inline">\mathbf{A}</span>, the operations <span class="math inline">\mathbf{T}_r \mathbf{a}</span> and <span class="math inline">\mathbf{T}_r \mathbf{A} \mathbf{T}_r^{\prime}</span> extract the entries observed in pattern <span class="math inline">r</span>;</li>
+<li><span class="math inline">\mathbf{y}_i^{(r)} = \mathbf{T}_r \mathbf{y}_i</span>, <span class="math inline">\boldsymbol{\mu}^{(r)} = \mathbf{T}_r \boldsymbol{\mu}</span>, and <span class="math inline">\boldsymbol{\Sigma}^{(r)} = \mathbf{T}_r \boldsymbol{\Sigma}\mathbf{T}_r^{\prime}</span>: the observed subvector for case <span class="math inline">i \in r</span> and the corresponding subvector and submatrix of the population moments;</li>
+<li><span class="math inline">\bar{\mathbf{y}}^{(r)} = \frac{1}{n_r}\sum_{i \in r}\mathbf{y}_i^{(r)}</span> and <span class="math inline">\mathbf{S}^{(r)} = \frac{1}{n_r}\sum_{i \in r}
+   (\mathbf{y}_i^{(r)} - \bar{\mathbf{y}}^{(r)})(\mathbf{y}_i^{(r)} - \bar{\mathbf{y}}^{(r)})^{\prime}</span>: the (ML) sample mean and covariance computed from the observed entries of the cases in pattern <span class="math inline">r</span>.</li>
+</ul>
+<p>The pattern-specific sample statistics <span class="math inline">\bar{\mathbf{y}}^{(r)}</span>, <span class="math inline">\mathbf{S}^{(r)}</span> and <span class="math inline">n_r</span> are precomputed once and stored with the sample statistics. The pattern analogue of the matrix <span class="math inline">\mathbf{W}</span> from <a href="#eq-W-def" class="quarto-xref">Equation&nbsp;<span>D.4</span></a> is</p>
+<p><span id="eq-W-pattern"><span class="math display">
+\mathbf{W}^{(r)}
+  = \mathbf{S}^{(r)}
+    + (\bar{\mathbf{y}}^{(r)} - \boldsymbol{\mu}^{(r)})
+      (\bar{\mathbf{y}}^{(r)} - \boldsymbol{\mu}^{(r)})^{\prime}
+  = \frac{1}{n_r} \sum_{i \in r}
+      (\mathbf{y}_i^{(r)} - \boldsymbol{\mu}^{(r)})
+      (\mathbf{y}_i^{(r)} - \boldsymbol{\mu}^{(r)})^{\prime}.
+\tag{D.41}</span></span></p>
+<p>A practical remark: the pattern inverse <span class="math inline">\boldsymbol{\Sigma}^{(r)-1}
+= (\mathbf{T}_r \boldsymbol{\Sigma}\mathbf{T}_r^{\prime})^{-1}</span> is not, in general, a submatrix of <span class="math inline">\boldsymbol{\Sigma}^{-1}</span>. <span class="pkg">lavaan</span> obtains it efficiently from <span class="math inline">\boldsymbol{\Sigma}^{-1}</span>: the rows and columns corresponding to the missing variables in pattern <span class="math inline">r</span> are removed by a symmetric inverse update.</p>
+</section>
+<section id="sec-mvn-fiml-logl" class="level3" data-number="D.9.2">
+<h3 data-number="D.9.2" class="anchored" data-anchor-id="sec-mvn-fiml-logl"><span class="header-section-number">D.9.2</span> The FIML log-likelihood</h3>
+<p>Under independence and multivariate normality, the log-likelihood of the incomplete data is the sum of the casewise log-likelihoods of the observed subvectors. Because cases sharing a pattern share <span class="math inline">\boldsymbol{\mu}^{(r)}</span> and <span class="math inline">\boldsymbol{\Sigma}^{(r)}</span>, the log-likelihood collapses to a sum of <span class="math inline">R</span> terms, each of which has the form of the complete-data log-likelihood <a href="#eq-mvn-logl-ss" class="quarto-xref">Equation&nbsp;<span>D.5</span></a> applied to the observed entries of pattern <span class="math inline">r</span>:</p>
+<p><span id="eq-mvn-fiml-logl"><span class="math display">
+\text{logl}(\boldsymbol{\mu}, \boldsymbol{\Sigma}\mid \mathcal{Y})
+  = -\frac{1}{2} \sum_{r=1}^{R} n_r
+      \Bigl\{
+        P_r \ln(2\pi)
+        + \ln|\boldsymbol{\Sigma}^{(r)}|
+        + \mathrm{tr}\!\left[\boldsymbol{\Sigma}^{(r)-1}\mathbf{W}^{(r)}\right]
+      \Bigr\}.
+\tag{D.42}</span></span></p>
+<p>In this pattern-based form, the pattern statistics <span class="math inline">\bar{\mathbf{y}}^{(r)}, \mathbf{S}^{(r)}, n_r</span> are sufficient. Equivalently, working case by case, the casewise log-likelihood for case <span class="math inline">i</span> in pattern <span class="math inline">r</span> is</p>
+<p><span id="eq-mvn-fiml-casewise"><span class="math display">
+\ell_i(\boldsymbol{\mu}, \boldsymbol{\Sigma}\mid \mathbf{y}_i)
+  = -\frac{1}{2}\Bigl\{
+      P_r \ln(2\pi)
+      + \ln|\boldsymbol{\Sigma}^{(r)}|
+      + (\mathbf{y}_i^{(r)} - \boldsymbol{\mu}^{(r)})^{\prime}
+        \boldsymbol{\Sigma}^{(r)-1}
+        (\mathbf{y}_i^{(r)} - \boldsymbol{\mu}^{(r)})
+    \Bigr\},
+\tag{D.43}</span></span></p>
+<p>and <span class="math inline">\text{logl}= \sum_{i=1}^{N} \ell_i</span>. When every case is fully observed there is a single pattern <span class="math inline">r=1</span> with <span class="math inline">\mathbf{T}_1 = \mathbf{I}_{P}</span> and <span class="math inline">n_1 = N</span>, and <a href="#eq-mvn-fiml-logl" class="quarto-xref">Equation&nbsp;<span>D.42</span></a> reduces to <a href="#eq-mvn-logl-ss" class="quarto-xref">Equation&nbsp;<span>D.5</span></a>.</p>
+</section>
+<section id="sec-mvn-fiml-scores" class="level3" data-number="D.9.3">
+<h3 data-number="D.9.3" class="anchored" data-anchor-id="sec-mvn-fiml-scores"><span class="header-section-number">D.9.3</span> Score functions</h3>
+<p>Differentiating <a href="#eq-mvn-fiml-logl" class="quarto-xref">Equation&nbsp;<span>D.42</span></a> pattern by pattern (each term has the form of <a href="#eq-dlogl-dmu" class="quarto-xref">Equation&nbsp;<span>D.6</span></a> and <a href="#eq-dlogl-dsigma" class="quarto-xref">Equation&nbsp;<span>D.8</span></a> applied to the observed entries) gives the gradients with respect to <span class="math inline">\boldsymbol{\mu}</span> and <span class="math inline">\boldsymbol{\Sigma}</span>. The selection matrix <span class="math inline">\mathbf{T}_r</span> embeds the pattern-level contributions back into <span class="math inline">P</span>-dimensional space:</p>
+<p><span id="eq-mvn-fiml-dmu"><span class="math display">
+\frac{\partial \text{logl}(\boldsymbol{\mu}, \boldsymbol{\Sigma}\mid \mathcal{Y})}
+     {\partial \boldsymbol{\mu}}
+  = \sum_{r=1}^{R} n_r\, \mathbf{T}_r^{\prime}
+    \boldsymbol{\Sigma}^{(r)-1}
+    \bigl(\bar{\mathbf{y}}^{(r)} - \boldsymbol{\mu}^{(r)}\bigr),
+\tag{D.44}</span></span></p>
+<p><span id="eq-mvn-fiml-dsigma"><span class="math display">
+\frac{\partial \text{logl}(\boldsymbol{\mu}, \boldsymbol{\Sigma}\mid \mathcal{Y})}
+     {\partial \boldsymbol{\Sigma}}
+  = \sum_{r=1}^{R} \frac{n_r}{2}\, \mathbf{T}_r^{\prime}
+    \boldsymbol{\Sigma}^{(r)-1}
+    \bigl(\mathbf{W}^{(r)} - \boldsymbol{\Sigma}^{(r)}\bigr)
+    \boldsymbol{\Sigma}^{(r)-1}\, \mathbf{T}_r.
+\tag{D.45}</span></span></p>
+<p>The gradient with respect to <span class="math inline">\text{vech}(\boldsymbol{\Sigma})</span> is obtained by applying <span class="math inline">\mathbf{D}^{\prime}</span> to the vec of <a href="#eq-mvn-fiml-dsigma" class="quarto-xref">Equation&nbsp;<span>D.45</span></a>.</p>
+<p>The casewise score for case <span class="math inline">i</span> in pattern <span class="math inline">r</span>, the building block of the first-order information matrix, generalizes <a href="#eq-casewise-score" class="quarto-xref">Equation&nbsp;<span>D.12</span></a> directly. Stacking the score for <span class="math inline">\boldsymbol{\mu}</span> on top of the score for <span class="math inline">\text{vech}(\boldsymbol{\Sigma})</span> and embedding through <span class="math inline">\mathbf{T}_r</span>,</p>
+<p><span id="eq-mvn-fiml-casewise-score"><span class="math display">
+\mathbf{g}_i(\boldsymbol{\beta})
+  = \begin{pmatrix}
+      \mathbf{T}_r^{\prime}\,
+        \boldsymbol{\Sigma}^{(r)-1}\bigl(\mathbf{y}_i^{(r)} - \boldsymbol{\mu}^{(r)}\bigr) \\[6pt]
+      \frac{1}{2}\mathbf{D}^{\prime}
+        (\mathbf{T}_r^{\prime}\!\otimes\!\mathbf{T}_r^{\prime})
+        \mathrm{vec}\!\left[
+          \boldsymbol{\Sigma}^{(r)-1}\!
+          \bigl\{(\mathbf{y}_i^{(r)} - \boldsymbol{\mu}^{(r)})(\mathbf{y}_i^{(r)} - \boldsymbol{\mu}^{(r)})^{\prime}
+            - \boldsymbol{\Sigma}^{(r)}\bigr\}\!
+          \boldsymbol{\Sigma}^{(r)-1}
+        \right]
+    \end{pmatrix}.
+\tag{D.46}</span></span></p>
+<p>In implementation terms, the entries of <span class="math inline">\mathbf{g}_i(\boldsymbol{\beta})</span> corresponding to variables that are missing for case <span class="math inline">i</span> are zero. The total gradient is the sum <span class="math inline">\partial\text{logl}/\partial\boldsymbol{\beta}
+  = \sum_{i=1}^{N} \mathbf{g}_i(\boldsymbol{\beta})</span>.</p>
+<p>Setting <a href="#eq-mvn-fiml-dmu" class="quarto-xref">Equation&nbsp;<span>D.44</span></a> and <a href="#eq-mvn-fiml-dsigma" class="quarto-xref">Equation&nbsp;<span>D.45</span></a> to zero yields a system that generally has no closed-form solution, because each pattern contributes its own submatrices of <span class="math inline">\boldsymbol{\mu}</span> and <span class="math inline">\boldsymbol{\Sigma}</span>. The system is solved iteratively, either by EM (<a href="#sec-mvn-fiml-em" class="quarto-xref"><span>Section D.9.7</span></a>) or by direct numerical maximization.</p>
+</section>
+<section id="sec-mvn-fiml-hessian" class="level3" data-number="D.9.4">
+<h3 data-number="D.9.4" class="anchored" data-anchor-id="sec-mvn-fiml-hessian"><span class="header-section-number">D.9.4</span> The Hessian</h3>
+<p>Differentiating <a href="#eq-mvn-fiml-dmu" class="quarto-xref">Equation&nbsp;<span>D.44</span></a> and <a href="#eq-mvn-fiml-dsigma" class="quarto-xref">Equation&nbsp;<span>D.45</span></a> a second time and summing across patterns yields the Hessian of the FIML log-likelihood. As in the complete-data case (<a href="#eq-hessian" class="quarto-xref">Equation&nbsp;<span>D.13</span></a>) it has block structure:</p>
+<p><span id="eq-mvn-fiml-hessian"><span class="math display">
+H_{N}^{\text{FIML}}
+  = -\sum_{r=1}^{R} n_r
+    \begin{bmatrix}
+      \mathbf{H}_{11}^{(r)} &amp; \mathbf{H}_{12}^{(r)} \\[4pt]
+      \mathbf{H}_{12}^{(r)\prime} &amp; \mathbf{H}_{22}^{(r)}
+    \end{bmatrix},
+\tag{D.47}</span></span></p>
+<p>where, in analogy with <a href="#sec-mvn-hessian" class="quarto-xref"><span>Section D.5</span></a>, the pattern blocks are</p>
+<p><span class="math display">
+\begin{aligned}
+\mathbf{H}_{11}^{(r)}
+  &amp;= \mathbf{T}_r^{\prime}\,\boldsymbol{\Sigma}^{(r)-1}\,\mathbf{T}_r, \\[4pt]
+\mathbf{H}_{12}^{(r)}
+  &amp;= \mathbf{T}_r^{\prime}
+     \bigl[(\bar{\mathbf{y}}^{(r)} - \boldsymbol{\mu}^{(r)})^{\prime}\,\boldsymbol{\Sigma}^{(r)-1}
+           \otimes \boldsymbol{\Sigma}^{(r)-1}\bigr]\,
+     (\mathbf{T}_r \otimes \mathbf{T}_r)\,\mathbf{D}, \\[4pt]
+\mathbf{H}_{22}^{(r)}
+  &amp;= \tfrac{1}{2}\,\mathbf{D}^{\prime}\,
+     (\mathbf{T}_r^{\prime} \otimes \mathbf{T}_r^{\prime})\,
+     \bigl[\boldsymbol{\Sigma}^{(r)-1} \otimes \mathbf{A}^{(r)}\bigr]\,
+     (\mathbf{T}_r \otimes \mathbf{T}_r)\,\mathbf{D},
+\end{aligned}
+</span></p>
+<p>with</p>
+<p><span class="math display">
+\mathbf{A}^{(r)}
+  = \boldsymbol{\Sigma}^{(r)-1}
+    \bigl(2\mathbf{W}^{(r)} - \boldsymbol{\Sigma}^{(r)}\bigr)\,
+    \boldsymbol{\Sigma}^{(r)-1}.
+</span></p>
+<p>Each pattern contributes a Hessian of exactly the complete-data form <a href="#eq-hessian" class="quarto-xref">Equation&nbsp;<span>D.13</span></a> (evaluated at the pattern statistics) on the rows and columns indexed by <span class="math inline">\mathcal{O}_r</span>, and zeros elsewhere. Note that, in contrast with the complete-data case, the off-diagonal blocks do not automatically vanish at the FIML estimate: the FIML estimate of <span class="math inline">\boldsymbol{\mu}</span> is in general not equal, within <span class="math inline">\mathcal{O}_r</span>, to the pattern mean <span class="math inline">\bar{\mathbf{y}}^{(r)}</span>.</p>
+</section>
+<section id="sec-mvn-fiml-information" class="level3" data-number="D.9.5">
+<h3 data-number="D.9.5" class="anchored" data-anchor-id="sec-mvn-fiml-information"><span class="header-section-number">D.9.5</span> Information matrices</h3>
+<p>The three unit information quantities of <a href="#sec-mvn-information" class="quarto-xref"><span>Section D.6</span></a> generalize to the FIML setting in a natural way: replace each pattern term in the score-outer-product or Hessian by its pattern analogue, sum across patterns, and divide by <span class="math inline">N</span>. Throughout this subsection, <span class="math inline">\boldsymbol{\beta} = [\boldsymbol{\mu}^{\prime}, (\text{vech}\,\boldsymbol{\Sigma})^{\prime}]^{\prime}</span> as before.</p>
+<section id="sec-mvn-fiml-expected-info" class="level4" data-number="D.9.5.1">
+<h4 data-number="D.9.5.1" class="anchored" data-anchor-id="sec-mvn-fiml-expected-info"><span class="header-section-number">D.9.5.1</span> The unit expected information matrix</h4>
+<p>Under the missing-completely-at-random (MCAR) assumption, <span class="math inline">\mathrm{E}[\bar{\mathbf{y}}^{(r)} - \boldsymbol{\mu}^{(r)}] = \mathbf{0}</span> and <span class="math inline">\mathrm{E}[\mathbf{W}^{(r)} - \boldsymbol{\Sigma}^{(r)}] = \mathbf{0}</span>, so the off-diagonal blocks of <a href="#eq-mvn-fiml-hessian" class="quarto-xref">Equation&nbsp;<span>D.47</span></a> vanish in expectation. The unit expected information matrix is therefore block-diagonal:</p>
+<p><span id="eq-mvn-fiml-expected-info"><span class="math display">
+\mathcal{I}_1^{\text{FIML}}
+  = \frac{1}{N} \sum_{r=1}^{R} n_r
+    \begin{pmatrix}
+      \mathbf{T}_r^{\prime}\boldsymbol{\Sigma}^{(r)-1}\mathbf{T}_r &amp;
+        \mathbf{0} \\[4pt]
+      \mathbf{0}^{\prime} &amp;
+        \frac{1}{2}\mathbf{D}^{\prime}
+        (\mathbf{T}_r^{\prime} \otimes \mathbf{T}_r^{\prime})
+        \bigl(\boldsymbol{\Sigma}^{(r)-1} \otimes \boldsymbol{\Sigma}^{(r)-1}\bigr)
+        (\mathbf{T}_r \otimes \mathbf{T}_r)\,\mathbf{D}
+    \end{pmatrix}.
+\tag{D.48}</span></span></p>
+<p>With complete data (<span class="math inline">R = 1</span>, <span class="math inline">\mathbf{T}_1 = \mathbf{I}_{P}</span>, <span class="math inline">n_1 = N</span>), <a href="#eq-mvn-fiml-expected-info" class="quarto-xref">Equation&nbsp;<span>D.48</span></a> reduces to <a href="#eq-expected-info" class="quarto-xref">Equation&nbsp;<span>D.14</span></a>. Under MAR (more general than MCAR but still ignorable), the expected and observed information matrices generally differ, and the observed information matrix below is preferred for inference.</p>
+</section>
+<section id="sec-mvn-fiml-observed-info" class="level4" data-number="D.9.5.2">
+<h4 data-number="D.9.5.2" class="anchored" data-anchor-id="sec-mvn-fiml-observed-info"><span class="header-section-number">D.9.5.2</span> The unit observed information matrix</h4>
+<p>The unit observed information matrix is minus the FIML Hessian <a href="#eq-mvn-fiml-hessian" class="quarto-xref">Equation&nbsp;<span>D.47</span></a> divided by <span class="math inline">N</span>, evaluated at the parameter estimates:</p>
+<p><span id="eq-mvn-fiml-observed-info"><span class="math display">
+I_1^{\text{FIML}}
+  = -\frac{1}{N} H_{N}^{\text{FIML}}.
+\tag{D.49}</span></span></p>
+<p>It is the default information matrix used by <span class="pkg">lavaan</span> for FIML inference under <code>missing = "ml"</code>.</p>
+</section>
+<section id="sec-mvn-fiml-firstorder-info" class="level4" data-number="D.9.5.3">
+<h4 data-number="D.9.5.3" class="anchored" data-anchor-id="sec-mvn-fiml-firstorder-info"><span class="header-section-number">D.9.5.3</span> The unit first-order information matrix</h4>
+<p>The unit first-order (outer-product-of-scores) information matrix is the average outer product of the casewise scores <a href="#eq-mvn-fiml-casewise-score" class="quarto-xref">Equation&nbsp;<span>D.46</span></a>:</p>
+<p><span id="eq-mvn-fiml-firstorder-info"><span class="math display">
+\mathbb{I}_1^{\text{FIML}}
+  = \frac{1}{N}
+    \sum_{i=1}^{N}
+    \mathbf{g}_i(\boldsymbol{\beta})\,
+    \mathbf{g}_i(\boldsymbol{\beta})^{\prime}.
+\tag{D.50}</span></span></p>
+<p>Equivalently, <span class="math inline">\mathbb{I}_1^{\text{FIML}}
+  = \mathbf{G}^{\prime}\mathbf{G}/N</span>, where <span class="math inline">\mathbf{G}</span> is the <span class="math inline">N\times P^{\star}</span> matrix whose <span class="math inline">i</span>-th row is <span class="math inline">\mathbf{g}_i(\boldsymbol{\beta})^{\prime}</span>. With clustered data, the rows of <span class="math inline">\mathbf{G}</span> are first summed within each cluster and rescaled by <span class="math inline">\sqrt{N_J/(N_J-1)}</span> (a small-cluster correction).</p>
+<p>Unlike the complete-data setting (cf. <a href="#sec-mvn-info-h1" class="quarto-xref"><span>Section D.6.4</span></a>), even at the unrestricted (<span class="math inline">\mathsf{H}_1</span>) estimates the expected and the observed unit information matrices <span class="math inline">\mathcal{I}_1^{\text{FIML}}</span> and <span class="math inline">I_1^{\text{FIML}}</span> generally do not coincide, because the off-diagonal blocks of the observed Hessian <a href="#eq-mvn-fiml-hessian" class="quarto-xref">Equation&nbsp;<span>D.47</span></a> remain non-zero when <span class="math inline">\bar{\mathbf{y}}^{(r)} \ne \mathbf{T}_r\hat{\boldsymbol{\mu}}</span> across patterns.</p>
+</section>
+</section>
+<section id="sec-mvn-fiml-sandwich" class="level3" data-number="D.9.6">
+<h3 data-number="D.9.6" class="anchored" data-anchor-id="sec-mvn-fiml-sandwich"><span class="header-section-number">D.9.6</span> Sandwich covariance for the unrestricted estimates</h3>
+<p>Because the three FIML information matrices do not agree in general, the asymptotic covariance matrix of the unrestricted estimates <span class="math inline">(\hat{\boldsymbol{\mu}}^{h_1}, \text{vech}\,\hat{\boldsymbol{\Sigma}}^{h_1})</span> is best estimated by a sandwich form that combines the (observed) information and the first-order information:</p>
+<p><span id="eq-mvn-fiml-sandwich"><span class="math display">
+\boldsymbol{\Omega}_{\text{SW}}
+  = \bigl(I_1^{\text{FIML}}\bigr)^{-1}\,
+    \mathbb{I}_1^{\text{FIML}}\,
+    \bigl(I_1^{\text{FIML}}\bigr)^{-1}.
+\tag{D.51}</span></span></p>
+<p>The matrix <span class="math inline">\boldsymbol{\Omega}_{\text{SW}}</span> is the FIML counterpart of the normal-theory <span class="math inline">\boldsymbol{\Gamma}^{\mathrm{NT}}</span> of <a href="#eq-info-h1" class="quarto-xref">Equation&nbsp;<span>D.18</span></a>: it provides a consistent estimate of the asymptotic covariance of <span class="math inline">\sqrt{N}(\hat{\boldsymbol{\mu}}^{h_1} - \boldsymbol{\mu}, \,
+\text{vech}(\hat{\boldsymbol{\Sigma}}^{h_1} - \boldsymbol{\Sigma}))</span> under MAR (without requiring MCAR). In the FIML literature this matrix is variously called “<span class="math inline">\boldsymbol{\Omega}_{SW}</span>” or “<span class="math inline">\boldsymbol{\Gamma}</span> for incomplete data”. It plays the role of <span class="math inline">\boldsymbol{\Gamma}^{\mathrm{NT}}</span> in the construction of test statistics for model fit when the data are incomplete.</p>
+</section>
+<section id="sec-mvn-fiml-em" class="level3" data-number="D.9.7">
+<h3 data-number="D.9.7" class="anchored" data-anchor-id="sec-mvn-fiml-em"><span class="header-section-number">D.9.7</span> EM algorithm for the unrestricted moments</h3>
+<p>The score equations <a href="#eq-mvn-fiml-dmu" class="quarto-xref">Equation&nbsp;<span>D.44</span></a> and <a href="#eq-mvn-fiml-dsigma" class="quarto-xref">Equation&nbsp;<span>D.45</span></a> do not admit closed-form solutions for unrestricted <span class="math inline">\boldsymbol{\mu}</span> and <span class="math inline">\boldsymbol{\Sigma}</span>. <span class="pkg">lavaan</span> obtains the unrestricted FIML estimates (<span class="math inline">\hat{\boldsymbol{\mu}}^{h_1}, \hat{\boldsymbol{\Sigma}}^{h_1}</span>) via the EM algorithm, working with the complete-data sufficient statistics <span class="math inline">\mathbf{q} = \sum_{i=1}^{N}\mathbf{y}_i</span> (<span class="math inline">P\times 1</span>) and <span class="math inline">\mathbf{Q} = \sum_{i=1}^{N}\mathbf{y}_i\mathbf{y}_i^{\prime}</span> (<span class="math inline">P\times P</span>). Iteration <span class="math inline">t</span> starts from the current values <span class="math inline">\boldsymbol{\mu}^{(t)}</span> and <span class="math inline">\boldsymbol{\Sigma}^{(t)}</span>.</p>
+<p>In the E-step, for pattern <span class="math inline">r</span>, partition the indices into observed (<span class="math inline">\mathcal{O}_r</span>) and missing (<span class="math inline">\mathcal{M}_r</span>) sets, and use the standard multivariate-normal conditional moments to fill in the missing entries. For each case <span class="math inline">i</span> in pattern <span class="math inline">r</span>,</p>
+<p><span class="math display">
+\mathrm{E}\bigl[\mathbf{y}_i^{\mathcal{M}_r} \mid \mathbf{y}_i^{(r)}\bigr]
+  = \boldsymbol{\mu}^{\mathcal{M}_r,(t)}
+  + \boldsymbol{\Sigma}^{\mathcal{M}_r,\mathcal{O}_r,(t)}\,
+    \boldsymbol{\Sigma}^{(r)-1,(t)}\,
+    \bigl(\mathbf{y}_i^{(r)} - \boldsymbol{\mu}^{(r),(t)}\bigr),
+</span></p>
+<p>with conditional variance correction</p>
+<p><span class="math display">
+\boldsymbol{\Sigma}^{\mathcal{M}_r,\mathcal{M}_r,(t)}
+  - \boldsymbol{\Sigma}^{\mathcal{M}_r,\mathcal{O}_r,(t)}\,
+    \boldsymbol{\Sigma}^{(r)-1,(t)}\,
+    \boldsymbol{\Sigma}^{\mathcal{O}_r,\mathcal{M}_r,(t)}
+</span></p>
+<p>added to the corresponding <span class="math inline">\mathcal{M}_r \times \mathcal{M}_r</span> block of <span class="math inline">\mathbf{Q}</span> for every case in pattern <span class="math inline">r</span>. Summing over all cases yields the expected sufficient statistics <span class="math inline">\hat{\mathbf{q}} = \mathrm{E}[\mathbf{q} \mid
+\mathcal{Y}, \boldsymbol{\mu}^{(t)}, \boldsymbol{\Sigma}^{(t)}]</span> and <span class="math inline">\hat{\mathbf{Q}} =
+\mathrm{E}[\mathbf{Q} \mid \mathcal{Y}, \boldsymbol{\mu}^{(t)}, \boldsymbol{\Sigma}^{(t)}]</span>.</p>
+<p>In the M-step, update the parameters by their complete-data ML formulas applied to the expected sufficient statistics:</p>
+<p><span class="math display">
+\boldsymbol{\mu}^{(t+1)} = \frac{\hat{\mathbf{q}}}{N},
+\qquad
+\boldsymbol{\Sigma}^{(t+1)}
+  = \frac{\hat{\mathbf{Q}}}{N}
+    - \boldsymbol{\mu}^{(t+1)}\boldsymbol{\mu}^{(t+1)\prime}.
+</span></p>
+<p>The two steps are iterated until the maximum absolute change in <span class="math inline">(\boldsymbol{\mu}, \text{vech}\,\boldsymbol{\Sigma})</span> falls below a tolerance. The run is controlled by the <code>em_h1_args</code> option: for single-level data its current defaults are at most 500 iterations, a tolerance of <span class="math inline">10^{-5}</span> on the change in the estimates, and SQUAREM acceleration <span class="citation" data-cites="VaradhanRoland2008">(<a href="references.html#ref-VaradhanRoland2008" role="doc-biblioref">Varadhan &amp; Roland, 2008</a>)</span>; the two-level EM of appendix <a href="A5_twolevel.html" class="quarto-xref"><span>E</span></a> uses the same option with different defaults, and a convergence criterion on the log-likelihood instead (<a href="16_multilevel.html#sec-mlsem-h1-options" class="quarto-xref"><span>Section 16.6.3</span></a>). When some pairs of variables have zero coverage (no case observes them jointly), the EM update is invalid for the affected covariances; <span class="pkg">lavaan</span> then falls back to direct numerical maximization of <a href="#eq-mvn-fiml-logl" class="quarto-xref">Equation&nbsp;<span>D.42</span></a>, with <span class="math inline">\boldsymbol{\Sigma}</span> parameterized through its Cholesky factor.</p>
+</section>
+</section>
+<section id="sec-mvreg-fiml" class="level2" data-number="D.10">
+<h2 data-number="D.10" class="anchored" data-anchor-id="sec-mvreg-fiml"><span class="header-section-number">D.10</span> Conditional approach with incomplete data</h2>
+<p>This section combines the conditional model of <a href="#sec-mvreg" class="quarto-xref"><span>Section D.8</span></a> with the incomplete-data treatment of <a href="#sec-mvn-fiml" class="quarto-xref"><span>Section D.9</span></a>. The combination (<code>conditional_x = TRUE</code> with <code>missing = "ml"</code>, <code>"two.stage"</code>, or <code>"robust.two.stage"</code>) is available for single-level models with continuous data (<a href="07_estimation.html#sec-fiml" class="quarto-xref"><span>Section 7.3.4</span></a>). Only the key steps and the final formulas are given; the pattern of the derivation follows the two sections it builds on.</p>
+<section id="sec-mvreg-fiml-setting" class="level3" data-number="D.10.1">
+<h3 data-number="D.10.1" class="anchored" data-anchor-id="sec-mvreg-fiml-setting"><span class="header-section-number">D.10.1</span> Setting and notation</h3>
+<p>The covariates must be complete: conditioning on <span class="math inline">\mathbf{x}_i</span> is only meaningful for cases where <span class="math inline">\mathbf{x}_i</span> is observed, so cases with a missing covariate value are removed listwise, and <code>missing = "ml.x"</code> (which integrates over missing covariate values and therefore needs a distribution for <span class="math inline">\mathbf{x}</span>) is not available. Missing values in the responses are handled pattern by pattern, exactly as in <a href="#sec-mvn-fiml-patterns" class="quarto-xref"><span>Section D.9.1</span></a>, with the patterns now defined on the <span class="math inline">P</span> response variables only: pattern <span class="math inline">r</span> has observed index set <span class="math inline">\mathcal{O}_r</span> of size <span class="math inline">P_r</span>, selection matrix <span class="math inline">\mathbf{T}_r</span>, and <span class="math inline">n_r</span> cases. Cases with all responses missing carry no information about <span class="math inline">(\mathbf{B}, \boldsymbol{\Sigma}_{y|x})</span> and are dropped. For pattern <span class="math inline">r</span> we write <span class="math inline">\mathbf{B}_r = \mathbf{B}\mathbf{T}_r^{\prime}</span> (<span class="math inline">(Q+1) \times P_r</span>, the columns of <span class="math inline">\mathbf{B}</span> for the observed responses), <span class="math inline">\boldsymbol{\Sigma}^{(r)}_{y|x} = \mathbf{T}_r\boldsymbol{\Sigma}_{y|x}\mathbf{T}_r^{\prime}</span>, and <span class="math inline">\mathbf{r}_i = \mathbf{y}_i^{(r)} - \mathbf{B}_r^{\prime}\mathbf{x}_{1,i}</span> for the observed residual of case <span class="math inline">i</span>.</p>
+</section>
+<section id="sec-mvreg-fiml-logl" class="level3" data-number="D.10.2">
+<h3 data-number="D.10.2" class="anchored" data-anchor-id="sec-mvreg-fiml-logl"><span class="header-section-number">D.10.2</span> The log-likelihood</h3>
+<p>Marginalizing the conditional normal <a href="#eq-mvreg-model" class="quarto-xref">Equation&nbsp;<span>D.24</span></a> over the unobserved responses selects the corresponding rows of <span class="math inline">\mathbf{B}</span> and the corresponding submatrix of <span class="math inline">\boldsymbol{\Sigma}_{y|x}</span>, so the observed-data log-likelihood is</p>
+<p><span id="eq-mvreg-fiml-logl"><span class="math display">
+\text{logl}(\mathbf{B}, \boldsymbol{\Sigma}_{y|x} \mid \mathcal{Y}, \mathbf{X})
+  = -\frac{1}{2}\sum_{r=1}^{R}\sum_{i \in r}
+    \Bigl\{
+      P_r \ln(2\pi)
+      + \ln\bigl|\boldsymbol{\Sigma}^{(r)}_{y|x}\bigr|
+      + \mathbf{r}_i^{\prime}\,\boldsymbol{\Sigma}^{(r)-1}_{y|x}\,\mathbf{r}_i
+    \Bigr\}.
+\tag{D.52}</span></span></p>
+<p>The difference with <a href="#eq-mvn-fiml-logl" class="quarto-xref">Equation&nbsp;<span>D.42</span></a> is that the mean now varies from case to case within a pattern, because it depends on <span class="math inline">\mathbf{x}_i</span>. The pattern still shares one inverse and one log-determinant (obtained from <span class="math inline">\boldsymbol{\Sigma}_{y|x}^{-1}</span> by the same inverse update as in the joint case). Because the conditional mean is linear in <span class="math inline">\mathbf{x}_{1,i}</span>, the quadratic form depends on the data only through three crossproduct matrices per pattern,</p>
+<p><span class="math display">
+\mathbf{W}^{xx}_r = \sum_{i \in r}\mathbf{x}_{1,i}\mathbf{x}_{1,i}^{\prime},
+\qquad
+\mathbf{W}^{xy}_r = \sum_{i \in r}\mathbf{x}_{1,i}\mathbf{y}_i^{(r)\prime},
+\qquad
+\mathbf{W}^{yy}_r = \sum_{i \in r}\mathbf{y}_i^{(r)}\mathbf{y}_i^{(r)\prime},
+</span></p>
+<p>since the total residual crossproduct of the pattern (a sum over the cases of the pattern, and not an average like <span class="math inline">\mathbf{W}^{(r)}</span> of <a href="#sec-mvn-fiml-patterns" class="quarto-xref"><span>Section D.9.1</span></a>) expands as</p>
+<p><span id="eq-mvreg-fiml-wtilde"><span class="math display">
+\widetilde{\mathbf{W}}_r
+  = \sum_{i \in r}\mathbf{r}_i\mathbf{r}_i^{\prime}
+  = \mathbf{W}^{yy}_r
+    - \mathbf{B}_r^{\prime}\mathbf{W}^{xy}_r
+    - \mathbf{W}^{xy\prime}_r\mathbf{B}_r
+    + \mathbf{B}_r^{\prime}\mathbf{W}^{xx}_r\mathbf{B}_r,
+\tag{D.53}</span></span></p>
+<p>and the log-likelihood becomes</p>
+<p><span id="eq-mvreg-fiml-logl-ss"><span class="math display">
+\text{logl}
+  = -\frac{1}{2}\sum_{r=1}^{R}
+    \Bigl\{
+      n_rP_r \ln(2\pi)
+      + n_r\ln\bigl|\boldsymbol{\Sigma}^{(r)}_{y|x}\bigr|
+      + \mathrm{tr}\!\left[\boldsymbol{\Sigma}^{(r)-1}_{y|x}\widetilde{\mathbf{W}}_r\right]
+    \Bigr\}.
+\tag{D.54}</span></span></p>
+<p>The three crossproduct matrices are computed once, stored with the sample statistics next to the pattern means and covariances of the joint case, and reused by the objective function, the gradient, the Hessian, and the expected information; only the casewise scores need the raw data. With sampling weights, every sum over the cases of a pattern becomes a weighted sum, and <span class="math inline">n_r</span> becomes the sum of the weights.</p>
+</section>
+<section id="sec-mvreg-fiml-h1" class="level3" data-number="D.10.3">
+<h3 data-number="D.10.3" class="anchored" data-anchor-id="sec-mvreg-fiml-h1"><span class="header-section-number">D.10.3</span> The unrestricted model</h3>
+<p>The unrestricted conditional model lets <span class="math inline">(\mathbf{B}, \boldsymbol{\Sigma}_{y|x})</span> be completely free. With complete data its ML estimates are the OLS regression and the ML residual covariance matrix (<a href="#sec-mvreg-derivatives" class="quarto-xref"><span>Section D.8.3</span></a>); with missing responses there is no closed form. No new EM algorithm is needed, however. Consider, as a computational device only, the joint normal model for <span class="math inline">\mathbf{z}= (\mathbf{y}^{\prime}, \mathbf{x}^{\prime})^{\prime}</span> with unrestricted <span class="math inline">(\boldsymbol{\mu}, \boldsymbol{\Sigma})</span>, partitioned into <span class="math inline">y</span> and <span class="math inline">x</span> blocks. The joint density factorizes as <span class="math inline">f(\mathbf{y}, \mathbf{x}) = f(\mathbf{y}\mid
+\mathbf{x})\,f(\mathbf{x})</span>, and the map</p>
+<p><span id="eq-mvreg-fiml-partition"><span class="math display">
+\boldsymbol{\Pi}= \boldsymbol{\Sigma}_{yx}\boldsymbol{\Sigma}_{xx}^{-1},
+\qquad
+\boldsymbol{\gamma}= \boldsymbol{\mu}_y - \boldsymbol{\Pi}\boldsymbol{\mu}_x,
+\qquad
+\boldsymbol{\Sigma}_{y|x} = \boldsymbol{\Sigma}_{yy} - \boldsymbol{\Sigma}_{yx}\boldsymbol{\Sigma}_{xx}^{-1}\boldsymbol{\Sigma}_{xy}
+\tag{D.55}</span></span></p>
+<p>is a one-to-one reparameterization of <span class="math inline">(\boldsymbol{\mu}, \boldsymbol{\Sigma})</span> into the conditional part <span class="math inline">(\mathbf{B}, \boldsymbol{\Sigma}_{y|x})</span> and the marginal part <span class="math inline">(\boldsymbol{\mu}_x, \boldsymbol{\Sigma}_{xx})</span>, with variation-independent blocks. Because the covariates are complete, the same factorization holds case by case for the <em>observed</em> data: marginalizing the joint normal over the missing responses and then conditioning on <span class="math inline">\mathbf{x}_i</span> commute, so that <span class="math inline">\log f(\mathbf{y}_i^{(r)}, \mathbf{x}_i) = \log f(\mathbf{y}_i^{(r)} \mid \mathbf{x}_i;
+\mathbf{B}, \boldsymbol{\Sigma}_{y|x}) + \log f(\mathbf{x}_i; \boldsymbol{\mu}_x,
+\boldsymbol{\Sigma}_{xx})</span>. Summed over cases, the joint observed-data log-likelihood separates into a conditional term and a marginal term with disjoint parameters, and maximizing it maximizes both. Consequently, the unrestricted conditional estimates are obtained by running the joint EM algorithm of <a href="#sec-mvn-fiml-em" class="quarto-xref"><span>Section D.9.7</span></a> on <span class="math inline">(\mathbf{y}, \mathbf{x})</span> and partitioning the result with <a href="#eq-mvreg-fiml-partition" class="quarto-xref">Equation&nbsp;<span>D.55</span></a>. This is what <span class="pkg">lavaan</span> does (the partition is written as a small augmented regression, as in the complete-data case); the results are stored as the <code>res.int</code>, <code>res.slopes</code>, and <code>res.cov</code> elements of the <span class="math inline">\mathsf{H}_1</span> estimates, which <code>lavInspect(fit, "h1")</code> returns. Auxiliary variables (<code>aux=</code>) are appended to the joint EM run and dropped afterwards, as in the joint case. The unrestricted log-likelihood is evaluated by inserting the partitioned estimates into <a href="#eq-mvreg-fiml-logl-ss" class="quarto-xref">Equation&nbsp;<span>D.54</span></a>, so that the restricted and the unrestricted model use one and the same kernel.</p>
+<p>The same argument yields an identity that is useful for validation. With the covariate moments held at their EM (or sample) values <span class="math inline">\hat{\boldsymbol{\tau}}_x</span>, the conditional log-likelihood differs from the joint <code>fixed_x = TRUE</code> log-likelihood by a constant that does not depend on the model parameters: <span class="math inline">\text{logl}_{\text{cond}}(\boldsymbol{\vartheta}) = \text{logl}_{\text{joint}}(\boldsymbol{\vartheta},
+\hat{\boldsymbol{\tau}}_x) - \text{logl}_x(\hat{\boldsymbol{\tau}}_x)</span>. Therefore <code>conditional_x = TRUE, missing = "ml"</code> and <code>fixed_x = TRUE, missing = "ml"</code> fit the same likelihood and must agree, up to optimizer precision, on the parameter estimates, the reported (conditional) log-likelihood, the chi-square statistic, and the Hessian-based standard errors. The following chunk checks this, and verifies the partitioning against the joint EM moments returned by <code>lavH1()</code>:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>model <span class="ot">&lt;-</span> <span class="st">'</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="st">  visual  =~ x1 + x2 + x3</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="st">  textual =~ x4 + x5 + x6</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="st">  visual  ~ ageyr + sex</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="st">  textual ~ ageyr</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="st">'</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">1</span>)</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>d <span class="ot">&lt;-</span> HolzingerSwineford1939</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>d<span class="sc">$</span>x1[<span class="fu">sample</span>(<span class="dv">301</span>, <span class="dv">40</span>)] <span class="ot">&lt;-</span> <span class="cn">NA</span></span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>d<span class="sc">$</span>x5[<span class="fu">sample</span>(<span class="dv">301</span>, <span class="dv">40</span>)] <span class="ot">&lt;-</span> <span class="cn">NA</span></span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>fit_cond  <span class="ot">&lt;-</span> <span class="fu">sem</span>(model, <span class="at">data =</span> d, <span class="at">missing =</span> <span class="st">"ml"</span>, <span class="at">conditional_x =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>fit_joint <span class="ot">&lt;-</span> <span class="fu">sem</span>(model, <span class="at">data =</span> d, <span class="at">missing =</span> <span class="st">"ml"</span>, <span class="at">fixed_x =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(<span class="fu">logLik</span>(fit_cond), <span class="fu">logLik</span>(fit_joint))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] -2406.785 -2406.785</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">max</span>(<span class="fu">abs</span>(<span class="fu">coef</span>(fit_cond) <span class="sc">-</span> <span class="fu">coef</span>(fit_joint)))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 3.449038e-06</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="fu">max</span>(<span class="fu">abs</span>(<span class="fu">sqrt</span>(<span class="fu">diag</span>(<span class="fu">vcov</span>(fit_cond))) <span class="sc">-</span> <span class="fu">sqrt</span>(<span class="fu">diag</span>(<span class="fu">vcov</span>(fit_joint)))))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 3.429935e-06</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="co"># partitioning the joint EM moments reproduces the unrestricted</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="co"># conditional moments of the fit</span></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>h1  <span class="ot">&lt;-</span> <span class="fu">lavInspect</span>(fit_cond, <span class="st">"h1"</span>)</span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>em  <span class="ot">&lt;-</span> <span class="fu">lavH1</span>(model, <span class="at">data =</span> d, <span class="at">missing =</span> <span class="st">"ml"</span>, <span class="at">fixed_x =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>yv  <span class="ot">&lt;-</span> <span class="fu">paste0</span>(<span class="st">"x"</span>, <span class="dv">1</span><span class="sc">:</span><span class="dv">6</span>); xv <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"ageyr"</span>, <span class="st">"sex"</span>)</span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>Pi  <span class="ot">&lt;-</span> em<span class="sc">$</span>cov[yv, xv] <span class="sc">%*%</span> <span class="fu">solve</span>(em<span class="sc">$</span>cov[xv, xv])</span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>nu  <span class="ot">&lt;-</span> em<span class="sc">$</span>mean[yv] <span class="sc">-</span> Pi <span class="sc">%*%</span> em<span class="sc">$</span>mean[xv]</span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a>Sres <span class="ot">&lt;-</span> em<span class="sc">$</span>cov[yv, yv] <span class="sc">-</span> Pi <span class="sc">%*%</span> em<span class="sc">$</span>cov[xv, yv]</span>
+<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(<span class="fu">max</span>(<span class="fu">abs</span>(Pi <span class="sc">-</span> h1<span class="sc">$</span>res.slopes)), <span class="fu">max</span>(<span class="fu">abs</span>(nu <span class="sc">-</span> h1<span class="sc">$</span>res.int)),</span>
+<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">max</span>(<span class="fu">abs</span>(Sres <span class="sc">-</span> h1<span class="sc">$</span>res.cov)))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 1.076916e-14 1.483258e-13 7.549517e-15</code></pre>
+</div>
+</div>
+</section>
+<section id="sec-mvreg-fiml-derivatives" class="level3" data-number="D.10.4">
+<h3 data-number="D.10.4" class="anchored" data-anchor-id="sec-mvreg-fiml-derivatives"><span class="header-section-number">D.10.4</span> Derivatives and information matrices</h3>
+<p>Define, per pattern, the kernel <span class="math inline">\mathbf{C}_r = \mathbf{W}^{xy}_r - \mathbf{W}^{xx}_r\mathbf{B}_r
+= \sum_{i \in r}\mathbf{x}_{1,i}\mathbf{r}_i^{\prime}</span>, the pattern analogue of <span class="math inline">\mathbf{X}_1^{\prime}(\mathbf{Y} - \mathbf{X}_1\mathbf{B})</span> in <a href="#eq-mvreg-dbeta" class="quarto-xref">Equation&nbsp;<span>D.32</span></a>. Differentiating <a href="#eq-mvreg-fiml-logl-ss" class="quarto-xref">Equation&nbsp;<span>D.54</span></a>, pattern <span class="math inline">r</span> contributes</p>
+<p><span id="eq-mvreg-fiml-gradient"><span class="math display">
+\frac{\partial \text{logl}}{\partial \mathbf{B}}\bigg|_{\text{columns } \mathcal{O}_r}
+  \mathrel{+}= \mathbf{C}_r\,\boldsymbol{\Sigma}^{(r)-1}_{y|x},
+\qquad
+\frac{\partial \text{logl}}{\partial \boldsymbol{\Sigma}_{y|x}}\bigg|_{\mathcal{O}_r \times \mathcal{O}_r}
+  \mathrel{+}= -\frac{n_r}{2}\left(
+      \boldsymbol{\Sigma}^{(r)-1}_{y|x}
+      - \boldsymbol{\Sigma}^{(r)-1}_{y|x}\frac{\widetilde{\mathbf{W}}_r}{n_r}\boldsymbol{\Sigma}^{(r)-1}_{y|x}
+    \right),
+\tag{D.56}</span></span></p>
+<p>and nothing to the entries outside these blocks, which its likelihood does not involve. The gradient with respect to <span class="math inline">\text{vech}(\boldsymbol{\Sigma}_{y|x})</span> follows by applying <span class="math inline">\mathbf{D}^{\prime}</span>, and the model gradient by the chain rule through the Jacobian <span class="math inline">\boldsymbol{\Delta}</span> of the conditional moments, whose row order (per response variable, the intercept followed by the slopes, then <span class="math inline">\text{vech}\,\boldsymbol{\Sigma}_{y|x}</span>) is the same as in the complete-data case. The casewise score of case <span class="math inline">i</span> in pattern <span class="math inline">r</span> has the form of <a href="#eq-mvreg-casewise-score" class="quarto-xref">Equation&nbsp;<span>D.34</span></a> restricted to the observed entries: <span class="math inline">\mathbf{x}_{1,i} \otimes</span> the residual kernel <span class="math inline">\mathbf{r}_i^{\prime}
+\boldsymbol{\Sigma}^{(r)-1}_{y|x}</span> for the columns of <span class="math inline">\mathbf{B}</span> in <span class="math inline">\mathcal{O}_r</span>, and the normal score kernel of <span class="math inline">\mathbf{r}_i</span> for the <span class="math inline">\mathcal{O}_r \times \mathcal{O}_r</span> block of <span class="math inline">\boldsymbol{\Sigma}_{y|x}</span>, both zero-padded elsewhere. The scores sum to the gradient, and their average outer product is the first-order information; both identities are used as internal consistency checks.</p>
+<p>Differentiating once more gives the observed information. Writing <span class="math inline">\bar{\mathbf{S}}_r</span> for <span class="math inline">\boldsymbol{\Sigma}^{(r)-1}_{y|x}</span> zero-padded to <span class="math inline">P\times P</span>, and <span class="math inline">\bar{\mathbf{C}}_r</span> for <span class="math inline">\mathbf{C}_r</span> zero-padded to <span class="math inline">(Q+1) \times P</span>,</p>
+<p><span id="eq-mvreg-fiml-hessian"><span class="math display">
+\begin{aligned}
+-\mathbf{H}_{11} &amp;= \sum_r
+  \Bigl[\boldsymbol{\Sigma}^{(r)-1}_{y|x} \otimes \mathbf{W}^{xx}_r\Bigr]
+  \ \text{(on the coefficient blocks of } \mathcal{O}_r\text{)},\\
+-\mathbf{H}_{21} &amp;= \sum_r \mathbf{D}^{\prime}
+  \bigl(\bar{\mathbf{S}}_r \otimes \bar{\mathbf{S}}_r\bar{\mathbf{C}}_r^{\prime}\bigr),\\
+-\mathbf{H}_{22} &amp;= \sum_r \frac{n_r}{2}\,\mathbf{D}^{\prime}
+  \bigl(\bar{\mathbf{S}}_r \otimes \bar{\mathbf{A}}_r\bigr)\mathbf{D},
+\qquad
+\mathbf{A}_r = \boldsymbol{\Sigma}^{(r)-1}_{y|x}
+  \Bigl(2\frac{\widetilde{\mathbf{W}}_r}{n_r} - \boldsymbol{\Sigma}^{(r)}_{y|x}\Bigr)
+  \boldsymbol{\Sigma}^{(r)-1}_{y|x}.
+\end{aligned}
+\tag{D.57}</span></span></p>
+<p>The coefficient block is block-sparse (a pattern only couples the coefficients of its observed responses), the cross block does not vanish away from the unrestricted solution, and the covariance block has the same form as in the joint incomplete-data case, with the pattern residual average <span class="math inline">\widetilde{\mathbf{W}}_r/n_r</span> in the role of the pattern crossproduct around the mean. The <span class="math inline">\mathbf{H}</span> blocks are the blocks of the Hessian <span class="math inline">H_{N}</span> of this log-likelihood, and the unit observed information is <span class="math inline">-H_{N}/N</span>. Taking expectations given the observed patterns and covariate values (<span class="math inline">\mathrm{E}[\mathbf{r}_i \mid \mathbf{x}_i] =
+\mathbf{0}</span> and <span class="math inline">\mathrm{E}[\widetilde{\mathbf{W}}_r] = n_r
+\boldsymbol{\Sigma}^{(r)}_{y|x}</span>) gives the block-diagonal unit expected information</p>
+<p><span id="eq-mvreg-fiml-expected-info"><span class="math display">
+\mathcal{I}_{1,11}
+  = \frac{1}{N}\sum_r
+    \Bigl[\boldsymbol{\Sigma}^{(r)-1}_{y|x} \otimes \mathbf{W}^{xx}_r\Bigr],
+\qquad
+\mathcal{I}_{1,22}
+  = \frac{1}{N}\sum_r \frac{n_r}{2}\,\mathbf{D}^{\prime}
+    \bigl(\bar{\mathbf{S}}_r \otimes \bar{\mathbf{S}}_r\bigr)\mathbf{D},
+\qquad
+\mathcal{I}_{1,21} = \mathbf{0}.
+\tag{D.58}</span></span></p>
+<p>Two remarks apply. First, as in the joint case, an expectation “given the observed patterns” is a proper expected information only under MCAR; under MAR the observed information is the appropriate choice, which is why <code>information = "observed"</code> is the current default with <code>missing = "ml"</code>. Second, the conditional expected information is not the same object as the expected information of the joint <code>fixed_x = TRUE</code> fit with incomplete data: the former uses the realized covariate crossproducts <span class="math inline">\mathbf{W}^{xx}_r</span> of the cases in each pattern, the latter pattern submatrices of the joint <span class="math inline">\boldsymbol{\Sigma}</span>. With complete data the two coincide; with missing data they differ, and every statistic that relies on the expected information by default (notably <code>lavTestScore()</code>) gives moderately different results in the two parameterizations, while the observed-information versions agree.</p>
+</section>
+<section id="sec-mvreg-fiml-twostage" class="level3" data-number="D.10.5">
+<h3 data-number="D.10.5" class="anchored" data-anchor-id="sec-mvreg-fiml-twostage"><span class="header-section-number">D.10.5</span> Two-stage estimation</h3>
+<p>For <code>missing = "two.stage"</code> and <code>"robust.two.stage"</code>, stage 1 estimates the unrestricted conditional moments by the joint EM plus partitioning of <a href="#sec-mvreg-fiml-h1" class="quarto-xref"><span>Section D.10.3</span></a>, and stage 2 fits the model to these moments with the complete-data conditional machinery of <a href="#sec-mvreg" class="quarto-xref"><span>Section D.8</span></a>, as if they were sample statistics. The standard errors must account for stage 1 (<a href="08_setest.html#sec-se-twostage" class="quarto-xref"><span>Section 8.4.11</span></a>). With <span class="math inline">\mathbf{J}</span> the complete-data <span class="math inline">\mathsf{H}_1</span> information (the bread) and <span class="math inline">\boldsymbol{\Omega}</span> the asymptotic covariance matrix of the stage-1 estimates, the parameter covariance matrix is the sandwich</p>
+<p><span class="math display">
+(\boldsymbol{\Delta}^{\prime}\mathbf{J}\boldsymbol{\Delta})^{-1}
+\boldsymbol{\Delta}^{\prime}\mathbf{J}\,\boldsymbol{\Omega}\,\mathbf{J}\boldsymbol{\Delta}
+(\boldsymbol{\Delta}^{\prime}\mathbf{J}\boldsymbol{\Delta})^{-1},
+</span></p>
+<p>with <span class="math inline">\boldsymbol{\Omega} = I_1^{-1}</span>, the inverse of the observed information of the stage-1 problem (<code>se = "two.stage"</code>, <span class="citation" data-cites="SavaleiBentler2009">Savalei and Bentler (<a href="references.html#ref-SavaleiBentler2009" role="doc-biblioref">2009</a>)</span>), or <span class="math inline">\boldsymbol{\Omega} = I_1^{-1}
+\mathbb{I}_1 I_1^{-1}</span> (<code>se = "robust.two.stage"</code>, <span class="citation" data-cites="SavaleiFalk2014">Savalei and Falk (<a href="references.html#ref-SavaleiFalk2014" role="doc-biblioref">2014</a>)</span>), both in the conditional metric. Inverting the conditional block gives the correct marginal covariance matrix of the conditional estimates, even though stage 1 estimated the joint moments, because with complete covariates the joint information is block-diagonal between <span class="math inline">(\mathbf{B}, \boldsymbol{\Sigma}_{y|x})</span> and <span class="math inline">(\boldsymbol{\mu}_x,
+\boldsymbol{\Sigma}_{xx})</span>. The same two matrices serve as the incomplete-data <span class="math inline">\boldsymbol{\Gamma}</span> of the conditional moments (<a href="#sec-mvn-gamma-other" class="quarto-xref"><span>Section D.7.6</span></a>). The combination is not available with the least-squares estimators, nor with auxiliary variables in the two-stage standard errors.</p>
+</section>
+<section id="sec-mvreg-fiml-agreement" class="level3" data-number="D.10.6">
+<h3 data-number="D.10.6" class="anchored" data-anchor-id="sec-mvreg-fiml-agreement"><span class="header-section-number">D.10.6</span> What agrees with the joint <code>fixed_x = TRUE</code> fit</h3>
+<p>Since the two parameterizations fit the same likelihood, any difference between them is a matter of which information matrix a statistic uses (<a href="#tbl-mvreg-fiml-agreement" class="quarto-xref">Table&nbsp;<span>D.1</span></a>). The practical advice is to compare Hessian-based or sandwich-based quantities when checking the two parameterizations against each other or against other software, and to request <code>information = "observed"</code> for the score test under missingness.</p>
+<div id="tbl-mvreg-fiml-agreement" class="quarto-float quarto-figure quarto-figure-center anchored" data-tbl-colwidths="[42,22,36]">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-mvreg-fiml-agreement-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;D.1: Agreement between <code>conditional_x = TRUE</code> and <code>fixed_x = TRUE</code> under <code>missing = "ml"</code>.
+</figcaption>
+<div aria-describedby="tbl-mvreg-fiml-agreement-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 42%">
+<col style="width: 22%">
+<col style="width: 36%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Quantity</th>
+<th style="text-align: left;">Agreement</th>
+<th style="text-align: left;">Reason</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">estimates, log-likelihood, chi-square, df</td>
+<td style="text-align: left;">exact</td>
+<td style="text-align: left;">same likelihood</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">standard errors, <code>observed_information = "hessian"</code></td>
+<td style="text-align: left;">exact</td>
+<td style="text-align: left;">Hessian in the parameter metric</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">standard errors, <code>observed_information = "h1"</code></td>
+<td style="text-align: left;">below 1%</td>
+<td style="text-align: left;">differ by a vanishing gradient term</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">MLR standard errors, Yuan-Bentler scaled tests</td>
+<td style="text-align: left;">numerically identical</td>
+<td style="text-align: left;">identical scores in the parameter metric</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">two-stage and robust two-stage standard errors</td>
+<td style="text-align: left;">below 1%</td>
+<td style="text-align: left;">same, via the stage-1 blocks</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">standard errors, <code>information = "expected"</code></td>
+<td style="text-align: left;">about 6%</td>
+<td style="text-align: left;">different conditioning</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>lavTestScore()</code> with its default expected information</td>
+<td style="text-align: left;">about 20% in the statistic</td>
+<td style="text-align: left;">inherits the expected-information difference</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">baseline model and incremental fit indices</td>
+<td style="text-align: left;">different by design</td>
+<td style="text-align: left;">the conditional baseline frees the slopes</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+</section>
+</section>
+<section id="sec-mvn-impl" class="level2" data-number="D.11">
+<h2 data-number="D.11" class="anchored" data-anchor-id="sec-mvn-impl"><span class="header-section-number">D.11</span> Implementation notes</h2>
+<p>This section collects details that are tied to the current implementation of <span class="pkg">lavaan</span> (the R package, version 0.7-3) rather than to the concepts of the main text. Internal file and function names may change or move at any release, while everything reachable through the user interface stays put.</p>
+<p><a href="#tbl-mvn-functions" class="quarto-xref">Table&nbsp;<span>D.2</span></a> maps the quantities of this appendix to the functions that compute them. The functions with suffix <code>_samp</code> work from the sample statistics; those with suffix <code>_data</code> from the raw data.</p>
+<div id="tbl-mvn-functions" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-mvn-functions-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;D.2: Functions behind the computations of this appendix.
+</figcaption>
+<div aria-describedby="tbl-mvn-functions-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Quantity</th>
+<th style="text-align: left;">Function</th>
+<th style="text-align: left;">File</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">normal-theory <span class="math inline">\boldsymbol{\Gamma}</span>, <a href="#eq-mvn-gamma-nt" class="quarto-xref">Equation&nbsp;<span>D.19</span></a></td>
+<td style="text-align: left;"><code>lav_samp_gamma_nt()</code></td>
+<td style="text-align: left;"><code>lav_samplestats_gamma.R</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">ADF and model-based <span class="math inline">\boldsymbol{\Gamma}</span> (<a href="#eq-mvn-gamma-adf" class="quarto-xref">Equation&nbsp;<span>D.20</span></a>, <a href="08_setest.html#eq-gamma-mod" class="quarto-xref">Equation&nbsp;<span>8.19</span></a>, <a href="08_setest.html#eq-gamma-mod-nt" class="quarto-xref">Equation&nbsp;<span>8.20</span></a>)</td>
+<td style="text-align: left;"><code>lav_samp_gamma()</code></td>
+<td style="text-align: left;"><code>lav_samplestats_gamma.R</code></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">two-level <span class="math inline">\boldsymbol{\Gamma}</span> (one score per cluster)</td>
+<td style="text-align: left;"><code>lav_samp_gamma_2l_g()</code></td>
+<td style="text-align: left;"><code>lav_samplestats_wls_2l.R</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">conditional log-likelihood, raw data (<a href="#eq-mvreg-logl-data" class="quarto-xref">Equation&nbsp;<span>D.29</span></a>)</td>
+<td style="text-align: left;"><code>lav_mvreg_loglik_data()</code></td>
+<td style="text-align: left;"><code>lav_mvreg.R</code></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">conditional log-likelihood, sample statistics (<a href="#eq-mvreg-logl-ss" class="quarto-xref">Equation&nbsp;<span>D.31</span></a>)</td>
+<td style="text-align: left;"><code>lav_mvreg_loglik_samp()</code></td>
+<td style="text-align: left;"><code>lav_mvreg.R</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">gradient w.r.t. <span class="math inline">\mathbf{B}</span> (<a href="#eq-mvreg-dbeta" class="quarto-xref">Equation&nbsp;<span>D.32</span></a>)</td>
+<td style="text-align: left;"><code>lav_mvreg_dlogl_dbeta()</code></td>
+<td style="text-align: left;"><code>lav_mvreg.R</code></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">gradient w.r.t. <span class="math inline">\boldsymbol{\Sigma}_{y|x}</span> and its vech (<a href="#eq-mvreg-drescov" class="quarto-xref">Equation&nbsp;<span>D.33</span></a>)</td>
+<td style="text-align: left;"><code>lav_mvreg_dlogl_drescov()</code>, <code>lav_mvreg_dlogl_dvechrescov()</code></td>
+<td style="text-align: left;"><code>lav_mvreg.R</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">casewise scores (<a href="#eq-mvreg-casewise-score" class="quarto-xref">Equation&nbsp;<span>D.34</span></a>)</td>
+<td style="text-align: left;"><code>lav_mvreg_sc_beta()</code>, <code>lav_mvreg_sc_sigma()</code>, <code>lav_mvreg_sc_beta_sigma()</code></td>
+<td style="text-align: left;"><code>lav_mvreg.R</code></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">conditional Hessian (<a href="#eq-mvreg-hessian" class="quarto-xref">Equation&nbsp;<span>D.35</span></a>)</td>
+<td style="text-align: left;"><code>lav_mvreg_logl_hessian_samp()</code></td>
+<td style="text-align: left;"><code>lav_mvreg.R</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">conditional expected information (<a href="#eq-mvreg-expected-info" class="quarto-xref">Equation&nbsp;<span>D.36</span></a>)</td>
+<td style="text-align: left;"><code>lav_mvreg_info_expected()</code></td>
+<td style="text-align: left;"><code>lav_mvreg.R</code></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">conditional observed information (<a href="#eq-mvreg-observed-info" class="quarto-xref">Equation&nbsp;<span>D.38</span></a>)</td>
+<td style="text-align: left;"><code>lav_mvreg_info_observed_data()</code>, <code>lav_mvreg_information_observed_samplestats()</code></td>
+<td style="text-align: left;"><code>lav_mvreg.R</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">conditional first-order information</td>
+<td style="text-align: left;"><code>lav_mvreg_info_firstorder()</code></td>
+<td style="text-align: left;"><code>lav_mvreg.R</code></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">pattern-wise inverse <span class="math inline">\boldsymbol{\Sigma}^{(r)-1}</span> by inverse update</td>
+<td style="text-align: left;"><code>lav_mat_sym_inverse_update()</code></td>
+<td style="text-align: left;"><code>lav_matrix.R</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">FIML log-likelihood (<a href="#eq-mvn-fiml-logl" class="quarto-xref">Equation&nbsp;<span>D.42</span></a>), pattern-based and casewise</td>
+<td style="text-align: left;"><code>lav_mvn_mi_loglik_samp()</code>, <code>lav_mvn_mi_llik_pattern()</code>, <code>lav_mvn_mi_llik_casewise()</code></td>
+<td style="text-align: left;"><code>lav_mvnorm_missing.R</code></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">FIML gradient (<a href="#eq-mvn-fiml-dmu" class="quarto-xref">Equation&nbsp;<span>D.44</span></a>, <a href="#eq-mvn-fiml-dsigma" class="quarto-xref">Equation&nbsp;<span>D.45</span></a>)</td>
+<td style="text-align: left;"><code>lav_mvn_mi_dlogl_dmu_samp()</code>, <code>lav_mvn_mi_dlogl_dsigma_samp()</code></td>
+<td style="text-align: left;"><code>lav_mvnorm_missing.R</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">FIML casewise scores (<a href="#eq-mvn-fiml-casewise-score" class="quarto-xref">Equation&nbsp;<span>D.46</span></a>)</td>
+<td style="text-align: left;"><code>lav_mvn_mi_sc_mu_sigma()</code></td>
+<td style="text-align: left;"><code>lav_mvnorm_missing.R</code></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">FIML Hessian</td>
+<td style="text-align: left;"><code>lav_mvnorm_missing_logl_hessian_samplestats()</code></td>
+<td style="text-align: left;"><code>lav_mvnorm_missing.R</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">FIML expected information (<a href="#eq-mvn-fiml-expected-info" class="quarto-xref">Equation&nbsp;<span>D.48</span></a>)</td>
+<td style="text-align: left;"><code>lav_mvn_mi_info_expected()</code></td>
+<td style="text-align: left;"><code>lav_mvnorm_missing.R</code></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">FIML observed information (<a href="#eq-mvn-fiml-observed-info" class="quarto-xref">Equation&nbsp;<span>D.49</span></a>)</td>
+<td style="text-align: left;"><code>lav_mvn_mi_info_observed_data()</code></td>
+<td style="text-align: left;"><code>lav_mvnorm_missing.R</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">FIML first-order information</td>
+<td style="text-align: left;"><code>lav_mvn_mi_info_firstorder()</code></td>
+<td style="text-align: left;"><code>lav_mvnorm_missing.R</code></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><span class="math inline">\boldsymbol{\Omega}_{SW}</span> for the unrestricted model</td>
+<td style="text-align: left;"><code>lav_mvn_mi_h1_omega_sw()</code></td>
+<td style="text-align: left;"><code>lav_mvnorm_missing_h1.R</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">EM for the unrestricted model: E-step and driver</td>
+<td style="text-align: left;"><code>lav_mvn_mi_estep()</code>, <code>lav_mvn_mi_h1_est_moments()</code></td>
+<td style="text-align: left;"><code>lav_mvnorm_missing.R</code>, <code>lav_mvnorm_missing_h1.R</code></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">zero-coverage fallback (Cholesky parameterization)</td>
+<td style="text-align: left;"><code>lav_mvn_mi_h1_est_moments_chol()</code></td>
+<td style="text-align: left;"><code>lav_mvnorm_missing_h1.R</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">pattern crossproducts for the conditional FIML case</td>
+<td style="text-align: left;"><code>lav_samp_mi_patterns_res()</code></td>
+<td style="text-align: left;"><code>lav_mvreg_missing.R</code></td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p>In the conditional approach, the coefficient matrix <span class="math inline">\mathbf{B}</span> of <a href="#sec-mvreg" class="quarto-xref"><span>Section D.8</span></a> is assembled from the stored intercepts and slopes as <code>Beta = rbind(matrix(res.int, nrow = 1), t(res.slopes))</code>. The pattern-specific sample statistics of <a href="#sec-mvn-fiml" class="quarto-xref"><span>Section D.9</span></a> (and, for the conditional case, the three crossproduct matrices of <a href="#sec-mvreg-fiml" class="quarto-xref"><span>Section D.10</span></a>) are stored in the <code>@missing</code> slot of the <code>lavsamplestats</code> object; the EM estimates of the unrestricted model are stored in its <code>@missing.h1</code> slot, which <code>lavInspect(fit, "h1")</code> returns.</p>
+<p>The sandwich identity <a href="#eq-mvn-gamma-sandwich" class="quarto-xref">Equation&nbsp;<span>D.21</span></a> can be checked with the internal routines that compute the ADF <span class="math inline">\boldsymbol{\Gamma}</span> (<code>lav_samp_gamma()</code>) and the unit expected and first-order information matrices at the sample moments (<code>lav_mvn_info_expected()</code> and <code>lav_mvn_info_firstorder()</code>, both in <code>lav_mvnorm.R</code>):</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>Y <span class="ot">&lt;-</span> <span class="fu">as.matrix</span>(HolzingerSwineford1939[, <span class="fu">paste0</span>(<span class="st">"x"</span>, <span class="dv">1</span><span class="sc">:</span><span class="dv">9</span>)])</span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>N <span class="ot">&lt;-</span> <span class="fu">nrow</span>(Y); ybar <span class="ot">&lt;-</span> <span class="fu">colMeans</span>(Y); S <span class="ot">&lt;-</span> <span class="fu">cov</span>(Y) <span class="sc">*</span> (N <span class="sc">-</span> <span class="dv">1</span>) <span class="sc">/</span> N</span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>gamma_adf <span class="ot">&lt;-</span> lavaan<span class="sc">:::</span><span class="fu">lav_samp_gamma</span>(Y, <span class="at">meanstructure =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>I1 <span class="ot">&lt;-</span> lavaan<span class="sc">:::</span><span class="fu">lav_mvn_info_expected</span>(<span class="at">sigma_1 =</span> S)</span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>J1 <span class="ot">&lt;-</span> lavaan<span class="sc">:::</span><span class="fu">lav_mvn_info_firstorder</span>(<span class="at">y =</span> Y, <span class="at">mu =</span> ybar, <span class="at">sigma_1 =</span> S)</span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a><span class="fu">max</span>(<span class="fu">abs</span>(gamma_adf <span class="sc">-</span> <span class="fu">solve</span>(I1) <span class="sc">%*%</span> J1 <span class="sc">%*%</span> <span class="fu">solve</span>(I1)))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 1.998401e-14</code></pre>
+</div>
+</div>
+
+
+<div id="refs" class="references csl-bib-body hanging-indent" data-entry-spacing="0" data-line-spacing="2" role="list" style="display: none">
+<div id="ref-Browne1984" class="csl-entry" role="listitem">
+Browne, M. W. (1984). Asymptotic distribution-free methods in the analysis of covariance structures. <em>British Journal of Mathematical and Statistical Psychology</em>, <em>37</em>(1), 62–83.
+</div>
+<div id="ref-MagnusNeudecker2019" class="csl-entry" role="listitem">
+Magnus, J. R., &amp; Neudecker, H. (2019). <em>Matrix differential calculus with applications in statistics and econometrics</em> (3rd ed.). John Wiley &amp; Sons.
+</div>
+<div id="ref-SavaleiBentler2009" class="csl-entry" role="listitem">
+Savalei, V., &amp; Bentler, P. M. (2009). A two-stage approach to missing data: Theory and application to auxiliary variables. <em>Structural Equation Modeling: A Multidisciplinary Journal</em>, <em>16</em>(3), 477–497. <a href="https://doi.org/10.1080/10705510903008238">https://doi.org/10.1080/10705510903008238</a>
+</div>
+<div id="ref-SavaleiFalk2014" class="csl-entry" role="listitem">
+Savalei, V., &amp; Falk, C. F. (2014). Robust two-stage approach outperforms robust full information maximum likelihood with incomplete nonnormal data. <em>Structural Equation Modeling: A Multidisciplinary Journal</em>, <em>21</em>(2), 280–302. <a href="https://doi.org/10.1080/10705511.2014.882692">https://doi.org/10.1080/10705511.2014.882692</a>
+</div>
+<div id="ref-VaradhanRoland2008" class="csl-entry" role="listitem">
+Varadhan, R., &amp; Roland, C. (2008). Simple and globally convergent methods for accelerating the convergence of any <span>EM</span> algorithm. <em>Scandinavian Journal of Statistics</em>, <em>35</em>(2), 335–353. <a href="https://doi.org/10.1111/j.1467-9469.2007.00585.x">https://doi.org/10.1111/j.1467-9469.2007.00585.x</a>
+</div>
+</div>
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+<nav class="page-navigation">
+  <div class="nav-page nav-page-previous">
+      <a href="./A3_uvbvreg.html" class="pagination-link" aria-label="Univariate and bivariate regression models">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">C</span>&nbsp; <span class="chapter-title">Univariate and bivariate regression models</span></span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="./A5_twolevel.html" class="pagination-link" aria-label="The two-level normal model">
+        <span class="nav-page-text"><span class="chapter-number">E</span>&nbsp; <span class="chapter-title">The two-level normal model</span></span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+      &nbsp;
+    </div>   
+    <div class="nav-footer-center">
+<p>The <span class="pkg">lavaan</span> book © 2026 Yves Rosseel. This online version is licensed under <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>.</p>
+</div>
+    <div class="nav-footer-right">
+      &nbsp;
+    </div>
+  </div>
+</footer>
+
+
+
+
+</body></html>

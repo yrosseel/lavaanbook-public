@@ -1,0 +1,2086 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.9.37">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>References – The lavaan book</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for citations */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+}
+.hanging-indent div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}</style>
+
+
+<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/quarto-nav/headroom.min.js"></script>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="site_libs/quarto-search/fuse.min.js"></script>
+<script src="site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="./">
+<link href="./A7_inspect.html" rel="prev">
+<script src="site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-7f8f88aac4f3542376d5c11b86a4c14d.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap-a2ce6c4e261be1e7d425e7642dd564b3.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+
+
+<link rel="stylesheet" href="custom.css">
+</head>
+
+<body class="nav-sidebar floating quarto-light">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+  <nav class="quarto-secondary-nav">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./A1_notation.html">Appendices</a></li><li class="breadcrumb-item"><a href="./references.html">References</a></li></ol></nav>
+        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header">
+    <div class="sidebar-title mb-0 py-0">
+      <a href="./">The <span class="pkg">lavaan</span> book</a> 
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Search"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Preface</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./01_introduction.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">Introduction</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./02_model_syntax.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">The <span class="pkg">lavaan</span> model syntax</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./03_parameter_table.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">The parameter table</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./04_matrix_representation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">The matrix representation</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./05_data_samplestats_h1.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">Data handling and sample statistics</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./06_start_bounds.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">Starting values and parameter bounds</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./07_estimation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Parameter estimation</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./08_setest.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Standard errors and test statistics</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./09_lavobject.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">The <span class="pkg">lavaan</span> object</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./10_fitresdiag.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">10</span>&nbsp; <span class="chapter-title">Fit measures, residuals, and other diagnostics</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./11_lrtwaldscore.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">11</span>&nbsp; <span class="chapter-title">Hypothesis testing</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./12_stdcor.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">12</span>&nbsp; <span class="chapter-title">Standardized solutions and correlation structures</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./13_factorscores.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">13</span>&nbsp; <span class="chapter-title">Factor scores</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./14_categorical.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">14</span>&nbsp; <span class="chapter-title">Categorical data in the SEM framework</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./15_rotation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">15</span>&nbsp; <span class="chapter-title">Rotation, EFA and ESEM</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./16_multilevel.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">16</span>&nbsp; <span class="chapter-title">Multilevel SEM</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./17_multistage.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">17</span>&nbsp; <span class="chapter-title">Multi-stage estimators</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./18_sam.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">18</span>&nbsp; <span class="chapter-title">The SAM approach to SEM</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./19_simulation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">19</span>&nbsp; <span class="chapter-title">Simulation studies with <span class="pkg">lavaan</span></span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./21_epilogue.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">20</span>&nbsp; <span class="chapter-title">Epilogue</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true">
+ <span class="menu-text">Appendices</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-1" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./A1_notation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">A</span>&nbsp; <span class="chapter-title">Notation</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./A2_matrix.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">B</span>&nbsp; <span class="chapter-title">Matrix algebra</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./A3_uvbvreg.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">C</span>&nbsp; <span class="chapter-title">Univariate and bivariate regression models</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./A4_mvnormal.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">D</span>&nbsp; <span class="chapter-title">The multivariate normal distribution</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./A5_twolevel.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">E</span>&nbsp; <span class="chapter-title">The two-level normal model</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./A6_options.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">F</span>&nbsp; <span class="chapter-title">Options reference</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./A7_inspect.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">G</span>&nbsp; <span class="chapter-title">The <code>lavInspect()</code> / <code>lavTech()</code> keyword catalog</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./references.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text">References</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar zindex-bottom">
+        
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./A1_notation.html">Appendices</a></li><li class="breadcrumb-item"><a href="./references.html">References</a></li></ol></nav>
+<div class="quarto-title">
+<h1 class="title">References</h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<div id="refs" class="references csl-bib-body hanging-indent" data-entry-spacing="0" data-line-spacing="2" role="list">
+<div id="ref-Akaike1974" class="csl-entry" role="listitem">
+Akaike, H. (1974). A new look at the statistical model identification.
+<em>IEEE Transactions on Automatic Control</em>, <em>19</em>(6),
+716–723.
+</div>
+<div id="ref-Algina1980" class="csl-entry" role="listitem">
+Algina, J. (1980). A note on identification in the oblique and
+orthogonal factor analysis models. <em>Psychometrika</em>,
+<em>45</em>(3), 393–396.
+</div>
+<div id="ref-AndersonGerbing1988" class="csl-entry" role="listitem">
+Anderson, J. C., &amp; Gerbing, D. W. (1988). Structural equation
+modeling in practice: A review and recommended two-step approach.
+<em>Psychological Bulletin</em>, <em>103</em>(3), 411–423. <a href="https://doi.org/10.1037/0033-2909.103.3.411">https://doi.org/10.1037/0033-2909.103.3.411</a>
+</div>
+<div id="ref-AndersonAmemiya1988" class="csl-entry" role="listitem">
+Anderson, T. W., &amp; Amemiya, Y. (1988). The asymptotic normal
+distribution of estimators in factor analysis under general conditions.
+<em>The Annals of Statistics</em>, <em>16</em>(2), 759–771. <a href="https://doi.org/10.1214/aos/1176350834">https://doi.org/10.1214/aos/1176350834</a>
+</div>
+<div id="ref-AndersonRubin1949" class="csl-entry" role="listitem">
+Anderson, T. W., &amp; Rubin, H. (1949). Estimation of the parameters of
+a single equation in a complete system of stochastic equations. <em>The
+Annals of Mathematical Statistics</em>, <em>20</em>(1), 46–63.
+</div>
+<div id="ref-ArcherJennrich1973" class="csl-entry" role="listitem">
+Archer, C. O., &amp; Jennrich, R. I. (1973). Standard errors for rotated
+factor loadings. <em>Psychometrika</em>, <em>38</em>(4), 581–592.
+</div>
+<div id="ref-ArmingerMuthen1998" class="csl-entry" role="listitem">
+Arminger, G., &amp; Muthén, B. O. (1998). A <span>Bayesian</span>
+approach to nonlinear latent variable models using the
+<span>Gibbs</span> sampler and the <span>Metropolis-Hastings</span>
+algorithm. <em>Psychometrika</em>, <em>63</em>(3), 271–300. <a href="https://doi.org/10.1007/BF02294856">https://doi.org/10.1007/BF02294856</a>
+</div>
+<div id="ref-Asparouhov2006" class="csl-entry" role="listitem">
+Asparouhov, T. (2006). General multi-level modeling with sampling
+weights. <em>Communications in Statistics – Theory and Methods</em>,
+<em>35</em>(3), 439–460.
+</div>
+<div id="ref-AsparouhovMuthen2010" class="csl-entry" role="listitem">
+Asparouhov, T., &amp; Muthén, B. (2010a). <em>Simple second order
+chi-square correction</em>.
+</div>
+<div id="ref-AsparouhovMuthen2014" class="csl-entry" role="listitem">
+Asparouhov, T., &amp; Muthén, B. (2014). Multiple-group factor analysis
+alignment. <em>Structural Equation Modeling: A Multidisciplinary
+Journal</em>, <em>21</em>(4), 495–508.
+</div>
+<div id="ref-AsparouhovMuthen2018srmr" class="csl-entry" role="listitem">
+Asparouhov, T., &amp; Muthén, B. (2018). <em><span>SRMR</span> in
+<span>Mplus</span></em>. Technical Report. <a href="https://www.statmodel.com/download/SRMR.pdf">https://www.statmodel.com/download/SRMR.pdf</a>
+</div>
+<div id="ref-AsparouhovMuthen2019" class="csl-entry" role="listitem">
+Asparouhov, T., &amp; Muthén, B. (2019). Nesting and equivalence testing
+for structural equation models. <em>Structural Equation Modeling: A
+Multidisciplinary Journal</em>, <em>26</em>(2), 302–309. <a href="https://doi.org/10.1080/10705511.2018.1513795">https://doi.org/10.1080/10705511.2018.1513795</a>
+</div>
+<div id="ref-AsparouhovMuthen2023" class="csl-entry" role="listitem">
+Asparouhov, T., &amp; Muthén, B. (2023). Multiple group alignment for
+exploratory and structural equation models. <em>Structural Equation
+Modeling: A Multidisciplinary Journal</em>, <em>30</em>(2), 169–191.
+</div>
+<div id="ref-AsparouhovMuthen2007" class="csl-entry" role="listitem">
+Asparouhov, T., &amp; Muthén, B. O. (2007). Computationally efficient
+estimation of multilevel high-dimensional latent variable models.
+<em>Proceedings of the 2007 Joint Statistical Meetings, Section on
+Statistics in Epidemiology</em>, 2531–2535.
+</div>
+<div id="ref-AsparouhovMuthen2009" class="csl-entry" role="listitem">
+Asparouhov, T., &amp; Muthén, B. O. (2009). Exploratory structural
+equation modeling. <em>Structural Equation Modeling: A Multidisciplinary
+Journal</em>, <em>16</em>(3), 397–438.
+</div>
+<div id="ref-AsparouhovMuthen2010wls" class="csl-entry" role="listitem">
+Asparouhov, T., &amp; Muthén, B. O. (2010b). <em>Weighted least squares
+estimation with missing data</em>. <a href="https://www.statmodel.com/download/GstrucMissingRevision.pdf">https://www.statmodel.com/download/GstrucMissingRevision.pdf</a>
+</div>
+<div id="ref-Barendse2016" class="csl-entry" role="listitem">
+Barendse, M. T., Ligtvoet, R., Timmerman, M. E., &amp; Oort, F. J.
+(2016). Structural equation modeling of discrete data: Model fit after
+pairwise maximum likelihood. <em>Frontiers in Psychology</em>,
+<em>7</em>, 1–8. <a href="https://doi.org/10.3389/fpsyg.2016.01136">https://doi.org/10.3389/fpsyg.2016.01136</a>
+</div>
+<div id="ref-Bartlett1937" class="csl-entry" role="listitem">
+Bartlett, M. S. (1937a). Properties of sufficiency and statistical
+tests. <em>Proceedings of the Royal Society of London. Series
+A-Mathematical and Physical Sciences</em>, <em>160</em>(901), 268–282.
+</div>
+<div id="ref-Bartlett1937b" class="csl-entry" role="listitem">
+Bartlett, M. S. (1937b). The statistical conception of mental factors.
+<em>British Journal of Psychology</em>, <em>28</em>(1), 97–104. <a href="https://doi.org/10.1111/j.2044-8295.1937.tb00863.x">https://doi.org/10.1111/j.2044-8295.1937.tb00863.x</a>
+</div>
+<div id="ref-BarzilaiBorwein1988" class="csl-entry" role="listitem">
+Barzilai, J., &amp; Borwein, J. M. (1988). Two-point step size gradient
+methods. <em>IMA Journal of Numerical Analysis</em>, <em>8</em>(1),
+141–148.
+</div>
+<div id="ref-BatesEtAl2015" class="csl-entry" role="listitem">
+Bates, D., Mächler, M., Bolker, B., &amp; Walker, S. (2015). Fitting
+linear mixed-effects models using <span class="nocase">lme4</span>.
+<em>Journal of Statistical Software</em>, <em>67</em>(1), 1–48. <a href="https://doi.org/10.18637/jss.v067.i01">https://doi.org/10.18637/jss.v067.i01</a>
+</div>
+<div id="ref-Bentler1968" class="csl-entry" role="listitem">
+Bentler, P. M. (1968). <span class="nocase">Alpha-Maximized Factor
+Analysis (Alphamax): Its Relation to Alpha and Canonical Factor
+Analysis</span>. <em>Psychometrika</em>, <em>33</em>(3), 335–345.
+</div>
+<div id="ref-Bentler1977" class="csl-entry" role="listitem">
+Bentler, P. M. (1977). Factor simplicity index and transformations.
+<em>Psychometrika</em>, <em>42</em>(2), 277–295.
+</div>
+<div id="ref-Bentler1982" class="csl-entry" role="listitem">
+Bentler, P. M. (1982). Confirmatory factor-analysis via noniterative
+estimation - a fast, inexpensive method. <em>Journal of Marketing
+Research</em>, <em>19</em>(4), 417–424.
+</div>
+<div id="ref-Bentler1990" class="csl-entry" role="listitem">
+Bentler, P. M. (1990). Comparative fit indexes in structural models.
+<em>Psychological Bulletin</em>, <em>107</em>(2), 238–246.
+</div>
+<div id="ref-BentlerBonett1980" class="csl-entry" role="listitem">
+Bentler, P. M., &amp; Bonett, D. G. (1980). Significance tests and
+goodness of fit in the analysis of covariance structures.
+<em>Psychological Bulletin</em>, <em>88</em>(3), 588–606.
+</div>
+<div id="ref-BentlerSatorra2010" class="csl-entry" role="listitem">
+Bentler, P. M., &amp; Satorra, A. (2010). Testing model nesting and
+equivalence. <em>Psychological Methods</em>, <em>15</em>(2), 111–123. <a href="https://doi.org/10.1037/a0019625">https://doi.org/10.1037/a0019625</a>
+</div>
+<div id="ref-Bentler1980c" class="csl-entry" role="listitem">
+Bentler, P. M., &amp; Weeks, D. G. (1980). Linear structural equations
+with latent-variables. <em>Psychometrika</em>, <em>45</em>, 289–308.
+</div>
+<div id="ref-BentlerYuan1997" class="csl-entry" role="listitem">
+Bentler, P. M., &amp; Yuan, K.-H. (1997). Optimal conditionally unbiased
+equivariant factor score estimators. In M. Berkane (Ed.), <em>Latent
+variable modeling and applications to causality</em> (pp. 259–281).
+Springer-Verlag. <a href="https://doi.org/10.1007/978-1-4612-1842-5_14">https://doi.org/10.1007/978-1-4612-1842-5_14</a>
+</div>
+<div id="ref-Beran1985" class="csl-entry" role="listitem">
+Beran, R., &amp; Srivastava, M. S. (1985). Bootstrap tests and
+confidence regions for functions of a covariance matrix. <em>The Annals
+of Statistics</em>, <em>13</em>(1), 95–115.
+</div>
+<div id="ref-tenBergeKrijnenWansbeekShapiro1999" class="csl-entry" role="listitem">
+Berge, J. M. F. ten, Krijnen, W. P., Wansbeek, T., &amp; Shapiro, A.
+(1999). Some new results on correlation-preserving factor scores
+prediction methods. <em>Linear Algebra and Its Applications</em>,
+<em>289</em>(1–3), 311–318. <a href="https://doi.org/10.1016/S0024-3795(97)10007-6">https://doi.org/10.1016/S0024-3795(97)10007-6</a>
+</div>
+<div id="ref-BernaardsJennrich2005" class="csl-entry" role="listitem">
+Bernaards, C. A., &amp; Jennrich, R. I. (2005). Gradient projection
+algorithms and software for arbitrary rotation criteria in factor
+analysis. <em>Educational and Psychological Measurement</em>,
+<em>65</em>(5), 676–696.
+</div>
+<div id="ref-BerndtSavin1977" class="csl-entry" role="listitem">
+Berndt, E. R., &amp; Savin, N. E. (1977). Conflict among criteria for
+testing hypotheses in the multivariate linear regression model.
+<em>Econometrica</em>, <em>45</em>(5), 1263–1275. <a href="https://doi.org/10.2307/1914072">https://doi.org/10.2307/1914072</a>
+</div>
+<div id="ref-BogaertLohRosseel2026" class="csl-entry" role="listitem">
+Bogaert, J., Loh, W. W., &amp; Rosseel, Y. (2026). Consistent factor
+score regression: A better alternative for uncorrected factor score
+regression? <em>Educational and Psychological Measurement</em>,
+<em>86</em>(4), 674–713. <a href="https://doi.org/10.1177/00131644251399588">https://doi.org/10.1177/00131644251399588</a>
+</div>
+<div id="ref-Bollen1986" class="csl-entry" role="listitem">
+Bollen, K. A. (1986). Sample size and <span>Bentler</span> and <span class="nocase">Bonett’s</span> nonnormed fit index.
+<em>Psychometrika</em>, <em>51</em>(3), 375–377.
+</div>
+<div id="ref-Bollen1989" class="csl-entry" role="listitem">
+Bollen, K. A. (1989a). A new incremental fit index for general
+structural equation models. <em>Sociological Methods &amp;
+Research</em>, <em>17</em>(3), 303–316.
+</div>
+<div id="ref-BollenBook1989" class="csl-entry" role="listitem">
+Bollen, K. A. (1989b). <em>Structural equations with latent
+variables</em>. Wiley.
+</div>
+<div id="ref-Bollen1995" class="csl-entry" role="listitem">
+Bollen, K. A. (1995). Structural equation models that are nonlinear in
+latent variables: A least-squares estimator. <em>Sociological
+Methodology</em>, <em>25</em>, 223–251. <a href="https://doi.org/10.2307/271068">https://doi.org/10.2307/271068</a>
+</div>
+<div id="ref-Bollen1996" class="csl-entry" role="listitem">
+Bollen, K. A. (1996). <span class="nocase">An Alternative Two Stage
+Least Squares (2SLS) Estimator for Latent Variable Equations</span>.
+<em>Psychometrika</em>, <em>61</em>(1), 109–121.
+</div>
+<div id="ref-BollenMaydeuOlivares2007" class="csl-entry" role="listitem">
+Bollen, K. A., &amp; Maydeu-Olivares, A. (2007). <span class="nocase">A
+Polychoric Instrumental Variable (PIV) Estimator for Structural Equation
+Models with Categorical Variables</span>. <em>Psychometrika</em>,
+<em>72</em>(3), 309–326.
+</div>
+<div id="ref-BollenStine1992" class="csl-entry" role="listitem">
+Bollen, K. A., &amp; Stine, R. A. (1992). Bootstrapping goodness-of-fit
+measures in structural equation models. <em>Sociological Methods &amp;
+Research</em>, <em>21</em>(2), 205–229. <a href="https://doi.org/10.1177/0049124192021002004">https://doi.org/10.1177/0049124192021002004</a>
+</div>
+<div id="ref-BoosStefanski2013" class="csl-entry" role="listitem">
+Boos, D. D., &amp; Stefanski, L. A. (2013). <em>Essential statistical
+inference: Theory and methods</em>. Springer. <a href="https://doi.org/10.1007/978-1-4614-4818-1">https://doi.org/10.1007/978-1-4614-4818-1</a>
+</div>
+<div id="ref-BrosseauLiardSavalei2014" class="csl-entry" role="listitem">
+Brosseau-Liard, P. É., &amp; Savalei, V. (2014). Adjusting incremental
+fit indices for nonnormality. <em>Multivariate Behavioral Research</em>,
+<em>49</em>(5), 460–470.
+</div>
+<div id="ref-BrosseauLiardSavaleiLi2012" class="csl-entry" role="listitem">
+Brosseau-Liard, P. É., Savalei, V., &amp; Li, L. (2012). An
+investigation of the sample performance of two nonnormality corrections
+for <span>RMSEA</span>. <em>Multivariate Behavioral Research</em>,
+<em>47</em>(6), 904–930.
+</div>
+<div id="ref-Browne1974" class="csl-entry" role="listitem">
+Browne, M. W. (1974). <span class="nocase">Generalized Least Squares
+Estimators in the Analysis of Covariances Structures</span>. <em>South
+African Statistical Journal</em>, <em>8</em>, 1–24.
+</div>
+<div id="ref-Browne1982" class="csl-entry" role="listitem">
+Browne, M. W. (1982). Covariance structures. In D. M. Hawkins (Ed.),
+<em>Topics in applied multivariate analysis</em> (pp. 72–141). Cambridge
+University Press.
+</div>
+<div id="ref-Browne1984" class="csl-entry" role="listitem">
+Browne, M. W. (1984). Asymptotic distribution-free methods in the
+analysis of covariance structures. <em>British Journal of Mathematical
+and Statistical Psychology</em>, <em>37</em>(1), 62–83.
+</div>
+<div id="ref-Browne2001" class="csl-entry" role="listitem">
+Browne, M. W. (2001). An overview of analytic rotation in exploratory
+factor analysis. <em>Multivariate Behavioral Research</em>,
+<em>36</em>(1), 111–150.
+</div>
+<div id="ref-BrowneArminger1995" class="csl-entry" role="listitem">
+Browne, M. W., &amp; Arminger, G. (1995). Specification and estimation
+of mean- and covariance-structure models. In G. Arminger, C. C. Clogg,
+&amp; M. E. Sobel (Eds.), <em>Handbook of statistical modeling for the
+social and behavioral sciences</em> (pp. 311–359). Plenum Press.
+</div>
+<div id="ref-BrowneCudeck1989" class="csl-entry" role="listitem">
+Browne, M. W., &amp; Cudeck, R. (1989). Single sample cross-validation
+indices for covariance structures. <em>Multivariate Behavioral
+Research</em>, <em>24</em>(4), 445–455.
+</div>
+<div id="ref-BrowneCudeck1993" class="csl-entry" role="listitem">
+Browne, M. W., &amp; Cudeck, R. (1993). Alternative ways of assessing
+model fit. In K. A. Bollen &amp; J. S. Long (Eds.), <em>Testing
+structural equation models</em> (pp. 136–162). Sage.
+</div>
+<div id="ref-BryantSatorra2012" class="csl-entry" role="listitem">
+Bryant, F. B., &amp; Satorra, A. (2012). Principles and practice of
+scaled difference chi-square testing. <em>Structural Equation Modeling:
+A Multidisciplinary Journal</em>, <em>19</em>(3), 372–398. <a href="https://doi.org/10.1080/10705511.2012.687671">https://doi.org/10.1080/10705511.2012.687671</a>
+</div>
+<div id="ref-BurghgraeveDeNeveRosseel2021" class="csl-entry" role="listitem">
+Burghgraeve, E., De Neve, J., &amp; Rosseel, Y. (2021). Estimating
+structural equation models using <span>James-Stein</span> type shrinkage
+estimators. <em>Psychometrika</em>, <em>86</em>(1), 96–130.
+</div>
+<div id="ref-Burt1976" class="csl-entry" role="listitem">
+Burt, R. S. (1976). Interpretational confounding of unobserved variables
+in structural equation models. <em>Sociological Methods &amp;
+Research</em>, <em>5</em>(1), 3–52. <a href="https://doi.org/10.1177/004912417600500101">https://doi.org/10.1177/004912417600500101</a>
+</div>
+<div id="ref-Buse1982" class="csl-entry" role="listitem">
+Buse, A. (1982). The likelihood ratio, <span>Wald</span>, and
+<span>Lagrange</span> multiplier tests: <span>An</span> expository note.
+<em>The American Statistician</em>, <em>36</em>(3a), 153–157.
+</div>
+<div id="ref-ByrneShavelsonMuthen1989" class="csl-entry" role="listitem">
+Byrne, B. M., Shavelson, R. J., &amp; Muthén, B. (1989). Testing for the
+equivalence of factor covariance and mean structures: The issue of
+partial measurement invariance. <em>Psychological Bulletin</em>,
+<em>105</em>(3), 456–466. <a href="https://doi.org/10.1037/0033-2909.105.3.456">https://doi.org/10.1037/0033-2909.105.3.456</a>
+</div>
+<div id="ref-CanRosseel2025" class="csl-entry" role="listitem">
+Can, S., &amp; Rosseel, Y. (2025). Evaluating the standard error
+estimation of the local structural-after-measurement (<span>LSAM</span>)
+approach in structural equation modeling. <em>Methodology</em>,
+<em>21</em>(4), e16517. <a href="https://doi.org/10.5964/meth.16517">https://doi.org/10.5964/meth.16517</a>
+</div>
+<div id="ref-CheungRensvold2002" class="csl-entry" role="listitem">
+Cheung, G. W., &amp; Rensvold, R. B. (2002). Evaluating goodness-of-fit
+indexes for testing measurement invariance. <em>Structural Equation
+Modeling: A Multidisciplinary Journal</em>, <em>9</em>(2), 233–255. <a href="https://doi.org/10.1207/S15328007SEM0902_5">https://doi.org/10.1207/S15328007SEM0902_5</a>
+</div>
+<div id="ref-Comrey1967" class="csl-entry" role="listitem">
+Comrey, A. L. (1967). Tandem criteria for analytic rotation in factor
+analysis. <em>Psychometrika</em>, <em>32</em>(2), 143–154.
+</div>
+<div id="ref-CrawfordFerguson1970" class="csl-entry" role="listitem">
+Crawford, C. B., &amp; Ferguson, G. A. (1970). A general rotation
+criterion and its use in orthogonal rotation. <em>Psychometrika</em>,
+<em>35</em>(3), 321–332.
+</div>
+<div id="ref-Croon2002" class="csl-entry" role="listitem">
+Croon, M. (2002). Using predicted latent scores in general latent
+structure models. In G. A. Marcoulides &amp; I. Moustaki (Eds.),
+<em>Latent variable and latent structure models</em> (pp. 195–223).
+Lawrence Erlbaum.
+</div>
+<div id="ref-Cudeck1989" class="csl-entry" role="listitem">
+Cudeck, R. (1989). Analysis of correlation matrices using covariance
+structure models. <em>Psychological Bulletin</em>, <em>105</em>(2),
+317–327. <a href="https://doi.org/10.1037/0033-2909.105.2.317">https://doi.org/10.1037/0033-2909.105.2.317</a>
+</div>
+<div id="ref-Cudeck1991" class="csl-entry" role="listitem">
+Cudeck, R. (1991). Noniterative factor analysis estimators, with
+algorithms for subset and instrumental variable selection. <em>Journal
+of Educational Statistics</em>, <em>16</em>(1), 35–52.
+</div>
+<div id="ref-CuretonMulaik1975" class="csl-entry" role="listitem">
+Cureton, E. E., &amp; Mulaik, S. A. (1975). The weighted varimax
+rotation and the promax rotation. <em>Psychometrika</em>,
+<em>40</em>(2), 183–195.
+</div>
+<div id="ref-DeJonckereRosseel2022" class="csl-entry" role="listitem">
+De Jonckere, J., &amp; Rosseel, Y. (2022). Using bounded estimation to
+avoid nonconvergence in small sample structural equation modeling.
+<em>Structural Equation Modeling: A Multidisciplinary Journal</em>,
+<em>29</em>(3), 412–427. <a href="https://doi.org/10.1080/10705511.2021.1982716">https://doi.org/10.1080/10705511.2021.1982716</a>
+</div>
+<div id="ref-DeJonckereRosseel2025" class="csl-entry" role="listitem">
+De Jonckere, J., &amp; Rosseel, Y. (2025). A note on using random
+starting values in small sample SEM. <em>Behavior Research Methods</em>,
+<em>57</em>. <a href="https://doi.org/10.3758/s13428-024-02543-9">https://doi.org/10.3758/s13428-024-02543-9</a>
+</div>
+<div id="ref-DeRooijEtAl2023" class="csl-entry" role="listitem">
+<span class="nocase">de Rooij, M., Karch, J. D., Fokkema, M., Bakk, Z.,
+Pratiwi, B. C., &amp; Kelderman, H.</span> (2023).
+<span>SEM</span>-based out-of-sample predictions. <em>Structural
+Equation Modeling: A Multidisciplinary Journal</em>, <em>30</em>(1),
+132–148. <a href="https://doi.org/10.1080/10705511.2022.2061494">https://doi.org/10.1080/10705511.2022.2061494</a>
+</div>
+<div id="ref-DeRooverVermunt2019" class="csl-entry" role="listitem">
+De Roover, K., &amp; Vermunt, J. K. (2019). On the exploratory road to
+unraveling factor loading non-invariance: A new multigroup rotation
+approach. <em>Structural Equation Modeling: A Multidisciplinary
+Journal</em>, <em>26</em>(6), 905–923.
+</div>
+<div id="ref-DempsterLairdRubin1977" class="csl-entry" role="listitem">
+Dempster, A. P., Laird, N. M., &amp; Rubin, D. B. (1977). Maximum
+likelihood from incomplete data via the <span>EM</span> algorithm.
+<em>Journal of the Royal Statistical Society: Series B
+(Methodological)</em>, <em>39</em>(1), 1–38. <a href="https://doi.org/10.1111/j.2517-6161.1977.tb01600.x">https://doi.org/10.1111/j.2517-6161.1977.tb01600.x</a>
+</div>
+<div id="ref-DennisSchnabel1996" class="csl-entry" role="listitem">
+Dennis, J. E., Jr., &amp; Schnabel, R. B. (1996). <em>Numerical methods
+for unconstrained optimization and nonlinear equations</em>. SIAM.
+</div>
+<div id="ref-DevliegerMayerRosseel2016" class="csl-entry" role="listitem">
+Devlieger, I., Mayer, A., &amp; Rosseel, Y. (2016). Hypothesis testing
+using factor score regression: A comparison of four methods.
+<em>Educational and Psychological Measurement</em>, <em>76</em>(5),
+741–770. <a href="https://doi.org/10.1177/0013164415607618">https://doi.org/10.1177/0013164415607618</a>
+</div>
+<div id="ref-DevliegerRosseel2017" class="csl-entry" role="listitem">
+Devlieger, I., &amp; Rosseel, Y. (2017). Factor score path analysis: An
+alternative for <span>SEM</span>? <em>Methodology</em>,
+<em>13</em>(Supplement 1), 31–38. <a href="https://doi.org/10.1027/1614-2241/a000130">https://doi.org/10.1027/1614-2241/a000130</a>
+</div>
+<div id="ref-DhaeneBatenWarreynRosseel2026" class="csl-entry" role="listitem">
+Dhaene, S., Baten, E., Warreyn, P., &amp; Rosseel, Y. (2026). <em><span class="nocase">Measurement Invariance Testing using Non-Iterative
+Methods: a Case Study</span></em>.
+</div>
+<div id="ref-Dhaene2023a" class="csl-entry" role="listitem">
+Dhaene, S., &amp; Rosseel, Y. (2023a). An evaluation of non-iterative
+estimators in confirmatory factor analysis. <em>Structural Equation
+Modeling: A Multidisciplinary Journal</em>, 1–13.
+</div>
+<div id="ref-Dhaene2023b" class="csl-entry" role="listitem">
+Dhaene, S., &amp; Rosseel, Y. (2023b). An evaluation of non-iterative
+estimators in the structural after measurement (SAM) approach to
+structural equation modeling (SEM). <em>Structural Equation Modeling: A
+Multidisciplinary Journal</em>, 1–15.
+</div>
+<div id="ref-Dijkstra1990" class="csl-entry" role="listitem">
+Dijkstra, T. K. (1990). Some properties of estimated scale invariant
+covariance structures. <em>Psychometrika</em>, <em>55</em>(2), 327–336.
+<a href="https://doi.org/10.1007/BF02295290">https://doi.org/10.1007/BF02295290</a>
+</div>
+<div id="ref-DuBentler2022" class="csl-entry" role="listitem">
+Du, H., &amp; Bentler, P. M. (2022). Distributionally-weighted least
+squares in structural equation modeling. <em>Psychological Methods</em>,
+<em>27</em>(4), 519–540. <a href="https://doi.org/10.1037/met0000388">https://doi.org/10.1037/met0000388</a>
+</div>
+<div id="ref-Dudgeon2004" class="csl-entry" role="listitem">
+Dudgeon, P. (2004). A note on extending <span class="nocase">Steiger’s</span> (1998) multiple sample
+<span>RMSEA</span> adjustment to other noncentrality parameter-based
+statistics. <em>Structural Equation Modeling</em>, <em>11</em>(3),
+305–319.
+</div>
+<div id="ref-Efron1979" class="csl-entry" role="listitem">
+Efron, B. (1979). Bootstrap methods: Another look at the jackknife.
+<em>Annals of Statistics</em>, <em>7</em>(1), 1–26. <a href="https://doi.org/10.1214/aos/1176344552">https://doi.org/10.1214/aos/1176344552</a>
+</div>
+<div id="ref-EfronMorris1975" class="csl-entry" role="listitem">
+Efron, B., &amp; Morris, C. (1975). Data analysis using <span class="nocase">Stein’s</span> estimator and its generalizations.
+<em>Journal of the American Statistical Association</em>,
+<em>70</em>(350), 311–319. <a href="https://doi.org/10.1080/01621459.1975.10479864">https://doi.org/10.1080/01621459.1975.10479864</a>
+</div>
+<div id="ref-EfronTibshirani1993" class="csl-entry" role="listitem">
+Efron, B., &amp; Tibshirani, R. J. (1993). <em>An introduction to the
+bootstrap</em>. Chapman &amp; Hall/CRC.
+</div>
+<div id="ref-EndersBook2022" class="csl-entry" role="listitem">
+Enders, C. K. (2022). <em>Applied missing data analysis</em>. Guilford
+Publications.
+</div>
+<div id="ref-Everitt1984" class="csl-entry" role="listitem">
+Everitt, B. S. (1984). <em>An introduction to latent variable
+models</em>. Chapman; Hall.
+</div>
+<div id="ref-FisherBollen2020" class="csl-entry" role="listitem">
+Fisher, Z. F., &amp; Bollen, K. A. (2020). <span class="nocase">An
+Instrumental Variable Estimator for Mixed Indicators: Analytic
+Derivatives and Alternative Parameterizations</span>.
+<em>Psychometrika</em>, <em>85</em>(3), 660–683.
+</div>
+<div id="ref-FoldnesGronneberg2018" class="csl-entry" role="listitem">
+Foldnes, N., &amp; Grønneberg, S. (2018). The asymptotic covariance
+matrix and its use in simulation studies. <em>Structural Equation
+Modeling: A Multidisciplinary Journal</em>, <em>25</em>(6), 881–896. <a href="https://doi.org/10.1080/10705511.2018.1467872">https://doi.org/10.1080/10705511.2018.1467872</a>
+</div>
+<div id="ref-FoldnesMossGronneberg2026" class="csl-entry" role="listitem">
+Foldnes, N., Grønneberg, S., &amp; Moss, J. (2026). Penalized eigenvalue
+block averaging: Extension to nested model comparison and <span>Monte
+Carlo</span> evaluations. <em>Behavior Research Methods</em>,
+<em>58</em>(107). <a href="https://doi.org/10.3758/s13428-026-02968-4">https://doi.org/10.3758/s13428-026-02968-4</a>
+</div>
+<div id="ref-FoldnesMossGronneberg2024" class="csl-entry" role="listitem">
+Foldnes, N., Moss, J., &amp; Grønneberg, S. (2025). Improved goodness of
+fit procedures for structural equation models. <em>Structural Equation
+Modeling: A Multidisciplinary Journal</em>, <em>32</em>(1), 1–13. <a href="https://doi.org/10.1080/10705511.2024.2372028">https://doi.org/10.1080/10705511.2024.2372028</a>
+</div>
+<div id="ref-Forero2009" class="csl-entry" role="listitem">
+Forero, C. G., Maydeu-Olivares, A., &amp; Gallardo-Pujol, D. (2009).
+Factor analysis with ordinal indicators: A monte carlo study comparing
+DWLS and ULS estimation. <em>Structural Equation Modeling: A
+Multidisciplinary Journal</em>, <em>16</em>(4), 625–641. <a href="https://doi.org/10.1080/10705510903203573">https://doi.org/10.1080/10705510903203573</a>
+</div>
+<div id="ref-Friedrich1982" class="csl-entry" role="listitem">
+Friedrich, R. J. (1982). In defense of multiplicative terms in multiple
+regression equations. <em>American Journal of Political Science</em>,
+<em>26</em>(4), 797–833. <a href="https://doi.org/10.2307/2110973">https://doi.org/10.2307/2110973</a>
+</div>
+<div id="ref-Fuller1977" class="csl-entry" role="listitem">
+Fuller, W. A. (1977). Some properties of a modification of the limited
+information estimator. <em>Econometrica</em>, <em>45</em>(4), 939–953.
+</div>
+<div id="ref-Fuller1987" class="csl-entry" role="listitem">
+Fuller, W. A. (1987). <em>Measurement error models</em>. Wiley. <a href="https://doi.org/10.1002/9780470316665">https://doi.org/10.1002/9780470316665</a>
+</div>
+<div id="ref-GiordanoEtAl2019higher" class="csl-entry" role="listitem">
+Giordano, R., Jordan, M. I., &amp; Broderick, T. (2019). <em>A
+higher-order <span>S</span>wiss army infinitesimal jackknife</em>.
+</div>
+<div id="ref-GiordanoEtAl2019swiss" class="csl-entry" role="listitem">
+Giordano, R., Stephenson, W., Liu, R., Jordan, M. I., &amp; Broderick,
+T. (2019). A <span>S</span>wiss army infinitesimal jackknife.
+<em>Proceedings of the 22nd International Conference on Artificial
+Intelligence and Statistics (AISTATS)</em>, <em>89</em>, 1139–1147.
+</div>
+<div id="ref-Godambe1960" class="csl-entry" role="listitem">
+Godambe, V. P. (1960). An optimum property of regular maximum likelihood
+estimation. <em>The Annals of Mathematical Statistics</em>,
+<em>31</em>(4), 1208–1211. <a href="https://doi.org/10.1214/aoms/1177705693">https://doi.org/10.1214/aoms/1177705693</a>
+</div>
+<div id="ref-GoldsteinMcDonald1988" class="csl-entry" role="listitem">
+Goldstein, H., &amp; McDonald, R. P. (1988). A general model for the
+analysis of multilevel data. <em>Psychometrika</em>, <em>53</em>(4),
+455–467. <a href="https://doi.org/10.1007/BF02294400">https://doi.org/10.1007/BF02294400</a>
+</div>
+<div id="ref-GonzalezGriffin2001" class="csl-entry" role="listitem">
+Gonzalez, R., &amp; Griffin, D. (2001). Testing parameters in structural
+equation modeling: Every <span>“one”</span> matters. <em>Psychological
+Methods</em>, <em>6</em>(3), 258–269. <a href="https://doi.org/10.1037/1082-989X.6.3.258">https://doi.org/10.1037/1082-989X.6.3.258</a>
+</div>
+<div id="ref-Graham2003" class="csl-entry" role="listitem">
+Graham, J. W. (2003). Adding missing-data-relevant variables to
+<span>FIML</span>-based structural equation models. <em>Structural
+Equation Modeling: A Multidisciplinary Journal</em>, <em>10</em>(1),
+80–100. <a href="https://doi.org/10.1207/S15328007SEM1001_4">https://doi.org/10.1207/S15328007SEM1001_4</a>
+</div>
+<div id="ref-Green1969" class="csl-entry" role="listitem">
+Green, B. F. (1969). Best linear composites with a specified structure.
+<em>Psychometrika</em>, <em>34</em>(3), 301–318. <a href="https://doi.org/10.1007/BF02289360">https://doi.org/10.1007/BF02289360</a>
+</div>
+<div id="ref-Grice2001" class="csl-entry" role="listitem">
+Grice, J. W. (2001). Computing and evaluating factor scores.
+<em>Psychological Methods</em>, <em>6</em>(4), 430–450. <a href="https://doi.org/10.1037/1082-989X.6.4.430">https://doi.org/10.1037/1082-989X.6.4.430</a>
+</div>
+<div id="ref-GrippoEtAl1986" class="csl-entry" role="listitem">
+Grippo, L., Lampariello, F., &amp; Lucidi, S. (1986). A nonmonotone line
+search technique for <span>N</span>ewton’s method. <em>SIAM Journal on
+Numerical Analysis</em>, <em>23</em>(4), 707–716.
+</div>
+<div id="ref-Guttman1944" class="csl-entry" role="listitem">
+Guttman, L. (1944). General theory and methods for matric factoring.
+<em>Psychometrika</em>, <em>9</em>(1), 1–16.
+</div>
+<div id="ref-Guttman1952" class="csl-entry" role="listitem">
+Guttman, L. (1952). Multiple group methods for common-factor analysis:
+Their basis, computation, and interpretation. <em>Psychometrika</em>,
+<em>17</em>(2), 209–222.
+</div>
+<div id="ref-Guttman1954" class="csl-entry" role="listitem">
+Guttman, L. (1954). Some necessary conditions for common-factor
+analysis. <em>Psychometrika</em>, <em>19</em>(2), 149–161.
+</div>
+<div id="ref-Guttman1955" class="csl-entry" role="listitem">
+Guttman, L. (1955). The determinacy of factor score matrices with
+implications for five other basic problems of common-factor theory.
+<em>British Journal of Statistical Psychology</em>, <em>8</em>(2),
+65–81. <a href="https://doi.org/10.1111/j.2044-8317.1955.tb00321.x">https://doi.org/10.1111/j.2044-8317.1955.tb00321.x</a>
+</div>
+<div id="ref-Hagglund1982" class="csl-entry" role="listitem">
+Hägglund, G. (1982). Factor analysis by instrumental variables methods.
+<em>Psychometrika</em>, <em>47</em>(2), 209–222.
+</div>
+<div id="ref-HamakerKuiperGrasman2015" class="csl-entry" role="listitem">
+Hamaker, E. L., Kuiper, R. M., &amp; Grasman, R. P. P. P. (2015). A
+critique of the cross-lagged panel model. <em>Psychological
+Methods</em>, <em>20</em>(1), 102–116. <a href="https://doi.org/10.1037/a0038889">https://doi.org/10.1037/a0038889</a>
+</div>
+<div id="ref-Harman1976" class="csl-entry" role="listitem">
+Harman, H. H. (1976). <em>Modern factor analysis (3rd ed.)</em>.
+University of Chicago press.
+</div>
+<div id="ref-Hayakawa2019" class="csl-entry" role="listitem">
+Hayakawa, K. (2019). Corrected goodness-of-fit test in covariance
+structure analysis. <em>Psychological Methods</em>, <em>24</em>(3),
+371–389. <a href="https://doi.org/10.1037/met0000180">https://doi.org/10.1037/met0000180</a>
+</div>
+<div id="ref-HendersonSearle1981" class="csl-entry" role="listitem">
+Henderson, H. V., &amp; Searle, S. R. (1981). On deriving the inverse of
+a sum of matrices. <em>SIAM Review</em>, <em>23</em>(1), 53–60. <a href="https://doi.org/10.1137/1023004">https://doi.org/10.1137/1023004</a>
+</div>
+<div id="ref-HendricksonWhite1964" class="csl-entry" role="listitem">
+Hendrickson, A. E., &amp; White, P. O. (1964). Promax: A quick method
+for rotation to oblique simple structure. <em>British Journal of
+Statistical Psychology</em>, <em>17</em>(1), 65–70.
+</div>
+<div id="ref-Hoelter1983" class="csl-entry" role="listitem">
+Hoelter, J. W. (1983). The analysis of covariance structures: <span class="nocase">Goodness-of-fit</span> indices. <em>Sociological Methods
+&amp; Research</em>, <em>11</em>(3), 325–344.
+</div>
+<div id="ref-HolzingerSwineford1939" class="csl-entry" role="listitem">
+Holzinger, K. J., &amp; Swineford, F. (1939). <em>A study in factor
+analysis: The stability of a bi-factor solution.</em> Supplementary
+educational monographs, No. 48. University of Chicago Press.
+</div>
+<div id="ref-Hox2018" class="csl-entry" role="listitem">
+<span class="nocase">Hox, J. J., Moerbeek, M., &amp; van de Schoot,
+R.</span> (2018). <em>Multilevel analysis: Techniques and
+applications</em> (3rd ed.). Routledge.
+</div>
+<div id="ref-Hoyle2012" class="csl-entry" role="listitem">
+Hoyle, R. H. (Ed.). (2012). <em>Handbook of structural equation
+modeling</em>. Guilford.
+</div>
+<div id="ref-HuBentler1998" class="csl-entry" role="listitem">
+Hu, L., &amp; Bentler, P. M. (1998). Fit indices in covariance structure
+modeling: <span>Sensitivity</span> to underparameterized model
+misspecification. <em>Psychological Methods</em>, <em>3</em>(4),
+424–453.
+</div>
+<div id="ref-Huber1964" class="csl-entry" role="listitem">
+Huber, P. J. (1964). Robust estimation of a location parameter.
+<em>Annals of Mathematical Statistics</em>, <em>35</em>(1), 73–101.
+</div>
+<div id="ref-Huber1967" class="csl-entry" role="listitem">
+Huber, P. J. (1967). The behavior of maximum likelihood estimates under
+nonstandard conditions. <em>Proceedings of the Fifth Berkeley Symposium
+on Mathematical Statistics and Probability</em>, <em>1</em>, 221–233.
+</div>
+<div id="ref-IharaKano1986" class="csl-entry" role="listitem">
+Ihara, M., &amp; Kano, Y. (1986). A new estimator of the uniqueness in
+factor analysis. <em>Psychometrika</em>, <em>51</em>(4), 563–566.
+</div>
+<div id="ref-JamesMulaikBrett1982" class="csl-entry" role="listitem">
+James, L. R., Mulaik, S. A., &amp; Brett, J. M. (1982). <em>Causal
+analysis: <span>Assumptions</span>, models, and data</em>. Sage.
+</div>
+<div id="ref-JamshidianJennrich1997" class="csl-entry" role="listitem">
+Jamshidian, M., &amp; Jennrich, R. I. (1997). Acceleration of the
+<span>EM</span> algorithm by using quasi-<span>N</span>ewton methods.
+<em>Journal of the Royal Statistical Society: Series B
+(Methodological)</em>, <em>59</em>(3), 569–587. <a href="https://doi.org/10.1111/1467-9868.00083">https://doi.org/10.1111/1467-9868.00083</a>
+</div>
+<div id="ref-Jennrich1973" class="csl-entry" role="listitem">
+Jennrich, R. I. (1973). Standard errors for obliquely rotated factor
+loadings. <em>Psychometrika</em>, <em>38</em>(4), 593–604.
+</div>
+<div id="ref-Jennrich2001" class="csl-entry" role="listitem">
+Jennrich, R. I. (2001). A simple general procedure for orthogonal
+rotation. <em>Psychometrika</em>, <em>66</em>(2), 289–306.
+</div>
+<div id="ref-Jennrich2002" class="csl-entry" role="listitem">
+Jennrich, R. I. (2002). A simple general method for oblique rotation.
+<em>Psychometrika</em>, <em>67</em>(1), 7–19.
+</div>
+<div id="ref-JennrichBentler2011" class="csl-entry" role="listitem">
+Jennrich, R. I., &amp; Bentler, P. M. (2011). Exploratory bi-factor
+analysis. <em>Psychometrika</em>, <em>76</em>(4), 537–549.
+</div>
+<div id="ref-JennrichBentler2012" class="csl-entry" role="listitem">
+Jennrich, R. I., &amp; Bentler, P. M. (2012). Exploratory bi-factor
+analysis: The oblique case. <em>Psychometrika</em>, <em>77</em>(3),
+442–454.
+</div>
+<div id="ref-Joreskog1967" class="csl-entry" role="listitem">
+Jöreskog, K. G. (1967). Some contributions to maximum likelihood factor
+analysis. <em>Psychometrika</em>, <em>32</em>(4), 443–482.
+</div>
+<div id="ref-Joreskog1969" class="csl-entry" role="listitem">
+Jöreskog, K. G. (1969). A general approach to confirmatory maximum
+likelihood factor analysis. <em>Psychometrika</em>, <em>34</em>(2),
+183–202.
+</div>
+<div id="ref-Joreskog1994" class="csl-entry" role="listitem">
+Jöreskog, K. G. (1994). On the estimation of polychoric correlations and
+their asymptotic covariance matrix. <em>Psychometrika</em>,
+<em>59</em>(3), 381–389. <a href="https://doi.org/10.1007/BF02296131">https://doi.org/10.1007/BF02296131</a>
+</div>
+<div id="ref-JoreskogMoustaki2001" class="csl-entry" role="listitem">
+Jöreskog, K. G., &amp; Moustaki, I. (2001). Factor analysis of ordinal
+variables: A comparison of three approaches. <em>Multivariate Behavioral
+Research</em>, <em>36</em>(3), 347–387.
+</div>
+<div id="ref-JoreskogSorbom1981" class="csl-entry" role="listitem">
+Jöreskog, K. G., &amp; Sörbom, D. (1981). <em><span>LISREL V</span>:
+<span>Analysis</span> of linear structural relationships by maximum
+likelihood and least squares methods</em>. National Educational
+Resources.
+</div>
+<div id="ref-LISRELManual" class="csl-entry" role="listitem">
+Jöreskog, K. G., &amp; Sörbom, D. (1996). <em><span>LISREL</span> 8:
+User’s reference guide</em>.
+</div>
+<div id="ref-JoreskogYang1996" class="csl-entry" role="listitem">
+Jöreskog, K. G., &amp; Yang, F. (1996). Nonlinear structural equation
+models: The <span>Kenny-Judd</span> model with interaction effects. In
+G. A. Marcoulides &amp; R. E. Schumacker (Eds.), <em>Advanced structural
+equation modeling: Issues and techniques</em> (pp. 57–88). Lawrence
+Erlbaum Associates.
+</div>
+<div id="ref-Kaiser1958" class="csl-entry" role="listitem">
+Kaiser, H. F. (1958). The varimax criterion for analytic rotation in
+factor analysis. <em>Psychometrika</em>, <em>23</em>(3), 187–200.
+</div>
+<div id="ref-Kano1990" class="csl-entry" role="listitem">
+Kano, Y. (1990). <span class="nocase">Noniterative Estimation and the
+Choice of the Number of Factors in Exploratory Factor Analysis</span>.
+<em>Psychometrika</em>, <em>55</em>(2), 277–291.
+</div>
+<div id="ref-Katsikatsou2016" class="csl-entry" role="listitem">
+Katsikatsou, M., &amp; Moustaki, I. (2016). Pairwise likelihood ratio
+tests and model selection criteria for structural equation models with
+ordinal variables. <em>Psychometrika</em>, <em>81</em>(4), 1046–1068.
+</div>
+<div id="ref-Katsikatsou2022" class="csl-entry" role="listitem">
+Katsikatsou, M., Moustaki, I., &amp; Jamil, H. (2022). Pairwise
+likelihood estimation for confirmatory factor analysis models with
+categorical variables and data that are missing at random. <em>British
+Journal of Mathematical and Statistical Psychology</em>, <em>75</em>(1),
+23–45.
+</div>
+<div id="ref-Katsikatsou2012" class="csl-entry" role="listitem">
+Katsikatsou, M., Moustaki, I., Yang-Wallentin, F., &amp; Jöreskog, K. G.
+(2012). Pairwise likelihood estimation for factor analysis models with
+ordinal data. <em>Computational Statistics &amp; Data Analysis</em>,
+<em>56</em>(12), 4243–4258.
+</div>
+<div id="ref-Kelley1927" class="csl-entry" role="listitem">
+Kelley, T. L. (1927). <em>Interpretation of educational
+measurements</em>. World Book Company.
+</div>
+<div id="ref-Kenny2020" class="csl-entry" role="listitem">
+Kenny, D. A. (2020). <em>Measuring model fit</em>. <a href="https://davidakenny.net/cm/fit.htm">https://davidakenny.net/cm/fit.htm</a>
+</div>
+<div id="ref-KennyJudd1984" class="csl-entry" role="listitem">
+Kenny, D. A., &amp; Judd, C. M. (1984). Estimating the nonlinear and
+interactive effects of latent variables. <em>Psychological
+Bulletin</em>, <em>96</em>(1), 201–210. <a href="https://doi.org/10.1037/0033-2909.96.1.201">https://doi.org/10.1037/0033-2909.96.1.201</a>
+</div>
+<div id="ref-Kiers1994" class="csl-entry" role="listitem">
+Kiers, H. A. L. (1994). Simplimax: Oblique rotation to an optimal target
+with simple structure. <em>Psychometrika</em>, <em>59</em>(4), 567–579.
+</div>
+<div id="ref-KleinMuthen2007" class="csl-entry" role="listitem">
+Klein, A. G., &amp; Muthén, B. O. (2007). Quasi-maximum likelihood
+estimation of structural equation models with multiple interaction and
+quadratic effects. <em>Multivariate Behavioral Research</em>,
+<em>42</em>(4), 647–673. <a href="https://doi.org/10.1080/00273170701710205">https://doi.org/10.1080/00273170701710205</a>
+</div>
+<div id="ref-KleinMoosbrugger2000" class="csl-entry" role="listitem">
+Klein, A., &amp; Moosbrugger, H. (2000). Maximum likelihood estimation
+of latent interaction effects with the <span>LMS</span> method.
+<em>Psychometrika</em>, <em>65</em>(4), 457–474. <a href="https://doi.org/10.1007/BF02296338">https://doi.org/10.1007/BF02296338</a>
+</div>
+<div id="ref-KraneMcDonald1978" class="csl-entry" role="listitem">
+Krane, W. R., &amp; McDonald, R. P. (1978). Scale invariance and the
+factor analysis of covariance matrices. <em>British Journal of
+Mathematical and Statistical Psychology</em>, <em>31</em>(2), 218–228.
+<a href="https://doi.org/10.1111/j.2044-8317.1978.tb00586.x">https://doi.org/10.1111/j.2044-8317.1978.tb00586.x</a>
+</div>
+<div id="ref-LaiSimoes2023" class="csl-entry" role="listitem">
+Lai, K., &amp; Simoes, A. (2023). Reflecting on the
+<span>“robust”</span> standard errors for two-stage <span>SEM</span>
+estimation with categorical data: Mistakes and correction.
+<em>Structural Equation Modeling: A Multidisciplinary Journal</em>,
+<em>30</em>(5), 691–707. <a href="https://doi.org/10.1080/10705511.2022.2141246">https://doi.org/10.1080/10705511.2022.2141246</a>
+</div>
+<div id="ref-LairdWare1982" class="csl-entry" role="listitem">
+Laird, N. M., &amp; Ware, J. H. (1982). Random-effects models for
+longitudinal data. <em>Biometrics</em>, <em>38</em>(4), 963–974.
+</div>
+<div id="ref-LawleyMaxwell1971" class="csl-entry" role="listitem">
+Lawley, D. N., &amp; Maxwell, A. E. (1971). <em>Factor analysis as a
+statistical method</em> (2nd ed.). Butterworth.
+</div>
+<div id="ref-LeeJennrich1979" class="csl-entry" role="listitem">
+Lee, S.-Y., &amp; Jennrich, R. I. (1979). A study of algorithms for
+covariance structure analysis with specific comparisons using factor
+analysis. <em>Psychometrika</em>, <em>44</em>(1), 99–113. <a href="https://doi.org/10.1007/BF02293789">https://doi.org/10.1007/BF02293789</a>
+</div>
+<div id="ref-Levenberg1944" class="csl-entry" role="listitem">
+Levenberg, K. (1944). A method for the solution of certain non-linear
+problems in least squares. <em>Quarterly of Applied Mathematics</em>,
+<em>2</em>(2), 164–168. <a href="https://doi.org/10.1090/qam/10666">https://doi.org/10.1090/qam/10666</a>
+</div>
+<div id="ref-LiangBentler2004" class="csl-entry" role="listitem">
+Liang, J., &amp; Bentler, P. M. (2004). An <span>EM</span> algorithm for
+fitting two-level structural equation models. <em>Psychometrika</em>,
+<em>69</em>(1), 101–122.
+</div>
+<div id="ref-LinWenMarshLin2010" class="csl-entry" role="listitem">
+Lin, G.-C., Wen, Z., Marsh, H. W., &amp; Lin, H.-S. (2010). Structural
+equation models of latent interactions: Clarification of orthogonalizing
+and double-mean-centering strategies. <em>Structural Equation
+Modeling</em>, <em>17</em>(3), 374–391. <a href="https://doi.org/10.1080/10705511.2010.488999">https://doi.org/10.1080/10705511.2010.488999</a>
+</div>
+<div id="ref-LittleBovairdWidaman2006" class="csl-entry" role="listitem">
+Little, T. D., Bovaird, J. A., &amp; Widaman, K. F. (2006). On the
+merits of orthogonalizing powered and product terms: Implications for
+modeling interactions among latent variables. <em>Structural Equation
+Modeling</em>, <em>13</em>(4), 497–519. <a href="https://doi.org/10.1207/s15328007sem1304_1">https://doi.org/10.1207/s15328007sem1304_1</a>
+</div>
+<div id="ref-LongErvin2000" class="csl-entry" role="listitem">
+Long, J. S., &amp; Ervin, L. H. (2000). Using heteroscedasticity
+consistent standard errors in the linear regression model. <em>The
+American Statistician</em>, <em>54</em>(3), 217–224. <a href="https://doi.org/10.1080/00031305.2000.10474549">https://doi.org/10.1080/00031305.2000.10474549</a>
+</div>
+<div id="ref-Louis1982" class="csl-entry" role="listitem">
+Louis, T. A. (1982). Finding the observed information matrix when using
+the <span>EM</span> algorithm. <em>Journal of the Royal Statistical
+Society: Series B (Methodological)</em>, <em>44</em>(2), 226–233. <a href="https://doi.org/10.1111/j.2517-6161.1982.tb01203.x">https://doi.org/10.1111/j.2517-6161.1982.tb01203.x</a>
+</div>
+<div id="ref-LudtkeMarsh2008" class="csl-entry" role="listitem">
+Lüdtke, O., Marsh, H. W., Robitzsch, A., Trautwein, U., Asparouhov, T.,
+&amp; Muthén, B. O. (2008). The multilevel latent covariate model: A
+new, more reliable approach to group-level effects in contextual
+studies. <em>Psychological Methods</em>, <em>13</em>(3), 203–229. <a href="https://doi.org/10.1037/a0012869">https://doi.org/10.1037/a0012869</a>
+</div>
+<div id="ref-MacCallumBrowneSugawara1996" class="csl-entry" role="listitem">
+MacCallum, R. C., Browne, M. W., &amp; Sugawara, H. M. (1996). Power
+analysis and determination of sample size for covariance structure
+modeling. <em>Psychological Methods</em>, <em>1</em>(2), 130–149.
+</div>
+<div id="ref-MacKinnonLockwoodWilliams2004" class="csl-entry" role="listitem">
+MacKinnon, D. P., Lockwood, C. M., &amp; Williams, J. (2004). Confidence
+limits for the indirect effect: Distribution of the product and
+resampling methods. <em>Multivariate Behavioral Research</em>,
+<em>39</em>(1), 99–128. <a href="https://doi.org/10.1207/s15327906mbr3901_4">https://doi.org/10.1207/s15327906mbr3901_4</a>
+</div>
+<div id="ref-MacKinnonWhite1985" class="csl-entry" role="listitem">
+MacKinnon, J. G., &amp; White, H. (1985). Some
+heteroskedasticity-consistent covariance matrix estimators with improved
+finite sample properties. <em>Journal of Econometrics</em>,
+<em>29</em>(3), 305–325. <a href="https://doi.org/10.1016/0304-4076(85)90158-7">https://doi.org/10.1016/0304-4076(85)90158-7</a>
+</div>
+<div id="ref-MagnusNeudecker2019" class="csl-entry" role="listitem">
+Magnus, J. R., &amp; Neudecker, H. (2019). <em>Matrix differential
+calculus with applications in statistics and econometrics</em> (3rd
+ed.). John Wiley &amp; Sons.
+</div>
+<div id="ref-MansolfReise2017" class="csl-entry" role="listitem">
+Mansolf, M., &amp; Reise, S. P. (2017). Case diagnostics for factor
+analysis of ordered categorical data with applications to person-fit
+measurement. <em>Structural Equation Modeling: A Multidisciplinary
+Journal</em>, <em>25</em>(1), 86–100.
+</div>
+<div id="ref-Marquardt1963" class="csl-entry" role="listitem">
+Marquardt, D. W. (1963). An algorithm for least-squares estimation of
+nonlinear parameters. <em>Journal of the Society for Industrial and
+Applied Mathematics</em>, <em>11</em>(2), 431–441. <a href="https://doi.org/10.1137/0111030">https://doi.org/10.1137/0111030</a>
+</div>
+<div id="ref-MarshMorinParkerKaur2014" class="csl-entry" role="listitem">
+Marsh, H. W., Morin, A. J. S., Parker, P. D., &amp; Kaur, G. (2014).
+Exploratory structural equation modeling: An integration of the best
+features of exploratory and confirmatory factor analysis. <em>Annual
+Review of Clinical Psychology</em>, <em>10</em>, 85–110.
+</div>
+<div id="ref-MarshWenHau2004" class="csl-entry" role="listitem">
+Marsh, H. W., Wen, Z., &amp; Hau, K.-T. (2004). Structural equation
+models of latent interactions: Evaluation of alternative estimation
+strategies and indicator construction. <em>Psychological Methods</em>,
+<em>9</em>(3), 275–300. <a href="https://doi.org/10.1037/1082-989X.9.3.275">https://doi.org/10.1037/1082-989X.9.3.275</a>
+</div>
+<div id="ref-MaydeuOlivares2017" class="csl-entry" role="listitem">
+Maydeu-Olivares, A. (2017). Assessing the size of model misfit in
+structural equation models. <em>Psychometrika</em>, <em>82</em>(3),
+533–558.
+</div>
+<div id="ref-MaydeuOlivaresFisherBollenRosseel2026" class="csl-entry" role="listitem">
+Maydeu-Olivares, A., Fisher, Z. F., Bollen, K. A., &amp; Rosseel, Y.
+(2026). <em><span class="nocase">Model-Implied Instrumental Variables
+with Many Instruments: LIML Estimation and Goodness-of-Fit
+Testing</span></em>.
+</div>
+<div id="ref-MaydeuOlivaresXimenezRevuelta2024" class="csl-entry" role="listitem">
+Maydeu-Olivares, A., Ximénez, C., &amp; Revuelta, J. (2024). Percentage
+of variance accounted for in structural equation models: The rediscovery
+of the goodness of fit index. <em>Psychological Methods</em>.
+</div>
+<div id="ref-McArdle1984" class="csl-entry" role="listitem">
+McArdle, J. J., &amp; McDonald, R. P. (1984). <span class="nocase">Some
+algebraic properties of the Reticular Action Model for moment
+structures.</span> <em>The British Journal of Mathematical and
+Statistical Psychology</em>, <em>37</em>, 234–251.
+</div>
+<div id="ref-McCammon1966" class="csl-entry" role="listitem">
+McCammon, R. B. (1966). Principal component analysis and its application
+in large-scale correlation studies. <em>Journal of Geology</em>,
+<em>74</em>(5), 721–733.
+</div>
+<div id="ref-McDonald1981" class="csl-entry" role="listitem">
+McDonald, R. P. (1981). Constrained least squares estimators of oblique
+common factors. <em>Psychometrika</em>, <em>46</em>(3), 337–341. <a href="https://doi.org/10.1007/BF02293740">https://doi.org/10.1007/BF02293740</a>
+</div>
+<div id="ref-McDonald1989" class="csl-entry" role="listitem">
+McDonald, R. P. (1989). An index of goodness-of-fit based on
+noncentrality. <em>Journal of Classification</em>, <em>6</em>(1),
+97–103.
+</div>
+<div id="ref-McDonaldGoldstein1989" class="csl-entry" role="listitem">
+McDonald, R. P., &amp; Goldstein, H. (1989). Balanced versus unbalanced
+designs for linear structural relations in two-level data. <em>British
+Journal of Mathematical and Statistical Psychology</em>, <em>42</em>(2),
+215–232. <a href="https://doi.org/10.1111/j.2044-8317.1989.tb00911.x">https://doi.org/10.1111/j.2044-8317.1989.tb00911.x</a>
+</div>
+<div id="ref-McDonaldMarsh1990" class="csl-entry" role="listitem">
+McDonald, R. P., &amp; Marsh, H. W. (1990). Choosing a multivariate
+model: <span>Noncentrality</span> and goodness of fit. <em>Psychological
+Bulletin</em>, <em>107</em>(2), 247–255.
+</div>
+<div id="ref-McKeon1968" class="csl-entry" role="listitem">
+McKeon, J. J. (1968). <em>Rotation for maximum association between
+factors and tests</em>.
+</div>
+<div id="ref-McLachlanKrishnan2008" class="csl-entry" role="listitem">
+McLachlan, G. J., &amp; Krishnan, T. (2008). <em>The <span>EM</span>
+algorithm and extensions</em> (2nd ed.). Wiley.
+</div>
+<div id="ref-MehtaNeale2005" class="csl-entry" role="listitem">
+Mehta, P. D., &amp; Neale, M. C. (2005). People are variables too:
+Multilevel structural equations modeling. <em>Psychological
+Methods</em>, <em>10</em>(3), 259–284. <a href="https://doi.org/10.1037/1082-989X.10.3.259">https://doi.org/10.1037/1082-989X.10.3.259</a>
+</div>
+<div id="ref-Meredith1993" class="csl-entry" role="listitem">
+Meredith, W. (1993). Measurement invariance, factor analysis and
+factorial invariance. <em>Psychometrika</em>, <em>58</em>(4), 525–543.
+<a href="https://doi.org/10.1007/BF02294825">https://doi.org/10.1007/BF02294825</a>
+</div>
+<div id="ref-MillsapTein2004" class="csl-entry" role="listitem">
+Millsap, R. E., &amp; Yun-Tein, J. (2004). Assessing factorial
+invariance in ordered-categorical measures. <em>Multivariate Behavioral
+Research</em>, <em>39</em>(3), 479–515. <a href="https://doi.org/10.1207/S15327906MBR3903_4">https://doi.org/10.1207/S15327906MBR3903_4</a>
+</div>
+<div id="ref-Morris2019" class="csl-entry" role="listitem">
+Morris, T. P., White, I. R., &amp; Crowther, M. J. (2019). Using
+simulation studies to evaluate statistical methods. <em>Statistics in
+Medicine</em>, <em>38</em>(11), 2074–2102. <a href="https://doi.org/10.1002/sim.8086">https://doi.org/10.1002/sim.8086</a>
+</div>
+<div id="ref-Mulaik1989" class="csl-entry" role="listitem">
+Mulaik, S. A., James, L. R., Van Alstine, J., Bennett, N., Lind, S.,
+&amp; Stilwell, C. D. (1989). Evaluation of goodness-of-fit indices for
+structural equation models. <em>Psychological Bulletin</em>,
+<em>105</em>(3), 430–445.
+</div>
+<div id="ref-Muthen1984" class="csl-entry" role="listitem">
+Muthén, B. O. (1984). A general structural equation model with
+dichotomous, ordered categorical, and continuous latent variable
+indicators. <em>Psychometrika</em>, <em>49</em>(1), 115–132. <a href="https://doi.org/10.1007/BF02294210">https://doi.org/10.1007/BF02294210</a>
+</div>
+<div id="ref-MuthenB1990" class="csl-entry" role="listitem">
+Muthén, B. O. (1990). <em>Mean and covariance structure analysis of
+hierarchical data</em> (UCLA Statistics Series No. 62). University of
+California, Los Angeles.
+</div>
+<div id="ref-Muthen1993" class="csl-entry" role="listitem">
+Muthén, B. O. (1993). Goodness of fit with categorical and other
+non-normal variables. In K. A. Bollen &amp; J. S. Long (Eds.),
+<em>Testing structural equation models</em> (pp. 205–243). Sage.
+</div>
+<div id="ref-MuthenB1994" class="csl-entry" role="listitem">
+Muthén, B. O. (1994). Multilevel covariance structure analysis.
+<em>Sociological Methods &amp; Research</em>, <em>22</em>(3), 376–398.
+<a href="https://doi.org/10.1177/0049124194022003006">https://doi.org/10.1177/0049124194022003006</a>
+</div>
+<div id="ref-MuthenSatorra1995" class="csl-entry" role="listitem">
+Muthén, B. O., &amp; Satorra, A. (1995). Technical aspects of
+<span>M</span>uth<span>é</span>n’s <span>LISCOMP</span> approach to
+estimation of latent variable relations with a comprehensive measurement
+model. <em>Psychometrika</em>, <em>60</em>(4), 489–503. <a href="https://doi.org/10.1007/BF02294325">https://doi.org/10.1007/BF02294325</a>
+</div>
+<div id="ref-MuthenDuToitSpisic1997" class="csl-entry" role="listitem">
+Muthén, B. O., Toit, S. H. C. du, &amp; Spisic, D. (1997). <em>Robust
+inference using weighted least squares and quadratic estimating
+equations in latent variable modeling with categorical and continuous
+outcomes</em>. <a href="https://www.statmodel.com/download/Article_075.pdf">https://www.statmodel.com/download/Article_075.pdf</a>
+</div>
+<div id="ref-MuthenAsparouhov2002" class="csl-entry" role="listitem">
+Muthén, B., &amp; Asparouhov, T. (2002). <em>Latent variable analysis
+with categorical outcomes: Multiple-group and growth modeling in
+<span>M</span>plus</em> (Mplus Web Notes No. 4). Muth<span>é</span>n
+&amp; Muth<span>é</span>n.
+</div>
+<div id="ref-MuthenMuthen2012" class="csl-entry" role="listitem">
+Muthén, L. K., &amp; Muthén, B. O. (2012). <em><span>Mplus</span> user’s
+guide (7th ed.)</em>. Muth<span>é</span>n &amp; Muth<span>é</span>n.
+</div>
+<div id="ref-NeudeckerWesselman1990" class="csl-entry" role="listitem">
+Neudecker, H., &amp; Wesselman, A. M. (1990). The asymptotic variance
+matrix of the sample correlation matrix. <em>Linear Algebra and Its
+Applications</em>, <em>127</em>, 589–599. <a href="https://doi.org/10.1016/0024-3795(90)90363-H">https://doi.org/10.1016/0024-3795(90)90363-H</a>
+</div>
+<div id="ref-Nocedal2006" class="csl-entry" role="listitem">
+Nocedal, J., &amp; Wright, S. J. (2006). <em>Numerical optimization</em>
+(2nd ed.). Springer. <a href="https://doi.org/10.1007/978-0-387-40065-5">https://doi.org/10.1007/978-0-387-40065-5</a>
+</div>
+<div id="ref-Olsson1979" class="csl-entry" role="listitem">
+Olsson, U. (1979). Maximum likelihood estimation of the polychoric
+correlation coefficient. <em>Psychometrika</em>, <em>44</em>(4),
+443–460. <a href="https://doi.org/10.1007/BF02296207">https://doi.org/10.1007/BF02296207</a>
+</div>
+<div id="ref-OlssonDrasgowDorans1982" class="csl-entry" role="listitem">
+Olsson, U., Drasgow, F., &amp; Dorans, N. J. (1982). The polyserial
+correlation coefficient. <em>Psychometrika</em>, <em>47</em>(3),
+337–347. <a href="https://doi.org/10.1007/BF02294164">https://doi.org/10.1007/BF02294164</a>
+</div>
+<div id="ref-PfeffermannEtAl1998" class="csl-entry" role="listitem">
+Pfeffermann, D., Skinner, C. J., Holmes, D. J., Goldstein, H., &amp;
+Rasbash, J. (1998). Weighting for unequal selection probabilities in
+multilevel models. <em>Journal of the Royal Statistical Society: Series
+B (Statistical Methodology)</em>, <em>60</em>(1), 23–40.
+</div>
+<div id="ref-PreacherSelig2012" class="csl-entry" role="listitem">
+Preacher, K. J., &amp; Selig, J. P. (2012). Advantages of <span>Monte
+Carlo</span> confidence intervals for indirect effects.
+<em>Communication Methods and Measures</em>, <em>6</em>(2), 77–98. <a href="https://doi.org/10.1080/19312458.2012.679848">https://doi.org/10.1080/19312458.2012.679848</a>
+</div>
+<div id="ref-RabeHeskethSkrondal2006" class="csl-entry" role="listitem">
+Rabe-Hesketh, S., &amp; Skrondal, A. (2006). Multilevel modelling of
+complex survey data. <em>Journal of the Royal Statistical Society:
+Series A (Statistics in Society)</em>, <em>169</em>(4), 805–827.
+</div>
+<div id="ref-Rhemtulla2012" class="csl-entry" role="listitem">
+Rhemtulla, M., Brosseau-Liard, P. É., &amp; Savalei, V. (2012). When can
+categorical variables be treated as continuous? A comparison of robust
+continuous and categorical SEM estimation methods under suboptimal
+conditions. <em>Psychological Methods</em>, <em>17</em>(3), 354–373. <a href="https://doi.org/10.1037/a0029315">https://doi.org/10.1037/a0029315</a>
+</div>
+<div id="ref-Rindskopf1984" class="csl-entry" role="listitem">
+Rindskopf, D. (1984). Using phantom and imaginary latent variables to
+parameterize constraints in linear structural models.
+<em>Psychometrika</em>, <em>49</em>(1), 37–47.
+</div>
+<div id="ref-Robitzsch2022" class="csl-entry" role="listitem">
+Robitzsch, A. (2022). Comparing the robustness of the structural after
+measurement (<span>SAM</span>) approach to structural equation modeling
+(<span>SEM</span>) against local model misspecifications with
+alternative estimation approaches. <em>Stats</em>, <em>5</em>(3),
+631–672. <a href="https://doi.org/10.3390/stats5030039">https://doi.org/10.3390/stats5030039</a>
+</div>
+<div id="ref-Rockwood2020" class="csl-entry" role="listitem">
+Rockwood, N. J. (2020). Maximum likelihood estimation of multilevel
+structural equation models with random slopes for latent covariates.
+<em>Psychometrika</em>, <em>85</em>(2), 275–300. <a href="https://doi.org/10.1007/s11336-020-09702-9">https://doi.org/10.1007/s11336-020-09702-9</a>
+</div>
+<div id="ref-Rosseel2012" class="csl-entry" role="listitem">
+Rosseel, Y. (2012). <span class="nocase">lavaan</span>: An
+<span>R</span> package for structural equation modeling. <em>Journal of
+Statistical Software</em>, <em>48</em>(2), 1–36. <a href="https://doi.org/10.18637/jss.v048.i02">https://doi.org/10.18637/jss.v048.i02</a>
+</div>
+<div id="ref-Rosseel2021" class="csl-entry" role="listitem">
+Rosseel, Y. (2021). Evaluating the observed log-likelihood function in
+two-level structural equation modeling with missing data: From formulas
+to <span>R</span> code. <em>Psych</em>, <em>3</em>(2), 197–232. <a href="https://doi.org/10.3390/psych3020017">https://doi.org/10.3390/psych3020017</a>
+</div>
+<div id="ref-RosseelBurghgraeveLohSchermellehEngel2025" class="csl-entry" role="listitem">
+Rosseel, Y., Burghgraeve, E., Loh, W. W., &amp; Schermelleh-Engel, K.
+(2025). Structural after measurement (<span>SAM</span>) approaches for
+accommodating latent quadratic and interaction effects. <em>Behavior
+Research Methods</em>, <em>57</em>, 101. <a href="https://doi.org/10.3758/s13428-024-02532-y">https://doi.org/10.3758/s13428-024-02532-y</a>
+</div>
+<div id="ref-RosseelLoh2024" class="csl-entry" role="listitem">
+Rosseel, Y., &amp; Loh, W. W. (2024). A structural after measurement
+approach to structural equation modeling. <em>Psychological
+Methods</em>, <em>29</em>(3), 561–588. <a href="https://doi.org/10.1037/met0000503">https://doi.org/10.1037/met0000503</a>
+</div>
+<div id="ref-RosseelVidal2025" class="csl-entry" role="listitem">
+Rosseel, Y., &amp; Vidal, D. (2025). A tutorial for understanding
+<span>SEM</span> using <span>R</span>: Where do all the numbers come
+from? <em>British Journal of Mathematical and Statistical
+Psychology</em>. <a href="https://doi.org/10.1111/bmsp.70003">https://doi.org/10.1111/bmsp.70003</a>
+</div>
+<div id="ref-RubinThayer1982" class="csl-entry" role="listitem">
+Rubin, D. B., &amp; Thayer, D. T. (1982). <span>EM</span> algorithms for
+<span>ML</span> factor analysis. <em>Psychometrika</em>, <em>47</em>(1),
+69–76. <a href="https://doi.org/10.1007/BF02293851">https://doi.org/10.1007/BF02293851</a>
+</div>
+<div id="ref-RyuWest2009" class="csl-entry" role="listitem">
+Ryu, E., &amp; West, S. G. (2009). Level-specific evaluation of model
+fit in multilevel structural equation modeling. <em>Structural Equation
+Modeling</em>, <em>16</em>(4), 583–601.
+</div>
+<div id="ref-Sargan1958" class="csl-entry" role="listitem">
+Sargan, J. D. (1958). <span class="nocase">The Estimation of Economic
+Relationships Using Instrumental Variables</span>.
+<em>Econometrica</em>, <em>26</em>(3), 393–415.
+</div>
+<div id="ref-SarisSatorraSorbom1987" class="csl-entry" role="listitem">
+Saris, W. E., Satorra, A., &amp; Sörbom, D. (1987). The detection and
+correction of specification errors in structural equation models.
+<em>Sociological Methodology</em>, <em>17</em>, 105–129.
+</div>
+<div id="ref-SarisSatorraVanderVeld2009" class="csl-entry" role="listitem">
+Saris, W. E., Satorra, A., &amp; Van der Veld, W. M. (2009). Testing
+structural equation models or detection of misspecifications?
+<em>Structural Equation Modeling</em>, <em>16</em>(4), 561–582.
+</div>
+<div id="ref-Satorra1989" class="csl-entry" role="listitem">
+Satorra, A. (1989). Alternative test criteria in covariance structure
+analysis: A unified approach. <em>Psychometrika</em>, <em>54</em>(1),
+131–151. <a href="https://doi.org/10.1007/BF02294453">https://doi.org/10.1007/BF02294453</a>
+</div>
+<div id="ref-Satorra2000" class="csl-entry" role="listitem">
+Satorra, A. (2000). Scaled and adjusted restricted tests in multi-sample
+analysis of moment structures. In R. D. H. Heijmans, D. S. G. Pollock,
+&amp; A. Satorra (Eds.), <em>Innovations in multivariate statistical
+analysis: A festschrift for <span>H</span>einz
+<span>N</span>eudecker</em> (pp. 233–247). Kluwer Academic Publishers.
+</div>
+<div id="ref-SatorraBentler1990" class="csl-entry" role="listitem">
+Satorra, A., &amp; Bentler, P. M. (1990). Model conditions for
+asymptotic robustness in the analysis of linear relations.
+<em>Computational Statistics &amp; Data Analysis</em>, <em>10</em>(3),
+235–249. <a href="https://doi.org/10.1016/0167-9473(90)90004-2">https://doi.org/10.1016/0167-9473(90)90004-2</a>
+</div>
+<div id="ref-SatorraBentler1994" class="csl-entry" role="listitem">
+Satorra, A., &amp; Bentler, P. M. (1994). <em>Corrections to test
+statistics and standard errors in covariance structure analysis</em>.
+399–419.
+</div>
+<div id="ref-SatorraBentler2001" class="csl-entry" role="listitem">
+Satorra, A., &amp; Bentler, P. M. (2001). A scaled difference chi-square
+test statistic for moment structure analysis. <em>Psychometrika</em>,
+<em>66</em>(4), 507–514. <a href="https://doi.org/10.1007/BF02296192">https://doi.org/10.1007/BF02296192</a>
+</div>
+<div id="ref-SatorraBentler2010" class="csl-entry" role="listitem">
+Satorra, A., &amp; Bentler, P. M. (2010). Ensuring positiveness of the
+scaled difference chi-square test statistic. <em>Psychometrika</em>,
+<em>75</em>(2), 243–248. <a href="https://doi.org/10.1007/s11336-009-9135-y">https://doi.org/10.1007/s11336-009-9135-y</a>
+</div>
+<div id="ref-SatorraSaris1985" class="csl-entry" role="listitem">
+Satorra, A., &amp; Saris, W. E. (1985). Power of the likelihood ratio
+test in covariance structure analysis. <em>Psychometrika</em>,
+<em>50</em>(1), 83–90.
+</div>
+<div id="ref-Satterthwaite1941" class="csl-entry" role="listitem">
+Satterthwaite, F. E. (1941). Synthetic designs. <em>Psychometrika</em>,
+<em>6</em>(5), 309–316.
+</div>
+<div id="ref-Satterthwaite1946" class="csl-entry" role="listitem">
+Satterthwaite, F. E. (1946). An approximate distribution of estimates of
+variance components. <em>Biometrics Bulletin</em>, <em>2</em>(6),
+110–114.
+</div>
+<div id="ref-Savalei2018" class="csl-entry" role="listitem">
+Savalei, V. (2018). On the computation of the <span>RMSEA</span> and
+<span>CFI</span> from the mean-and-variance corrected test statistic
+with nonnormal data in <span>SEM</span>. <em>Multivariate Behavioral
+Research</em>, <em>53</em>(3), 419–429.
+</div>
+<div id="ref-Savalei2021" class="csl-entry" role="listitem">
+Savalei, V. (2021). Improving fit indices in structural equation
+modeling with categorical data. <em>Multivariate Behavioral
+Research</em>, <em>56</em>(3), 390–407.
+</div>
+<div id="ref-SavaleiBentler2009" class="csl-entry" role="listitem">
+Savalei, V., &amp; Bentler, P. M. (2009). A two-stage approach to
+missing data: Theory and application to auxiliary variables.
+<em>Structural Equation Modeling: A Multidisciplinary Journal</em>,
+<em>16</em>(3), 477–497. <a href="https://doi.org/10.1080/10705510903008238">https://doi.org/10.1080/10705510903008238</a>
+</div>
+<div id="ref-SavaleiBraceFouladi2024" class="csl-entry" role="listitem">
+Savalei, V., Brace, J. C., &amp; Fouladi, R. T. (2024). We need to
+change how we compute <span>RMSEA</span> for nested model comparisons in
+structural equation modeling. <em>Psychological Methods</em>,
+<em>29</em>(3), 480–493. <a href="https://doi.org/10.1037/met0000537">https://doi.org/10.1037/met0000537</a>
+</div>
+<div id="ref-SavaleiFalk2014" class="csl-entry" role="listitem">
+Savalei, V., &amp; Falk, C. F. (2014). Robust two-stage approach
+outperforms robust full information maximum likelihood with incomplete
+nonnormal data. <em>Structural Equation Modeling: A Multidisciplinary
+Journal</em>, <em>21</em>(2), 280–302. <a href="https://doi.org/10.1080/10705511.2014.882692">https://doi.org/10.1080/10705511.2014.882692</a>
+</div>
+<div id="ref-SavaleiRosseel2022" class="csl-entry" role="listitem">
+Savalei, V., &amp; Rosseel, Y. (2022). Computational options for
+standard errors and test statistics with incomplete normal and nonnormal
+data in <span>SEM</span>. <em>Structural Equation Modeling: A
+Multidisciplinary Journal</em>, <em>29</em>(2), 163–181. <a href="https://doi.org/10.1080/10705511.2021.1877548">https://doi.org/10.1080/10705511.2021.1877548</a>
+</div>
+<div id="ref-SchambergerSchuberthHenselerRosseel2025" class="csl-entry" role="listitem">
+Schamberger, T., Schuberth, F., Henseler, J., &amp; Rosseel, Y. (2025).
+Factor- and composite-based structural equation modeling — a new
+approach to incorporate composites in the traditional <span>SEM</span>
+framework. <em>arXiv Preprint</em>. <a href="https://doi.org/10.48550/arXiv.2508.06112">https://doi.org/10.48550/arXiv.2508.06112</a>
+</div>
+<div id="ref-Schwarz1978" class="csl-entry" role="listitem">
+Schwarz, G. (1978). Estimating the dimension of a model. <em>Annals of
+Statistics</em>, <em>6</em>(2), 461–464.
+</div>
+<div id="ref-Sclove1987" class="csl-entry" role="listitem">
+Sclove, S. L. (1987). Application of model-selection criteria to some
+problems in multivariate analysis. <em>Psychometrika</em>,
+<em>52</em>(3), 333–343.
+</div>
+<div id="ref-SkinnerHoltSmith1989" class="csl-entry" role="listitem">
+Skinner, C. J., Holt, D., &amp; Smith, T. M. F. (Eds.). (1989).
+<em>Analysis of complex surveys</em>. Wiley.
+</div>
+<div id="ref-SkrondalLaake2001" class="csl-entry" role="listitem">
+Skrondal, A., &amp; Laake, P. (2001). Regression among factor scores.
+<em>Psychometrika</em>, <em>66</em>(4), 563–575. <a href="https://doi.org/10.1007/BF02296196">https://doi.org/10.1007/BF02296196</a>
+</div>
+<div id="ref-SkrondalRabeHesketh2004" class="csl-entry" role="listitem">
+Skrondal, A., &amp; Rabe-Hesketh, S. (2004). <em>Generalized latent
+variable modeling: Multilevel, longitudinal, and structural equation
+models</em>. Chapman &amp; Hall/CRC.
+</div>
+<div id="ref-Sorbom1989" class="csl-entry" role="listitem">
+Sörbom, D. (1989). Model modification. <em>Psychometrika</em>,
+<em>54</em>(3), 371–384.
+</div>
+<div id="ref-StaigerStock1997" class="csl-entry" role="listitem">
+Staiger, D., &amp; Stock, J. H. (1997). <span class="nocase">Instrumental Variables Regression with Weak
+Instruments</span>. <em>Econometrica</em>, <em>65</em>(3), 557–586.
+</div>
+<div id="ref-Steiger1998" class="csl-entry" role="listitem">
+Steiger, J. H. (1998). A note on multiple sample extensions of the
+<span>RMSEA</span> fit index. <em>Structural Equation Modeling</em>,
+<em>5</em>(4), 411–419.
+</div>
+<div id="ref-SteigerLind1980" class="csl-entry" role="listitem">
+Steiger, J. H., &amp; Lind, J. C. (1980). <em>Statistically based tests
+for the number of common factors</em>.
+</div>
+<div id="ref-Stewart1980" class="csl-entry" role="listitem">
+Stewart, G. W. (1980). The efficient generation of random orthogonal
+matrices with an application to condition estimators. <em>SIAM Journal
+on Numerical Analysis</em>, <em>17</em>(3), 403–409.
+</div>
+<div id="ref-SwaminathanAlgina1978" class="csl-entry" role="listitem">
+Swaminathan, H., &amp; Algina, J. (1978). Scale freeness in factor
+analysis. <em>Psychometrika</em>, <em>43</em>(4), 581–583. <a href="https://doi.org/10.1007/BF02293816">https://doi.org/10.1007/BF02293816</a>
+</div>
+<div id="ref-TanakaHuba1985" class="csl-entry" role="listitem">
+Tanaka, J. S., &amp; Huba, G. J. (1985). A fit index for covariance
+structure models under arbitrary <span>GLS</span> estimation.
+<em>British Journal of Mathematical and Statistical Psychology</em>,
+<em>38</em>(2), 197–201.
+</div>
+<div id="ref-Thomson1939" class="csl-entry" role="listitem">
+Thomson, G. H. (1939). <em>The factorial analysis of human ability</em>.
+University of London Press.
+</div>
+<div id="ref-Thurstone1935" class="csl-entry" role="listitem">
+Thurstone, L. L. (1935). <em>The vectors of mind: Multiple-factor
+analysis for the isolation of primary traits</em>. University of Chicago
+Press.
+</div>
+<div id="ref-Thurstone1947" class="csl-entry" role="listitem">
+Thurstone, L. L. (1947). <em>Multiple-factor analysis</em>. University
+of Chicago Press.
+</div>
+<div id="ref-TuckerLewis1973" class="csl-entry" role="listitem">
+Tucker, L. R., &amp; Lewis, C. (1973). A reliability coefficient for
+maximum likelihood factor analysis. <em>Psychometrika</em>,
+<em>38</em>(1), 1–10.
+</div>
+<div id="ref-ValeMaurelli1983" class="csl-entry" role="listitem">
+Vale, C. D., &amp; Maurelli, V. A. (1983). Simulating multivariate
+nonnormal distributions. <em>Psychometrika</em>, <em>48</em>(3),
+465–471. <a href="https://doi.org/10.1007/BF02293687">https://doi.org/10.1007/BF02293687</a>
+</div>
+<div id="ref-VaradhanRoland2008" class="csl-entry" role="listitem">
+Varadhan, R., &amp; Roland, C. (2008). Simple and globally convergent
+methods for accelerating the convergence of any <span>EM</span>
+algorithm. <em>Scandinavian Journal of Statistics</em>, <em>35</em>(2),
+335–353. <a href="https://doi.org/10.1111/j.1467-9469.2007.00585.x">https://doi.org/10.1111/j.1467-9469.2007.00585.x</a>
+</div>
+<div id="ref-VarinReidFirth2011" class="csl-entry" role="listitem">
+Varin, C., Reid, N., &amp; Firth, D. (2011). An overview of composite
+likelihood methods. <em>Statistica Sinica</em>, <em>21</em>(1), 5–42.
+</div>
+<div id="ref-VieiraSlupphaugRosseel2026" class="csl-entry" role="listitem">
+Vieira, F. F., Slupphaug, K. S., &amp; Rosseel, Y. (2026). Evaluating
+local structural-after-measurement and traditional approaches for the
+estimation of complex nonlinear effects among latent variables.
+<em>Psychological Methods</em>. <a href="https://doi.org/10.1037/met0000851">https://doi.org/10.1037/met0000851</a>
+</div>
+<div id="ref-WallAmemiya2000" class="csl-entry" role="listitem">
+Wall, M. M., &amp; Amemiya, Y. (2000). Estimation for polynomial
+structural equation models. <em>Journal of the American Statistical
+Association</em>, <em>95</em>(451), 929–940. <a href="https://doi.org/10.1080/01621459.2000.10474283">https://doi.org/10.1080/01621459.2000.10474283</a>
+</div>
+<div id="ref-White1980" class="csl-entry" role="listitem">
+White, H. (1980). A heteroskedasticity-consistent covariance matrix
+estimator and a direct test for heteroskedasticity.
+<em>Econometrica</em>, <em>48</em>(4), 817–838. <a href="https://doi.org/10.2307/1912934">https://doi.org/10.2307/1912934</a>
+</div>
+<div id="ref-WidamanThompson2003" class="csl-entry" role="listitem">
+Widaman, K. F., &amp; Thompson, J. S. (2003). On specifying the null
+model for incremental fit indices in structural equation modeling.
+<em>Psychological Methods</em>, <em>8</em>(1), 16–37.
+</div>
+<div id="ref-WuEstabrook2016" class="csl-entry" role="listitem">
+Wu, H., &amp; Estabrook, R. (2016). Identification of confirmatory
+factor analysis models of different levels of invariance for ordered
+categorical outcomes. <em>Psychometrika</em>, <em>81</em>(4), 1014–1045.
+<a href="https://doi.org/10.1007/s11336-016-9506-8">https://doi.org/10.1007/s11336-016-9506-8</a>
+</div>
+<div id="ref-WuLin2016" class="csl-entry" role="listitem">
+Wu, H., &amp; Lin, J. (2016). A scaled <span>F</span> distribution as an
+approximation to the distribution of test statistics in covariance
+structure analysis. <em>Structural Equation Modeling: A
+Multidisciplinary Journal</em>, <em>23</em>(3), 409–421. <a href="https://doi.org/10.1080/10705511.2015.1057721">https://doi.org/10.1080/10705511.2015.1057721</a>
+</div>
+<div id="ref-WuKwok2012" class="csl-entry" role="listitem">
+Wu, J.-Y., &amp; Kwok, O. (2012). Using <span>SEM</span> to analyze
+complex survey data: A comparison between design-based single-level and
+model-based multilevel approaches. <em>Structural Equation Modeling: A
+Multidisciplinary Journal</em>, <em>19</em>(1), 16–35. <a href="https://doi.org/10.1080/10705511.2012.634703">https://doi.org/10.1080/10705511.2012.634703</a>
+</div>
+<div id="ref-Yates1987" class="csl-entry" role="listitem">
+Yates, A. (1987). <em>Multivariate exploratory data analysis: A
+perspective on exploratory factor analysis</em>. State University of New
+York Press.
+</div>
+<div id="ref-YuanBentler2000" class="csl-entry" role="listitem">
+Yuan, K.-H., &amp; Bentler, P. M. (2000). Three likelihood-based methods
+for mean and covariance structure analysis with nonnormal missing data.
+<em>Sociological Methodology</em>, <em>30</em>(1), 165–200. <a href="https://doi.org/10.1111/0081-1750.00078">https://doi.org/10.1111/0081-1750.00078</a>
+</div>
+<div id="ref-YuanChan2002" class="csl-entry" role="listitem">
+Yuan, K.-H., &amp; Chan, W. (2002). Fitting structural equation models
+using estimating equations: A model segregation approach. <em>British
+Journal of Mathematical and Statistical Psychology</em>, <em>55</em>(1),
+41–62. <a href="https://doi.org/10.1348/000711002159699">https://doi.org/10.1348/000711002159699</a>
+</div>
+<div id="ref-YuanHayashi2010" class="csl-entry" role="listitem">
+Yuan, K.-H., &amp; Hayashi, K. (2010). Fitting data to model:
+<span>Structural</span> equation modeling diagnosis using two scatter
+plots. <em>Psychological Methods</em>, <em>15</em>(4), 335–351.
+</div>
+<div id="ref-YuanLingZhang2024" class="csl-entry" role="listitem">
+Yuan, K.-H., Ling, L., &amp; Zhang, Z. (2024). Scale-invariance,
+equivariance and dependency of structural equation models.
+<em>Structural Equation Modeling: A Multidisciplinary Journal</em>,
+<em>31</em>(6), 1027–1042. <a href="https://doi.org/10.1080/10705511.2024.2353168">https://doi.org/10.1080/10705511.2024.2353168</a>
+</div>
+<div id="ref-YuanZhang2025" class="csl-entry" role="listitem">
+Yuan, K.-H., &amp; Zhang, Z. (2025). Parameterizing the
+<span>LISREL</span> model as a correlation structure model for more
+efficient parameter estimates and more powerful statistical tests.
+<em>Structural Equation Modeling: A Multidisciplinary Journal</em>. <a href="https://doi.org/10.1080/10705511.2025.2450323">https://doi.org/10.1080/10705511.2025.2450323</a>
+</div>
+<div id="ref-YuanZhong2008" class="csl-entry" role="listitem">
+Yuan, K.-H., &amp; Zhong, X. (2008). Outliers, leverage observations,
+and influential cases in factor analysis: <span>Using</span> robust
+procedures to minimize their effect. <em>Sociological Methodology</em>,
+<em>38</em>(1), 329–368.
+</div>
+<div id="ref-ZhangSavalei2022" class="csl-entry" role="listitem">
+Zhang, X., &amp; Savalei, V. (2022). New computations for
+<span>RMSEA</span> and <span>CFI</span> following <span>FIML</span> and
+<span>TS</span> estimation with missing data. <em>Psychological
+Methods</em>.
+</div>
+</div>
+
+
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+<nav class="page-navigation">
+  <div class="nav-page nav-page-previous">
+      <a href="./A7_inspect.html" class="pagination-link" aria-label="The `lavInspect()` / `lavTech()` keyword catalog">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">G</span>&nbsp; <span class="chapter-title">The <code>lavInspect()</code> / <code>lavTech()</code> keyword catalog</span></span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+  </div>
+</nav>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+      &nbsp;
+    </div>   
+    <div class="nav-footer-center">
+<p>The <span class="pkg">lavaan</span> book © 2026 Yves Rosseel. This online version is licensed under <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>.</p>
+</div>
+    <div class="nav-footer-right">
+      &nbsp;
+    </div>
+  </div>
+</footer>
+
+
+
+
+</body></html>

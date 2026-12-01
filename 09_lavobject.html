@@ -1,0 +1,2285 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.9.37">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>9&nbsp; The lavaan object – The lavaan book</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+/* CSS for citations */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+  margin-bottom: 0em;
+}
+.hanging-indent div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}</style>
+
+
+<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/quarto-nav/headroom.min.js"></script>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="site_libs/quarto-search/fuse.min.js"></script>
+<script src="site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="./">
+<link href="./10_fitresdiag.html" rel="next">
+<link href="./08_setest.html" rel="prev">
+<script src="site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-7f8f88aac4f3542376d5c11b86a4c14d.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap-a2ce6c4e261be1e7d425e7642dd564b3.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+
+  <script>window.backupDefine = window.define; window.define = undefined;</script><script src="https://cdn.jsdelivr.net/npm/katex@latest/dist/katex.min.js"></script>
+  <script>document.addEventListener("DOMContentLoaded", function () {
+ var mathElements = document.getElementsByClassName("math");
+ var macros = [];
+ for (var i = 0; i < mathElements.length; i++) {
+  var texText = mathElements[i].firstChild;
+  if (mathElements[i].tagName == "SPAN") {
+   katex.render(texText.data, mathElements[i], {
+    displayMode: mathElements[i].classList.contains('display'),
+    throwOnError: false,
+    macros: macros,
+    fleqn: false
+   });
+}}});
+  </script>
+  <script>window.define = window.backupDefine; window.backupDefine = undefined;</script><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@latest/dist/katex.min.css">
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<link rel="stylesheet" href="custom.css">
+</head>
+
+<body class="nav-sidebar floating quarto-light">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+  <nav class="quarto-secondary-nav">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./09_lavobject.html"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">The <span class="pkg">lavaan</span> object</span></a></li></ol></nav>
+        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header">
+    <div class="sidebar-title mb-0 py-0">
+      <a href="./">The <span class="pkg">lavaan</span> book</a> 
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Search"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Preface</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./01_introduction.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">Introduction</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./02_model_syntax.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">The <span class="pkg">lavaan</span> model syntax</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./03_parameter_table.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">The parameter table</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./04_matrix_representation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">The matrix representation</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./05_data_samplestats_h1.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">Data handling and sample statistics</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./06_start_bounds.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">Starting values and parameter bounds</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./07_estimation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Parameter estimation</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./08_setest.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Standard errors and test statistics</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./09_lavobject.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">The <span class="pkg">lavaan</span> object</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./10_fitresdiag.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">10</span>&nbsp; <span class="chapter-title">Fit measures, residuals, and other diagnostics</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./11_lrtwaldscore.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">11</span>&nbsp; <span class="chapter-title">Hypothesis testing</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./12_stdcor.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">12</span>&nbsp; <span class="chapter-title">Standardized solutions and correlation structures</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./13_factorscores.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">13</span>&nbsp; <span class="chapter-title">Factor scores</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./14_categorical.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">14</span>&nbsp; <span class="chapter-title">Categorical data in the SEM framework</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./15_rotation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">15</span>&nbsp; <span class="chapter-title">Rotation, EFA and ESEM</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./16_multilevel.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">16</span>&nbsp; <span class="chapter-title">Multilevel SEM</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./17_multistage.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">17</span>&nbsp; <span class="chapter-title">Multi-stage estimators</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./18_sam.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">18</span>&nbsp; <span class="chapter-title">The SAM approach to SEM</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./19_simulation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">19</span>&nbsp; <span class="chapter-title">Simulation studies with <span class="pkg">lavaan</span></span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./21_epilogue.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">20</span>&nbsp; <span class="chapter-title">Epilogue</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true">
+ <span class="menu-text">Appendices</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-1" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./A1_notation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">A</span>&nbsp; <span class="chapter-title">Notation</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./A2_matrix.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">B</span>&nbsp; <span class="chapter-title">Matrix algebra</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./A3_uvbvreg.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">C</span>&nbsp; <span class="chapter-title">Univariate and bivariate regression models</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./A4_mvnormal.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">D</span>&nbsp; <span class="chapter-title">The multivariate normal distribution</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./A5_twolevel.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">E</span>&nbsp; <span class="chapter-title">The two-level normal model</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./A6_options.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">F</span>&nbsp; <span class="chapter-title">Options reference</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./A7_inspect.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">G</span>&nbsp; <span class="chapter-title">The <code>lavInspect()</code> / <code>lavTech()</code> keyword catalog</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./references.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">References</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">Table of contents</h2>
+   
+  <ul>
+  <li><a href="#sec-lavobject-intro" id="toc-sec-lavobject-intro" class="nav-link active" data-scroll-target="#sec-lavobject-intro"><span class="header-section-number">9.1</span> Introduction</a></li>
+  <li><a href="#sec-lavobject-overview" id="toc-sec-lavobject-overview" class="nav-link" data-scroll-target="#sec-lavobject-overview"><span class="header-section-number">9.2</span> Overview of methods</a></li>
+  <li><a href="#sec-lavobject-summary" id="toc-sec-lavobject-summary" class="nav-link" data-scroll-target="#sec-lavobject-summary"><span class="header-section-number">9.3</span> The <code>summary()</code> method</a></li>
+  <li><a href="#sec-lavobject-pe" id="toc-sec-lavobject-pe" class="nav-link" data-scroll-target="#sec-lavobject-pe"><span class="header-section-number">9.4</span> Inspecting parameter estimates</a>
+  <ul class="collapse">
+  <li><a href="#sec-lavobject-coef" id="toc-sec-lavobject-coef" class="nav-link" data-scroll-target="#sec-lavobject-coef"><span class="header-section-number">9.4.1</span> <code>coef()</code></a></li>
+  <li><a href="#parameterestimates" id="toc-parameterestimates" class="nav-link" data-scroll-target="#parameterestimates"><span class="header-section-number">9.4.2</span> <code>parameterEstimates()</code></a></li>
+  <li><a href="#standardizedsolution" id="toc-standardizedsolution" class="nav-link" data-scroll-target="#standardizedsolution"><span class="header-section-number">9.4.3</span> <code>standardizedSolution()</code></a></li>
+  <li><a href="#parametertable-and-friends" id="toc-parametertable-and-friends" class="nav-link" data-scroll-target="#parametertable-and-friends"><span class="header-section-number">9.4.4</span> <code>parameterTable()</code> and friends</a></li>
+  </ul></li>
+  <li><a href="#sec-lavobject-vcov" id="toc-sec-lavobject-vcov" class="nav-link" data-scroll-target="#sec-lavobject-vcov"><span class="header-section-number">9.5</span> Variance-covariance of the estimates: <code>vcov()</code></a></li>
+  <li><a href="#fitted-moments-and-residuals" id="toc-fitted-moments-and-residuals" class="nav-link" data-scroll-target="#fitted-moments-and-residuals"><span class="header-section-number">9.6</span> Fitted moments and residuals</a>
+  <ul class="collapse">
+  <li><a href="#sec-lavobject-fitted" id="toc-sec-lavobject-fitted" class="nav-link" data-scroll-target="#sec-lavobject-fitted"><span class="header-section-number">9.6.1</span> <code>fitted()</code> and <code>fitted.values()</code></a></li>
+  <li><a href="#sec-lavobject-resid" id="toc-sec-lavobject-resid" class="nav-link" data-scroll-target="#sec-lavobject-resid"><span class="header-section-number">9.6.2</span> <code>residuals()</code> and <code>lavResiduals()</code></a></li>
+  </ul></li>
+  <li><a href="#sec-lavobject-fm" id="toc-sec-lavobject-fm" class="nav-link" data-scroll-target="#sec-lavobject-fm"><span class="header-section-number">9.7</span> Fit measures: <code>fitMeasures()</code></a></li>
+  <li><a href="#sec-lavobject-tests" id="toc-sec-lavobject-tests" class="nav-link" data-scroll-target="#sec-lavobject-tests"><span class="header-section-number">9.8</span> Hypothesis tests</a>
+  <ul class="collapse">
+  <li><a href="#likelihood-ratio-test-anova-and-lavtestlrt" id="toc-likelihood-ratio-test-anova-and-lavtestlrt" class="nav-link" data-scroll-target="#likelihood-ratio-test-anova-and-lavtestlrt"><span class="header-section-number">9.8.1</span> Likelihood ratio test: <code>anova()</code> and <code>lavTestLRT()</code></a></li>
+  <li><a href="#the-lavtest-function" id="toc-the-lavtest-function" class="nav-link" data-scroll-target="#the-lavtest-function"><span class="header-section-number">9.8.2</span> The <code>lavTest()</code> function</a></li>
+  <li><a href="#score-test-lavtestscore" id="toc-score-test-lavtestscore" class="nav-link" data-scroll-target="#score-test-lavtestscore"><span class="header-section-number">9.8.3</span> Score test: <code>lavTestScore()</code></a></li>
+  <li><a href="#wald-test-lavtestwald" id="toc-wald-test-lavtestwald" class="nav-link" data-scroll-target="#wald-test-lavtestwald"><span class="header-section-number">9.8.4</span> Wald test: <code>lavTestWald()</code></a></li>
+  </ul></li>
+  <li><a href="#sec-lavobject-mi" id="toc-sec-lavobject-mi" class="nav-link" data-scroll-target="#sec-lavobject-mi"><span class="header-section-number">9.9</span> Modification indices: <code>modindices()</code></a></li>
+  <li><a href="#sec-lavobject-predict" id="toc-sec-lavobject-predict" class="nav-link" data-scroll-target="#sec-lavobject-predict"><span class="header-section-number">9.10</span> Factor scores and casewise quantities</a>
+  <ul class="collapse">
+  <li><a href="#predict-and-lavpredict" id="toc-predict-and-lavpredict" class="nav-link" data-scroll-target="#predict-and-lavpredict"><span class="header-section-number">9.10.1</span> <code>predict()</code> and <code>lavPredict()</code></a></li>
+  <li><a href="#sec-lavobject-scores" id="toc-sec-lavobject-scores" class="nav-link" data-scroll-target="#sec-lavobject-scores"><span class="header-section-number">9.10.2</span> <code>lavScores()</code></a></li>
+  </ul></li>
+  <li><a href="#sec-lavobject-other" id="toc-sec-lavobject-other" class="nav-link" data-scroll-target="#sec-lavobject-other"><span class="header-section-number">9.11</span> Other standard methods</a>
+  <ul class="collapse">
+  <li><a href="#loglik-aic-bic" id="toc-loglik-aic-bic" class="nav-link" data-scroll-target="#loglik-aic-bic"><span class="header-section-number">9.11.1</span> <code>logLik()</code>, <code>AIC()</code>, <code>BIC()</code></a></li>
+  <li><a href="#nobs" id="toc-nobs" class="nav-link" data-scroll-target="#nobs"><span class="header-section-number">9.11.2</span> <code>nobs()</code></a></li>
+  <li><a href="#sec-lavobject-update" id="toc-sec-lavobject-update" class="nav-link" data-scroll-target="#sec-lavobject-update"><span class="header-section-number">9.11.3</span> <code>update()</code></a></li>
+  <li><a href="#sec-lavobject-show" id="toc-sec-lavobject-show" class="nav-link" data-scroll-target="#sec-lavobject-show"><span class="header-section-number">9.11.4</span> <code>show()</code></a></li>
+  </ul></li>
+  <li><a href="#sec-lavobject-inspect" id="toc-sec-lavobject-inspect" class="nav-link" data-scroll-target="#sec-lavobject-inspect"><span class="header-section-number">9.12</span> <code>lavInspect()</code> and <code>lavTech()</code></a>
+  <ul class="collapse">
+  <li><a href="#common-keywords" id="toc-common-keywords" class="nav-link" data-scroll-target="#common-keywords"><span class="header-section-number">9.12.1</span> Common keywords</a></li>
+  <li><a href="#some-examples" id="toc-some-examples" class="nav-link" data-scroll-target="#some-examples"><span class="header-section-number">9.12.2</span> Some examples</a></li>
+  <li><a href="#sec-lavinspect-vs-lavtech" id="toc-sec-lavinspect-vs-lavtech" class="nav-link" data-scroll-target="#sec-lavinspect-vs-lavtech"><span class="header-section-number">9.12.3</span> <code>lavInspect()</code> versus <code>lavTech()</code></a></li>
+  </ul></li>
+  <li><a href="#sec-lavobject-impl" id="toc-sec-lavobject-impl" class="nav-link" data-scroll-target="#sec-lavobject-impl"><span class="header-section-number">9.13</span> Implementation notes</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title"><span id="sec-lavobject" class="quarto-section-identifier"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">The <span class="pkg">lavaan</span> object</span></span></h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<section id="sec-lavobject-intro" class="level2" data-number="9.1">
+<h2 data-number="9.1" class="anchored" data-anchor-id="sec-lavobject-intro"><span class="header-section-number">9.1</span> Introduction</h2>
+<p>When a model is fitted with one of the <span class="pkg">lavaan</span> model-fitting functions (<code>lavaan()</code>, <code>cfa()</code>, <code>sem()</code>, or <code>growth()</code>), the result is typically assigned to a variable. By convention, this variable is named <code>fit</code>, but any valid R name can be used. The returned value is an object of class <code>"lavaan"</code>, and throughout this book we refer to it as the <span class="pkg">lavaan</span> object.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>HS_model2 <span class="ot">&lt;-</span> <span class="st">'</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="st">  visual  =~ x1 + x2 + x3</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="st">  textual =~ x4 + x5 + x6</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="st">'</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>fit <span class="ot">&lt;-</span> <span class="fu">cfa</span>(HS_model2, <span class="at">data =</span> HolzingerSwineford1939)</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="fu">class</span>(fit)[<span class="dv">1</span>]</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] "lavaan"</code></pre>
+</div>
+</div>
+<p>The <span class="pkg">lavaan</span> object stores everything that <span class="pkg">lavaan</span> computed in the course of fitting the model. Its contents mirror the steps of the fitting process: the original call and the full set of resolved options (appendix <a href="A6_options.html" class="quarto-xref"><span>F</span></a>); the data as processed by <span class="pkg">lavaan</span> (<a href="05_data_samplestats_h1.html#sec-data-inspect" class="quarto-xref"><span>Section 5.5</span></a>) and the sample statistics computed from it, together with the <span class="math inline">\mathsf{H}_1</span> model (<a href="05_data_samplestats_h1.html#sec-h1-model" class="quarto-xref"><span>Section 5.7</span></a>); the parameter table (<a href="03_parameter_table.html" class="quarto-xref"><span>Chapter 3</span></a>) and the model matrices that were built from it; the results of the optimization (the point estimates, convergence information, and timing); the model-implied moments; the variance–covariance matrix of the estimates and the test statistics (<a href="08_setest.html#sec-se" class="quarto-xref"><span>Section 8.4</span></a>, <a href="08_setest.html#sec-test" class="quarto-xref"><span>Section 8.5</span></a>); the fit of the baseline model, needed for the incremental fit indices (<a href="10_fitresdiag.html#sec-fit-measures" class="quarto-xref"><span>Section 10.2</span></a>); the bootstrap draws, when bootstrapping was requested; and a version stamp of the package that created the object. Several of these components are complex objects in their own right (the data container and the sample statistics container, in particular), each with its own internal layout. The implementation notes at the end of this chapter (<a href="#sec-lavobject-impl" class="quarto-xref"><span>Section 9.13</span></a>) describe the layout of these components in the current release.</p>
+<p>Although the internal components of a <span class="pkg">lavaan</span> object can be reached directly, users should rarely need to do this. Instead, <span class="pkg">lavaan</span> provides a rich collection of methods and functions that take the <span class="pkg">lavaan</span> object as their first argument and return the quantity of interest in a labeled, user-facing form. The distinction is important. The internal layout is the current container: the way in which <span class="pkg">lavaan</span> organizes its results internally, in this version, in R. The accessor functions are the contract: they are documented, they are kept stable across versions, and they are the interface that the more than two hundred packages built on <span class="pkg">lavaan</span> are expected to program against. When <span class="pkg">lavaan</span>’s internals change, as they have repeatedly in the past and will again, code written against the accessors is not affected. Code written against the internal layout is affected. The remainder of this chapter describes the contract.</p>
+</section>
+<section id="sec-lavobject-overview" class="level2" data-number="9.2">
+<h2 data-number="9.2" class="anchored" data-anchor-id="sec-lavobject-overview"><span class="header-section-number">9.2</span> Overview of methods</h2>
+<p>The methods and functions that operate on a <span class="pkg">lavaan</span> object can be divided into two broad families:</p>
+<ol type="1">
+<li><p>Standard R methods: methods for generic functions that come with base R or with the <code>stats</code> package. Users familiar with <code>lm()</code>, <code>glm()</code>, or <code>nlme()</code> will recognize most of them: <code>summary()</code>, <code>coef()</code>, <code>vcov()</code>, <code>fitted()</code>, <code>residuals()</code>, <code>predict()</code>, <code>logLik()</code>, <code>nobs()</code>, <code>anova()</code>, and <code>update()</code>.</p></li>
+<li><p>lavaan-specific functions: functions that are exported by the <span class="pkg">lavaan</span> package and have no counterpart in base R. These typically have names that start with <code>lav</code> (e.g., <code>lavInspect()</code>, <code>lavPredict()</code>, <code>lavResiduals()</code>) or that are descriptive of the quantity returned (e.g., <code>parameterEstimates()</code>, <code>fitMeasures()</code>, <code>modindices()</code>).</p></li>
+</ol>
+<p><a href="#tbl-lavobject-r-methods" class="quarto-xref">Table&nbsp;<span>9.1</span></a> lists the standard R methods, and <a href="#tbl-lavobject-lav-methods" class="quarto-xref">Table&nbsp;<span>9.2</span></a> lists the lavaan-specific functions.</p>
+<div id="tbl-lavobject-r-methods" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-lavobject-r-methods-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;9.1: Standard R methods defined for the <code>"lavaan"</code> class.
+</figcaption>
+<div aria-describedby="tbl-lavobject-r-methods-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 26%">
+<col style="width: 43%">
+<col style="width: 30%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Method</th>
+<th style="text-align: left;">Description</th>
+<th style="text-align: left;">Section</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><code>show()</code></td>
+<td style="text-align: left;">Short summary printed when the object name is typed at the prompt</td>
+<td style="text-align: left;"><a href="#sec-lavobject-show" class="quarto-xref"><span>Section 9.11.4</span></a></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>summary()</code></td>
+<td style="text-align: left;">Detailed text summary: parameter estimates, fit measures, etc.</td>
+<td style="text-align: left;"><a href="#sec-lavobject-summary" class="quarto-xref"><span>Section 9.3</span></a></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>coef()</code></td>
+<td style="text-align: left;">Vector of free parameter estimates</td>
+<td style="text-align: left;"><a href="#sec-lavobject-coef" class="quarto-xref"><span>Section 9.4.1</span></a></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>vcov()</code></td>
+<td style="text-align: left;">Variance–covariance matrix of the free parameter estimates</td>
+<td style="text-align: left;"><a href="#sec-lavobject-vcov" class="quarto-xref"><span>Section 9.5</span></a></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>fitted()</code> / <code>fitted.values()</code></td>
+<td style="text-align: left;">Model-implied summary statistics</td>
+<td style="text-align: left;"><a href="#sec-lavobject-fitted" class="quarto-xref"><span>Section 9.6.1</span></a></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>residuals()</code> / <code>resid()</code></td>
+<td style="text-align: left;">Difference between observed and model-implied summary statistics</td>
+<td style="text-align: left;"><a href="#sec-lavobject-resid" class="quarto-xref"><span>Section 9.6.2</span></a></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>predict()</code></td>
+<td style="text-align: left;">Factor scores for the (regular) latent variables</td>
+<td style="text-align: left;"><a href="#sec-lavobject-predict" class="quarto-xref"><span>Section 9.10</span></a></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>logLik()</code></td>
+<td style="text-align: left;">Log-likelihood at the final estimated parameters</td>
+<td style="text-align: left;"><a href="#sec-lavobject-other" class="quarto-xref"><span>Section 9.11</span></a></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>nobs()</code></td>
+<td style="text-align: left;">(Effective) sample size</td>
+<td style="text-align: left;"><a href="#sec-lavobject-other" class="quarto-xref"><span>Section 9.11</span></a></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>anova()</code></td>
+<td style="text-align: left;">Likelihood ratio test of nested models</td>
+<td style="text-align: left;"><a href="#sec-lavobject-tests" class="quarto-xref"><span>Section 9.8</span></a></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>update()</code></td>
+<td style="text-align: left;">Refit the model after modifying the call</td>
+<td style="text-align: left;"><a href="#sec-lavobject-other" class="quarto-xref"><span>Section 9.11</span></a></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>AIC()</code>, <code>BIC()</code></td>
+<td style="text-align: left;">Information criteria (inherited via <code>logLik()</code>)</td>
+<td style="text-align: left;"><a href="#sec-lavobject-other" class="quarto-xref"><span>Section 9.11</span></a></td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<div id="tbl-lavobject-lav-methods" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-lavobject-lav-methods-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;9.2: lavaan-specific functions that operate on a <span class="pkg">lavaan</span> object.
+</figcaption>
+<div aria-describedby="tbl-lavobject-lav-methods-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 31%">
+<col style="width: 40%">
+<col style="width: 28%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Function</th>
+<th style="text-align: left;">Description</th>
+<th style="text-align: left;">Section</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><code>parameterEstimates()</code></td>
+<td style="text-align: left;">Parameter table with estimates, standard errors, <span class="math inline">z</span>-statistics, <span class="math inline">p</span>-values, confidence intervals</td>
+<td style="text-align: left;"><a href="#sec-lavobject-pe" class="quarto-xref"><span>Section 9.4</span></a></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>standardizedSolution()</code></td>
+<td style="text-align: left;">Standardized parameter estimates (<code>std.lv</code>, <code>std.all</code>, <code>std.nox</code>) with standard errors</td>
+<td style="text-align: left;"><a href="#sec-lavobject-pe" class="quarto-xref"><span>Section 9.4</span></a></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>parameterTable()</code> / <code>parTable()</code></td>
+<td style="text-align: left;">The internal parameter table</td>
+<td style="text-align: left;"><a href="#sec-lavobject-pe" class="quarto-xref"><span>Section 9.4</span></a></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>fitMeasures()</code> / <code>fitmeasures()</code></td>
+<td style="text-align: left;">Fit measures (CFI, RMSEA, SRMR, …)</td>
+<td style="text-align: left;"><a href="#sec-lavobject-fm" class="quarto-xref"><span>Section 9.7</span></a></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>modindices()</code> / <code>modificationIndices()</code></td>
+<td style="text-align: left;">Modification indices and expected parameter changes</td>
+<td style="text-align: left;"><a href="#sec-lavobject-mi" class="quarto-xref"><span>Section 9.9</span></a></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>lavPredict()</code></td>
+<td style="text-align: left;">Factor scores with additional options (method, transform, mdist, …)</td>
+<td style="text-align: left;"><a href="#sec-lavobject-predict" class="quarto-xref"><span>Section 9.10</span></a></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>lavPredictY()</code></td>
+<td style="text-align: left;">Model-based predictions of the observed <span class="math inline">y</span>-variables, given the observed <span class="math inline">x</span>-variables</td>
+<td style="text-align: left;"><a href="#sec-lavobject-predict" class="quarto-xref"><span>Section 9.10</span></a></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>lavResidualsY()</code></td>
+<td style="text-align: left;">Casewise residuals of the <span class="math inline">y</span>-variables (observed minus predicted values)</td>
+<td style="text-align: left;"><a href="#sec-lavobject-predict" class="quarto-xref"><span>Section 9.10</span></a></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>lavResiduals()</code></td>
+<td style="text-align: left;">Detailed residual analysis (raw, normalized, standardized, …)</td>
+<td style="text-align: left;"><a href="#sec-lavobject-resid" class="quarto-xref"><span>Section 9.6.2</span></a></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>lavEffects()</code></td>
+<td style="text-align: left;">Total, indirect, and direct effects (mediation analysis)</td>
+<td style="text-align: left;">(see <a href="08_setest.html#sec-laveffects" class="quarto-xref"><span>Section 8.4.15</span></a>)</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>lavScores()</code></td>
+<td style="text-align: left;">Casewise score vectors</td>
+<td style="text-align: left;"><a href="#sec-lavobject-predict" class="quarto-xref"><span>Section 9.10</span></a></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>lavTest()</code></td>
+<td style="text-align: left;">Recompute or request additional test statistics</td>
+<td style="text-align: left;"><a href="#sec-lavobject-tests" class="quarto-xref"><span>Section 9.8</span></a></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>lavTestLRT()</code></td>
+<td style="text-align: left;">Likelihood ratio test of nested models (extended <code>anova()</code>)</td>
+<td style="text-align: left;"><a href="#sec-lavobject-tests" class="quarto-xref"><span>Section 9.8</span></a></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>lavTestScore()</code></td>
+<td style="text-align: left;">Score (Lagrange multiplier) test</td>
+<td style="text-align: left;"><a href="#sec-lavobject-tests" class="quarto-xref"><span>Section 9.8</span></a></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>lavTestWald()</code></td>
+<td style="text-align: left;">Wald test of (combinations of) parameters</td>
+<td style="text-align: left;"><a href="#sec-lavobject-tests" class="quarto-xref"><span>Section 9.8</span></a></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>lavInspect()</code> / <code>inspect()</code></td>
+<td style="text-align: left;">User-friendly access to internal quantities</td>
+<td style="text-align: left;"><a href="#sec-lavobject-inspect" class="quarto-xref"><span>Section 9.12</span></a></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>lavTech()</code></td>
+<td style="text-align: left;">“Technical” version of <code>lavInspect()</code> (no labels, full matrices)</td>
+<td style="text-align: left;"><a href="#sec-lavobject-inspect" class="quarto-xref"><span>Section 9.12</span></a></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>lavBootstrap()</code></td>
+<td style="text-align: left;">Bootstrap any function of a fitted model</td>
+<td style="text-align: left;">(see <a href="08_setest.html#sec-se-bootstrap" class="quarto-xref"><span>Section 8.4.12</span></a>)</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p>The sections below discuss each family in turn.</p>
+</section>
+<section id="sec-lavobject-summary" class="level2" data-number="9.3">
+<h2 data-number="9.3" class="anchored" data-anchor-id="sec-lavobject-summary"><span class="header-section-number">9.3</span> The <code>summary()</code> method</h2>
+<p>For most users, <code>summary()</code> is the most frequently used method: it prints a human-readable report of the fitted model, combining information about the estimation procedure, the model test statistics, the parameter estimates, and (optionally) fit indices, modification indices, and standardized estimates.</p>
+<p>A minimal call shows the default output:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(fit)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>lavaan 0.7-3 ended normally after 28 iterations
+
+  Estimator                                         ML
+  Optimization method                           NLMINB
+  Number of model parameters                        13
+
+  Number of observations                           301
+
+Model Test User Model:
+                                                      
+  Test statistic                                24.361
+  Degrees of freedom                                 8
+  P-value (Chi-square)                           0.002
+                                                      
+  Browne's residual (NT model-based) test             
+  Test statistic                                24.488
+  Degrees of freedom                                 8
+  P-value (Chi-square)                           0.002
+
+Parameter Estimates:
+
+  Standard errors                             Standard
+  Information                                 Expected
+  Information saturated (h1) model          Structured
+
+Latent Variables:
+                   Estimate  Std.Err  z-value  P(&gt;|z|)
+  visual =~                                           
+    x1                1.000                           
+    x2                0.559    0.105    5.301    0.000
+    x3                0.708    0.118    6.004    0.000
+  textual =~                                          
+    x4                1.000                           
+    x5                1.111    0.065   16.996    0.000
+    x6                0.925    0.055   16.703    0.000
+
+Covariances:
+                   Estimate  Std.Err  z-value  P(&gt;|z|)
+  visual ~~                                           
+    textual           0.414    0.074    5.562    0.000
+
+Variances:
+                   Estimate  Std.Err  z-value  P(&gt;|z|)
+   .x1                0.536    0.129    4.155    0.000
+   .x2                1.125    0.103   10.965    0.000
+   .x3                0.863    0.095    9.085    0.000
+   .x4                0.369    0.048    7.735    0.000
+   .x5                0.449    0.059    7.662    0.000
+   .x6                0.356    0.043    8.263    0.000
+    visual            0.822    0.158    5.188    0.000
+    textual           0.981    0.112    8.745    0.000</code></pre>
+</div>
+</div>
+<p>The output is organized in three blocks:</p>
+<ol type="1">
+<li><p>A header describing the estimator, the optimizer, the number of free parameters, the sample size, and the model test statistics. In the current default for ML estimation, there are two of them: the standard chi-square test and Browne’s residual-based test (<a href="08_setest.html#sec-test-residual" class="quarto-xref"><span>Section 8.5.10</span></a>, which also lists the settings in which the second test is not available). Any further test statistics requested with the <code>test=</code> argument are added here as well.</p></li>
+<li><p>Parameter estimates in three sub-blocks corresponding to the measurement part (<code>=~</code>), the structural part (<code>~</code>, <code>~~</code>), and any defined parameters (<code>:=</code>).</p></li>
+<li><p>Optional sections (fit measures, <span class="math inline">R^2</span>, modification indices, …) that are added on request.</p></li>
+</ol>
+<p>The most commonly used arguments are summarized in <a href="#tbl-lavobject-summary-args" class="quarto-xref">Table&nbsp;<span>9.3</span></a>.</p>
+<div id="tbl-lavobject-summary-args" class="quarto-float quarto-figure quarto-figure-center anchored" data-tbl-colwidths="[20,15,65]">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-lavobject-summary-args-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;9.3: Most commonly used arguments of the <code>summary()</code> method for <span class="pkg">lavaan</span> objects.
+</figcaption>
+<div aria-describedby="tbl-lavobject-summary-args-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 20%">
+<col style="width: 15%">
+<col style="width: 65%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Argument</th>
+<th style="text-align: left;">Default</th>
+<th style="text-align: left;">Effect</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><code>header</code></td>
+<td style="text-align: left;"><code>TRUE</code></td>
+<td style="text-align: left;">Print the header block</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>fit_measures</code></td>
+<td style="text-align: left;"><code>FALSE</code></td>
+<td style="text-align: left;">Append a block of fit indices</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>residuals</code></td>
+<td style="text-align: left;"><code>FALSE</code></td>
+<td style="text-align: left;">Append the residuals section (as produced by <code>lavResiduals()</code>)</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>estimates</code></td>
+<td style="text-align: left;"><code>TRUE</code></td>
+<td style="text-align: left;">Print the parameter estimates block</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>ci</code></td>
+<td style="text-align: left;"><code>FALSE</code></td>
+<td style="text-align: left;">Add confidence intervals to the parameter table</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>standardized</code></td>
+<td style="text-align: left;"><code>FALSE</code></td>
+<td style="text-align: left;">Add <code>std.lv</code> and <code>std.all</code> columns</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>rsquare</code></td>
+<td style="text-align: left;"><code>FALSE</code></td>
+<td style="text-align: left;">Print <span class="math inline">R^2</span> for endogenous variables</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>modindices</code></td>
+<td style="text-align: left;"><code>FALSE</code></td>
+<td style="text-align: left;">Append modification indices</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>nd</code></td>
+<td style="text-align: left;"><code>3L</code></td>
+<td style="text-align: left;">Number of decimal digits</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p>A typical, more extensive call requests fit measures, standardized estimates, and <span class="math inline">R^2</span> values:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(fit, <span class="at">fit_measures =</span> <span class="cn">TRUE</span>, <span class="at">standardized =</span> <span class="cn">TRUE</span>, <span class="at">rsquare =</span> <span class="cn">TRUE</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>Note that <code>summary()</code> does not print directly. Instead, it collects the components of the summary (the header, the parameter estimates, the fit measures, …) in a list-like object, returns that object invisibly, and leaves the printing to a separate print method. The separation between collecting the components of the summary and printing them allows users to capture, post-process, or programmatically extract specific blocks of the summary without re-running the printer.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>s <span class="ot">&lt;-</span> <span class="fu">summary</span>(fit, <span class="at">fit_measures =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="fu">names</span>(s)</span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>s<span class="sc">$</span>pe          <span class="co"># parameter estimates as a data.frame</span></span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>s<span class="sc">$</span>fit         <span class="co"># fit measures as a named vector</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</section>
+<section id="sec-lavobject-pe" class="level2" data-number="9.4">
+<h2 data-number="9.4" class="anchored" data-anchor-id="sec-lavobject-pe"><span class="header-section-number">9.4</span> Inspecting parameter estimates</h2>
+<p>Several methods return information about the model parameters at different levels of detail and in different formats.</p>
+<section id="sec-lavobject-coef" class="level3" data-number="9.4.1">
+<h3 data-number="9.4.1" class="anchored" data-anchor-id="sec-lavobject-coef"><span class="header-section-number">9.4.1</span> <code>coef()</code></h3>
+<p><code>coef()</code> returns the named numeric vector of free parameter estimates, in the same order as in the parameter table:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="fu">coef</span>(fit)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>      visual=~x2       visual=~x3      textual=~x5      textual=~x6 
+           0.559            0.708            1.111            0.925 
+          x1~~x1           x2~~x2           x3~~x3           x4~~x4 
+           0.536            1.125            0.863            0.369 
+          x5~~x5           x6~~x6   visual~~visual textual~~textual 
+           0.449            0.356            0.822            0.981 
+ visual~~textual 
+           0.414 </code></pre>
+</div>
+</div>
+<p>By default, the elements are named after the parameters (<code>visual=~x2</code>, say), or after their user-defined labels when these were given; set <code>labels = FALSE</code> to obtain a vector without names. The optional argument <code>type = "user"</code> returns the full set of parameters, including fixed values:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="fu">coef</span>(fit, <span class="at">type =</span> <span class="st">"user"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</section>
+<section id="parameterestimates" class="level3" data-number="9.4.2">
+<h3 data-number="9.4.2" class="anchored" data-anchor-id="parameterestimates"><span class="header-section-number">9.4.2</span> <code>parameterEstimates()</code></h3>
+<p>The function <code>parameterEstimates()</code> (with synonym <code>lavParameterEstimates()</code>) returns a data frame containing one row per parameter and columns for the estimate, standard error, <span class="math inline">z</span>-statistic, <span class="math inline">p</span>-value, and confidence interval bounds:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="fu">parameterEstimates</span>(fit)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>       lhs op     rhs   est    se      z pvalue ci.lower ci.upper
+1   visual =~      x1 1.000 0.000     NA     NA    1.000    1.000
+2   visual =~      x2 0.559 0.105  5.301      0    0.352    0.766
+3   visual =~      x3 0.708 0.118  6.004      0    0.477    0.939
+4  textual =~      x4 1.000 0.000     NA     NA    1.000    1.000
+5  textual =~      x5 1.111 0.065 16.996      0    0.983    1.239
+6  textual =~      x6 0.925 0.055 16.703      0    0.817    1.034
+7       x1 ~~      x1 0.536 0.129  4.155      0    0.283    0.789
+8       x2 ~~      x2 1.125 0.103 10.965      0    0.924    1.326
+9       x3 ~~      x3 0.863 0.095  9.085      0    0.677    1.049
+10      x4 ~~      x4 0.369 0.048  7.735      0    0.276    0.463
+11      x5 ~~      x5 0.449 0.059  7.662      0    0.334    0.563
+12      x6 ~~      x6 0.356 0.043  8.263      0    0.272    0.441
+13  visual ~~  visual 0.822 0.158  5.188      0    0.511    1.132
+14 textual ~~ textual 0.981 0.112  8.745      0    0.761    1.201
+15  visual ~~ textual 0.414 0.074  5.562      0    0.268    0.559</code></pre>
+</div>
+</div>
+<p>The following arguments are among the most useful:</p>
+<ul>
+<li><code>ci = FALSE</code> suppresses the confidence interval columns; <code>level</code> controls the confidence level (default <code>0.95</code>).</li>
+<li><code>standardized = TRUE</code> adds two columns (<code>std.lv</code>, <code>std.all</code>) with the corresponding standardized estimates.</li>
+<li><code>rsquare = TRUE</code> appends <span class="math inline">R^2</span> values for endogenous variables; these <span class="math inline">R^2</span> values are defined as 1 minus the standardized residual variances of the corresponding variables.</li>
+<li><code>boot_ci_type</code> selects the type of bootstrap confidence interval (<code>"perc"</code>, <code>"bca"</code>, <code>"bca_simple"</code>, <code>"norm"</code>, or <code>"basic"</code>) when <code>se = "bootstrap"</code> was used during fitting.</li>
+<li><code>remove_eq</code>, <code>remove_ineq</code>, <code>remove_def</code>, <code>remove_system_eq</code>, <code>remove_unused</code> control which rows of the parameter table are included.</li>
+<li><code>output = "text"</code> prints the result in a more user-friendly format, similar to the parameter block of <code>summary()</code>.</li>
+</ul>
+</section>
+<section id="standardizedsolution" class="level3" data-number="9.4.3">
+<h3 data-number="9.4.3" class="anchored" data-anchor-id="standardizedsolution"><span class="header-section-number">9.4.3</span> <code>standardizedSolution()</code></h3>
+<p>The function <code>standardizedSolution()</code> returns a parameter table where the <code>est.std</code> column contains the standardized estimates and where, if possible, standard errors and a Wald-type confidence interval for the standardized estimates are provided (using the delta method described in <a href="12_stdcor.html#sec-se-standardized" class="quarto-xref"><span>Section 12.2</span></a>):</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="fu">standardizedSolution</span>(fit)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>       lhs op     rhs est.std    se      z pvalue ci.lower ci.upper
+1   visual =~      x1   0.778 0.062 12.583      0    0.657    0.899
+2   visual =~      x2   0.431 0.061  7.093      0    0.312    0.550
+3   visual =~      x3   0.568 0.059  9.662      0    0.453    0.684
+4  textual =~      x4   0.852 0.023 37.827      0    0.808    0.897
+5  textual =~      x5   0.854 0.022 38.092      0    0.810    0.898
+6  textual =~      x6   0.838 0.023 35.845      0    0.792    0.884
+7       x1 ~~      x1   0.395 0.096  4.106      0    0.206    0.583
+8       x2 ~~      x2   0.814 0.052 15.536      0    0.711    0.917
+9       x3 ~~      x3   0.677 0.067 10.119      0    0.546    0.808
+10      x4 ~~      x4   0.274 0.038  7.121      0    0.198    0.349
+11      x5 ~~      x5   0.270 0.038  7.056      0    0.195    0.345
+12      x6 ~~      x6   0.298 0.039  7.595      0    0.221    0.374
+13  visual ~~  visual   1.000 0.000     NA     NA    1.000    1.000
+14 textual ~~ textual   1.000 0.000     NA     NA    1.000    1.000
+15  visual ~~ textual   0.461 0.064  7.195      0    0.335    0.586</code></pre>
+</div>
+</div>
+<p>The <code>type</code> argument controls which standardization is applied (<a href="#tbl-lavobject-std-types" class="quarto-xref">Table&nbsp;<span>9.4</span></a>):</p>
+<div id="tbl-lavobject-std-types" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-lavobject-std-types-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;9.4: Standardization types accepted by <code>standardizedSolution()</code>.
+</figcaption>
+<div aria-describedby="tbl-lavobject-std-types-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 36%">
+<col style="width: 31%">
+<col style="width: 31%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;"><code>type</code></th>
+<th style="text-align: left;">Latent variables</th>
+<th style="text-align: left;">Observed variables</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><code>"std_lv"</code></td>
+<td style="text-align: left;">standardized</td>
+<td style="text-align: left;">not standardized</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>"std_all"</code></td>
+<td style="text-align: left;">standardized</td>
+<td style="text-align: left;">standardized</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>"std_nox"</code></td>
+<td style="text-align: left;">standardized</td>
+<td style="text-align: left;">standardized (except exogenous variables)</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+</section>
+<section id="parametertable-and-friends" class="level3" data-number="9.4.4">
+<h3 data-number="9.4.4" class="anchored" data-anchor-id="parametertable-and-friends"><span class="header-section-number">9.4.4</span> <code>parameterTable()</code> and friends</h3>
+<p>The internal parameter table of a fitted model can be obtained with <code>parameterTable()</code> (synonyms: <code>parTable()</code>, <code>partable()</code>). Unlike <code>parameterEstimates()</code>, this returns the raw internal table (see <a href="03_parameter_table.html" class="quarto-xref"><span>Chapter 3</span></a>), including the column <code>free</code> (integer index of free parameters), <code>start</code> (starting values), <code>est</code> (estimates), <code>user</code> (user-supplied flag), and a few columns used internally:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb14"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="fu">parameterTable</span>(fit)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>   id     lhs op     rhs user block group free ustart exo label plabel start
+1   1  visual =~      x1    1     1     1    0      1   0         .p1. 1.000
+2   2  visual =~      x2    1     1     1    1     NA   0         .p2. 0.778
+3   3  visual =~      x3    1     1     1    2     NA   0         .p3. 1.107
+4   4 textual =~      x4    1     1     1    0      1   0         .p4. 1.000
+5   5 textual =~      x5    1     1     1    3     NA   0         .p5. 1.133
+6   6 textual =~      x6    1     1     1    4     NA   0         .p6. 0.924
+7   7      x1 ~~      x1    0     1     1    5     NA   0         .p7. 0.679
+8   8      x2 ~~      x2    0     1     1    6     NA   0         .p8. 0.691
+9   9      x3 ~~      x3    0     1     1    7     NA   0         .p9. 0.637
+10 10      x4 ~~      x4    0     1     1    8     NA   0        .p10. 0.675
+11 11      x5 ~~      x5    0     1     1    9     NA   0        .p11. 0.830
+12 12      x6 ~~      x6    0     1     1   10     NA   0        .p12. 0.598
+13 13  visual ~~  visual    0     1     1   11     NA   0        .p13. 0.050
+14 14 textual ~~ textual    0     1     1   12     NA   0        .p14. 0.050
+15 15  visual ~~ textual    0     1     1   13     NA   0        .p15. 0.000
+     est    se
+1  1.000 0.000
+2  0.559 0.105
+3  0.708 0.118
+4  1.000 0.000
+5  1.111 0.065
+6  0.925 0.055
+7  0.536 0.129
+8  1.125 0.103
+9  0.863 0.095
+10 0.369 0.048
+11 0.449 0.059
+12 0.356 0.043
+13 0.822 0.158
+14 0.981 0.112
+15 0.414 0.074</code></pre>
+</div>
+</div>
+</section>
+</section>
+<section id="sec-lavobject-vcov" class="level2" data-number="9.5">
+<h2 data-number="9.5" class="anchored" data-anchor-id="sec-lavobject-vcov"><span class="header-section-number">9.5</span> Variance-covariance of the estimates: <code>vcov()</code></h2>
+<p>The (estimated) sampling variance–covariance matrix of the free parameter estimates is returned by <code>vcov()</code>:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb16"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="fu">vcov</span>(fit)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>By default (<code>type = "free"</code>), the matrix covers the free parameters only. With <code>type = "user"</code> (alias <code>"joint"</code>), the joint sampling variance–covariance matrix of the free and the user-defined (<code>:=</code>) parameters is returned; the parameter names then match those used by <code>coef()</code>.</p>
+<p>The <code>standardized</code> argument allows the variance–covariance matrix to be requested on the standardized scale:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb17"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="fu">vcov</span>(fit, <span class="at">standardized =</span> <span class="st">"std_all"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>The same matrix is also returned by <code>lavInspect(fit, "vcov")</code>.</p>
+</section>
+<section id="fitted-moments-and-residuals" class="level2" data-number="9.6">
+<h2 data-number="9.6" class="anchored" data-anchor-id="fitted-moments-and-residuals"><span class="header-section-number">9.6</span> Fitted moments and residuals</h2>
+<section id="sec-lavobject-fitted" class="level3" data-number="9.6.1">
+<h3 data-number="9.6.1" class="anchored" data-anchor-id="sec-lavobject-fitted"><span class="header-section-number">9.6.1</span> <code>fitted()</code> and <code>fitted.values()</code></h3>
+<p><code>fitted()</code> (alias <code>fitted.values()</code>) returns the model-implied summary statistics: typically the mean vector <span class="math inline">\hat{\boldsymbol{\mu}}</span> and the covariance matrix <span class="math inline">\hat{\boldsymbol{\Sigma}}</span>, but also thresholds, slopes, or polychoric correlations if the model has them. The result is a (named) list with components such as <code>cov</code>, <code>mean</code>, and <code>th</code>:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb18"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="fu">fitted</span>(fit)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>$cov
+      x1    x2    x3    x4    x5    x6
+x1 1.358                              
+x2 0.459 1.382                        
+x3 0.582 0.325 1.275                  
+x4 0.414 0.231 0.293 1.351            
+x5 0.460 0.257 0.325 1.090 1.660      
+x6 0.383 0.214 0.271 0.908 1.009 1.196</code></pre>
+</div>
+</div>
+<p>For a multiple-group analysis, that list is nested inside an outer list with one element per group; for a single-group model, the outer wrapper is dropped automatically.</p>
+</section>
+<section id="sec-lavobject-resid" class="level3" data-number="9.6.2">
+<h3 data-number="9.6.2" class="anchored" data-anchor-id="sec-lavobject-resid"><span class="header-section-number">9.6.2</span> <code>residuals()</code> and <code>lavResiduals()</code></h3>
+<p><code>residuals()</code> (alias <code>resid()</code>) returns the difference between the observed and the model-implied summary statistics, on a scale selected by the <code>type</code> argument (<code>"raw"</code>, <code>"cor_bentler"</code>, <code>"cor_bollen"</code>, <code>"normalized"</code>, <code>"standardized"</code>, <code>"standardized_mplus"</code>, or <code>"casewise"</code>, among others). The lavaan-specific <code>lavResiduals()</code> returns a richer object: the residual matrices on the chosen scale together with element-wise z-statistics and a summary table containing the SRMR, the unbiased SRMR of <span class="citation" data-cites="MaydeuOlivares2017">Maydeu-Olivares (<a href="references.html#ref-MaydeuOlivares2017" role="doc-biblioref">2017</a>)</span>, their standard errors, 90% confidence intervals, and tests of exact and close fit:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb20"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="fu">lavResiduals</span>(fit)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>$type
+[1] "cor.bentler"
+
+$cov
+       x1     x2     x3     x4     x5     x6
+x1  0.000                                   
+x2 -0.038  0.000                            
+x3 -0.002  0.095  0.000                     
+x4  0.067 -0.016 -0.065  0.000              
+x5 -0.013 -0.030 -0.146  0.005  0.000       
+x6  0.056  0.026 -0.022 -0.010  0.004  0.000
+
+$cov.z
+       x1     x2     x3     x4     x5     x6
+x1  0.000                                   
+x2 -3.236  0.000                            
+x3 -0.224  2.941  0.000                     
+x4  2.653 -0.381 -1.873  0.000              
+x5 -0.518 -0.682 -4.187  1.637  0.000       
+x6  2.111  0.613 -0.627 -2.932  1.164  0.000
+
+$summary
+                           cov
+srmr                     0.047
+srmr.se                  0.008
+srmr.exactfit.z          2.987
+srmr.exactfit.pvalue     0.001
+usrmr                    0.042
+usrmr.se                 0.012
+usrmr.ci.lower           0.022
+usrmr.ci.upper           0.061
+usrmr.closefit.h0.value  0.050
+usrmr.closefit.z        -0.701
+usrmr.closefit.pvalue    0.758</code></pre>
+</div>
+</div>
+<p>The substantive treatment of both functions (the meaning of each residual type, the formulas used, the inferential quantities in the summary table, and the special case of casewise residuals) is given in <a href="10_fitresdiag.html#sec-residuals" class="quarto-xref"><span>Section 10.8</span></a>.</p>
+</section>
+</section>
+<section id="sec-lavobject-fm" class="level2" data-number="9.7">
+<h2 data-number="9.7" class="anchored" data-anchor-id="sec-lavobject-fm"><span class="header-section-number">9.7</span> Fit measures: <code>fitMeasures()</code></h2>
+<p>The function <code>fitMeasures()</code> (alias <code>fitmeasures()</code>) returns a named numeric vector of fit indices. With the default <code>fit_measures = "all"</code>, <span class="pkg">lavaan</span> returns the complete set; alternatively, one or more specific indices can be requested:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb22"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a><span class="fu">fitMeasures</span>(fit, <span class="fu">c</span>(<span class="st">"chisq"</span>, <span class="st">"df"</span>, <span class="st">"pvalue"</span>, <span class="st">"cfi"</span>, <span class="st">"tli"</span>, <span class="st">"rmsea"</span>, <span class="st">"srmr"</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code> chisq     df pvalue    cfi    tli  rmsea   srmr 
+24.361  8.000  0.002  0.975  0.953  0.082  0.047 </code></pre>
+</div>
+</div>
+<p>The full taxonomy of fit measures available in <span class="pkg">lavaan</span>, with the exact formulas used by the implementation, is the topic of <a href="10_fitresdiag.html#sec-fit-measures" class="quarto-xref"><span>Section 10.2</span></a> (in particular, <a href="10_fitresdiag.html#sec-fit-cfi-tli" class="quarto-xref"><span>Section 10.3.1</span></a> for the CFI/TLI family, <a href="10_fitresdiag.html#sec-fit-rmsea" class="quarto-xref"><span>Section 10.4</span></a> for the RMSEA, and <a href="10_fitresdiag.html#sec-fit-srmr" class="quarto-xref"><span>Section 10.5</span></a> for the SRMR family).</p>
+</section>
+<section id="sec-lavobject-tests" class="level2" data-number="9.8">
+<h2 data-number="9.8" class="anchored" data-anchor-id="sec-lavobject-tests"><span class="header-section-number">9.8</span> Hypothesis tests</h2>
+<section id="likelihood-ratio-test-anova-and-lavtestlrt" class="level3" data-number="9.8.1">
+<h3 data-number="9.8.1" class="anchored" data-anchor-id="likelihood-ratio-test-anova-and-lavtestlrt"><span class="header-section-number">9.8.1</span> Likelihood ratio test: <code>anova()</code> and <code>lavTestLRT()</code></h3>
+<p>For nested models, the likelihood ratio test (LRT) compares two fitted objects:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb24"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a>HS_model<span class="fl">.0</span> <span class="ot">&lt;-</span> <span class="st">'</span></span>
+<span id="cb24-2"><a href="#cb24-2" aria-hidden="true" tabindex="-1"></a><span class="st">  visual  =~ x1 + x2 + x3</span></span>
+<span id="cb24-3"><a href="#cb24-3" aria-hidden="true" tabindex="-1"></a><span class="st">  textual =~ x4 + x5 + x6</span></span>
+<span id="cb24-4"><a href="#cb24-4" aria-hidden="true" tabindex="-1"></a><span class="st">  visual ~~ 0*textual</span></span>
+<span id="cb24-5"><a href="#cb24-5" aria-hidden="true" tabindex="-1"></a><span class="st">'</span></span>
+<span id="cb24-6"><a href="#cb24-6" aria-hidden="true" tabindex="-1"></a>fit0 <span class="ot">&lt;-</span> <span class="fu">cfa</span>(HS_model<span class="fl">.0</span>, <span class="at">data =</span> HolzingerSwineford1939)</span>
+<span id="cb24-7"><a href="#cb24-7" aria-hidden="true" tabindex="-1"></a><span class="fu">anova</span>(fit, fit0)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Chi-Squared Difference Test
+
+     Df    AIC    BIC  Chisq Chisq diff   RMSEA Df diff Pr(&gt;Chisq)    
+fit   8 5066.5 5114.7 24.361                                          
+fit0  9 5100.1 5144.6 59.942     35.581 0.33895       1  2.447e-09 ***
+---
+Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1</code></pre>
+</div>
+</div>
+<p>The <code>anova()</code> method dispatches to <code>lavTestLRT()</code>, which also accepts additional arguments (for example, <code>method = "satorra.bentler.2010"</code> for the Satorra–Bentler scaled difference test).</p>
+</section>
+<section id="the-lavtest-function" class="level3" data-number="9.8.2">
+<h3 data-number="9.8.2" class="anchored" data-anchor-id="the-lavtest-function"><span class="header-section-number">9.8.2</span> The <code>lavTest()</code> function</h3>
+<p><code>lavTest()</code> recomputes the overall goodness-of-fit test statistic for a fitted model without re-estimating it; this is the convenient way to add a robust or residual-based test post hoc. See <a href="08_setest.html#sec-test-lavtest" class="quarto-xref"><span>Section 8.5.13</span></a> for details.</p>
+</section>
+<section id="score-test-lavtestscore" class="level3" data-number="9.8.3">
+<h3 data-number="9.8.3" class="anchored" data-anchor-id="score-test-lavtestscore"><span class="header-section-number">9.8.3</span> Score test: <code>lavTestScore()</code></h3>
+<p>The score test (Lagrange multiplier test) evaluates whether a parameter that is currently fixed (or constrained) could profitably be freed, without actually refitting the model. It is the multivariate counterpart of the modification index (<a href="10_fitresdiag.html#sec-modindices" class="quarto-xref"><span>Section 10.11</span></a>), and it is the appropriate tool when the constraint to be tested is an equality constraint (<code>a == b</code>) rather than a fixed-to-constant parameter (<a href="10_fitresdiag.html#sec-modindices-eqconstr" class="quarto-xref"><span>Section 10.11.4</span></a>):</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb26"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a>model_con <span class="ot">&lt;-</span> <span class="st">'</span></span>
+<span id="cb26-2"><a href="#cb26-2" aria-hidden="true" tabindex="-1"></a><span class="st">  visual  =~ x1 + b1*x2 + b2*x3</span></span>
+<span id="cb26-3"><a href="#cb26-3" aria-hidden="true" tabindex="-1"></a><span class="st">  textual =~ x4 + b3*x5 + x6</span></span>
+<span id="cb26-4"><a href="#cb26-4" aria-hidden="true" tabindex="-1"></a><span class="st">  b1 == b2</span></span>
+<span id="cb26-5"><a href="#cb26-5" aria-hidden="true" tabindex="-1"></a><span class="st">  b2 == b3</span></span>
+<span id="cb26-6"><a href="#cb26-6" aria-hidden="true" tabindex="-1"></a><span class="st">'</span></span>
+<span id="cb26-7"><a href="#cb26-7" aria-hidden="true" tabindex="-1"></a>fit_con <span class="ot">&lt;-</span> <span class="fu">cfa</span>(model_con, <span class="at">data =</span> HolzingerSwineford1939)</span>
+<span id="cb26-8"><a href="#cb26-8" aria-hidden="true" tabindex="-1"></a><span class="fu">lavTestScore</span>(fit_con)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>$test
+
+total score test:
+
+   test   X2 df p.value
+1 score 8.65  2   0.013
+
+$uni
+
+univariate score tests:
+
+  lhs op rhs    X2 df p.value
+1  b1 ==  b2 5.761  1   0.016
+2  b2 ==  b3 6.867  1   0.009</code></pre>
+</div>
+</div>
+<p>By default, both a univariate test (one statistic per restriction) and a multivariate test (all restrictions jointly) are returned. To test the second constraint only:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb28"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb28-1"><a href="#cb28-1" aria-hidden="true" tabindex="-1"></a><span class="fu">lavTestScore</span>(fit_con, <span class="at">release =</span> <span class="dv">2</span>L, <span class="at">univariate =</span> <span class="cn">FALSE</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>$test
+
+total score test:
+
+   test    X2 df p.value
+1 score 6.867  1   0.009</code></pre>
+</div>
+</div>
+<p>The <code>add</code> argument allows arbitrary new parameters, specified in <span class="pkg">lavaan</span> model syntax, to be tested for inclusion:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb30"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb30-1"><a href="#cb30-1" aria-hidden="true" tabindex="-1"></a>newpar <span class="ot">&lt;-</span> <span class="st">'</span></span>
+<span id="cb30-2"><a href="#cb30-2" aria-hidden="true" tabindex="-1"></a><span class="st">  visual =~ x6</span></span>
+<span id="cb30-3"><a href="#cb30-3" aria-hidden="true" tabindex="-1"></a><span class="st">  textual =~ x3</span></span>
+<span id="cb30-4"><a href="#cb30-4" aria-hidden="true" tabindex="-1"></a><span class="st">'</span></span>
+<span id="cb30-5"><a href="#cb30-5" aria-hidden="true" tabindex="-1"></a><span class="fu">lavTestScore</span>(fit_con, <span class="at">add =</span> newpar)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>$test
+
+total score test:
+
+   test     X2 df p.value
+1 score 10.199  2   0.006
+
+$uni
+
+univariate score tests:
+
+          lhs op rhs    X2 df p.value
+1  visual=~x6 ==   0 3.991  1   0.046
+2 textual=~x3 ==   0 6.221  1   0.013</code></pre>
+</div>
+</div>
+<p>Robust versions of the total score test are reported automatically whenever the fitted object provides the components of a sandwich-type covariance matrix (that is, when robust standard errors or a scaled test statistic were requested): a mean-scaled statistic, a mean-and-variance adjusted statistic with fractional degrees of freedom, and the generalized, asymptotically distribution-free statistic <span class="citation" data-cites="Satorra2000">(<a href="references.html#ref-Satorra2000" role="doc-biblioref">Satorra, 2000</a>)</span>. The univariate (and cumulative) score tests are then accompanied by scaled counterparts in an <code>X2.scaled</code> column.</p>
+</section>
+<section id="wald-test-lavtestwald" class="level3" data-number="9.8.4">
+<h3 data-number="9.8.4" class="anchored" data-anchor-id="wald-test-lavtestwald"><span class="header-section-number">9.8.4</span> Wald test: <code>lavTestWald()</code></h3>
+<p><code>lavTestWald()</code> evaluates a linear or nonlinear hypothesis about the estimated parameters of the fitted model:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb32"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb32-1"><a href="#cb32-1" aria-hidden="true" tabindex="-1"></a>model_uncon <span class="ot">&lt;-</span> <span class="st">'</span></span>
+<span id="cb32-2"><a href="#cb32-2" aria-hidden="true" tabindex="-1"></a><span class="st">  visual  =~ x1 + b1*x2 + b2*x3</span></span>
+<span id="cb32-3"><a href="#cb32-3" aria-hidden="true" tabindex="-1"></a><span class="st">  textual =~ x4 + b3*x5 + x6</span></span>
+<span id="cb32-4"><a href="#cb32-4" aria-hidden="true" tabindex="-1"></a><span class="st">'</span></span>
+<span id="cb32-5"><a href="#cb32-5" aria-hidden="true" tabindex="-1"></a>fit_uncon <span class="ot">&lt;-</span> <span class="fu">cfa</span>(model_uncon, <span class="at">data =</span> HolzingerSwineford1939)</span>
+<span id="cb32-6"><a href="#cb32-6" aria-hidden="true" tabindex="-1"></a><span class="fu">lavTestWald</span>(fit_uncon, <span class="at">constraints =</span> <span class="st">'b1 == b2'</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>$stat
+[1] 1.683023
+
+$df
+[1] 1
+
+$p.value
+[1] 0.1945233
+
+$se
+[1] "standard"</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb34"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb34-1"><a href="#cb34-1" aria-hidden="true" tabindex="-1"></a><span class="fu">lavTestWald</span>(fit_uncon, <span class="at">constraints =</span> <span class="st">'b1 == b2; b2^2 == 0.5*b3'</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>$stat
+[1] 3.404811
+
+$df
+[1] 2
+
+$p.value
+[1] 0.1822446
+
+$se
+[1] "standard"</code></pre>
+</div>
+</div>
+<p>The Wald statistic is based on the variance–covariance matrix of the estimated parameters (as returned by <code>vcov()</code>). If robust (sandwich-type) standard errors were requested when fitting the model, the main statistic is therefore already the generalized (‘robust’) Wald test of <span class="citation" data-cites="Satorra2000">Satorra (<a href="references.html#ref-Satorra2000" role="doc-biblioref">2000</a>)</span>. In that case (or when a scaled test statistic was requested), the returned list additionally contains the standard (normal-theory), mean-scaled, and mean-and-variance adjusted versions of the statistic.</p>
+</section>
+</section>
+<section id="sec-lavobject-mi" class="level2" data-number="9.9">
+<h2 data-number="9.9" class="anchored" data-anchor-id="sec-lavobject-mi"><span class="header-section-number">9.9</span> Modification indices: <code>modindices()</code></h2>
+<p><code>modindices()</code> (synonyms <code>modificationIndices()</code>, <code>modificationindices()</code>) returns, for every parameter that is currently fixed in the model, an estimate of the expected drop in the chi-square test statistic if that parameter were freed:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb36"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb36-1"><a href="#cb36-1" aria-hidden="true" tabindex="-1"></a><span class="fu">modindices</span>(fit, <span class="at">sort =</span> <span class="cn">TRUE</span>, <span class="at">maximum_number =</span> <span class="dv">10</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>Output columns include the modification index (<code>mi</code>), the expected parameter change (<code>epc</code>), and the standardized expected parameter change (<code>sepc.lv</code>, <code>sepc.all</code>, <code>sepc.nox</code>). When robust standard errors or a scaled test statistic were requested, a scaled (robust) version of the modification index is added in the <code>mi.scaled</code> column. With <code>power = TRUE</code>, columns for power statistics under a user-supplied effect size <code>delta</code> are added as well. The score-test interpretation of the modification index, the formulas used to compute the EPC and its standardized variants, and a detailed discussion of <code>power = TRUE</code> are given in <a href="10_fitresdiag.html#sec-modindices" class="quarto-xref"><span>Section 10.11</span></a>.</p>
+</section>
+<section id="sec-lavobject-predict" class="level2" data-number="9.10">
+<h2 data-number="9.10" class="anchored" data-anchor-id="sec-lavobject-predict"><span class="header-section-number">9.10</span> Factor scores and casewise quantities</h2>
+<section id="predict-and-lavpredict" class="level3" data-number="9.10.1">
+<h3 data-number="9.10.1" class="anchored" data-anchor-id="predict-and-lavpredict"><span class="header-section-number">9.10.1</span> <code>predict()</code> and <code>lavPredict()</code></h3>
+<p><code>predict()</code> returns factor scores. Internally, it calls <code>lavPredict()</code> with default arguments; <code>lavPredict()</code> itself exposes many more options (<a href="#tbl-lavobject-predict-args" class="quarto-xref">Table&nbsp;<span>9.5</span></a>):</p>
+<div id="tbl-lavobject-predict-args" class="quarto-float quarto-figure quarto-figure-center anchored" data-tbl-colwidths="[15,15,70]">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-lavobject-predict-args-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;9.5: Selected arguments of <code>lavPredict()</code>.
+</figcaption>
+<div aria-describedby="tbl-lavobject-predict-args-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 15%">
+<col style="width: 15%">
+<col style="width: 70%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Argument</th>
+<th style="text-align: left;">Default</th>
+<th style="text-align: left;">Effect</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><code>type</code></td>
+<td style="text-align: left;"><code>"lv"</code></td>
+<td style="text-align: left;">Return factor scores (<code>"lv"</code>), implied <span class="math inline">y</span> values (<code>"yhat"</code>), or implied observed scores (<code>"ov"</code>)</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>method</code></td>
+<td style="text-align: left;"><code>"EBM"</code></td>
+<td style="text-align: left;">Empirical Bayes; alternatives: <code>"regression"</code>, <code>"Bartlett"</code>, <code>"ML"</code></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>newdata</code></td>
+<td style="text-align: left;"><code>NULL</code></td>
+<td style="text-align: left;">Compute scores for a new data set</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>se</code></td>
+<td style="text-align: left;"><code>"none"</code></td>
+<td style="text-align: left;">Standard errors of factor scores</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>acov</code></td>
+<td style="text-align: left;"><code>"none"</code></td>
+<td style="text-align: left;">Asymptotic covariance matrix of factor scores</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>fsm</code></td>
+<td style="text-align: left;"><code>FALSE</code></td>
+<td style="text-align: left;">Return the factor score matrix as an attribute</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>mdist</code></td>
+<td style="text-align: left;"><code>FALSE</code></td>
+<td style="text-align: left;">Add (squared) Mahalanobis distances of the factor scores (or casewise residuals) as an attribute</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb37"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb37-1"><a href="#cb37-1" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(<span class="fu">lavPredict</span>(fit))</span>
+<span id="cb37-2"><a href="#cb37-2" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(<span class="fu">lavPredict</span>(fit, <span class="at">method =</span> <span class="st">"regression"</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>Note that <code>method = "Bartlett"</code> also supports higher-order factor models (the scores for the higher-order factors are then computed from the collapsed measurement model), standard errors (<code>se=</code>) are available for categorical factor scores, and the Mahalanobis-distance diagnostics (<code>mdist = TRUE</code>) are generalized to ordered categorical data following <span class="citation" data-cites="MansolfReise2017">Mansolf and Reise (<a href="references.html#ref-MansolfReise2017" role="doc-biblioref">2017</a>)</span>.</p>
+<p>A related function, <code>lavPredictY()</code>, does not compute factor scores but predicts the values of the observed <span class="math inline">y</span>-variables from the values of the observed <span class="math inline">x</span>-variables, using the model-implied joint distribution. Its companion <code>lavResidualsY()</code> returns the corresponding casewise residuals: the observed minus the predicted values of the <span class="math inline">y</span>-variables.</p>
+</section>
+<section id="sec-lavobject-scores" class="level3" data-number="9.10.2">
+<h3 data-number="9.10.2" class="anchored" data-anchor-id="sec-lavobject-scores"><span class="header-section-number">9.10.2</span> <code>lavScores()</code></h3>
+<p><code>lavScores()</code> returns the matrix of casewise score vectors, that is, the contribution of each observation to the gradient of the objective function at the solution. The result is an <span class="math inline">N \times T</span> matrix that is used internally by the Huber–White sandwich estimator (see <code>se = "robust.huber.white"</code>) and by several diagnostic tools. Casewise scores are available for the ML, GLS, WLS, and ULS estimators, and for the pairwise maximum likelihood (PML) estimator. When the model contains equality constraints, the scores reflect them via a Lagrange-multiplier projection (so that the columns still sum to zero); inequality constraints (including automatically generated bounds) are left untouched, as they do not restrict the sampling variability of the estimator at an interior solution. For a two-level model (ML only), the scores are cluster-wise: the result has one row per cluster instead of one row per observation (see <a href="16_multilevel.html#sec-mlsem-se" class="quarto-xref"><span>Section 16.8.2</span></a>).</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb38"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb38-1"><a href="#cb38-1" aria-hidden="true" tabindex="-1"></a>SC <span class="ot">&lt;-</span> <span class="fu">lavScores</span>(fit)</span>
+<span id="cb38-2"><a href="#cb38-2" aria-hidden="true" tabindex="-1"></a><span class="fu">dim</span>(SC)</span>
+<span id="cb38-3"><a href="#cb38-3" aria-hidden="true" tabindex="-1"></a><span class="fu">colSums</span>(SC)   <span class="co"># should be (numerically) zero at the solution</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</section>
+</section>
+<section id="sec-lavobject-other" class="level2" data-number="9.11">
+<h2 data-number="9.11" class="anchored" data-anchor-id="sec-lavobject-other"><span class="header-section-number">9.11</span> Other standard methods</h2>
+<section id="loglik-aic-bic" class="level3" data-number="9.11.1">
+<h3 data-number="9.11.1" class="anchored" data-anchor-id="loglik-aic-bic"><span class="header-section-number">9.11.1</span> <code>logLik()</code>, <code>AIC()</code>, <code>BIC()</code></h3>
+<p><code>logLik()</code> returns the value of the log-likelihood at the fitted parameters in the standard form used by R, which carries the number of free parameters and the sample size along with the value. As a consequence, the generic methods <code>AIC()</code> and <code>BIC()</code> work directly:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb39"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb39-1"><a href="#cb39-1" aria-hidden="true" tabindex="-1"></a><span class="fu">logLik</span>(fit)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>'log Lik.' -2520.252 (df=13)</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb41"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb41-1"><a href="#cb41-1" aria-hidden="true" tabindex="-1"></a><span class="fu">AIC</span>(fit)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 5066.503</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb43"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb43-1"><a href="#cb43-1" aria-hidden="true" tabindex="-1"></a><span class="fu">BIC</span>(fit)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 5114.696</code></pre>
+</div>
+</div>
+<p>For multivariate normal data with complete cases, the log-likelihood matches the value returned by <code>fitMeasures(fit, "logl")</code>. The exact formulas used to compute AIC, BIC, and the sample-size adjusted BIC (SABIC) are given in <a href="10_fitresdiag.html#sec-fit-other" class="quarto-xref"><span>Section 10.6</span></a>.</p>
+</section>
+<section id="nobs" class="level3" data-number="9.11.2">
+<h3 data-number="9.11.2" class="anchored" data-anchor-id="nobs"><span class="header-section-number">9.11.2</span> <code>nobs()</code></h3>
+<p><code>nobs()</code> returns the (effective) sample size <span class="math inline">N</span>. For multiple-group models, the result is the total sample size summed over groups; the group-specific sample sizes can be obtained with <code>lavInspect(fit, "nobs")</code>.</p>
+</section>
+<section id="sec-lavobject-update" class="level3" data-number="9.11.3">
+<h3 data-number="9.11.3" class="anchored" data-anchor-id="sec-lavobject-update"><span class="header-section-number">9.11.3</span> <code>update()</code></h3>
+<p><code>update()</code> refits the model after modifying the call. The first argument is the original <span class="pkg">lavaan</span> object; the second optional argument is a replacement model syntax; further named arguments override the corresponding arguments of the original call:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb45"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb45-1"><a href="#cb45-1" aria-hidden="true" tabindex="-1"></a>fit_mlm <span class="ot">&lt;-</span> <span class="fu">update</span>(fit, <span class="at">estimator =</span> <span class="st">"MLM"</span>)</span>
+<span id="cb45-2"><a href="#cb45-2" aria-hidden="true" tabindex="-1"></a>fit_b   <span class="ot">&lt;-</span> <span class="fu">update</span>(fit, <span class="at">model =</span> HS_model<span class="fl">.0</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>When the <code>evaluate</code> argument is set to <code>FALSE</code>, the modified call is returned unevaluated, which is useful for inspection or scripting.</p>
+</section>
+<section id="sec-lavobject-show" class="level3" data-number="9.11.4">
+<h3 data-number="9.11.4" class="anchored" data-anchor-id="sec-lavobject-show"><span class="header-section-number">9.11.4</span> <code>show()</code></h3>
+<p>When a <span class="pkg">lavaan</span> object is typed at the console, the <code>show()</code> method prints a short description of the object (the estimator, the optimizer, the number of free parameters, and the sample size) together with the model test statistics, each with its degrees of freedom and <span class="math inline">p</span>-value:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb46"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb46-1"><a href="#cb46-1" aria-hidden="true" tabindex="-1"></a>fit</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>lavaan 0.7-3 ended normally after 28 iterations
+
+  Estimator                                         ML
+  Optimization method                           NLMINB
+  Number of model parameters                        13
+
+  Number of observations                           301
+
+Model Test User Model:
+                                                      
+  Test statistic                                24.361
+  Degrees of freedom                                 8
+  P-value (Chi-square)                           0.002
+                                                      
+  Browne's residual (NT model-based) test             
+  Test statistic                                24.488
+  Degrees of freedom                                 8
+  P-value (Chi-square)                           0.002</code></pre>
+</div>
+</div>
+<p>This is the same information that appears in the header block of <code>summary()</code>.</p>
+</section>
+</section>
+<section id="sec-lavobject-inspect" class="level2" data-number="9.12">
+<h2 data-number="9.12" class="anchored" data-anchor-id="sec-lavobject-inspect"><span class="header-section-number">9.12</span> <code>lavInspect()</code> and <code>lavTech()</code></h2>
+<p>The function <code>lavInspect()</code> (with backward-compatible alias <code>inspect()</code>) is the most general function for accessing internal quantities of a fitted <span class="pkg">lavaan</span> object in a human-readable form. It accepts the <span class="pkg">lavaan</span> object as its first argument and a keyword <code>what=</code> that selects the quantity of interest. Almost any quantity that <span class="pkg">lavaan</span> computes can be obtained this way, with row and column labels attached automatically.</p>
+<p><code>lavTech()</code> is a “technical” version of the same function: it returns the same quantities but with <code>add_labels = FALSE</code>, <code>add_class = FALSE</code>, and <code>drop_list_single_group = FALSE</code> (see <a href="#sec-lavinspect-vs-lavtech" class="quarto-xref"><span>Section 9.12.3</span></a>). The result is therefore stripped of cosmetic information and is more convenient for further programmatic processing.</p>
+<section id="common-keywords" class="level3" data-number="9.12.1">
+<h3 data-number="9.12.1" class="anchored" data-anchor-id="common-keywords"><span class="header-section-number">9.12.1</span> Common keywords</h3>
+<p>The full list of recognized keywords is long (well over a hundred, not counting aliases). <a href="#tbl-lavobject-inspect-what" class="quarto-xref">Table&nbsp;<span>9.6</span></a> summarizes the most commonly used keywords, grouped by topic. The complete catalog (every keyword, its aliases, and what it returns, organized by theme) is given in appendix <a href="A7_inspect.html" class="quarto-xref"><span>G</span></a> (and on the manual page of the <code>lavInspect()</code> function).</p>
+<div id="tbl-lavobject-inspect-what" class="quarto-float quarto-figure quarto-figure-center anchored" data-tbl-colwidths="[25,40,35]">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-lavobject-inspect-what-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;9.6: Selected <code>what=</code> keywords for <code>lavInspect()</code>.
+</figcaption>
+<div aria-describedby="tbl-lavobject-inspect-what-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 25%">
+<col style="width: 40%">
+<col style="width: 35%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Keyword group</th>
+<th style="text-align: left;">Example keywords</th>
+<th style="text-align: left;">Returns</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Model matrices</td>
+<td style="text-align: left;"><code>"free"</code>, <code>"est"</code>, <code>"se"</code>, <code>"start"</code>, <code>"std"</code>, <code>"est_unrotated"</code></td>
+<td style="text-align: left;">Model matrices with various entries</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Single model matrices</td>
+<td style="text-align: left;"><code>"mm_lambda"</code>, <code>"mm_theta"</code>, <code>"mm_delta"</code></td>
+<td style="text-align: left;">One specific model matrix per group (the bare names remain as aliases)</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">VCOV</td>
+<td style="text-align: left;"><code>"vcov"</code>, <code>"vcov_std_all"</code>, <code>"vcov_def"</code></td>
+<td style="text-align: left;">Variance–covariance matrix of (free, standardized, defined) parameters</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Sample statistics</td>
+<td style="text-align: left;"><code>"sampstat"</code>, <code>"cov_ov"</code>, <code>"mean_ov"</code>, <code>"wls_obs"</code></td>
+<td style="text-align: left;">Observed sample statistics</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Model-implied</td>
+<td style="text-align: left;"><code>"implied"</code>, <code>"cov_lv"</code>, <code>"mean_lv"</code>, <code>"th"</code>, <code>"wls_est"</code></td>
+<td style="text-align: left;">Model-implied summary statistics</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Information</td>
+<td style="text-align: left;"><code>"information"</code>, <code>"information_expected"</code>, <code>"information_observed"</code>, <code>"h1_information"</code></td>
+<td style="text-align: left;">The (expected, observed, <span class="math inline">\mathsf{H}_1</span>) information matrix</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Delta method</td>
+<td style="text-align: left;"><code>"delta"</code>, <code>"delta_rownames"</code>, <code>"gamma"</code></td>
+<td style="text-align: left;">The Jacobian (<span class="math inline">\boldsymbol{\Delta}</span>) of the model-implied statistics, its row labels, and the asymptotic covariance matrix (<span class="math inline">\boldsymbol{\Gamma}</span>) of the sample statistics</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Data structure</td>
+<td style="text-align: left;"><code>"nobs"</code>, <code>"norig"</code>, <code>"ntotal"</code>, <code>"ngroups"</code>, <code>"group"</code>, <code>"cluster"</code>, <code>"nlevels"</code>, <code>"data"</code>, <code>"case_idx"</code>, <code>"coverage"</code>, <code>"empty_idx"</code></td>
+<td style="text-align: left;">Data-related quantities</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Multilevel</td>
+<td style="text-align: left;"><code>"icc"</code>, <code>"cluster_id"</code>, <code>"cluster_size"</code>, <code>"average_cluster_size"</code></td>
+<td style="text-align: left;">Clustering / multilevel information</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Casewise diagnostics</td>
+<td style="text-align: left;"><code>"mdist_fs"</code>, <code>"mdist_resid"</code>, <code>"mdist2_fs"</code>, <code>"mdist2_resid"</code></td>
+<td style="text-align: left;">(Squared) Mahalanobis distances of the (Bartlett) factor scores or the casewise residuals (also for ordered categorical data)</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Monte Carlo draws</td>
+<td style="text-align: left;"><code>"monte_carlo"</code> (alias <code>"mc"</code>)</td>
+<td style="text-align: left;">The Monte Carlo draws of the model parameters used for the confidence intervals of defined parameters when <code>se_def = "monte.carlo"</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Optimization</td>
+<td style="text-align: left;"><code>"converged"</code>, <code>"iterations"</code>, <code>"optim"</code>, <code>"gradient"</code></td>
+<td style="text-align: left;">Optimizer information</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Miscellaneous</td>
+<td style="text-align: left;"><code>"version"</code>, <code>"call"</code>, <code>"options"</code>, <code>"npar"</code>, <code>"meanstructure"</code>, <code>"categorical"</code>, <code>"ordered"</code>, <code>"parameterization"</code>, <code>"fixed_x"</code></td>
+<td style="text-align: left;">Object metadata</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p>Many keywords have multiple aliases (for example, <code>"std"</code>, <code>"std_all"</code>, <code>"est_std"</code>, <code>"standardized"</code> all return the same information). The authoritative mapping is part of the inspection code (<a href="#sec-lavobject-impl" class="quarto-xref"><span>Section 9.13</span></a>); appendix <a href="A7_inspect.html#sec-inspect-keywords" class="quarto-xref"><span>G.17</span></a> shows how to enumerate the keywords programmatically.</p>
+</section>
+<section id="some-examples" class="level3" data-number="9.12.2">
+<h3 data-number="9.12.2" class="anchored" data-anchor-id="some-examples"><span class="header-section-number">9.12.2</span> Some examples</h3>
+<p>The model matrices in their estimated form:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb48"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb48-1"><a href="#cb48-1" aria-hidden="true" tabindex="-1"></a><span class="fu">lavInspect</span>(fit, <span class="st">"est"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>$lambda
+   visual textul
+x1  1.000  0.000
+x2  0.559  0.000
+x3  0.708  0.000
+x4  0.000  1.000
+x5  0.000  1.111
+x6  0.000  0.925
+
+$theta
+      x1    x2    x3    x4    x5    x6
+x1 0.536                              
+x2 0.000 1.125                        
+x3 0.000 0.000 0.863                  
+x4 0.000 0.000 0.000 0.369            
+x5 0.000 0.000 0.000 0.000 0.449      
+x6 0.000 0.000 0.000 0.000 0.000 0.356
+
+$psi
+        visual textul
+visual   0.822       
+textual  0.414  0.981</code></pre>
+</div>
+</div>
+<p>The free-parameter matrix (which gives, for each model matrix, the integer index of the free parameter at each position, or zero where the element is fixed):</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb50"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb50-1"><a href="#cb50-1" aria-hidden="true" tabindex="-1"></a><span class="fu">lavInspect</span>(fit, <span class="st">"free"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>$lambda
+   visual textul
+x1      0      0
+x2      1      0
+x3      2      0
+x4      0      0
+x5      0      3
+x6      0      4
+
+$theta
+   x1 x2 x3 x4 x5 x6
+x1  5               
+x2  0  6            
+x3  0  0  7         
+x4  0  0  0  8      
+x5  0  0  0  0  9   
+x6  0  0  0  0  0 10
+
+$psi
+        visual textul
+visual      11       
+textual     13     12</code></pre>
+</div>
+</div>
+<p>The model-implied summary statistics for this model:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb52"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb52-1"><a href="#cb52-1" aria-hidden="true" tabindex="-1"></a><span class="fu">lavInspect</span>(fit, <span class="st">"implied"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>$cov
+      x1    x2    x3    x4    x5    x6
+x1 1.358                              
+x2 0.459 1.382                        
+x3 0.582 0.325 1.275                  
+x4 0.414 0.231 0.293 1.351            
+x5 0.460 0.257 0.325 1.090 1.660      
+x6 0.383 0.214 0.271 0.908 1.009 1.196</code></pre>
+</div>
+</div>
+<p>The observed sample statistics:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb54"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb54-1"><a href="#cb54-1" aria-hidden="true" tabindex="-1"></a><span class="fu">lavInspect</span>(fit, <span class="st">"sampstat"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>$cov
+      x1    x2    x3    x4    x5    x6
+x1 1.358                              
+x2 0.407 1.382                        
+x3 0.580 0.451 1.275                  
+x4 0.505 0.209 0.208 1.351            
+x5 0.441 0.211 0.112 1.098 1.660      
+x6 0.455 0.248 0.244 0.896 1.015 1.196</code></pre>
+</div>
+</div>
+<p>The variance–covariance matrix of the parameter estimates and its standardized counterpart:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb56"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb56-1"><a href="#cb56-1" aria-hidden="true" tabindex="-1"></a><span class="fu">lavInspect</span>(fit, <span class="st">"vcov"</span>)</span>
+<span id="cb56-2"><a href="#cb56-2" aria-hidden="true" tabindex="-1"></a><span class="fu">lavInspect</span>(fit, <span class="st">"vcov_std_all"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>Three types of information matrix (the basis of the conventional and robust standard errors of <a href="08_setest.html#sec-se" class="quarto-xref"><span>Section 8.4</span></a>):</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb57"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb57-1"><a href="#cb57-1" aria-hidden="true" tabindex="-1"></a><span class="fu">lavInspect</span>(fit, <span class="st">"information_expected"</span>)</span>
+<span id="cb57-2"><a href="#cb57-2" aria-hidden="true" tabindex="-1"></a><span class="fu">lavInspect</span>(fit, <span class="st">"information_observed"</span>)</span>
+<span id="cb57-3"><a href="#cb57-3" aria-hidden="true" tabindex="-1"></a><span class="fu">lavInspect</span>(fit, <span class="st">"information_first_order"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>Data structure and optimizer status:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb58"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb58-1"><a href="#cb58-1" aria-hidden="true" tabindex="-1"></a><span class="fu">lavInspect</span>(fit, <span class="st">"nobs"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 301</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb60"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb60-1"><a href="#cb60-1" aria-hidden="true" tabindex="-1"></a><span class="fu">lavInspect</span>(fit, <span class="st">"ngroups"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 1</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb62"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb62-1"><a href="#cb62-1" aria-hidden="true" tabindex="-1"></a><span class="fu">lavInspect</span>(fit, <span class="st">"converged"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] TRUE</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb64"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb64-1"><a href="#cb64-1" aria-hidden="true" tabindex="-1"></a><span class="fu">lavInspect</span>(fit, <span class="st">"iterations"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 28</code></pre>
+</div>
+</div>
+</section>
+<section id="sec-lavinspect-vs-lavtech" class="level3" data-number="9.12.3">
+<h3 data-number="9.12.3" class="anchored" data-anchor-id="sec-lavinspect-vs-lavtech"><span class="header-section-number">9.12.3</span> <code>lavInspect()</code> versus <code>lavTech()</code></h3>
+<p>The difference between the two functions is best illustrated with an example. With <code>lavInspect()</code>, the result of <code>"wls_obs"</code> is a labeled vector carrying a lavaan-specific class that only affects how it is printed:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb66"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb66-1"><a href="#cb66-1" aria-hidden="true" tabindex="-1"></a>M1 <span class="ot">&lt;-</span> <span class="fu">lavInspect</span>(fit, <span class="st">"wls_obs"</span>)</span>
+<span id="cb66-2"><a href="#cb66-2" aria-hidden="true" tabindex="-1"></a><span class="fu">str</span>(M1)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code> 'lavaan.vector' Named num [1:21] 1.358 0.407 0.58 0.505 0.441 ...
+ - attr(*, "names")= chr [1:21] "x1~~x1" "x1~~x2" "x1~~x3" "x1~~x4" ...</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb68"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb68-1"><a href="#cb68-1" aria-hidden="true" tabindex="-1"></a>M1</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>x1~~x1 x1~~x2 x1~~x3 x1~~x4 x1~~x5 x1~~x6 x2~~x2 x2~~x3 x2~~x4 x2~~x5 x2~~x6 
+ 1.358  0.407  0.580  0.505  0.441  0.455  1.382  0.451  0.209  0.211  0.248 
+x3~~x3 x3~~x4 x3~~x5 x3~~x6 x4~~x4 x4~~x5 x4~~x6 x5~~x5 x5~~x6 x6~~x6 
+ 1.275  0.208  0.112  0.244  1.351  1.098  0.896  1.660  1.015  1.196 </code></pre>
+</div>
+</div>
+<p>The corresponding <code>lavTech()</code> call returns a plain numeric vector without labels or class wrappers, ready to be used in further computations:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb70"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb70-1"><a href="#cb70-1" aria-hidden="true" tabindex="-1"></a>M2 <span class="ot">&lt;-</span> <span class="fu">lavTech</span>(fit, <span class="st">"wls_obs"</span>)</span>
+<span id="cb70-2"><a href="#cb70-2" aria-hidden="true" tabindex="-1"></a><span class="fu">str</span>(M2)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>List of 1
+ $ : num [1:21] 1.358 0.407 0.58 0.505 0.441 ...</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb72"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb72-1"><a href="#cb72-1" aria-hidden="true" tabindex="-1"></a>M2</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[[1]]
+ [1] 1.3583698 0.4073713 0.5798993 0.5048350 0.4406155 0.4548081 1.3817839
+ [8] 0.4510639 0.2089234 0.2110911 0.2475446 1.2748649 0.2081696 0.1122963
+[15] 0.2441090 1.3506645 1.0977528 0.8955157 1.6597858 1.0145240 1.1963584</code></pre>
+</div>
+</div>
+<p>Note that <code>lavTech()</code> always returns a list of groups, even if there is only one group. This is useful when writing code that should work for both single-group and multiple-group models. To fine-tune the output, the following arguments are available for both <code>lavInspect()</code> and <code>lavTech()</code>:</p>
+<ul>
+<li><p><code>add_labels</code>: if <code>TRUE</code>, variable names are added to the vectors and/or matrices.</p></li>
+<li><p><code>add_class</code>: if <code>TRUE</code>, vectors and (symmetric) matrices are given a lavaan-specific class whose only purpose is formatted printing (rounding to a fixed number of decimals, and showing only the lower triangle of a symmetric matrix); the numerical content is unchanged.</p></li>
+<li><p><code>list_by_group</code>: only used when the output consists of model matrices. If <code>TRUE</code>, the model matrices are nested within groups; if <code>FALSE</code>, a flattened list is returned containing all model matrices, with repeated names for multiple groups.</p></li>
+<li><p><code>drop_list_single_group</code>: if <code>FALSE</code>, the results are returned as a list, with one element per group (even if there is only a single group). If <code>TRUE</code>, the list is unwrapped when there is only a single group.</p></li>
+</ul>
+<p>These four arguments default to <code>TRUE</code> under <code>lavInspect()</code> and to <code>FALSE</code> under <code>lavTech()</code>. Intermediate settings can be requested by passing the arguments explicitly:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb74"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb74-1"><a href="#cb74-1" aria-hidden="true" tabindex="-1"></a><span class="fu">lavTech</span>(fit, <span class="st">"wls_obs"</span>, <span class="at">drop_list_single_group =</span> <span class="cn">TRUE</span>, <span class="at">add_labels =</span> <span class="cn">TRUE</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>   x1~~x1    x1~~x2    x1~~x3    x1~~x4    x1~~x5    x1~~x6    x2~~x2    x2~~x3 
+1.3583698 0.4073713 0.5798993 0.5048350 0.4406155 0.4548081 1.3817839 0.4510639 
+   x2~~x4    x2~~x5    x2~~x6    x3~~x3    x3~~x4    x3~~x5    x3~~x6    x4~~x4 
+0.2089234 0.2110911 0.2475446 1.2748649 0.2081696 0.1122963 0.2441090 1.3506645 
+   x4~~x5    x4~~x6    x5~~x5    x5~~x6    x6~~x6 
+1.0977528 0.8955157 1.6597858 1.0145240 1.1963584 </code></pre>
+</div>
+</div>
+</section>
+</section>
+<section id="sec-lavobject-impl" class="level2" data-number="9.13">
+<h2 data-number="9.13" class="anchored" data-anchor-id="sec-lavobject-impl"><span class="header-section-number">9.13</span> Implementation notes</h2>
+<p>This section collects details that are tied to the current implementation of <span class="pkg">lavaan</span> (the R package, version 0.7-3) rather than to the concepts of the main text. Internal file and function names may change or move at any release, while everything reachable through the user interface stays put.</p>
+<p>The <span class="pkg">lavaan</span> object is a formal S4 object. Its components are stored in slots, which can be listed with <code>slotNames()</code>:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb76"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb76-1"><a href="#cb76-1" aria-hidden="true" tabindex="-1"></a><span class="fu">slotNames</span>(fit)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code> [1] "version"     "call"        "timing"      "Options"     "ParTable"   
+ [6] "pta"         "Data"        "SampleStats" "Model"       "Cache"      
+[11] "Fit"         "boot"        "optim"       "loglik"      "implied"    
+[16] "vcov"        "test"        "h1"          "baseline"    "internal"   
+[21] "external"   </code></pre>
+</div>
+</div>
+<p><a href="#tbl-lavobject-slots" class="quarto-xref">Table&nbsp;<span>9.7</span></a> describes the slots in the order in which they are filled during the fitting process. Some of them are themselves S4 objects with their own slots: <code>Data</code> is of class <code>"lavData"</code>, <code>SampleStats</code> of class <code>"lavSampleStats"</code>, and <code>Model</code> of class <code>"lavModel"</code>. All formal class definitions are collected in a single file (<code>00class.R</code>), and the generic functions for the lavaan-specific methods are declared in <code>00generic.R</code>.</p>
+<div id="tbl-lavobject-slots" class="quarto-float quarto-figure quarto-figure-center anchored" data-tbl-colwidths="[18,82]">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-lavobject-slots-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;9.7: Slots of the <span class="pkg">lavaan</span> object.
+</figcaption>
+<div aria-describedby="tbl-lavobject-slots-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 18%">
+<col style="width: 82%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Slot</th>
+<th style="text-align: left;">Contents</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><code>version</code></td>
+<td style="text-align: left;">The <span class="pkg">lavaan</span> version that created the object</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>call</code></td>
+<td style="text-align: left;">The matched call</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>timing</code></td>
+<td style="text-align: left;">Elapsed time of the main steps of the fitting process</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>Options</code></td>
+<td style="text-align: left;">The resolved options (the output of <code>lavOptions()</code>, after the defaults have been filled in)</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>ParTable</code></td>
+<td style="text-align: left;">The parameter table, as a list of columns</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>pta</code></td>
+<td style="text-align: left;">Parameter-table attributes: variable names per block, the number of groups and levels, …</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>Data</code></td>
+<td style="text-align: left;">The processed data (<code>"lavData"</code> object)</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>SampleStats</code></td>
+<td style="text-align: left;">The sample statistics (<code>"lavSampleStats"</code> object), including the <span class="math inline">\boldsymbol{\Gamma}</span> and <span class="math inline">\mathbf{W}</span> matrices when needed</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>Model</code></td>
+<td style="text-align: left;">The internal model representation (<code>"lavModel"</code> object): the model matrices, the free-parameter and constraint bookkeeping</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>Cache</code></td>
+<td style="text-align: left;">Precomputed quantities that speed up the objective function (currently used by the pairwise maximum likelihood estimator)</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>Fit</code></td>
+<td style="text-align: left;">Older container (class <code>"Fit"</code>) duplicating the estimates, the value of the objective function, and the convergence status; kept for backward compatibility</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>boot</code></td>
+<td style="text-align: left;">Bootstrap draws, when <code>se = "bootstrap"</code> or <code>test = "bollen.stine"</code> was used</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>optim</code></td>
+<td style="text-align: left;">The results of the optimizer: parameter vector, convergence status, iteration count, gradient, …</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>loglik</code></td>
+<td style="text-align: left;">The log-likelihood and the quantities needed for AIC and BIC</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>implied</code></td>
+<td style="text-align: left;">The model-implied moments</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>vcov</code></td>
+<td style="text-align: left;">The variance–covariance matrix of the estimates, with the information matrices it was built from</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>test</code></td>
+<td style="text-align: left;">One list element per requested test statistic</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>h1</code></td>
+<td style="text-align: left;">The <span class="math inline">\mathsf{H}_1</span> (unrestricted) model: implied moments and log-likelihood</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>baseline</code></td>
+<td style="text-align: left;">The parameter table and the test statistics of the fitted baseline model, for the incremental fit indices</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>internal</code></td>
+<td style="text-align: left;">Internal bookkeeping (used, among others, by <code>lavTestLRT()</code> and the SAM functions)</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>external</code></td>
+<td style="text-align: left;">A list for user-supplied objects, such as a custom <code>h1.model</code></td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p>The slots are accessible with the <code>@</code> operator (<code>fit@ParTable</code>, say), but nothing in the main text relies on this: every quantity used in this book is obtained through <code>parTable()</code>, <code>lavInspect()</code>, <code>lavTech()</code>, or one of the other accessors. Where version 0.7-3 offers no accessor, the book says so.</p>
+<p>Several accessors return objects with a lavaan-specific S3 class whose only purpose is formatted printing. <code>summary()</code> returns an object of class <code>"lavaan.summary"</code>, a list with (depending on the arguments) the elements <code>header</code>, <code>optim</code>, <code>data</code>, <code>test</code>, <code>pe</code>, <code>fit</code>, and a few more; the printer is registered as the <code>print()</code> method for that class. With <code>add_class = TRUE</code>, <code>lavInspect()</code> wraps vectors in class <code>"lavaan.vector"</code>, matrices in class <code>"lavaan.matrix"</code>, and symmetric matrices in class <code>"lavaan.matrix.symmetric"</code>; the corresponding <code>print()</code> methods round to <code>nd</code> decimals and, for symmetric matrices, show only the lower triangle. <code>logLik()</code> returns a standard <code>"logLik"</code> object, carrying the attributes <code>df</code> (the number of free parameters) and <code>nobs</code>, which the generic <code>AIC()</code> and <code>BIC()</code> methods use.</p>
+<p><a href="#tbl-lavobject-files" class="quarto-xref">Table&nbsp;<span>9.8</span></a> maps the functions of this chapter to their source files.</p>
+<div class="tbl-hang">
+<div id="tbl-lavobject-files" class="quarto-float quarto-figure quarto-figure-center anchored" data-tbl-colwidths="[62,38]">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-lavobject-files-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;9.8: Source files behind the <span class="pkg">lavaan</span> object and its methods.
+</figcaption>
+<div aria-describedby="tbl-lavobject-files-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 62%">
+<col style="width: 38%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Topic</th>
+<th style="text-align: left;">File(s)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">S4 class definitions (<span class="pkg">lavaan</span>, lavData, lavSampleStats, lavModel, …)</td>
+<td style="text-align: left;"><code>00class.R</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">S3/S4 generics</td>
+<td style="text-align: left;"><code>00generic.R</code></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>summary()</code>: collecting the components</td>
+<td style="text-align: left;"><code>lav_object_summary.R</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">printing methods (incl.&nbsp;the <code>"lavaan.summary"</code> printer and the <code>"lavaan.vector"</code>/<code>"lavaan.matrix"</code> printers)</td>
+<td style="text-align: left;"><code>lav_print.R</code></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>lavInspect()</code>/<code>lavTech()</code> keyword mapping</td>
+<td style="text-align: left;"><code>lav_object_inspect.R</code></td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+</div>
+
+
+<div id="refs" class="references csl-bib-body hanging-indent" data-entry-spacing="0" data-line-spacing="2" role="list" style="display: none">
+<div id="ref-MansolfReise2017" class="csl-entry" role="listitem">
+Mansolf, M., &amp; Reise, S. P. (2017). Case diagnostics for factor analysis of ordered categorical data with applications to person-fit measurement. <em>Structural Equation Modeling: A Multidisciplinary Journal</em>, <em>25</em>(1), 86–100.
+</div>
+<div id="ref-MaydeuOlivares2017" class="csl-entry" role="listitem">
+Maydeu-Olivares, A. (2017). Assessing the size of model misfit in structural equation models. <em>Psychometrika</em>, <em>82</em>(3), 533–558.
+</div>
+<div id="ref-Satorra2000" class="csl-entry" role="listitem">
+Satorra, A. (2000). Scaled and adjusted restricted tests in multi-sample analysis of moment structures. In R. D. H. Heijmans, D. S. G. Pollock, &amp; A. Satorra (Eds.), <em>Innovations in multivariate statistical analysis: A festschrift for <span>H</span>einz <span>N</span>eudecker</em> (pp. 233–247). Kluwer Academic Publishers.
+</div>
+</div>
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+<nav class="page-navigation">
+  <div class="nav-page nav-page-previous">
+      <a href="./08_setest.html" class="pagination-link" aria-label="Standard errors and test statistics">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Standard errors and test statistics</span></span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="./10_fitresdiag.html" class="pagination-link" aria-label="Fit measures, residuals, and other diagnostics">
+        <span class="nav-page-text"><span class="chapter-number">10</span>&nbsp; <span class="chapter-title">Fit measures, residuals, and other diagnostics</span></span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+      &nbsp;
+    </div>   
+    <div class="nav-footer-center">
+<p>The <span class="pkg">lavaan</span> book © 2026 Yves Rosseel. This online version is licensed under <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>.</p>
+</div>
+    <div class="nav-footer-right">
+      &nbsp;
+    </div>
+  </div>
+</footer>
+
+
+
+
+</body></html>

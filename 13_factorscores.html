@@ -1,0 +1,1777 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.9.37">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>13&nbsp; Factor scores – The lavaan book</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+/* CSS for citations */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+  margin-bottom: 0em;
+}
+.hanging-indent div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}</style>
+
+
+<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/quarto-nav/headroom.min.js"></script>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="site_libs/quarto-search/fuse.min.js"></script>
+<script src="site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="./">
+<link href="./14_categorical.html" rel="next">
+<link href="./12_stdcor.html" rel="prev">
+<script src="site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-7f8f88aac4f3542376d5c11b86a4c14d.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap-a2ce6c4e261be1e7d425e7642dd564b3.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+
+  <script>window.backupDefine = window.define; window.define = undefined;</script><script src="https://cdn.jsdelivr.net/npm/katex@latest/dist/katex.min.js"></script>
+  <script>document.addEventListener("DOMContentLoaded", function () {
+ var mathElements = document.getElementsByClassName("math");
+ var macros = [];
+ for (var i = 0; i < mathElements.length; i++) {
+  var texText = mathElements[i].firstChild;
+  if (mathElements[i].tagName == "SPAN") {
+   katex.render(texText.data, mathElements[i], {
+    displayMode: mathElements[i].classList.contains('display'),
+    throwOnError: false,
+    macros: macros,
+    fleqn: false
+   });
+}}});
+  </script>
+  <script>window.define = window.backupDefine; window.backupDefine = undefined;</script><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@latest/dist/katex.min.css">
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<link rel="stylesheet" href="custom.css">
+</head>
+
+<body class="nav-sidebar floating quarto-light">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+  <nav class="quarto-secondary-nav">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./13_factorscores.html"><span class="chapter-number">13</span>&nbsp; <span class="chapter-title">Factor scores</span></a></li></ol></nav>
+        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header">
+    <div class="sidebar-title mb-0 py-0">
+      <a href="./">The <span class="pkg">lavaan</span> book</a> 
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Search"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Preface</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./01_introduction.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">Introduction</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./02_model_syntax.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">The <span class="pkg">lavaan</span> model syntax</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./03_parameter_table.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">The parameter table</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./04_matrix_representation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">The matrix representation</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./05_data_samplestats_h1.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">Data handling and sample statistics</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./06_start_bounds.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">Starting values and parameter bounds</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./07_estimation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Parameter estimation</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./08_setest.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Standard errors and test statistics</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./09_lavobject.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">The <span class="pkg">lavaan</span> object</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./10_fitresdiag.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">10</span>&nbsp; <span class="chapter-title">Fit measures, residuals, and other diagnostics</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./11_lrtwaldscore.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">11</span>&nbsp; <span class="chapter-title">Hypothesis testing</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./12_stdcor.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">12</span>&nbsp; <span class="chapter-title">Standardized solutions and correlation structures</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./13_factorscores.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text"><span class="chapter-number">13</span>&nbsp; <span class="chapter-title">Factor scores</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./14_categorical.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">14</span>&nbsp; <span class="chapter-title">Categorical data in the SEM framework</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./15_rotation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">15</span>&nbsp; <span class="chapter-title">Rotation, EFA and ESEM</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./16_multilevel.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">16</span>&nbsp; <span class="chapter-title">Multilevel SEM</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./17_multistage.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">17</span>&nbsp; <span class="chapter-title">Multi-stage estimators</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./18_sam.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">18</span>&nbsp; <span class="chapter-title">The SAM approach to SEM</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./19_simulation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">19</span>&nbsp; <span class="chapter-title">Simulation studies with <span class="pkg">lavaan</span></span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./21_epilogue.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">20</span>&nbsp; <span class="chapter-title">Epilogue</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true">
+ <span class="menu-text">Appendices</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-1" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./A1_notation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">A</span>&nbsp; <span class="chapter-title">Notation</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./A2_matrix.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">B</span>&nbsp; <span class="chapter-title">Matrix algebra</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./A3_uvbvreg.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">C</span>&nbsp; <span class="chapter-title">Univariate and bivariate regression models</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./A4_mvnormal.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">D</span>&nbsp; <span class="chapter-title">The multivariate normal distribution</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./A5_twolevel.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">E</span>&nbsp; <span class="chapter-title">The two-level normal model</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./A6_options.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">F</span>&nbsp; <span class="chapter-title">Options reference</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./A7_inspect.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">G</span>&nbsp; <span class="chapter-title">The <code>lavInspect()</code> / <code>lavTech()</code> keyword catalog</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./references.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">References</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">Table of contents</h2>
+   
+  <ul>
+  <li><a href="#sec-fs-overview" id="toc-sec-fs-overview" class="nav-link active" data-scroll-target="#sec-fs-overview"><span class="header-section-number">13.1</span> From parameters to individual scores</a></li>
+  <li><a href="#sec-fs-classical" id="toc-sec-fs-classical" class="nav-link" data-scroll-target="#sec-fs-classical"><span class="header-section-number">13.2</span> The classical methods</a>
+  <ul class="collapse">
+  <li><a href="#sec-fs-linear" id="toc-sec-fs-linear" class="nav-link" data-scroll-target="#sec-fs-linear"><span class="header-section-number">13.2.1</span> A general linear predictor</a></li>
+  <li><a href="#sec-fs-regression" id="toc-sec-fs-regression" class="nav-link" data-scroll-target="#sec-fs-regression"><span class="header-section-number">13.2.2</span> The regression method</a></li>
+  <li><a href="#sec-fs-bartlett" id="toc-sec-fs-bartlett" class="nav-link" data-scroll-target="#sec-fs-bartlett"><span class="header-section-number">13.2.3</span> The Bartlett method</a></li>
+  <li><a href="#sec-fs-comparison" id="toc-sec-fs-comparison" class="nav-link" data-scroll-target="#sec-fs-comparison"><span class="header-section-number">13.2.4</span> Comparing the two methods</a></li>
+  <li><a href="#sec-fs-indeterminacy" id="toc-sec-fs-indeterminacy" class="nav-link" data-scroll-target="#sec-fs-indeterminacy"><span class="header-section-number">13.2.5</span> Factor score indeterminacy</a></li>
+  <li><a href="#sec-fs-structural" id="toc-sec-fs-structural" class="nav-link" data-scroll-target="#sec-fs-structural"><span class="header-section-number">13.2.6</span> Beyond the pure CFA model</a></li>
+  </ul></li>
+  <li><a href="#sec-fs-lavpredict" id="toc-sec-fs-lavpredict" class="nav-link" data-scroll-target="#sec-fs-lavpredict"><span class="header-section-number">13.3</span> <code>lavPredict()</code> in practice</a>
+  <ul class="collapse">
+  <li><a href="#sec-fs-signature" id="toc-sec-fs-signature" class="nav-link" data-scroll-target="#sec-fs-signature"><span class="header-section-number">13.3.1</span> The function and its defaults</a></li>
+  <li><a href="#sec-fs-type" id="toc-sec-fs-type" class="nav-link" data-scroll-target="#sec-fs-type"><span class="header-section-number">13.3.2</span> The <code>type</code> argument</a></li>
+  <li><a href="#sec-fs-method" id="toc-sec-fs-method" class="nav-link" data-scroll-target="#sec-fs-method"><span class="header-section-number">13.3.3</span> The <code>method</code> argument</a></li>
+  <li><a href="#sec-fs-fsm" id="toc-sec-fs-fsm" class="nav-link" data-scroll-target="#sec-fs-fsm"><span class="header-section-number">13.3.4</span> The factor score matrix: <code>fsm = TRUE</code></a></li>
+  <li><a href="#sec-fs-se" id="toc-sec-fs-se" class="nav-link" data-scroll-target="#sec-fs-se"><span class="header-section-number">13.3.5</span> Standard errors: <code>se=</code> and <code>acov=</code></a></li>
+  <li><a href="#sec-fs-transform" id="toc-sec-fs-transform" class="nav-link" data-scroll-target="#sec-fs-transform"><span class="header-section-number">13.3.6</span> Correlation-preserving scores: <code>transform = TRUE</code></a></li>
+  <li><a href="#sec-fs-groups" id="toc-sec-fs-groups" class="nav-link" data-scroll-target="#sec-fs-groups"><span class="header-section-number">13.3.7</span> Multiple groups, <code>newdata</code>, and output layout</a></li>
+  <li><a href="#sec-fs-missing" id="toc-sec-fs-missing" class="nav-link" data-scroll-target="#sec-fs-missing"><span class="header-section-number">13.3.8</span> Missing data</a></li>
+  <li><a href="#sec-fs-categorical" id="toc-sec-fs-categorical" class="nav-link" data-scroll-target="#sec-fs-categorical"><span class="header-section-number">13.3.9</span> Categorical data: EBM and ML</a></li>
+  <li><a href="#sec-fs-multilevel" id="toc-sec-fs-multilevel" class="nav-link" data-scroll-target="#sec-fs-multilevel"><span class="header-section-number">13.3.10</span> Multilevel models</a></li>
+  <li><a href="#sec-fs-higher" id="toc-sec-fs-higher" class="nav-link" data-scroll-target="#sec-fs-higher"><span class="header-section-number">13.3.11</span> Higher-order factors</a></li>
+  </ul></li>
+  <li><a href="#sec-fs-mdist" id="toc-sec-fs-mdist" class="nav-link" data-scroll-target="#sec-fs-mdist"><span class="header-section-number">13.4</span> Factor scores as case diagnostics</a></li>
+  <li><a href="#sec-fs-predicty" id="toc-sec-fs-predicty" class="nav-link" data-scroll-target="#sec-fs-predicty"><span class="header-section-number">13.5</span> Predicting observed outcomes: <code>lavPredictY()</code></a>
+  <ul class="collapse">
+  <li><a href="#sec-fs-predicty-cm" id="toc-sec-fs-predicty-cm" class="nav-link" data-scroll-target="#sec-fs-predicty-cm"><span class="header-section-number">13.5.1</span> Conditional-mean prediction</a></li>
+  <li><a href="#sec-fs-predicty-cv" id="toc-sec-fs-predicty-cv" class="nav-link" data-scroll-target="#sec-fs-predicty-cv"><span class="header-section-number">13.5.2</span> Regularization and cross-validation</a></li>
+  <li><a href="#sec-fs-predicty-resid" id="toc-sec-fs-predicty-resid" class="nav-link" data-scroll-target="#sec-fs-predicty-resid"><span class="header-section-number">13.5.3</span> Residuals: <code>lavResidualsY()</code></a></li>
+  </ul></li>
+  <li><a href="#sec-fs-twostep" id="toc-sec-fs-twostep" class="nav-link" data-scroll-target="#sec-fs-twostep"><span class="header-section-number">13.6</span> Factor scores in two-step analyses</a></li>
+  <li><a href="#sec-fs-impl" id="toc-sec-fs-impl" class="nav-link" data-scroll-target="#sec-fs-impl"><span class="header-section-number">13.7</span> Implementation notes</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title"><span id="sec-factorscores" class="quarto-section-identifier"><span class="chapter-number">13</span>&nbsp; <span class="chapter-title">Factor scores</span></span></h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<section id="sec-fs-overview" class="level2" data-number="13.1">
+<h2 data-number="13.1" class="anchored" data-anchor-id="sec-fs-overview"><span class="header-section-number">13.1</span> From parameters to individual scores</h2>
+<p>The preceding chapters operated at the level of the model: estimating parameters (<a href="07_estimation.html#sec-estimators-overview" class="quarto-xref"><span>Section 7.2</span></a>), attaching standard errors and test statistics to them (<a href="08_setest.html#sec-se" class="quarto-xref"><span>Section 8.4</span></a>), and judging how well the model-implied summary statistics reproduce their sample counterparts (<a href="10_fitresdiag.html#sec-fit-overview" class="quarto-xref"><span>Section 10.1</span></a>). The latent variables themselves have played only an indirect role: they enter the analysis only through the structure they impose on the means and covariances of the observed variables. In many applications, however, the user eventually wants a score for each latent variable and each individual case: to rank respondents on a latent trait, to plot the latent variables, to flag unusual observations, or to carry the latent variables into a follow-up analysis. These individual scores are called factor scores, and computing them is the topic of this chapter.</p>
+<p>One point deserves emphasis from the outset: factor scores are <em>predictions</em>, not estimates. In the SEM framework, the latent variables <span class="math inline">\boldsymbol{\eta}_i</span> are random variables, not fixed parameters; each case has its own realization, and this realization is never observed. What we can do is construct, for each case, a sensible predictor of <span class="math inline">\boldsymbol{\eta}_i</span> from the observed data <span class="math inline">\mathbf{y}_i</span> and the (estimated) model parameters <span class="citation" data-cites="SkrondalRabeHesketh2004">(<a href="references.html#ref-SkrondalRabeHesketh2004" role="doc-biblioref">Skrondal &amp; Rabe-Hesketh, 2004, Chapter 7</a>)</span>. Because the observed variables contain measurement error, this prediction problem has no unique answer, and even the “true” scores are not uniquely determined by the model: this is the classical factor score indeterminacy problem (<a href="#sec-fs-indeterminacy" class="quarto-xref"><span>Section 13.2.5</span></a>). Different predictors optimize different criteria, and the two classical choices, the regression method <span class="citation" data-cites="Thurstone1935 Thomson1939">(<a href="references.html#ref-Thomson1939" role="doc-biblioref">Thomson, 1939</a>; <a href="references.html#ref-Thurstone1935" role="doc-biblioref">Thurstone, 1935</a>)</span> and the Bartlett method <span class="citation" data-cites="Bartlett1937b">(<a href="references.html#ref-Bartlett1937b" role="doc-biblioref">Bartlett, 1937</a>)</span>, both remain in use in modern software because each is optimal in its own sense.</p>
+<p>In <span class="pkg">lavaan</span>, factor scores (and several related casewise quantities) are computed by the <code>lavPredict()</code> function, briefly previewed in <a href="09_lavobject.html#sec-lavobject-predict" class="quarto-xref"><span>Section 9.10</span></a>; the <code>predict()</code> method is a thin wrapper around it. Two companion tools extend the theme of casewise prediction: the Mahalanobis-distance diagnostics used by the outlier tools of <a href="10_fitresdiag.html#sec-outliers" class="quarto-xref"><span>Section 10.10</span></a>, and <code>lavPredictY()</code>, which predicts observed outcome variables from other observed variables: prediction in the familiar regression sense, which <code>lavPredict()</code> deliberately does not do.</p>
+<p>The chapter has four parts. We first derive the classical regression and Bartlett predictors in the notation of this book, and collect their properties (<a href="#sec-fs-classical" class="quarto-xref"><span>Section 13.2</span></a>). We then discuss <code>lavPredict()</code> argument by argument, covering standard errors, transformed scores, multiple groups, missing data, categorical outcomes, and multilevel models (<a href="#sec-fs-lavpredict" class="quarto-xref"><span>Section 13.3</span></a>), and point out how the outlier diagnostics of chapter <a href="10_fitresdiag.html" class="quarto-xref"><span>10</span></a> build on it (<a href="#sec-fs-mdist" class="quarto-xref"><span>Section 13.4</span></a>). Next, we turn to <code>lavPredictY()</code> and its cross-validation companion (<a href="#sec-fs-predicty" class="quarto-xref"><span>Section 13.5</span></a>); the implementation notes at the end of the chapter (<a href="#sec-fs-impl" class="quarto-xref"><span>Section 13.7</span></a>) describe the internal code paths. We close with a warning: using factor scores as if they were the latent variables themselves (for example, regressing one set of factor scores on another) produces biased estimates, and we explain why, pointing forward in <a href="#sec-fs-twostep" class="quarto-xref"><span>Section 13.6</span></a> to the SAM approach of <a href="18_sam.html" class="quarto-xref"><span>Chapter 18</span></a> for a principled solution. A classic review of factor scoring methods is <span class="citation" data-cites="Grice2001">Grice (<a href="references.html#ref-Grice2001" role="doc-biblioref">2001</a>)</span>.</p>
+<p>The running example is once again the Holzinger–Swineford three-factor CFA:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>model <span class="ot">&lt;-</span> <span class="st">'</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="st">  visual  =~ x1 + x2 + x3</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="st">  textual =~ x4 + x5 + x6</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="st">  speed   =~ x7 + x8 + x9</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="st">'</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>fit <span class="ot">&lt;-</span> <span class="fu">cfa</span>(model, <span class="at">data =</span> HolzingerSwineford1939)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</section>
+<section id="sec-fs-classical" class="level2" data-number="13.2">
+<h2 data-number="13.2" class="anchored" data-anchor-id="sec-fs-classical"><span class="header-section-number">13.2</span> The classical methods</h2>
+<section id="sec-fs-linear" class="level3" data-number="13.2.1">
+<h3 data-number="13.2.1" class="anchored" data-anchor-id="sec-fs-linear"><span class="header-section-number">13.2.1</span> A general linear predictor</h3>
+<p>Consider the measurement model for a single group with continuous observed variables,</p>
+<p><span id="eq-fs-model"><span class="math display">
+\mathbf{y}_i = \boldsymbol{\nu}+ \boldsymbol{\Lambda}\,\boldsymbol{\eta}_i + \boldsymbol{\epsilon}_i,
+\qquad
+\text{Var}(\boldsymbol{\epsilon}_i) = \boldsymbol{\Theta},
+\qquad
+\text{Cov}(\boldsymbol{\eta}_i, \boldsymbol{\epsilon}_i) = \mathbf{0},
+\tag{13.1}</span></span></p>
+<p>where <span class="math inline">\boldsymbol{\eta}_i</span> is the <span class="math inline">M</span>-dimensional vector of latent variables for case <span class="math inline">i</span>. Writing <span class="math inline">\boldsymbol{\mu}_{\eta} = \mathrm{E}(\boldsymbol{\eta})</span> and <span class="math inline">\boldsymbol{\Psi}= \text{Var}(\boldsymbol{\eta})</span> for the (model-implied) latent moments, the observed variables have mean and variance</p>
+<p><span id="eq-fs-moments"><span class="math display">
+\boldsymbol{\mu}= \boldsymbol{\nu}+ \boldsymbol{\Lambda}\,\boldsymbol{\mu}_{\eta},
+\qquad
+\boldsymbol{\Sigma}= \boldsymbol{\Lambda}\,\boldsymbol{\Psi}\,\boldsymbol{\Lambda}^{\prime}+ \boldsymbol{\Theta},
+\qquad
+\text{Cov}(\mathbf{y}, \boldsymbol{\eta}) = \boldsymbol{\Lambda}\,\boldsymbol{\Psi}.
+\tag{13.2}</span></span></p>
+<p>For a pure CFA model, <span class="math inline">\boldsymbol{\Psi}</span> is a model matrix and <span class="math inline">\boldsymbol{\mu}_{\eta} = \boldsymbol{\alpha}</span>. When the model contains a structural part, <span class="math inline">\boldsymbol{\Psi}</span> and <span class="math inline">\boldsymbol{\mu}_{\eta}</span> are understood as the model-implied latent moments obtained from the reduced form (<a href="#sec-fs-structural" class="quarto-xref"><span>Section 13.2.6</span></a>); nothing else in this section changes.</p>
+<p>All classical factor score methods are linear predictors of the form</p>
+<p><span id="eq-fs-general"><span class="math display">
+\hat{\boldsymbol{\eta}}_i
+  = \boldsymbol{\mu}_{\eta} + \mathbf{A}\,(\mathbf{y}_i - \boldsymbol{\mu}),
+\tag{13.3}</span></span></p>
+<p>where <span class="math inline">\mathbf{A}</span> is an <span class="math inline">M\times P</span> factor score coefficient matrix (also called the factor score weight matrix). Any such predictor is marginally unbiased, <span class="math inline">\mathrm{E}(\hat{\boldsymbol{\eta}}) = \boldsymbol{\mu}_{\eta}</span>, so the methods differ only in the choice of <span class="math inline">\mathbf{A}</span>, and hence in the second-moment properties of the resulting scores. Two choices dominate the literature and are both available in <span class="pkg">lavaan</span>. In practice, all population quantities in <a href="#eq-fs-general" class="quarto-xref">Equation&nbsp;<span>13.3</span></a> are replaced by their estimates: <span class="math inline">\mathbf{A}</span> is built from <span class="math inline">(\hat{\boldsymbol{\Lambda}}, \hat{\boldsymbol{\Psi}}, \hat{\boldsymbol{\Theta}})</span>, and <span class="math inline">\mathbf{y}_i</span> is centered at the model-implied mean <span class="math inline">\hat{\boldsymbol{\mu}}</span> (when there is no mean structure, the model-implied means default to the sample means, so the centering is at <span class="math inline">\bar{\mathbf{y}}</span>).</p>
+</section>
+<section id="sec-fs-regression" class="level3" data-number="13.2.2">
+<h3 data-number="13.2.2" class="anchored" data-anchor-id="sec-fs-regression"><span class="header-section-number">13.2.2</span> The regression method</h3>
+<p>The regression method goes back to <span class="citation" data-cites="Thomson1939">Thomson (<a href="references.html#ref-Thomson1939" role="doc-biblioref">1939</a>)</span> and <span class="citation" data-cites="Thurstone1935">Thurstone (<a href="references.html#ref-Thurstone1935" role="doc-biblioref">1935</a>)</span>. Under joint normality of <span class="math inline">(\mathbf{y}_i, \boldsymbol{\eta}_i)</span>, the conditional distribution of <span class="math inline">\boldsymbol{\eta}_i</span> given <span class="math inline">\mathbf{y}_i</span> is normal with mean</p>
+<p><span id="eq-fs-reg"><span class="math display">
+\mathrm{E}(\boldsymbol{\eta}_i \mid \mathbf{y}_i)
+  = \boldsymbol{\mu}_{\eta}
+  + \boldsymbol{\Psi}\,\boldsymbol{\Lambda}^{\prime}\,\boldsymbol{\Sigma}^{-1}\,(\mathbf{y}_i - \boldsymbol{\mu}),
+\tag{13.4}</span></span></p>
+<p>which is <a href="#eq-fs-general" class="quarto-xref">Equation&nbsp;<span>13.3</span></a> with</p>
+<p><span id="eq-fs-Creg"><span class="math display">
+\mathbf{A}_R = \boldsymbol{\Psi}\,\boldsymbol{\Lambda}^{\prime}\,\boldsymbol{\Sigma}^{-1}.
+\tag{13.5}</span></span></p>
+<p>The regression predictor <span class="math inline">\hat{\boldsymbol{\eta}}_i^{\,R} = \boldsymbol{\mu}_{\eta} +
+\mathbf{A}_R(\mathbf{y}_i - \boldsymbol{\mu})</span> is the posterior mean of <span class="math inline">\boldsymbol{\eta}_i</span>, and it is therefore the empirical Bayes predictor; because the posterior is normal, the posterior mean and the posterior mode coincide, which is why the <span class="pkg">lavaan</span> option <code>method = "EBM"</code> (empirical Bayes modal) is an alias for the regression method in the continuous case. Among all predictors (linear or not), the posterior mean minimizes the mean squared prediction error <span class="math inline">\mathrm{E}\{(\hat{\boldsymbol{\eta}} - \boldsymbol{\eta})^{\prime}(\hat{\boldsymbol{\eta}} - \boldsymbol{\eta})\}</span>; among linear predictors it does so even without the normality assumption (it is the best linear predictor).</p>
+<p>Three properties of the regression scores are worth mentioning. First, their variance matrix is smaller than <span class="math inline">\boldsymbol{\Psi}</span>:</p>
+<p><span id="eq-fs-reg-var"><span class="math display">
+\text{Var}(\hat{\boldsymbol{\eta}}^{\,R})
+  = \mathbf{A}_R\,\boldsymbol{\Sigma}\,\mathbf{A}_R^{\prime}
+  = \boldsymbol{\Psi}\,\boldsymbol{\Lambda}^{\prime}\,\boldsymbol{\Sigma}^{-1}\,\boldsymbol{\Lambda}\,\boldsymbol{\Psi}
+  \;\preceq\; \boldsymbol{\Psi}.
+\tag{13.6}</span></span></p>
+<p>The scores are shrunken towards the latent mean, exactly as empirical Bayes predictors in mixed models are shrunken towards zero. Second, they are conditionally biased: given the true latent value <span class="math inline">\boldsymbol{\eta}_i</span>,</p>
+<p><span id="eq-fs-reg-condbias"><span class="math display">
+\mathrm{E}(\hat{\boldsymbol{\eta}}_i^{\,R} \mid \boldsymbol{\eta}_i)
+  = \boldsymbol{\mu}_{\eta}
+  + \mathbf{C}\,(\boldsymbol{\eta}_i - \boldsymbol{\mu}_{\eta}),
+\qquad
+\mathbf{C} = \boldsymbol{\Psi}\,\boldsymbol{\Lambda}^{\prime}\,\boldsymbol{\Sigma}^{-1}\,\boldsymbol{\Lambda},
+\tag{13.7}</span></span></p>
+<p>where the shrinkage matrix <span class="math inline">\mathbf{C}</span> is not the identity: cases with extreme latent values receive systematically less extreme scores. Third, the covariance between the scores and the latent variables equals the variance of the scores,</p>
+<p><span id="eq-fs-reg-cov"><span class="math display">
+\text{Cov}(\hat{\boldsymbol{\eta}}^{\,R}, \boldsymbol{\eta})
+  = \mathbf{A}_R\,\text{Cov}(\mathbf{y}, \boldsymbol{\eta})
+  = \boldsymbol{\Psi}\,\boldsymbol{\Lambda}^{\prime}\,\boldsymbol{\Sigma}^{-1}\,\boldsymbol{\Lambda}\,\boldsymbol{\Psi}
+  = \text{Var}(\hat{\boldsymbol{\eta}}^{\,R}),
+\tag{13.8}</span></span></p>
+<p>a property that will play a central role when factor scores are used as predictors in a follow-up regression (<a href="#sec-fs-twostep" class="quarto-xref"><span>Section 13.6</span></a>). Finally, the conditional (posterior) variance</p>
+<p><span id="eq-fs-reg-msep"><span class="math display">
+\text{Var}(\boldsymbol{\eta}_i - \hat{\boldsymbol{\eta}}_i^{\,R} \mid \mathbf{y}_i)
+  = \boldsymbol{\Psi}
+  - \boldsymbol{\Psi}\,\boldsymbol{\Lambda}^{\prime}\,\boldsymbol{\Sigma}^{-1}\,\boldsymbol{\Lambda}\,\boldsymbol{\Psi}
+\tag{13.9}</span></span></p>
+<p>quantifies the prediction uncertainty; it does not depend on <span class="math inline">\mathbf{y}_i</span>, so it is the same for every (complete) case. This is the matrix <span class="pkg">lavaan</span> reports when standard errors are requested for regression scores (<a href="#sec-fs-se" class="quarto-xref"><span>Section 13.3.5</span></a>).</p>
+</section>
+<section id="sec-fs-bartlett" class="level3" data-number="13.2.3">
+<h3 data-number="13.2.3" class="anchored" data-anchor-id="sec-fs-bartlett"><span class="header-section-number">13.2.3</span> The Bartlett method</h3>
+<p>The Bartlett method <span class="citation" data-cites="Bartlett1937b LawleyMaxwell1971">(<a href="references.html#ref-Bartlett1937b" role="doc-biblioref">Bartlett, 1937</a>; see also <a href="references.html#ref-LawleyMaxwell1971" role="doc-biblioref">Lawley &amp; Maxwell, 1971</a>)</span> takes the opposite perspective: it treats <span class="math inline">\boldsymbol{\eta}_i</span> as a fixed unknown for case <span class="math inline">i</span>, and asks which value of <span class="math inline">\boldsymbol{\eta}_i</span> makes the observed <span class="math inline">\mathbf{y}_i</span> most likely. Given <span class="math inline">\boldsymbol{\eta}_i</span> (and the model parameters), the measurement model of <a href="#eq-fs-model" class="quarto-xref">Equation&nbsp;<span>13.1</span></a> with normal residuals says that <span class="math inline">\mathbf{y}_i</span> is normal with mean <span class="math inline">\boldsymbol{\nu}+ \boldsymbol{\Lambda}\,\boldsymbol{\eta}_i</span> and variance <span class="math inline">\boldsymbol{\Theta}</span>, so that the log-likelihood of <span class="math inline">\mathbf{y}_i</span>, viewed as a function of <span class="math inline">\boldsymbol{\eta}_i</span>, is</p>
+<p><span id="eq-fs-bar-loglik"><span class="math display">
+\ell(\boldsymbol{\eta}_i)
+  = \text{const}
+  - \tfrac{1}{2}\,
+    (\mathbf{y}_i - \boldsymbol{\nu}- \boldsymbol{\Lambda}\,\boldsymbol{\eta}_i)^{\prime}\,
+    \boldsymbol{\Theta}^{-1}\,
+    (\mathbf{y}_i - \boldsymbol{\nu}- \boldsymbol{\Lambda}\,\boldsymbol{\eta}_i).
+\tag{13.10}</span></span></p>
+<p>This is how Bartlett framed the problem, and it is the origin of the name maximum likelihood (ML) factor scores, and of the <span class="pkg">lavaan</span> alias <code>method = "ML"</code>. Setting the derivative of <a href="#eq-fs-bar-loglik" class="quarto-xref">Equation&nbsp;<span>13.10</span></a> with respect to <span class="math inline">\boldsymbol{\eta}_i</span> to zero gives the normal equations <span class="math inline">\boldsymbol{\Lambda}^{\prime}\,\boldsymbol{\Theta}^{-1}(\mathbf{y}_i - \boldsymbol{\nu}) =
+(\boldsymbol{\Lambda}^{\prime}\,\boldsymbol{\Theta}^{-1}\,\boldsymbol{\Lambda})\,\boldsymbol{\eta}_i</span>. The same equations arise from a more familiar angle: maximizing <a href="#eq-fs-bar-loglik" class="quarto-xref">Equation&nbsp;<span>13.10</span></a> is the same as minimizing the quadratic form in its second term, which is the weighted least squares problem of regressing <span class="math inline">\mathbf{y}_i - \boldsymbol{\nu}</span> on the known design matrix <span class="math inline">\boldsymbol{\Lambda}</span> with weight matrix <span class="math inline">\boldsymbol{\Theta}^{-1}</span>, and the solution is immediate: <a href="#eq-fs-general" class="quarto-xref">Equation&nbsp;<span>13.3</span></a> with</p>
+<p><span id="eq-fs-Cbar"><span class="math display">
+\mathbf{A}_B
+  = (\boldsymbol{\Lambda}^{\prime}\,\boldsymbol{\Theta}^{-1}\,\boldsymbol{\Lambda})^{-1}\,
+    \boldsymbol{\Lambda}^{\prime}\,\boldsymbol{\Theta}^{-1}.
+\tag{13.11}</span></span></p>
+<p>(Centering at <span class="math inline">\boldsymbol{\mu}</span> or at <span class="math inline">\boldsymbol{\nu}</span> makes no difference here, because <span class="math inline">\mathbf{A}_B\boldsymbol{\Lambda}= \mathbf{I}</span>.) The defining property of the Bartlett predictor is conditional unbiasedness:</p>
+<p><span id="eq-fs-bar-unbiased"><span class="math display">
+\mathrm{E}(\hat{\boldsymbol{\eta}}_i^{\,B} \mid \boldsymbol{\eta}_i) = \boldsymbol{\eta}_i,
+\tag{13.12}</span></span></p>
+<p>which follows immediately from <span class="math inline">\mathbf{A}_B\boldsymbol{\Lambda}= \mathbf{I}</span>. By the Gauss–Markov logic, <span class="math inline">\hat{\boldsymbol{\eta}}^{\,B}</span> has the smallest conditional variance among all linear predictors that are conditionally unbiased. The price of unbiasedness is excess variance: the Bartlett scores are more variable than the latent variables themselves,</p>
+<p><span id="eq-fs-bar-var"><span class="math display">
+\text{Var}(\hat{\boldsymbol{\eta}}^{\,B})
+  = \boldsymbol{\Psi}+ (\boldsymbol{\Lambda}^{\prime}\,\boldsymbol{\Theta}^{-1}\,\boldsymbol{\Lambda})^{-1}
+  \;\succeq\; \boldsymbol{\Psi},
+\qquad
+\text{Var}(\hat{\boldsymbol{\eta}}_i^{\,B} - \boldsymbol{\eta}_i \mid \boldsymbol{\eta}_i)
+  = (\boldsymbol{\Lambda}^{\prime}\,\boldsymbol{\Theta}^{-1}\,\boldsymbol{\Lambda})^{-1}.
+\tag{13.13}</span></span></p>
+<p>The first expression is the asymptotic variance matrix used for the leverage Mahalanobis distances in <a href="10_fitresdiag.html#sec-outliers-mdist-fs" class="quarto-xref"><span>Section 10.10.2</span></a>.</p>
+<p><span class="pkg">lavaan</span> does not implement <a href="#eq-fs-Cbar" class="quarto-xref">Equation&nbsp;<span>13.11</span></a> literally. Using the Woodbury identity (appendix <a href="A2_matrix.html#sec-mat-woodbury" class="quarto-xref"><span>B.7</span></a>), one can show that</p>
+<p><span class="math display">
+\boldsymbol{\Lambda}^{\prime}\,\boldsymbol{\Sigma}^{-1}
+  = \left(\mathbf{I}
+  + \boldsymbol{\Lambda}^{\prime}\,\boldsymbol{\Theta}^{-1}\,\boldsymbol{\Lambda}\,\boldsymbol{\Psi}\right)^{-1}
+    \boldsymbol{\Lambda}^{\prime}\,\boldsymbol{\Theta}^{-1},
+</span></p>
+<p>so that pre-multiplying by <span class="math inline">(\boldsymbol{\Lambda}^{\prime}\boldsymbol{\Sigma}^{-1}\boldsymbol{\Lambda})^{-1}</span> gives the equivalent “GLS” form</p>
+<p><span id="eq-fs-Cbar-sigma"><span class="math display">
+\mathbf{A}_B
+  = (\boldsymbol{\Lambda}^{\prime}\,\boldsymbol{\Sigma}^{-1}\,\boldsymbol{\Lambda})^{-1}\,
+    \boldsymbol{\Lambda}^{\prime}\,\boldsymbol{\Sigma}^{-1},
+\tag{13.14}</span></span></p>
+<p>which is what the code computes <span class="citation" data-cites="BentlerYuan1997">(following <a href="references.html#ref-BentlerYuan1997" role="doc-biblioref">Bentler &amp; Yuan, 1997</a>)</span>. The <span class="math inline">\boldsymbol{\Sigma}</span>-based form has an important practical advantage: it remains well-defined when <span class="math inline">\boldsymbol{\Theta}</span> is singular (for example, when a single-indicator construct has a residual variance fixed at zero), as long as <span class="math inline">\boldsymbol{\Sigma}</span> itself is invertible. A companion identity,</p>
+<p><span id="eq-fs-bar-identity"><span class="math display">
+(\boldsymbol{\Lambda}^{\prime}\,\boldsymbol{\Sigma}^{-1}\,\boldsymbol{\Lambda})^{-1}
+  = \boldsymbol{\Psi}
+  + (\boldsymbol{\Lambda}^{\prime}\,\boldsymbol{\Theta}^{-1}\,\boldsymbol{\Lambda})^{-1},
+\tag{13.15}</span></span></p>
+<p>shows that the conditional variance in <a href="#eq-fs-bar-var" class="quarto-xref">Equation&nbsp;<span>13.13</span></a> equals <span class="math inline">(\boldsymbol{\Lambda}^{\prime}\boldsymbol{\Sigma}^{-1}\boldsymbol{\Lambda})^{-1} - \boldsymbol{\Psi}</span>, so that <span class="math inline">\boldsymbol{\Theta}^{-1}</span> can be avoided for the standard errors as well (<a href="#sec-fs-se" class="quarto-xref"><span>Section 13.3.5</span></a> computes them from a general expression that reduces to this form). For the rare settings where even <span class="math inline">\boldsymbol{\Lambda}^{\prime}\boldsymbol{\Sigma}^{-1}\boldsymbol{\Lambda}</span> is singular by construction, <span class="pkg">lavaan</span> falls back to a Moore–Penrose pseudo-inverse; the resulting scores are then no longer conditionally unbiased.</p>
+</section>
+<section id="sec-fs-comparison" class="level3" data-number="13.2.4">
+<h3 data-number="13.2.4" class="anchored" data-anchor-id="sec-fs-comparison"><span class="header-section-number">13.2.4</span> Comparing the two methods</h3>
+<p>The two coefficient matrices are directly related. Combining <a href="#eq-fs-Creg" class="quarto-xref">Equation&nbsp;<span>13.5</span></a> and <a href="#eq-fs-Cbar-sigma" class="quarto-xref">Equation&nbsp;<span>13.14</span></a>,</p>
+<p><span id="eq-fs-relation"><span class="math display">
+\mathbf{A}_R
+  = \boldsymbol{\Psi}\,\boldsymbol{\Lambda}^{\prime}\,\boldsymbol{\Sigma}^{-1}\,\boldsymbol{\Lambda}\;\mathbf{A}_B
+  = \mathbf{C}\,\mathbf{A}_B,
+\tag{13.16}</span></span></p>
+<p>so the regression scores are, case by case, a matrix-shrunken version of the Bartlett scores, with the same shrinkage matrix <span class="math inline">\mathbf{C}</span> that appears in <a href="#eq-fs-reg-condbias" class="quarto-xref">Equation&nbsp;<span>13.7</span></a>. A less obvious consequence is that the cross-covariance between the two sets of scores reproduces the latent variance matrix exactly:</p>
+<p><span id="eq-fs-crosscov"><span class="math display">
+\text{Cov}(\hat{\boldsymbol{\eta}}^{\,R}, \hat{\boldsymbol{\eta}}^{\,B})
+  = \mathbf{A}_R\,\boldsymbol{\Sigma}\,\mathbf{A}_B^{\prime}
+  = \boldsymbol{\Psi}\,\boldsymbol{\Lambda}^{\prime}\,\boldsymbol{\Sigma}^{-1}\,\boldsymbol{\Lambda}\,
+    (\boldsymbol{\Lambda}^{\prime}\,\boldsymbol{\Sigma}^{-1}\,\boldsymbol{\Lambda})^{-1}
+  = \boldsymbol{\Psi},
+\tag{13.17}</span></span></p>
+<p>while neither method reproduces <span class="math inline">\boldsymbol{\Psi}</span> on its own (<a href="#eq-fs-reg-var" class="quarto-xref">Equation&nbsp;<span>13.6</span></a> and <a href="#eq-fs-bar-var" class="quarto-xref">Equation&nbsp;<span>13.13</span></a>). <a href="#tbl-fs-methods" class="quarto-xref">Table&nbsp;<span>13.1</span></a> summarizes the contrast.</p>
+<div id="tbl-fs-methods" class="quarto-float quarto-figure quarto-figure-center anchored" data-tbl-colwidths="[28,38,34]">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-fs-methods-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;13.1: The two classical factor score methods and their properties.
+</figcaption>
+<div aria-describedby="tbl-fs-methods-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 28%">
+<col style="width: 38%">
+<col style="width: 34%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Property</th>
+<th style="text-align: left;">Regression (<code>"regression"</code>, <code>"EBM"</code>)</th>
+<th style="text-align: left;">Bartlett (<code>"Bartlett"</code>, <code>"ML"</code>)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Coefficient matrix <span class="math inline">\mathbf{A}</span></td>
+<td style="text-align: left;"><span class="math inline">\boldsymbol{\Psi}\boldsymbol{\Lambda}^{\prime}\boldsymbol{\Sigma}^{-1}</span></td>
+<td style="text-align: left;"><span class="math inline">(\boldsymbol{\Lambda}^{\prime}\boldsymbol{\Sigma}^{-1}\boldsymbol{\Lambda})^{-1}\boldsymbol{\Lambda}^{\prime}\boldsymbol{\Sigma}^{-1}</span></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Optimality</td>
+<td style="text-align: left;">minimal MSE (posterior mean)</td>
+<td style="text-align: left;">minimal variance among conditionally unbiased</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><span class="math inline">\mathrm{E}(\hat{\boldsymbol{\eta}}_i \mid \boldsymbol{\eta}_i)</span></td>
+<td style="text-align: left;"><span class="math inline">\boldsymbol{\mu}_{\eta} + \mathbf{C}(\boldsymbol{\eta}_i - \boldsymbol{\mu}_{\eta})</span> (shrunken)</td>
+<td style="text-align: left;"><span class="math inline">\boldsymbol{\eta}_i</span> (conditionally unbiased)</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><span class="math inline">\text{Var}(\hat{\boldsymbol{\eta}})</span></td>
+<td style="text-align: left;"><span class="math inline">\boldsymbol{\Psi}\boldsymbol{\Lambda}^{\prime}\boldsymbol{\Sigma}^{-1}\boldsymbol{\Lambda}\boldsymbol{\Psi}\preceq \boldsymbol{\Psi}</span></td>
+<td style="text-align: left;"><span class="math inline">\boldsymbol{\Psi}+ (\boldsymbol{\Lambda}^{\prime}\boldsymbol{\Theta}^{-1}\boldsymbol{\Lambda})^{-1} \succeq \boldsymbol{\Psi}</span></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Prediction variance</td>
+<td style="text-align: left;"><span class="math inline">\boldsymbol{\Psi}- \boldsymbol{\Psi}\boldsymbol{\Lambda}^{\prime}\boldsymbol{\Sigma}^{-1}\boldsymbol{\Lambda}\boldsymbol{\Psi}</span></td>
+<td style="text-align: left;"><span class="math inline">(\boldsymbol{\Lambda}^{\prime}\boldsymbol{\Theta}^{-1}\boldsymbol{\Lambda})^{-1}</span></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Casewise residual <span class="math inline">\mathbf{y}_i - \hat{\mathbf{y}}_i</span></td>
+<td style="text-align: left;">contaminated by <span class="math inline">\hat{\boldsymbol{\eta}}_i</span></td>
+<td style="text-align: left;">orthogonal to <span class="math inline">\mathrm{col}(\boldsymbol{\Lambda})</span> in the <span class="math inline">\boldsymbol{\Theta}^{-1}</span> metric</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p>The last row of the table (the orthogonality of the Bartlett-based casewise residuals, which makes them interpretable as uncontaminated estimates of the measurement errors) was discussed in <a href="10_fitresdiag.html#sec-outliers-terminology" class="quarto-xref"><span>Section 10.10.1</span></a> and is the reason the outlier diagnostics of <a href="10_fitresdiag.html#sec-outliers" class="quarto-xref"><span>Section 10.10</span></a> use Bartlett (not regression) scores.</p>
+<p>A small numerical check makes these properties concrete. For the running example, the empirical variance matrix of the regression scores is noticeably smaller than <span class="math inline">\hat{\boldsymbol{\Psi}}</span>, that of the Bartlett scores noticeably larger, and the cross-covariance lies in between:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>fs_r <span class="ot">&lt;-</span> <span class="fu">lavPredict</span>(fit, <span class="at">method =</span> <span class="st">"regression"</span>)</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>fs_b <span class="ot">&lt;-</span> <span class="fu">lavPredict</span>(fit, <span class="at">method =</span> <span class="st">"Bartlett"</span>)</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>PSI <span class="ot">&lt;-</span> <span class="fu">lavInspect</span>(fit, <span class="st">"est"</span>)<span class="sc">$</span>psi</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">diag</span>(PSI), <span class="dv">3</span>)             <span class="co"># model-implied latent variances</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code> visual textual   speed 
+  0.809   0.979   0.384 </code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">diag</span>(<span class="fu">cov</span>(fs_r)), <span class="dv">3</span>)       <span class="co"># regression scores: shrunken</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code> visual textual   speed 
+  0.586   0.872   0.277 </code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">diag</span>(<span class="fu">cov</span>(fs_b)), <span class="dv">3</span>)       <span class="co"># Bartlett scores: inflated</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code> visual textual   speed 
+  1.181   1.110   0.548 </code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">diag</span>(<span class="fu">cov</span>(fs_r, fs_b)), <span class="dv">3</span>) <span class="co"># cross-covariance: close to Psi</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code> visual textual   speed 
+  0.812   0.983   0.385 </code></pre>
+</div>
+</div>
+<p>(The empirical values match the population expressions only approximately, because the sample covariance matrix <span class="math inline">\mathbf{S}</span> is not exactly equal to the fitted <span class="math inline">\hat{\boldsymbol{\Sigma}}</span> from which the weights are built.) The two sets of scores are strongly but not perfectly correlated; <a href="#fig-fs-scatter" class="quarto-xref">Figure&nbsp;<span>13.1</span></a> shows the shrinkage at the level of the individual cases.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>fs_visual <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">bartlett =</span> fs_b[, <span class="st">"visual"</span>],</span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>                        <span class="at">regression =</span> fs_r[, <span class="st">"visual"</span>])</span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a><span class="fu">tinyplot</span>(regression <span class="sc">~</span> bartlett, <span class="at">data =</span> fs_visual,</span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a>         <span class="at">xlab =</span> <span class="st">"Bartlett score (visual)"</span>,</span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a>         <span class="at">ylab =</span> <span class="st">"Regression score (visual)"</span>)</span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a><span class="fu">tinyplot_add</span>(<span class="at">type =</span> <span class="st">"abline"</span>, <span class="at">lty =</span> <span class="dv">2</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div id="fig-fs-scatter" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-fs-scatter-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="13_factorscores_files/figure-html/fig-fs-scatter-1.png" class="img-fluid figure-img" width="528">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-fs-scatter-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;13.1: Regression versus Bartlett factor scores for the visual factor in the Holzinger–Swineford CFA. The regression scores (vertical axis) are shrunken towards the latent mean (zero): the slope of the cloud is less than one (dashed line: identity).
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+</section>
+<section id="sec-fs-indeterminacy" class="level3" data-number="13.2.5">
+<h3 data-number="13.2.5" class="anchored" data-anchor-id="sec-fs-indeterminacy"><span class="header-section-number">13.2.5</span> Factor score indeterminacy</h3>
+<p>Even with the model parameters known exactly, the latent variables are not uniquely determined by the observed data: infinitely many random vectors <span class="math inline">\boldsymbol{\eta}^{*}</span> are consistent with the same <span class="math inline">\boldsymbol{\Lambda}</span>, <span class="math inline">\boldsymbol{\Psi}</span>, <span class="math inline">\boldsymbol{\Theta}</span>, and the same joint distribution of the observed variables <span class="citation" data-cites="Guttman1955">(<a href="references.html#ref-Guttman1955" role="doc-biblioref">Guttman, 1955</a>)</span>. This is factor score indeterminacy, and it implies that no scoring method can “recover” the factors; it is only possible to quantify how strongly any constructed score correlates with its target factor.</p>
+<p>The standard summary is the factor determinacy coefficient (also called the validity coefficient of the factor scores): the correlation between the score and the factor it predicts. For an arbitrary coefficient matrix <span class="math inline">\mathbf{A}</span>,</p>
+<p><span id="eq-fs-determinacy"><span class="math display">
+\rho_m
+  = \text{Cor}(\hat{\eta}_m, \eta_m)
+  = \frac{[\mathbf{A}\,\boldsymbol{\Lambda}\,\boldsymbol{\Psi}]_{mm}}
+         {\sqrt{[\mathbf{A}\,\boldsymbol{\Sigma}\,\mathbf{A}^{\prime}]_{mm}\;
+                [\boldsymbol{\Psi}]_{mm}}},
+\qquad m = 1, \ldots, M.
+\tag{13.18}</span></span></p>
+<p>For the regression method, <a href="#eq-fs-reg-cov" class="quarto-xref">Equation&nbsp;<span>13.8</span></a> reduces this to <span class="math inline">\rho_m = \sqrt{[\boldsymbol{\Psi}\boldsymbol{\Lambda}^{\prime}\boldsymbol{\Sigma}^{-1}\boldsymbol{\Lambda}
+\boldsymbol{\Psi}]_{mm} / [\boldsymbol{\Psi}]_{mm}}</span>, and no linear method can do better: the regression score is, by construction, the linear combination of the observed variables that is maximally correlated with the factor. The squared determinacy <span class="math inline">\rho^2_m</span> is the reliability of the factor score (the proportion of its variance that is “valid” variance). Guttman’s classic argument shows that two equally admissible versions of the factor can correlate as low as <span class="math inline">2\rho^2_m - 1</span>; determinacies below <span class="math inline">\sqrt{0.5} \approx 0.71</span> therefore signal that the “factor” is poorly determined by its indicators. See <span class="citation" data-cites="Grice2001">Grice (<a href="references.html#ref-Grice2001" role="doc-biblioref">2001</a>)</span> for a review and practical guidelines.</p>
+<p>In <span class="pkg">lavaan</span>, the reliabilities <span class="math inline">\rho^2_m</span> are returned by adding <code>rel = TRUE</code>:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>fs <span class="ot">&lt;-</span> <span class="fu">lavPredict</span>(fit, <span class="at">method =</span> <span class="st">"regression"</span>, <span class="at">rel =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a><span class="fu">attr</span>(fs, <span class="st">"rel"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[[1]]
+   visual   textual     speed 
+0.7215243 0.8877133 0.7202203 </code></pre>
+</div>
+</div>
+<p>The values are computed from <a href="#eq-fs-determinacy" class="quarto-xref">Equation&nbsp;<span>13.18</span></a> with the estimated moments, and therefore adapt automatically to the method: for Bartlett scores the reliabilities are somewhat lower, since the added measurement-error variance in <a href="#eq-fs-bar-var" class="quarto-xref">Equation&nbsp;<span>13.13</span></a> dilutes the correlation:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a>fs <span class="ot">&lt;-</span> <span class="fu">lavPredict</span>(fit, <span class="at">method =</span> <span class="st">"Bartlett"</span>, <span class="at">rel =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a><span class="fu">attr</span>(fs, <span class="st">"rel"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[[1]]
+   visual   textual     speed 
+0.6877556 0.8852806 0.7031279 </code></pre>
+</div>
+</div>
+</section>
+<section id="sec-fs-structural" class="level3" data-number="13.2.6">
+<h3 data-number="13.2.6" class="anchored" data-anchor-id="sec-fs-structural"><span class="header-section-number">13.2.6</span> Beyond the pure CFA model</h3>
+<p>Nothing in <a href="#sec-fs-linear" class="quarto-xref"><span>Section 13.2.1</span></a> requires the model to be a pure CFA. When the model contains a structural part</p>
+<p><span class="math display">
+\boldsymbol{\eta}_i = \boldsymbol{\alpha}+ \mathbf{B}\,\boldsymbol{\eta}_i + \boldsymbol{\zeta}_i,
+</span></p>
+<p>the latent moments in <a href="#eq-fs-general" class="quarto-xref">Equation&nbsp;<span>13.3</span></a> are replaced by their model-implied (reduced-form) counterparts,</p>
+<p><span id="eq-fs-veta"><span class="math display">
+\boldsymbol{\mu}_{\eta} = (\mathbf{I} - \mathbf{B})^{-1}\,\boldsymbol{\alpha},
+\qquad
+\boldsymbol{\Psi}^{*} \equiv \text{Var}(\boldsymbol{\eta}) = (\mathbf{I} - \mathbf{B})^{-1}\,\boldsymbol{\Psi}\,(\mathbf{I} - \mathbf{B}^{\prime})^{-1},
+\tag{13.19}</span></span></p>
+<p>and <span class="math inline">\boldsymbol{\Sigma}= \boldsymbol{\Lambda}\boldsymbol{\Psi}^{*}\boldsymbol{\Lambda}^{\prime}+ \boldsymbol{\Theta}</span> is the full model-implied variance matrix. For the regression method, the scores of each latent variable borrow strength from the indicators of all the others (the weights run through the full <span class="math inline">\boldsymbol{\Sigma}^{-1}</span>), and in a structural model the strength of that borrowing is governed by the reduced-form <span class="math inline">\boldsymbol{\Psi}^{*}</span>, that is, by the structural coefficients. Bartlett scores, by contrast, use only a factor’s own indicators when <span class="math inline">\boldsymbol{\Theta}</span> is diagonal. We can verify the regression weights for the political democracy model, whose latent variance matrix involves the structural coefficients:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a>modelPD <span class="ot">&lt;-</span> <span class="st">'</span></span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a><span class="st">  ind60 =~ x1 + x2 + x3</span></span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a><span class="st">  dem60 =~ y1 + y2 + y3 + y4</span></span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a><span class="st">  dem65 =~ y5 + y6 + y7 + y8</span></span>
+<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a><span class="st">  dem60 ~ ind60</span></span>
+<span id="cb15-6"><a href="#cb15-6" aria-hidden="true" tabindex="-1"></a><span class="st">  dem65 ~ ind60 + dem60</span></span>
+<span id="cb15-7"><a href="#cb15-7" aria-hidden="true" tabindex="-1"></a><span class="st">'</span></span>
+<span id="cb15-8"><a href="#cb15-8" aria-hidden="true" tabindex="-1"></a>fitPD <span class="ot">&lt;-</span> <span class="fu">sem</span>(modelPD, <span class="at">data =</span> PoliticalDemocracy)</span>
+<span id="cb15-9"><a href="#cb15-9" aria-hidden="true" tabindex="-1"></a>fsPD <span class="ot">&lt;-</span> <span class="fu">lavPredict</span>(fitPD, <span class="at">fsm =</span> <span class="cn">TRUE</span>)      <span class="co"># regression scores + weights</span></span>
+<span id="cb15-10"><a href="#cb15-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-11"><a href="#cb15-11" aria-hidden="true" tabindex="-1"></a><span class="co"># rebuild the coefficient matrix by hand from the reduced form</span></span>
+<span id="cb15-12"><a href="#cb15-12" aria-hidden="true" tabindex="-1"></a>EST <span class="ot">&lt;-</span> <span class="fu">lavInspect</span>(fitPD, <span class="st">"est"</span>)</span>
+<span id="cb15-13"><a href="#cb15-13" aria-hidden="true" tabindex="-1"></a>IBinv <span class="ot">&lt;-</span> <span class="fu">solve</span>(<span class="fu">diag</span>(<span class="fu">nrow</span>(EST<span class="sc">$</span>beta)) <span class="sc">-</span> EST<span class="sc">$</span>beta)</span>
+<span id="cb15-14"><a href="#cb15-14" aria-hidden="true" tabindex="-1"></a>VETA  <span class="ot">&lt;-</span> IBinv <span class="sc">%*%</span> EST<span class="sc">$</span>psi <span class="sc">%*%</span> <span class="fu">t</span>(IBinv)</span>
+<span id="cb15-15"><a href="#cb15-15" aria-hidden="true" tabindex="-1"></a>SIGMA <span class="ot">&lt;-</span> EST<span class="sc">$</span>lambda <span class="sc">%*%</span> VETA <span class="sc">%*%</span> <span class="fu">t</span>(EST<span class="sc">$</span>lambda) <span class="sc">+</span> EST<span class="sc">$</span>theta</span>
+<span id="cb15-16"><a href="#cb15-16" aria-hidden="true" tabindex="-1"></a>A_R   <span class="ot">&lt;-</span> VETA <span class="sc">%*%</span> <span class="fu">t</span>(EST<span class="sc">$</span>lambda) <span class="sc">%*%</span> <span class="fu">solve</span>(SIGMA)</span>
+<span id="cb15-17"><a href="#cb15-17" aria-hidden="true" tabindex="-1"></a><span class="fu">all.equal</span>(<span class="fu">attr</span>(fsPD, <span class="st">"fsm"</span>)[[<span class="dv">1</span>]], A_R, <span class="at">check.attributes =</span> <span class="cn">FALSE</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] TRUE</code></pre>
+</div>
+</div>
+<p>Two further complications are handled transparently. First, observed variables that appear in the structural part are represented internally by dummy latent variables (<a href="04_matrix_representation.html#sec-ov-structural" class="quarto-xref"><span>Section 4.3.4</span></a>); their “factor scores” are the observed values themselves, and <span class="pkg">lavaan</span> substitutes those before returning the result (the dummy columns themselves are removed from the output). Second, when exogenous observed covariates are involved, the scores condition on each case’s covariate values: explicitly under <code>conditional_x = TRUE</code>, through per-case latent means <span class="math inline">\mathrm{E}(\boldsymbol{\eta}_i \mid \mathbf{x}_i)</span> and the conditional latent variance <span class="math inline">\text{Var}(\boldsymbol{\eta}\mid \mathbf{x}) = (\mathbf{I} - \mathbf{B})^{-1}\boldsymbol{\Psi}(\mathbf{I} - \mathbf{B}^{\prime})^{-1}</span>, and implicitly under <code>fixed_x = TRUE</code> alone, because the covariates are then part of the vector <span class="math inline">\mathbf{y}_i</span> that enters <span class="math inline">\mathbf{A}(\mathbf{y}_i -
+\boldsymbol{\mu})</span>. Both routes give the same scores.</p>
+</section>
+</section>
+<section id="sec-fs-lavpredict" class="level2" data-number="13.3">
+<h2 data-number="13.3" class="anchored" data-anchor-id="sec-fs-lavpredict"><span class="header-section-number">13.3</span> <code>lavPredict()</code> in practice</h2>
+<section id="sec-fs-signature" class="level3" data-number="13.3.1">
+<h3 data-number="13.3.1" class="anchored" data-anchor-id="sec-fs-signature"><span class="header-section-number">13.3.1</span> The function and its defaults</h3>
+<p>A typical call to <code>lavPredict()</code> names the fitted object and, at most, a few arguments; the call below lists the defaults of the five arguments that the following subsections discuss:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb17"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a>fs <span class="ot">&lt;-</span> <span class="fu">lavPredict</span>(fit, <span class="at">type =</span> <span class="st">"lv"</span>, <span class="at">method =</span> <span class="st">"EBM"</span>,</span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a>                 <span class="at">se =</span> <span class="st">"none"</span>, <span class="at">acov =</span> <span class="st">"none"</span>, <span class="at">transform =</span> <span class="cn">FALSE</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>The <code>type</code> argument selects what is predicted (factor scores, fitted indicator values, residuals), <code>method</code> the scoring method (<code>"EBM"</code> is an alias for the regression method, <a href="#sec-fs-regression" class="quarto-xref"><span>Section 13.2.2</span></a>), <code>se</code> and <code>acov</code> whether standard errors and the prediction variance matrix are returned, and <code>transform</code> whether the correlation-preserving transformation is applied. The remaining arguments (among them <code>newdata</code>, <code>fsm</code>, <code>mdist</code>, <code>level</code>, <code>append_data</code>, and the parallel-processing settings) are introduced where they are needed; <code>?lavPredict</code> lists them all. The generic <code>predict()</code> method for <span class="pkg">lavaan</span> objects calls <code>lavPredict(object, newdata = newdata, type = "lv", method = "EBM")</code>, so</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb18"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="fu">all.equal</span>(<span class="fu">predict</span>(fit), <span class="fu">lavPredict</span>(fit))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] TRUE</code></pre>
+</div>
+</div>
+<p>For a single group, the result is an <span class="math inline">N\times M</span> matrix of class <code>lavaan.matrix</code>, with one column per latent variable (labeled, unless <code>label = FALSE</code>). For <code>efaList</code> objects (the output of <code>efa()</code>), both functions extract the last (largest) solution and score that.</p>
+</section>
+<section id="sec-fs-type" class="level3" data-number="13.3.2">
+<h3 data-number="13.3.2" class="anchored" data-anchor-id="sec-fs-type"><span class="header-section-number">13.3.2</span> The <code>type</code> argument</h3>
+<p>The <code>type</code> argument selects what is predicted for each case (<a href="#tbl-fs-type" class="quarto-xref">Table&nbsp;<span>13.2</span></a>); the aliases are normalized before any other processing.</p>
+<div id="tbl-fs-type" class="quarto-float quarto-figure quarto-figure-center anchored" data-tbl-colwidths="[15,35,50]">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-fs-type-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;13.2: The <code>type</code> argument of <code>lavPredict()</code>.
+</figcaption>
+<div aria-describedby="tbl-fs-type-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 15%">
+<col style="width: 35%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;"><code>type=</code></th>
+<th style="text-align: left;">Aliases</th>
+<th style="text-align: left;">Returns (per case)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><code>"lv"</code> (default)</td>
+<td style="text-align: left;"><code>"latent"</code>, <code>"factor"</code>, <code>"factor_score"</code>, <code>"factorscore"</code></td>
+<td style="text-align: left;">factor scores <span class="math inline">\hat{\boldsymbol{\eta}}_i</span></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>"yhat"</code></td>
+<td style="text-align: left;"><code>"ov"</code></td>
+<td style="text-align: left;">fitted indicator values <span class="math inline">\hat{\mathbf{y}}_i = \hat{\boldsymbol{\nu}} + \hat{\boldsymbol{\Lambda}}\hat{\boldsymbol{\eta}}_i\;(+\,\hat{\mathbf{K}}\mathbf{x}_i)</span></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>"resid"</code></td>
+<td style="text-align: left;"><code>"residuals"</code>, <code>"error"</code></td>
+<td style="text-align: left;">casewise residuals <span class="math inline">\mathbf{y}_i - \hat{\mathbf{y}}_i</span></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>"fy"</code></td>
+<td style="text-align: left;">(none)</td>
+<td style="text-align: left;">casewise densities <span class="math inline">f(y_p\mid \hat{\boldsymbol{\eta}}_i)</span>, per indicator</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p>For <code>type = "yhat"</code>, the factor scores are computed first (with the requested <code>method</code>), and then substituted into the measurement equation. Alternatively, the user can supply latent variable values directly through the <code>eta</code> argument (a single vector of length <span class="math inline">M</span>, recycled for all cases, or a full <span class="math inline">N\times M</span> matrix), in which case no scoring takes place at all. The residual type is the difference:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb20"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a>yhat <span class="ot">&lt;-</span> <span class="fu">lavPredict</span>(fit, <span class="at">type =</span> <span class="st">"yhat"</span>)</span>
+<span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a>res  <span class="ot">&lt;-</span> <span class="fu">lavPredict</span>(fit, <span class="at">type =</span> <span class="st">"residuals"</span>)</span>
+<span id="cb20-3"><a href="#cb20-3" aria-hidden="true" tabindex="-1"></a>Y    <span class="ot">&lt;-</span> <span class="fu">lavInspect</span>(fit, <span class="st">"data"</span>)</span>
+<span id="cb20-4"><a href="#cb20-4" aria-hidden="true" tabindex="-1"></a><span class="fu">all.equal</span>(<span class="fu">unclass</span>(res), <span class="fu">unclass</span>(Y <span class="sc">-</span> yhat), <span class="at">check.attributes =</span> <span class="cn">FALSE</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] TRUE</code></pre>
+</div>
+</div>
+<p>Casewise residuals are not available for categorical endogenous variables (there is no natural residual on the observed scale), unless <code>mdist = TRUE</code>, in which case the expected residuals of the underlying latent responses are returned (see <a href="#sec-fs-mdist" class="quarto-xref"><span>Section 13.4</span></a>). Finally, <code>type = "fy"</code> returns, for each case and each indicator, the conditional density (for continuous indicators) or conditional category probability (for ordered indicators) given the case’s factor scores. This casewise quantity is mainly used internally by the marginal maximum likelihood (MML) estimator, but it can occasionally be useful for person-fit inspection.</p>
+</section>
+<section id="sec-fs-method" class="level3" data-number="13.3.3">
+<h3 data-number="13.3.3" class="anchored" data-anchor-id="sec-fs-method"><span class="header-section-number">13.3.3</span> The <code>method</code> argument</h3>
+<p>The <code>method</code> argument selects the factor score coefficient matrix. The value is not case-sensitive, and there are two families of aliases:</p>
+<ul>
+<li><p><code>method = "regression"</code> or <code>method = "EBM"</code> (the current default): the regression / empirical-Bayes predictor of <a href="#sec-fs-regression" class="quarto-xref"><span>Section 13.2.2</span></a>;</p></li>
+<li><p><code>method = "Bartlett"</code> (the misspelling <code>"bartlet"</code> is also accepted) or <code>method = "ML"</code>: the Bartlett predictor of <a href="#sec-fs-bartlett" class="quarto-xref"><span>Section 13.2.3</span></a>.</p></li>
+</ul>
+<p>The pairs of names reflect the two settings in which the methods arise. For continuous indicators the computation is the closed-form linear map of <a href="#eq-fs-general" class="quarto-xref">Equation&nbsp;<span>13.3</span></a>, and the names “regression” and “Bartlett” are natural. For categorical indicators (<a href="#sec-fs-categorical" class="quarto-xref"><span>Section 13.3.9</span></a>) there is no closed form: <code>"EBM"</code> then maximizes the posterior density (empirical Bayes modal), and <code>"ML"</code> maximizes the case’s likelihood. These are the natural generalizations of the regression and Bartlett predictors, respectively.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb22"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(<span class="fu">lavPredict</span>(fit, <span class="at">method =</span> <span class="st">"Bartlett"</span>), <span class="dv">3</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>          visual     textual      speed
+[1,] -1.36953833 -0.09954953  0.2318368
+[2,]  0.07592894 -1.19815080  0.9886425
+[3,] -0.56109959 -2.10473912 -1.1216774</code></pre>
+</div>
+</div>
+</section>
+<section id="sec-fs-fsm" class="level3" data-number="13.3.4">
+<h3 data-number="13.3.4" class="anchored" data-anchor-id="sec-fs-fsm"><span class="header-section-number">13.3.4</span> The factor score matrix: <code>fsm = TRUE</code></h3>
+<p>Setting <code>fsm = TRUE</code> attaches the estimated coefficient matrix <span class="math inline">\hat{\mathbf{A}}</span> itself (one per group) as the <code>"fsm"</code> attribute of the result, with latent variables in the rows and observed indicators in the columns:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb24"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a>fs <span class="ot">&lt;-</span> <span class="fu">lavPredict</span>(fit, <span class="at">method =</span> <span class="st">"regression"</span>, <span class="at">fsm =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb24-2"><a href="#cb24-2" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">attr</span>(fs, <span class="st">"fsm"</span>)[[<span class="dv">1</span>]], <span class="dv">3</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>           x1    x2    x3    x4    x5    x6    x7    x8    x9
+visual  0.410 0.110 0.195 0.041 0.038 0.039 0.030 0.058 0.046
+textual 0.028 0.007 0.013 0.296 0.274 0.286 0.005 0.009 0.007
+speed   0.044 0.012 0.021 0.010 0.009 0.010 0.134 0.260 0.205</code></pre>
+</div>
+</div>
+<p>The weight matrix is useful for understanding which indicators contribute most to each score. Note, in this example, the small but nonzero weights that the indicators of the other factors receive, a consequence of the correlated factors entering through <span class="math inline">\boldsymbol{\Sigma}^{-1}</span>. The weight matrix is also an essential ingredient of the SAM approach (<a href="18_sam.html#sec-sam-local" class="quarto-xref"><span>Section 18.3</span></a>), where the mapping matrix is used to correct the moments of the factor scores rather than the scores themselves.</p>
+</section>
+<section id="sec-fs-se" class="level3" data-number="13.3.5">
+<h3 data-number="13.3.5" class="anchored" data-anchor-id="sec-fs-se"><span class="header-section-number">13.3.5</span> Standard errors: <code>se=</code> and <code>acov=</code></h3>
+<p>With <code>se = "standard"</code>, <span class="pkg">lavaan</span> returns standard errors for the factor scores as the <code>"se"</code> attribute; with <code>acov = "standard"</code> (which implies <code>se</code>), the full prediction variance matrix is attached as <code>"acov"</code>. For continuous data, every score that <code>lavPredict()</code> returns is a linear function of the data, <span class="math inline">\hat{\boldsymbol{\eta}}_i = \boldsymbol{\mu}_{\eta} +
+\mathbf{A}(\mathbf{y}_i - \boldsymbol{\mu})</span> as in <a href="#eq-fs-general" class="quarto-xref">Equation&nbsp;<span>13.3</span></a>, where <span class="math inline">\mathbf{A}</span> is the coefficient matrix of the scores that are actually returned (the <code>"fsm"</code> attribute). The prediction error is therefore <span class="math inline">\hat{\boldsymbol{\eta}}_i - \boldsymbol{\eta}_i = \mathbf{A}(\mathbf{y}_i - \boldsymbol{\mu}) - (\boldsymbol{\eta}_i -
+\boldsymbol{\mu}_{\eta})</span>, and its variance follows from the moments of <a href="#eq-fs-moments" class="quarto-xref">Equation&nbsp;<span>13.2</span></a>, with <span class="math inline">\text{Var}(\mathbf{y}) = \boldsymbol{\Sigma}</span>, <span class="math inline">\text{Cov}(\mathbf{y}, \boldsymbol{\eta}) = \boldsymbol{\Lambda}\boldsymbol{\Psi}</span>, and <span class="math inline">\text{Var}(\boldsymbol{\eta}) = \boldsymbol{\Psi}</span>:</p>
+<p><span id="eq-fs-se-general"><span class="math display">
+\text{Var}(\hat{\boldsymbol{\eta}}_i - \boldsymbol{\eta}_i)
+  = \mathbf{A}\boldsymbol{\Sigma}\mathbf{A}^{\prime}
+  - \mathbf{A}\boldsymbol{\Lambda}\boldsymbol{\Psi}
+  - \boldsymbol{\Psi}\boldsymbol{\Lambda}^{\prime}\mathbf{A}^{\prime}
+  + \boldsymbol{\Psi}.
+\tag{13.20}</span></span></p>
+<p>The standard errors are the square roots of the diagonal of <a href="#eq-fs-se-general" class="quarto-xref">Equation&nbsp;<span>13.20</span></a> evaluated at the estimates, and <code>"acov"</code> is the whole matrix. The expression holds for any linear scoring rule, which is what makes it the single route <span class="pkg">lavaan</span> uses: for the classical methods, for the transformed scores of <a href="#sec-fs-transform" class="quarto-xref"><span>Section 13.3.6</span></a> (where <span class="math inline">\mathbf{A}</span> includes the transformation), for the pattern-specific scores under missing data, for two-level models, and for the higher-order rows of <a href="#sec-fs-higher" class="quarto-xref"><span>Section 13.3.11</span></a>. For the two classical methods, it reduces to the familiar forms. Substituting the regression weights <span class="math inline">\mathbf{A}_R = \boldsymbol{\Psi}\boldsymbol{\Lambda}^{\prime}\boldsymbol{\Sigma}^{-1}</span> makes the first two terms cancel, and for the Bartlett weights <span class="math inline">\mathbf{A}_B\boldsymbol{\Lambda}= \mathbf{I}</span> collapses the two middle terms to <span class="math inline">-\boldsymbol{\Psi}</span>, so that</p>
+<p><span id="eq-fs-se"><span class="math display">
+\text{Var}(\hat{\boldsymbol{\eta}}_i - \boldsymbol{\eta}_i) =
+\begin{cases}
+  \boldsymbol{\Psi}- \boldsymbol{\Psi}\boldsymbol{\Lambda}^{\prime}\boldsymbol{\Sigma}^{-1}\boldsymbol{\Lambda}\boldsymbol{\Psi}
+    &amp; \text{(regression),}\\[0.5em]
+  \mathbf{A}_B\boldsymbol{\Sigma}\mathbf{A}_B^{\prime} - \boldsymbol{\Psi}
+    \;=\; (\boldsymbol{\Lambda}^{\prime}\boldsymbol{\Sigma}^{-1}\boldsymbol{\Lambda})^{-1} - \boldsymbol{\Psi}
+    \;=\; (\boldsymbol{\Lambda}^{\prime}\boldsymbol{\Theta}^{-1}\boldsymbol{\Lambda})^{-1}
+    &amp; \text{(Bartlett),}
+\end{cases}
+\tag{13.21}</span></span></p>
+<p>that is, <a href="#eq-fs-reg-msep" class="quarto-xref">Equation&nbsp;<span>13.9</span></a> and <a href="#eq-fs-bar-var" class="quarto-xref">Equation&nbsp;<span>13.13</span></a>. For complete data the matrix is the same for every case, so the <code>"se"</code> attribute contains a single row per group; diagonal elements smaller than <span class="math inline">10^{-5}</span> are returned as <code>NA</code>.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb26"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a>fs <span class="ot">&lt;-</span> <span class="fu">lavPredict</span>(fit, <span class="at">method =</span> <span class="st">"Bartlett"</span>, <span class="at">se =</span> <span class="st">"standard"</span>,</span>
+<span id="cb26-2"><a href="#cb26-2" aria-hidden="true" tabindex="-1"></a>                 <span class="at">acov =</span> <span class="st">"standard"</span>)</span>
+<span id="cb26-3"><a href="#cb26-3" aria-hidden="true" tabindex="-1"></a><span class="fu">attr</span>(fs, <span class="st">"se"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[[1]]
+        visual   textual     speed
+[1,] 0.6061629 0.3562693 0.4025227</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb28"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb28-1"><a href="#cb28-1" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">attr</span>(fs, <span class="st">"acov"</span>)[[<span class="dv">1</span>]], <span class="dv">3</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>        visual textual speed
+visual   0.367   0.000 0.000
+textual  0.000   0.127 0.000
+speed    0.000   0.000 0.162</code></pre>
+</div>
+</div>
+<p>The standard errors of <a href="#eq-fs-se-general" class="quarto-xref">Equation&nbsp;<span>13.20</span></a> are naive in one respect: they treat the model parameters as known, and therefore quantify only the irreducible prediction error given the fitted model, not the additional sampling variability that comes from estimating <span class="math inline">\hat{\boldsymbol{\vartheta}}</span> from the same <span class="math inline">N</span> cases. For large samples the neglected component is of smaller order (the prediction error is <span class="math inline">O(1)</span> while the parameter uncertainty is <span class="math inline">O(1/N)</span>), but in small samples the reported standard errors can be noticeably too small. The same caveat applies to the categorical case below, where the Laplace-based standard errors are again conditional on <span class="math inline">\hat{\boldsymbol{\vartheta}}</span>.</p>
+<p>Standard errors are only available for <code>type = "lv"</code>; requesting them for <code>type = "yhat"</code> or <code>type = "resid"</code> results in an error. For missing data the standard errors become pattern-specific, and for categorical data case-specific; both settings are discussed below.</p>
+</section>
+<section id="sec-fs-transform" class="level3" data-number="13.3.6">
+<h3 data-number="13.3.6" class="anchored" data-anchor-id="sec-fs-transform"><span class="header-section-number">13.3.6</span> Correlation-preserving scores: <code>transform = TRUE</code></h3>
+<p>As <a href="#eq-fs-reg-var" class="quarto-xref">Equation&nbsp;<span>13.6</span></a> and <a href="#eq-fs-bar-var" class="quarto-xref">Equation&nbsp;<span>13.13</span></a> make explicit, neither classical method produces scores whose variance matrix equals <span class="math inline">\boldsymbol{\Psi}</span>: regression scores are too concentrated, Bartlett scores too dispersed, and in both cases the correlations among the scores are distorted as well. When the scores are used in a descriptive follow-up analysis, it may be desirable that they reproduce the model-implied latent variance matrix exactly. Correlation-preserving scoring methods achieve this by applying a carefully chosen linear transformation <span class="math inline">\mathbf{A} \rightarrow \mathbf{T}\mathbf{A}</span> such that <span class="math inline">\mathbf{T}\mathbf{A}\,\boldsymbol{\Sigma}\,\mathbf{A}^{\prime}\mathbf{T}^{\prime}
+= \boldsymbol{\Psi}</span>, while keeping the transformed scores as close as possible to their untransformed parents <span class="citation" data-cites="tenBergeKrijnenWansbeekShapiro1999">(<a href="references.html#ref-tenBergeKrijnenWansbeekShapiro1999" role="doc-biblioref">Berge et al., 1999</a>)</span>.</p>
+<p>Setting <code>transform = TRUE</code> in <code>lavPredict()</code> selects this option. For the regression method, the transformation matrix is the one due to <span class="citation" data-cites="Green1969">Green (<a href="references.html#ref-Green1969" role="doc-biblioref">1969</a>)</span>; for the Bartlett method, it is the determinacy-based transformation associated with <span class="citation" data-cites="McDonald1981">McDonald (<a href="references.html#ref-McDonald1981" role="doc-biblioref">1981</a>)</span> and Krijnen <span class="citation" data-cites="tenBergeKrijnenWansbeekShapiro1999">(see <a href="references.html#ref-tenBergeKrijnenWansbeekShapiro1999" role="doc-biblioref">Berge et al., 1999</a>)</span>. Both transformations operate on the coefficient matrix before the scores are computed, so <code>fsm = TRUE</code> returns the transformed weights, and the guarantee holds at the level of the model-implied moments:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb30"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb30-1"><a href="#cb30-1" aria-hidden="true" tabindex="-1"></a>fs_t <span class="ot">&lt;-</span> <span class="fu">lavPredict</span>(fit, <span class="at">method =</span> <span class="st">"regression"</span>, <span class="at">transform =</span> <span class="cn">TRUE</span>,</span>
+<span id="cb30-2"><a href="#cb30-2" aria-hidden="true" tabindex="-1"></a>                   <span class="at">fsm =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb30-3"><a href="#cb30-3" aria-hidden="true" tabindex="-1"></a>C_t <span class="ot">&lt;-</span> <span class="fu">attr</span>(fs_t, <span class="st">"fsm"</span>)[[<span class="dv">1</span>]]</span>
+<span id="cb30-4"><a href="#cb30-4" aria-hidden="true" tabindex="-1"></a>SIGMA <span class="ot">&lt;-</span> <span class="fu">lavInspect</span>(fit, <span class="st">"cov_ov"</span>)</span>
+<span id="cb30-5"><a href="#cb30-5" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(C_t <span class="sc">%*%</span> SIGMA <span class="sc">%*%</span> <span class="fu">t</span>(C_t), <span class="dv">3</span>)   <span class="co"># equals the model-implied Psi</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>        visual textual speed
+visual   0.809   0.408 0.262
+textual  0.408   0.979 0.173
+speed    0.262   0.173 0.384</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb32"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb32-1"><a href="#cb32-1" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">unclass</span>(PSI), <span class="dv">3</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>        visual textual speed
+visual   0.809   0.408 0.262
+textual  0.408   0.979 0.173
+speed    0.262   0.173 0.384</code></pre>
+</div>
+</div>
+<p>(The empirical variance matrix of the transformed scores matches <span class="math inline">\hat{\boldsymbol{\Psi}}</span> up to the divisor <span class="math inline">N- 1</span> of <code>cov()</code> and, when <span class="math inline">\boldsymbol{\Psi}</span> is not saturated or the estimator is not ML, up to the difference between <span class="math inline">\mathbf{S}</span> and <span class="math inline">\hat{\boldsymbol{\Sigma}}</span>.) The transformed scores remain very highly correlated with their untransformed counterparts. Standard errors and the <code>"acov"</code> attribute are available for transformed scores as for any other: because the transformation acts on the coefficient matrix, <a href="#eq-fs-se-general" class="quarto-xref">Equation&nbsp;<span>13.20</span></a> applies with <span class="math inline">\mathbf{T}\mathbf{A}</span> in place of <span class="math inline">\mathbf{A}</span>, and the standard errors are the root mean squared prediction errors of the transformed scores (not the posterior standard deviations of the regression scores they were derived from). For categorical data, where the scores are not linear in the data, the sampling variance matrix of the transformed scores is the delta-method form <span class="math inline">\mathbf{T}\,\widehat{\mathrm{ACOV}}\,\mathbf{T}^{\prime}</span>.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb34"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb34-1"><a href="#cb34-1" aria-hidden="true" tabindex="-1"></a>fs_r_se <span class="ot">&lt;-</span> <span class="fu">lavPredict</span>(fit, <span class="at">method =</span> <span class="st">"regression"</span>, <span class="at">se =</span> <span class="st">"standard"</span>)</span>
+<span id="cb34-2"><a href="#cb34-2" aria-hidden="true" tabindex="-1"></a>fs_t_se <span class="ot">&lt;-</span> <span class="fu">lavPredict</span>(fit, <span class="at">method =</span> <span class="st">"regression"</span>, <span class="at">transform =</span> <span class="cn">TRUE</span>,</span>
+<span id="cb34-3"><a href="#cb34-3" aria-hidden="true" tabindex="-1"></a>                      <span class="at">se =</span> <span class="st">"standard"</span>)</span>
+<span id="cb34-4"><a href="#cb34-4" aria-hidden="true" tabindex="-1"></a><span class="fu">rbind</span>(<span class="at">regression  =</span> <span class="fu">attr</span>(fs_r_se, <span class="st">"se"</span>)[[<span class="dv">1</span>]][<span class="dv">1</span>, ],</span>
+<span id="cb34-5"><a href="#cb34-5" aria-hidden="true" tabindex="-1"></a>      <span class="at">transformed =</span> <span class="fu">attr</span>(fs_t_se, <span class="st">"se"</span>)[[<span class="dv">1</span>]][<span class="dv">1</span>, ])</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>               visual   textual     speed
+regression  0.4747366 0.3316382 0.3276657
+transformed 0.4977878 0.3393535 0.3452563</code></pre>
+</div>
+</div>
+<p>The transformation is not restricted to complete, continuous, unconditional data; four extensions are worth noting. Under <code>missing = "ml"</code>, the transformation matrix is computed separately for each missing-data pattern, so that both the per-pattern and the pooled scores reproduce the model-implied <span class="math inline">\boldsymbol{\Psi}</span>; if for some pattern all indicators of a factor are missing, that pattern’s transformation falls back to a pseudo-inverse and only partially restores the (co)variances involving that factor (<span class="pkg">lavaan</span> warns when this happens, and the Bartlett <code>NA</code> rule of <a href="#sec-fs-missing" class="quarto-xref"><span>Section 13.3.8</span></a> is preserved). Under <code>conditional_x = TRUE</code>, the transformation restores the conditional variance of the factors given the covariates, so that the marginal variance of the transformed scores again matches the unconditional <span class="math inline">\boldsymbol{\Psi}</span>. For factors without observed indicators (higher-order factors, phantom factors), the guarantee cannot hold in full: both their regression scores and their Bartlett scores are an exact linear function of the scores of the factors with indicators, so no linear transformation can give them the model-implied variance. The transformation is then applied to the factors with observed indicators only, and the scores of the other factors are the model-implied conditional means given these (transformed) scores: their covariances with the other factors are restored, their variance is the explained part only, and a warning names them. Finally, for categorical data, where the scores are a nonlinear function of the response pattern and no closed-form score variance exists, the transformation is based on the empirical variance matrix of the factor scores, and the sample variance of the transformed scores then matches <span class="math inline">\hat{\boldsymbol{\Psi}}</span> exactly (see <a href="#sec-fs-categorical" class="quarto-xref"><span>Section 13.3.9</span></a>).</p>
+</section>
+<section id="sec-fs-groups" class="level3" data-number="13.3.7">
+<h3 data-number="13.3.7" class="anchored" data-anchor-id="sec-fs-groups"><span class="header-section-number">13.3.7</span> Multiple groups, <code>newdata</code>, and output layout</h3>
+<p>For a multigroup model, <code>lavPredict()</code> computes the weights per group (each group has its own model matrices, and hence its own <span class="math inline">\hat{\mathbf{A}}_g</span>) and returns a list of score matrices, one per group, named by the group labels:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb36"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb36-1"><a href="#cb36-1" aria-hidden="true" tabindex="-1"></a>fitg <span class="ot">&lt;-</span> <span class="fu">cfa</span>(model, <span class="at">data =</span> HolzingerSwineford1939, <span class="at">group =</span> <span class="st">"school"</span>)</span>
+<span id="cb36-2"><a href="#cb36-2" aria-hidden="true" tabindex="-1"></a>fsg <span class="ot">&lt;-</span> <span class="fu">lavPredict</span>(fitg)</span>
+<span id="cb36-3"><a href="#cb36-3" aria-hidden="true" tabindex="-1"></a><span class="fu">lapply</span>(fsg, head, <span class="dv">2</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>$Pasteur
+         visual     textual       speed
+[1,] -1.2015845  0.08160746 0.005824318
+[2,]  0.1242508 -0.72176498 0.461187784
+
+$`Grant-White`
+          visual    textual      speed
+[1,] -1.05764087 -0.4995383 -0.8719154
+[2,] -0.09177192 -0.6196382 -0.3481611</code></pre>
+</div>
+</div>
+<p>Three arguments control the output layout:</p>
+<ul>
+<li><p><code>assemble = TRUE</code> reassembles the per-group matrices into a single data frame with the same row order as the original data, adding the group variable as a final column. This is the convenient format for merging the scores back into the dataset.</p></li>
+<li><p><code>append_data = TRUE</code> (only for <code>type = "lv"</code>; ignored, with a warning, when <code>level = 2</code>) binds the observed data columns to the right of the factor scores.</p></li>
+<li><p><code>drop_list_single_group = FALSE</code> keeps the list structure even for a single group, which is convenient in programmatic use.</p></li>
+</ul>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb38"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb38-1"><a href="#cb38-1" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(<span class="fu">lavPredict</span>(fitg, <span class="at">assemble =</span> <span class="cn">TRUE</span>), <span class="dv">3</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>      visual     textual        speed  school
+1 -1.2015845  0.08160746  0.005824318 Pasteur
+2  0.1242508 -0.72176498  0.461187784 Pasteur
+3 -0.6579449 -1.60994497 -0.905093125 Pasteur</code></pre>
+</div>
+</div>
+<p>The <code>newdata</code> argument scores new cases with the parameter estimates of the fitted model: the data frame is processed in the same way as the original data (a fresh internal <code>lavData</code> object is built, with the same options), and the resulting observations are passed through <a href="#eq-fs-general" class="quarto-xref">Equation&nbsp;<span>13.3</span></a>. Incomplete rows of <code>newdata</code> follow the <code>missing</code> setting of the fit: under <code>missing = "listwise"</code> (the default) they are silently dropped, under <code>missing = "ml"</code> they are scored per missing-data pattern (<a href="#sec-fs-missing" class="quarto-xref"><span>Section 13.3.8</span></a>). For a multigroup fit, <code>newdata</code> must contain the group variable, with every group present. For ordered indicators, the number of observed categories in <code>newdata</code> must match the original data. For multilevel models, <code>newdata</code> must contain the cluster variable, and the cluster structure (and, under <code>missing = "ml"</code>, the missingness patterns) are rebuilt from the new data, so that entirely new clusters can be scored.</p>
+</section>
+<section id="sec-fs-missing" class="level3" data-number="13.3.8">
+<h3 data-number="13.3.8" class="anchored" data-anchor-id="sec-fs-missing"><span class="header-section-number">13.3.8</span> Missing data</h3>
+<p>When the model was fitted with <code>missing = "ml"</code> (or <code>"ml.x"</code>), factor scores are computed per missing-data pattern. For a case in pattern <span class="math inline">p</span> with observed subvector <span class="math inline">\mathbf{y}_{i,\mathrm{obs}}</span>, the weights of <a href="#eq-fs-general" class="quarto-xref">Equation&nbsp;<span>13.3</span></a> are rebuilt from the corresponding submatrices: the rows of <span class="math inline">\hat{\boldsymbol{\Lambda}}</span> for the observed variables, and the inverse of the corresponding block of <span class="math inline">\hat{\boldsymbol{\Sigma}}</span> (obtained efficiently from the full <span class="math inline">\hat{\boldsymbol{\Sigma}}^{-1}</span> by an inverse-update formula, rather than by a fresh inversion per pattern). For the regression method, this yields exactly <span class="math inline">\mathrm{E}(\boldsymbol{\eta}_i \mid \mathbf{y}_{i,\mathrm{obs}})</span>, the empirical Bayes predictor given the variables that were observed. The prediction variance (<a href="#eq-fs-se" class="quarto-xref">Equation&nbsp;<span>13.21</span></a>) now differs across patterns, so the <code>"se"</code> attribute becomes a full <span class="math inline">N\times M</span> matrix, and <code>acov = "standard"</code> returns one variance matrix per pattern:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb40"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb40-1"><a href="#cb40-1" aria-hidden="true" tabindex="-1"></a>HSmiss <span class="ot">&lt;-</span> HolzingerSwineford1939</span>
+<span id="cb40-2"><a href="#cb40-2" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">1</span>)</span>
+<span id="cb40-3"><a href="#cb40-3" aria-hidden="true" tabindex="-1"></a>HSmiss[<span class="fu">sample</span>(<span class="dv">301</span>, <span class="dv">60</span>), <span class="st">"x1"</span>] <span class="ot">&lt;-</span> <span class="cn">NA</span></span>
+<span id="cb40-4"><a href="#cb40-4" aria-hidden="true" tabindex="-1"></a>HSmiss[<span class="fu">sample</span>(<span class="dv">301</span>, <span class="dv">60</span>), <span class="st">"x5"</span>] <span class="ot">&lt;-</span> <span class="cn">NA</span></span>
+<span id="cb40-5"><a href="#cb40-5" aria-hidden="true" tabindex="-1"></a>fitm <span class="ot">&lt;-</span> <span class="fu">cfa</span>(model, <span class="at">data =</span> HSmiss, <span class="at">missing =</span> <span class="st">"ml"</span>)</span>
+<span id="cb40-6"><a href="#cb40-6" aria-hidden="true" tabindex="-1"></a>fsm <span class="ot">&lt;-</span> <span class="fu">lavPredict</span>(fitm, <span class="at">se =</span> <span class="st">"standard"</span>)</span>
+<span id="cb40-7"><a href="#cb40-7" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(<span class="fu">attr</span>(fsm, <span class="st">"se"</span>)[[<span class="dv">1</span>]], <span class="dv">4</span>)   <span class="co"># SEs vary with the pattern</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>        visual   textual     speed
+[1,] 0.4584324 0.3979359 0.3242591
+[2,] 0.4576900 0.3329122 0.3241577
+[3,] 0.4576900 0.3329122 0.3241577
+[4,] 0.4576900 0.3329122 0.3241577</code></pre>
+</div>
+</div>
+<p>One Bartlett-specific subtlety: if all indicators of a factor are missing for some pattern, the corresponding column of the pattern-specific <span class="math inline">\hat{\boldsymbol{\Lambda}}</span> is zero, and the (pseudo-inverse based) Bartlett map would silently return a score of exactly zero. <span class="pkg">lavaan</span> replaces such scores by <code>NA</code>: for a conditionally unbiased method there is no information about that factor in the observed variables. The regression method, by contrast, still returns a value in this situation: the empirical Bayes prediction then borrows entirely from the correlated factors (and shrinks heavily towards the mean), which is meaningful for a posterior-mean predictor but has no analogue in the Bartlett framework. With <code>missing = "listwise"</code> (the default), only the complete cases are scored, and the complete-data formulas apply unchanged. The correlation-preserving transformation of <a href="#sec-fs-transform" class="quarto-xref"><span>Section 13.3.6</span></a> carries over to this setting as well: with <code>missing = "ml"</code>, the transformation matrix is rebuilt per missing-data pattern, so the transformed scores reproduce the model-implied latent variance matrix both within each pattern and overall.</p>
+</section>
+<section id="sec-fs-categorical" class="level3" data-number="13.3.9">
+<h3 data-number="13.3.9" class="anchored" data-anchor-id="sec-fs-categorical"><span class="header-section-number">13.3.9</span> Categorical data: EBM and ML</h3>
+<p>When (some of) the indicators are ordered categorical, the linear map of <a href="#eq-fs-general" class="quarto-xref">Equation&nbsp;<span>13.3</span></a> no longer applies: the relation between <span class="math inline">\boldsymbol{\eta}_i</span> and the observed responses runs through the thresholds of the latent responses <span class="math inline">\mathbf{y}^{\star}</span> (<a href="14_categorical.html#sec-cat-thresholds" class="quarto-xref"><span>Section 14.2.1</span></a> in chapter <a href="14_categorical.html" class="quarto-xref"><span>14</span></a>). <span class="pkg">lavaan</span> then computes the factor scores by numerical optimization, case by case. Write <span class="math inline">f(y_p\mid \boldsymbol{\eta}_i)</span> for the conditional probability of the observed response on indicator <span class="math inline">p</span>. For an ordered indicator with observed category <span class="math inline">c</span>,</p>
+<p><span id="eq-fs-cat-fy"><span class="math display">
+f(y_p= c \mid \boldsymbol{\eta}_i)
+  = \Phi\!\left(\frac{\tau^{(c)}_p - \hat{y}^{\star}_{p}(\boldsymbol{\eta}_i)}
+                     {\sqrt{\theta_{pp}}}\right)
+  - \Phi\!\left(\frac{\tau^{(c-1)}_p - \hat{y}^{\star}_{p}(\boldsymbol{\eta}_i)}
+                     {\sqrt{\theta_{pp}}}\right),
+\tag{13.22}</span></span></p>
+<p>with <span class="math inline">\hat{y}^{\star}_{p}(\boldsymbol{\eta}_i)</span> the linear predictor of the latent response and <span class="math inline">\Phi</span> the standard-normal distribution function (probit link). The two methods then maximize, over <span class="math inline">\boldsymbol{\eta}_i</span>:</p>
+<ul>
+<li><p><code>method = "EBM"</code> (empirical Bayes modal): the log posterior, <span class="math inline">\log \phi(\boldsymbol{\eta}_i;\, \boldsymbol{\mu}_{\eta}(\mathbf{x}_i),
+\boldsymbol{\Psi}^{*}) + \sum_{p} \log f(y_p\mid \boldsymbol{\eta}_i)</span>, i.e., the posterior mode (MAP). This is the categorical analogue of the regression method.</p></li>
+<li><p><code>method = "ML"</code>: the log-likelihood <span class="math inline">\sum_{p} \log f(y_p\mid \boldsymbol{\eta}_i)</span> alone, the analogue of Bartlett scoring. Because an all-extreme response pattern drives the unpenalized maximum to <span class="math inline">\pm\infty</span>, <span class="pkg">lavaan</span> adds a very vague quadratic penalty (<span class="math inline">\tfrac{1}{2}\,\boldsymbol{\eta}_i^{\prime}
+(10^{-5}\,\mathbf{I})\,\boldsymbol{\eta}_i</span>, after centering) purely to keep the optimum finite.</p></li>
+</ul>
+<p>See <span class="citation" data-cites="SkrondalRabeHesketh2004">Skrondal and Rabe-Hesketh (<a href="references.html#ref-SkrondalRabeHesketh2004" role="doc-biblioref">2004</a>)</span> (Chapter 7) for a general treatment of empirical Bayes and ML scoring in latent variable models. Some practical notes on the implementation:</p>
+<ul>
+<li><p>Each case is a small unconstrained optimization problem, solved with a quasi-Newton method (BFGS by default; the <code>optim_method</code> argument of <code>lavPredict()</code> selects the routine, see the implementation notes at the end of this chapter). When the residual covariance matrix <span class="math inline">\boldsymbol{\Theta}</span> is diagonal, the objective is the sum of the univariate terms of <a href="#eq-fs-cat-fy" class="quarto-xref">Equation&nbsp;<span>13.22</span></a> (conditional independence of the indicators given <span class="math inline">\boldsymbol{\eta}_i</span>). Residual covariances are respected: the indicators are split into blocks (the connected components of the nonzero pattern of <span class="math inline">\boldsymbol{\Theta}</span>), and the contribution of a block with two or more indicators is their joint density given <span class="math inline">\boldsymbol{\eta}_i</span>, in which the numeric indicators are multivariate normal and, given these, the latent responses of the ordered indicators are normal, so that the probability of the observed categories is a bivariate normal probability for two ordered indicators, and a multivariate normal probability for three or more, computed by a GHK simulator with fixed integration points (no random numbers; smooth in <span class="math inline">\boldsymbol{\eta}_i</span>). Missing values inside a block use the marginal density of the observed indicators, and a block whose <span class="math inline">\boldsymbol{\Theta}</span> submatrix is not positive definite is treated as independent, with a warning. The argument <code>local_independence = TRUE</code> ignores the residual covariances and restores the product of univariate terms.</p></li>
+<li><p>Cases that share the same response pattern (and covariate values) have identical objectives, so <span class="pkg">lavaan</span> optimizes once per unique pattern and copies the result, often an order-of-magnitude saving with ordinal data. The remaining optimizations are embarrassingly parallel; the <code>parallel</code>, <code>ncpus</code>, and <code>cl</code> arguments expose this (the default, <code>parallel = "auto"</code>, forks only when the number of unique patterns is large enough to amortize the overhead). The computation is deterministic, so the parallel settings never change the result.</p></li>
+<li><p>With <code>se = "standard"</code>, the standard errors come from the curvature of the objective at the optimum: the variance matrix is the inverse of the Hessian of the negative log-posterior (EBM) or negative log-likelihood (ML), that is, a Laplace approximation. Unlike the continuous case, the curvature depends on the response pattern, so the <code>"se"</code> attribute is a full <span class="math inline">N\times M</span> matrix, and <code>acov = "standard"</code> returns one matrix per case.</p></li>
+<li><p>With <code>transform = TRUE</code>, the correlation-preserving transformation of <a href="#sec-fs-transform" class="quarto-xref"><span>Section 13.3.6</span></a> is available here too. Because the discrete scores have no closed-form variance, the transformation uses their empirical variance matrix, so the sample variance of the transformed scores matches the model-implied <span class="math inline">\boldsymbol{\Psi}</span> (given the covariates) exactly.</p></li>
+<li><p>A zero on the diagonal of <span class="math inline">\hat{\boldsymbol{\Theta}}</span> makes <a href="#eq-fs-cat-fy" class="quarto-xref">Equation&nbsp;<span>13.22</span></a> degenerate; <span class="pkg">lavaan</span> stops with an error in that case.</p></li>
+</ul>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb42"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb42-1"><a href="#cb42-1" aria-hidden="true" tabindex="-1"></a>HSord <span class="ot">&lt;-</span> HolzingerSwineford1939</span>
+<span id="cb42-2"><a href="#cb42-2" aria-hidden="true" tabindex="-1"></a>HSord[, <span class="fu">paste0</span>(<span class="st">"x"</span>, <span class="dv">1</span><span class="sc">:</span><span class="dv">9</span>)] <span class="ot">&lt;-</span> <span class="fu">lapply</span>(HSord[, <span class="fu">paste0</span>(<span class="st">"x"</span>, <span class="dv">1</span><span class="sc">:</span><span class="dv">9</span>)],</span>
+<span id="cb42-3"><a href="#cb42-3" aria-hidden="true" tabindex="-1"></a>                                    <span class="cf">function</span>(x) <span class="fu">cut</span>(x, <span class="dv">4</span>, <span class="at">labels =</span> <span class="cn">FALSE</span>))</span>
+<span id="cb42-4"><a href="#cb42-4" aria-hidden="true" tabindex="-1"></a>fitc <span class="ot">&lt;-</span> <span class="fu">cfa</span>(model, <span class="at">data =</span> HSord, <span class="at">ordered =</span> <span class="fu">paste0</span>(<span class="st">"x"</span>, <span class="dv">1</span><span class="sc">:</span><span class="dv">9</span>))</span>
+<span id="cb42-5"><a href="#cb42-5" aria-hidden="true" tabindex="-1"></a>fsc <span class="ot">&lt;-</span> <span class="fu">lavPredict</span>(fitc, <span class="at">method =</span> <span class="st">"EBM"</span>, <span class="at">se =</span> <span class="st">"standard"</span>)</span>
+<span id="cb42-6"><a href="#cb42-6" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(fsc, <span class="dv">3</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>         visual      textual      speed
+[1,] -0.2652133  0.004502983  0.2079488
+[2,]  0.1412391 -0.636892222  0.6600174
+[3,] -0.8494136 -1.563581417 -0.4398845</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb44"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb44-1"><a href="#cb44-1" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(<span class="fu">attr</span>(fsc, <span class="st">"se"</span>)[[<span class="dv">1</span>]], <span class="dv">3</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>        visual   textual     speed
+[1,] 0.4318476 0.3016935 0.2872669
+[2,] 0.4440255 0.3417488 0.2754443
+[3,] 0.4434650 0.4217531 0.2907197</code></pre>
+</div>
+</div>
+</section>
+<section id="sec-fs-multilevel" class="level3" data-number="13.3.10">
+<h3 data-number="13.3.10" class="anchored" data-anchor-id="sec-fs-multilevel"><span class="header-section-number">13.3.10</span> Multilevel models</h3>
+<p>For a two-level model, there are latent variables at both levels, and the <code>level</code> argument selects which set is scored (<code>level = 1</code>, the default, for the within level; <code>level = 2</code> for the between level). The computation is a two-stage empirical Bayes procedure:</p>
+<ol type="1">
+<li><p>The latent group means of the within-level variables are predicted first, as their posterior means given the cluster’s data (including any between-only variables, which are observed at the cluster level and enter the next stage as they are); this is the same E-step computation used by the EM algorithm for the saturated multilevel model.</p></li>
+<li><p>For <code>level = 2</code>, these posterior means are then treated as the “data” for the between-level measurement model, and the usual linear map <a href="#eq-fs-general" class="quarto-xref">Equation&nbsp;<span>13.3</span></a> is applied with the between-level model matrices. For <code>level = 1</code>, each observation is centered at its cluster’s posterior mean, and the within-level map is applied to the centered data. Both methods are accepted at both levels; with <code>method = "Bartlett"</code> the Bartlett map replaces the regression map in this stage, and the posterior-mean interpretation below applies to the regression method.</p></li>
+</ol>
+<p>When the model was fitted with <code>missing = "ml"</code>, the first stage conditions on all observed data in the cluster and simultaneously replaces the missing values by their posterior means; because the second stage is linear, the resulting factor scores are the exact posterior means given all observed data (see appendix <a href="A5_twolevel.html#sec-app-2l-predict" class="quarto-xref"><span>E.6</span></a>).</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb46"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb46-1"><a href="#cb46-1" aria-hidden="true" tabindex="-1"></a>model2l <span class="ot">&lt;-</span> <span class="st">'</span></span>
+<span id="cb46-2"><a href="#cb46-2" aria-hidden="true" tabindex="-1"></a><span class="st">  level: within</span></span>
+<span id="cb46-3"><a href="#cb46-3" aria-hidden="true" tabindex="-1"></a><span class="st">    fw =~ y1 + y2 + y3</span></span>
+<span id="cb46-4"><a href="#cb46-4" aria-hidden="true" tabindex="-1"></a><span class="st">  level: between</span></span>
+<span id="cb46-5"><a href="#cb46-5" aria-hidden="true" tabindex="-1"></a><span class="st">    fb =~ y1 + y2 + y3</span></span>
+<span id="cb46-6"><a href="#cb46-6" aria-hidden="true" tabindex="-1"></a><span class="st">'</span></span>
+<span id="cb46-7"><a href="#cb46-7" aria-hidden="true" tabindex="-1"></a>fit2l <span class="ot">&lt;-</span> <span class="fu">sem</span>(model2l, <span class="at">data =</span> Demo.twolevel, <span class="at">cluster =</span> <span class="st">"cluster"</span>)</span>
+<span id="cb46-8"><a href="#cb46-8" aria-hidden="true" tabindex="-1"></a>fs_w <span class="ot">&lt;-</span> <span class="fu">lavPredict</span>(fit2l, <span class="at">level =</span> <span class="dv">1</span>)   <span class="co"># one row per observation</span></span>
+<span id="cb46-9"><a href="#cb46-9" aria-hidden="true" tabindex="-1"></a>fs_b <span class="ot">&lt;-</span> <span class="fu">lavPredict</span>(fit2l, <span class="at">level =</span> <span class="dv">2</span>)   <span class="co"># one row per cluster</span></span>
+<span id="cb46-10"><a href="#cb46-10" aria-hidden="true" tabindex="-1"></a><span class="fu">nrow</span>(fs_w); <span class="fu">nrow</span>(fs_b)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 2500</code></pre>
+</div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 200</code></pre>
+</div>
+</div>
+<p>Models with random slopes are handled separately at the start of <code>lavPredict()</code>: with <code>level = 2</code>, the posterior means of all cluster-level latent variables, including the random slopes, are returned, and <code>se = "standard"</code> yields their posterior standard deviations; with <code>level = 1</code>, the within-level factor scores are computed conditionally on those posterior means. In this setting only <code>type = "lv"</code> with <code>method = "EBM"</code> is supported, <code>newdata</code> is not accepted, no standard errors are available at level 1, and the <code>fsm</code>, <code>mdist</code>, <code>rel</code>, <code>transform</code>, and <code>append_data</code> options are not available in version 0.7-3.</p>
+</section>
+<section id="sec-fs-higher" class="level3" data-number="13.3.11">
+<h3 data-number="13.3.11" class="anchored" data-anchor-id="sec-fs-higher"><span class="header-section-number">13.3.11</span> Higher-order factors</h3>
+<p>A higher-order factor has no observed indicators of its own: its column in <span class="math inline">\boldsymbol{\Lambda}</span> is empty. For the regression method this causes no problem, because the weights <span class="math inline">\boldsymbol{\Psi}^{*}\boldsymbol{\Lambda}^{\prime}\boldsymbol{\Sigma}^{-1}</span> involve the higher-order factor only through <span class="math inline">\boldsymbol{\Psi}^{*}</span>. The Bartlett map, however, would return an all-zero row. <span class="pkg">lavaan</span> handles this by collapsing the measurement chain, exactly as in the SAM approach: the loadings of the latent indicators are absorbed into</p>
+<p><span id="eq-fs-lambdastar"><span class="math display">
+\boldsymbol{\Lambda}^{\star} = \boldsymbol{\Lambda}\,(\mathbf{I} - \mathbf{B}^{\star})^{-1},
+\tag{13.23}</span></span></p>
+<p>where <span class="math inline">\mathbf{B}^{\star}</span> retains only the rows of <span class="math inline">\mathbf{B}</span> that belong to latent indicators (the higher-order loadings), so that <span class="math inline">\boldsymbol{\Lambda}^{\star}</span> expresses the observed indicators directly in terms of the top-layer factors. The Bartlett rows for the higher-order factors are then taken from the (Sigma-form) Bartlett map based on the relevant columns of <span class="math inline">\boldsymbol{\Lambda}^{\star}</span>, while the rows of the first-order factors are left untouched. The resulting coefficient matrix no longer satisfies <span class="math inline">\mathbf{A}\boldsymbol{\Lambda}= \mathbf{I}</span> row by row, so the Bartlett shortcut of <a href="#eq-fs-se" class="quarto-xref">Equation&nbsp;<span>13.21</span></a> does not apply to the higher-order rows; their standard errors come from the general expression <a href="#eq-fs-se-general" class="quarto-xref">Equation&nbsp;<span>13.20</span></a>, as for all other scores.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb49"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb49-1"><a href="#cb49-1" aria-hidden="true" tabindex="-1"></a>model_g <span class="ot">&lt;-</span> <span class="st">'</span></span>
+<span id="cb49-2"><a href="#cb49-2" aria-hidden="true" tabindex="-1"></a><span class="st">  visual  =~ x1 + x2 + x3</span></span>
+<span id="cb49-3"><a href="#cb49-3" aria-hidden="true" tabindex="-1"></a><span class="st">  textual =~ x4 + x5 + x6</span></span>
+<span id="cb49-4"><a href="#cb49-4" aria-hidden="true" tabindex="-1"></a><span class="st">  speed   =~ x7 + x8 + x9</span></span>
+<span id="cb49-5"><a href="#cb49-5" aria-hidden="true" tabindex="-1"></a><span class="st">  g =~ visual + textual + speed</span></span>
+<span id="cb49-6"><a href="#cb49-6" aria-hidden="true" tabindex="-1"></a><span class="st">'</span></span>
+<span id="cb49-7"><a href="#cb49-7" aria-hidden="true" tabindex="-1"></a>fit_g <span class="ot">&lt;-</span> <span class="fu">cfa</span>(model_g, <span class="at">data =</span> HolzingerSwineford1939)</span>
+<span id="cb49-8"><a href="#cb49-8" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(<span class="fu">lavPredict</span>(fit_g, <span class="at">method =</span> <span class="st">"Bartlett"</span>), <span class="dv">3</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>          visual     textual      speed           g
+[1,] -1.36953899 -0.09955028  0.2318376 -0.84328966
+[2,]  0.07592924 -1.19815114  0.9886435  0.05692248
+[3,] -0.56109948 -2.10473949 -1.1216760 -1.38126005</code></pre>
+</div>
+</div>
+</section>
+</section>
+<section id="sec-fs-mdist" class="level2" data-number="13.4">
+<h2 data-number="13.4" class="anchored" data-anchor-id="sec-fs-mdist"><span class="header-section-number">13.4</span> Factor scores as case diagnostics</h2>
+<p>Factor scores are the basis for the casewise outlier diagnostics of <a href="10_fitresdiag.html#sec-outliers" class="quarto-xref"><span>Section 10.10</span></a>: the leverage Mahalanobis distance of <a href="10_fitresdiag.html#sec-outliers-mdist-fs" class="quarto-xref"><span>Section 10.10.2</span></a> is the M-distance of the Bartlett scores in the metric of <a href="#eq-fs-bar-var" class="quarto-xref">Equation&nbsp;<span>13.13</span></a> (first expression), and the outlier M-distance of <a href="10_fitresdiag.html#sec-outliers-mdist-resid" class="quarto-xref"><span>Section 10.10.3</span></a> is based on the corresponding casewise residuals. Rather than repeating that material, we only point out how it connects to <code>lavPredict()</code>:</p>
+<ul>
+<li><p>Adding <code>mdist = TRUE</code> to a <code>lavPredict()</code> call attaches the squared M-distances as the <code>"mdist"</code> attribute: of the factor scores when <code>type = "lv"</code>, of the casewise residuals when <code>type = "resid"</code>, and of the fitted values when <code>type = "yhat"</code>. For continuous data, requesting <code>mdist</code> forces <code>fsm = TRUE</code> internally, because the distances need the weight matrix to construct the variance matrix of the scored quantities.</p></li>
+<li><p>The <code>lavInspect()</code> shortcuts <code>"mdist_fs"</code>, <code>"mdist_resid"</code>, <code>"mdist2_fs"</code>, and <code>"mdist2_resid"</code> used in <a href="10_fitresdiag.html#sec-outliers" class="quarto-xref"><span>Section 10.10</span></a> are implemented as <code>lavPredict()</code> calls with <code>method = "ML"</code> (Bartlett) and <code>mdist = TRUE</code>; for ordered data they call the categorical generalization below directly, and the unsquared versions are then expected distances rather than square roots of the squared ones.</p></li>
+<li><p>For ordered categorical data, the distances are generalized following <span class="citation" data-cites="MansolfReise2017">Mansolf and Reise (<a href="references.html#ref-MansolfReise2017" role="doc-biblioref">2017</a>)</span>: each distance is replaced by its expectation over the region of the latent-response vector <span class="math inline">\mathbf{y}^{\star}</span> consistent with the observed responses, approximated by Monte Carlo integration with <code>mdist_draws</code> (default 2000) draws per distinct response pattern. This computation uses a vectorized GHK importance sampler, and reduces exactly to the continuous formulas when all variables are continuous and observed. Because random draws are involved, <code>set.seed()</code> is needed for reproducibility.</p></li>
+</ul>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb51"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb51-1"><a href="#cb51-1" aria-hidden="true" tabindex="-1"></a>fs <span class="ot">&lt;-</span> <span class="fu">lavPredict</span>(fit, <span class="at">method =</span> <span class="st">"ML"</span>, <span class="at">mdist =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb51-2"><a href="#cb51-2" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(<span class="fu">attr</span>(fs, <span class="st">"mdist"</span>)[[<span class="dv">1</span>]])   <span class="co"># squared leverage distances</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 2.270885 3.971682 5.494760 1.489545 1.067721 5.892432</code></pre>
+</div>
+</div>
+</section>
+<section id="sec-fs-predicty" class="level2" data-number="13.5">
+<h2 data-number="13.5" class="anchored" data-anchor-id="sec-fs-predicty"><span class="header-section-number">13.5</span> Predicting observed outcomes: <code>lavPredictY()</code></h2>
+<p><code>lavPredict()</code> does not perform regression-style prediction by design: it scores the latent variables, and its <code>type = "yhat"</code> merely maps those scores back to the indicators. When the goal is to predict the values of some observed outcome variables from other observed variables (for new cases, in the ordinary out-of-sample sense), the function to use is <code>lavPredictY()</code>, introduced following <span class="citation" data-cites="DeRooijEtAl2023"><span class="nocase">de Rooij et al.</span> (<a href="references.html#ref-DeRooijEtAl2023" role="doc-biblioref">2023</a>)</span>.</p>
+<section id="sec-fs-predicty-cm" class="level3" data-number="13.5.1">
+<h3 data-number="13.5.1" class="anchored" data-anchor-id="sec-fs-predicty-cm"><span class="header-section-number">13.5.1</span> Conditional-mean prediction</h3>
+<p>The idea is as follows. A fitted SEM delivers a model-implied joint mean vector <span class="math inline">\hat{\boldsymbol{\mu}}</span> and covariance matrix <span class="math inline">\hat{\boldsymbol{\Sigma}}</span> for all observed variables. Partition the variables into a target set <span class="math inline">y</span> (the <code>ynames</code> argument) and a predictor set <span class="math inline">x</span> (<code>xnames</code>), with the corresponding blocks <span class="math inline">\hat{\boldsymbol{\mu}}_y</span>, <span class="math inline">\hat{\boldsymbol{\mu}}_x</span>, <span class="math inline">\hat{\boldsymbol{\Sigma}}_{yx}</span>, and <span class="math inline">\hat{\boldsymbol{\Sigma}}_{xx}</span>. Under joint normality, the best prediction of the <span class="math inline">y</span>-values of case <span class="math inline">i</span> given its <span class="math inline">x</span>-values is the conditional mean</p>
+<p><span id="eq-fs-predicty"><span class="math display">
+\hat{\mathbf{y}}_{i}
+  = \hat{\boldsymbol{\mu}}_y
+  + \hat{\boldsymbol{\Sigma}}_{yx}\,\hat{\boldsymbol{\Sigma}}_{xx}^{-1}\,
+    (\mathbf{x}_i - \hat{\boldsymbol{\mu}}_x),
+\tag{13.24}</span></span></p>
+<p>which is exactly what <code>method = "conditional.mean"</code> (currently the only method) computes. Several details should be noted:</p>
+<ul>
+<li><p>The partitioning into <span class="math inline">y</span> and <span class="math inline">x</span> is chosen by the user: <code>ynames</code> defaults to the model’s endogenous observed variables (<code>"ov_y"</code>) and <code>xnames</code> to the exogenous ones (<code>"ov_x"</code>), but any two sets of observed variables can be used, including indicators of latent variables, as in the example below.</p></li>
+<li><p>The model enters only through <span class="math inline">\hat{\boldsymbol{\mu}}</span> and <span class="math inline">\hat{\boldsymbol{\Sigma}}</span>: a more restrictive (but correct) model yields more stable estimates of the prediction weights. If the model is saturated (<span class="math inline">\mathrm{df} = 0</span>), <a href="#eq-fs-predicty" class="quarto-xref">Equation&nbsp;<span>13.24</span></a> reproduces ordinary least squares prediction exactly.</p></li>
+<li><p>When the model was fitted with <code>conditional_x = TRUE</code>, the implied moments are first converted back to the joint scale, so that <a href="#eq-fs-predicty" class="quarto-xref">Equation&nbsp;<span>13.24</span></a> always operates on the joint distribution, and the exogenous covariates can be named in <code>xnames</code> like any other variable.</p></li>
+<li><p>If the model has no mean structure, the saturated sample means are used for <span class="math inline">\hat{\boldsymbol{\mu}}</span>; alternatively, <code>force_zero_mean = TRUE</code> sets the mean vector to zero.</p></li>
+<li><p><code>newdata</code> follows the same conventions as in <code>lavPredict()</code>; for multigroup models it can also be a list with one data frame per group (with <code>NULL</code> entries for groups to skip), which allows group-specific <code>ynames</code>/<code>xnames</code>. <code>newdata</code> is processed with <code>missing = "ml.x"</code> internally, so that incomplete cases are kept and the output stays aligned with the rows of <code>newdata</code>; a case with a missing predictor receives <code>NA</code> predictions (no imputation is done). Models with ordered indicators and multilevel models are not supported in version 0.7-3.</p></li>
+</ul>
+<p>Predicting the 1965 democracy indicators from the 1960 variables in the political democracy example:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb53"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb53-1"><a href="#cb53-1" aria-hidden="true" tabindex="-1"></a>yn <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"y5"</span>, <span class="st">"y6"</span>, <span class="st">"y7"</span>, <span class="st">"y8"</span>)</span>
+<span id="cb53-2"><a href="#cb53-2" aria-hidden="true" tabindex="-1"></a>xn <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"x1"</span>, <span class="st">"x2"</span>, <span class="st">"x3"</span>, <span class="st">"y1"</span>, <span class="st">"y2"</span>, <span class="st">"y3"</span>, <span class="st">"y4"</span>)</span>
+<span id="cb53-3"><a href="#cb53-3" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(<span class="fu">lavPredictY</span>(fitPD, <span class="at">ynames =</span> yn, <span class="at">xnames =</span> xn), <span class="dv">3</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>           y5         y6       y7        y8
+[1,] 2.427903 -0.4303205 2.722847 0.4960760
+[2,] 2.548290 -0.2788161 2.877242 0.6537553
+[3,] 7.849819  6.3930350 9.676372 7.5975374</code></pre>
+</div>
+</div>
+</section>
+<section id="sec-fs-predicty-cv" class="level3" data-number="13.5.2">
+<h3 data-number="13.5.2" class="anchored" data-anchor-id="sec-fs-predicty-cv"><span class="header-section-number">13.5.2</span> Regularization and cross-validation</h3>
+<p>Out-of-sample prediction accuracy can often be improved by shrinking the prediction weights. <code>lavPredictY()</code> supports a ridge-type penalty through the <code>lambda</code> argument: the predictor-block covariance matrix in <a href="#eq-fs-predicty" class="quarto-xref">Equation&nbsp;<span>13.24</span></a> is replaced by <span class="math inline">\hat{\boldsymbol{\Sigma}}_{xx} + \lambda\,\mathbf{I}</span>, which damps the weights of nearly-collinear predictors. The companion function <code>lavPredictY_cv()</code> chooses <span class="math inline">\lambda</span> by <span class="math inline">k</span>-fold cross-validation (the data must be passed explicitly through its <code>data</code> argument): the data are randomly partitioned into <code>n_folds</code> folds; for each fold, the model is refitted (via <code>update()</code>) on the remaining data, and the held-out fold is predicted for every value in <code>lambda_seq</code>; the <span class="math inline">\lambda</span> with the smallest average mean squared error is returned as <code>lambda.min</code> (the <code>results</code> table is sorted by that error, not by <span class="math inline">\lambda</span>). Because the folds are drawn at random, a seed is needed for reproducibility:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb55"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb55-1"><a href="#cb55-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">123</span>)</span>
+<span id="cb55-2"><a href="#cb55-2" aria-hidden="true" tabindex="-1"></a>cv <span class="ot">&lt;-</span> <span class="fu">lavPredictY_cv</span>(fitPD, <span class="at">data =</span> PoliticalDemocracy,</span>
+<span id="cb55-3"><a href="#cb55-3" aria-hidden="true" tabindex="-1"></a>                     <span class="at">ynames =</span> yn, <span class="at">xnames =</span> xn,</span>
+<span id="cb55-4"><a href="#cb55-4" aria-hidden="true" tabindex="-1"></a>                     <span class="at">n_folds =</span> <span class="dv">5</span>, <span class="at">lambda_seq =</span> <span class="fu">seq</span>(<span class="dv">0</span>, <span class="dv">2</span>, <span class="fl">0.5</span>))</span>
+<span id="cb55-5"><a href="#cb55-5" aria-hidden="true" tabindex="-1"></a>cv<span class="sc">$</span>results</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>  lambda      mse
+3    1.0 4.364186
+2    0.5 4.367600
+4    1.5 4.368890
+5    2.0 4.378582
+1    0.0 4.390885</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb57"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb57-1"><a href="#cb57-1" aria-hidden="true" tabindex="-1"></a>cv<span class="sc">$</span>lambda.min</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 1</code></pre>
+</div>
+</div>
+<p>The selected value is then passed on to <code>lavPredictY(..., lambda = cv$lambda.min)</code>, typically with genuinely new data in <code>newdata</code>. Note that the cross-validation loop refits the model in every fold, so the reported MSE reflects the whole procedure, not just the prediction rule.</p>
+</section>
+<section id="sec-fs-predicty-resid" class="level3" data-number="13.5.3">
+<h3 data-number="13.5.3" class="anchored" data-anchor-id="sec-fs-predicty-resid"><span class="header-section-number">13.5.3</span> Residuals: <code>lavResidualsY()</code></h3>
+<p>The public function <code>lavResidualsY()</code> returns the casewise prediction residuals (the observed minus the predicted values of the <span class="math inline">y</span>-variables), using the same arguments (and the same internal prediction code) as <code>lavPredictY()</code>:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb59"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb59-1"><a href="#cb59-1" aria-hidden="true" tabindex="-1"></a>ry <span class="ot">&lt;-</span> <span class="fu">lavResidualsY</span>(fitPD, <span class="at">ynames =</span> yn, <span class="at">xnames =</span> xn)</span>
+<span id="cb59-2"><a href="#cb59-2" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(ry, <span class="dv">3</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>             y5        y6        y7        y8
+[1,] -1.1779029 0.4303205 1.0035130 2.8372570
+[2,]  3.7017100 1.3788161 3.7894244 0.0832437
+[3,]  0.9001814 1.7010260 0.3236256 0.6142716</code></pre>
+</div>
+</div>
+<p>These residuals are on the observed scale and are the natural input for inspecting prediction quality variable by variable, or for computing out-of-sample error measures on a test set (via <code>newdata</code>).</p>
+</section>
+</section>
+<section id="sec-fs-twostep" class="level2" data-number="13.6">
+<h2 data-number="13.6" class="anchored" data-anchor-id="sec-fs-twostep"><span class="header-section-number">13.6</span> Factor scores in two-step analyses</h2>
+<p>A common workflow is to split a SEM into two steps: first fit only the measurement model(s), compute factor scores, and then use those scores as if they were the latent variables in a second-step regression or path analysis. This is known as factor score regression (FSR), and in its naive form it produces biased estimates of the structural parameters, a fact that has been known for a long time but is still often overlooked.</p>
+<p>The source of the bias follows directly from <a href="#sec-fs-classical" class="quarto-xref"><span>Section 13.2</span></a>. Consider the simplest structural relation <span class="math inline">\eta_y = \gamma\,\eta_x + \zeta</span>, and suppose we regress scores <span class="math inline">\hat{\eta}_y</span> on scores <span class="math inline">\hat{\eta}_x</span>. The probability limit of the OLS slope is <span class="math inline">\text{Cov}(\hat{\eta}_y, \hat{\eta}_x) / \text{Var}(\hat{\eta}_x)</span>, and neither ingredient matches its latent target: regression scores have too little variance (<a href="#eq-fs-reg-var" class="quarto-xref">Equation&nbsp;<span>13.6</span></a>), Bartlett scores too much (<a href="#eq-fs-bar-var" class="quarto-xref">Equation&nbsp;<span>13.13</span></a>), and the cross-covariance contains measurement-error terms whenever the two scores share indicators or weights. <span class="citation" data-cites="SkrondalLaake2001">Skrondal and Laake (<a href="references.html#ref-SkrondalLaake2001" role="doc-biblioref">2001</a>)</span> showed that one specific procedure avoids the bias in this setting: compute the scores from separate measurement models per block, use the regression method for the exogenous factor and the Bartlett method for the endogenous factor. Then <span class="math inline">\text{Cov}(\hat{\eta}_x^{R}, \eta_x) = \text{Var}(\hat{\eta}_x^{R})</span> (<a href="#eq-fs-reg-cov" class="quarto-xref">Equation&nbsp;<span>13.8</span></a>) makes the denominator self-correcting, while the Bartlett score on the left-hand side is conditionally unbiased and its measurement error is uncorrelated with the <span class="math inline">x</span>-block. A small demonstration with the political democracy data:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb61"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb61-1"><a href="#cb61-1" aria-hidden="true" tabindex="-1"></a>fit_sem <span class="ot">&lt;-</span> <span class="fu">sem</span>(<span class="st">'ind60 =~ x1 + x2 + x3</span></span>
+<span id="cb61-2"><a href="#cb61-2" aria-hidden="true" tabindex="-1"></a><span class="st">                dem60 =~ y1 + y2 + y3 + y4</span></span>
+<span id="cb61-3"><a href="#cb61-3" aria-hidden="true" tabindex="-1"></a><span class="st">                dem60 ~ ind60'</span>, <span class="at">data =</span> PoliticalDemocracy)</span>
+<span id="cb61-4"><a href="#cb61-4" aria-hidden="true" tabindex="-1"></a><span class="fu">coef</span>(fit_sem)[<span class="st">"dem60~ind60"</span>]              <span class="co"># one-step SEM benchmark</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>dem60~ind60 
+   1.439316 </code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb63"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb63-1"><a href="#cb63-1" aria-hidden="true" tabindex="-1"></a>fit_x <span class="ot">&lt;-</span> <span class="fu">cfa</span>(<span class="st">'ind60 =~ x1 + x2 + x3'</span>, <span class="at">data =</span> PoliticalDemocracy)</span>
+<span id="cb63-2"><a href="#cb63-2" aria-hidden="true" tabindex="-1"></a>fit_y <span class="ot">&lt;-</span> <span class="fu">cfa</span>(<span class="st">'dem60 =~ y1 + y2 + y3 + y4'</span>, <span class="at">data =</span> PoliticalDemocracy)</span>
+<span id="cb63-3"><a href="#cb63-3" aria-hidden="true" tabindex="-1"></a>f_x_r <span class="ot">&lt;-</span> <span class="fu">lavPredict</span>(fit_x, <span class="at">method =</span> <span class="st">"regression"</span>)[, <span class="dv">1</span>]</span>
+<span id="cb63-4"><a href="#cb63-4" aria-hidden="true" tabindex="-1"></a>f_y_b <span class="ot">&lt;-</span> <span class="fu">lavPredict</span>(fit_y, <span class="at">method =</span> <span class="st">"Bartlett"</span>)[, <span class="dv">1</span>]</span>
+<span id="cb63-5"><a href="#cb63-5" aria-hidden="true" tabindex="-1"></a>f_y_r <span class="ot">&lt;-</span> <span class="fu">lavPredict</span>(fit_y, <span class="at">method =</span> <span class="st">"regression"</span>)[, <span class="dv">1</span>]</span>
+<span id="cb63-6"><a href="#cb63-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb63-7"><a href="#cb63-7" aria-hidden="true" tabindex="-1"></a><span class="fu">coef</span>(<span class="fu">lm</span>(f_y_r <span class="sc">~</span> f_x_r))[<span class="dv">2</span>]   <span class="co"># naive FSR: attenuated</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>   f_x_r 
+1.283975 </code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb65"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb65-1"><a href="#cb65-1" aria-hidden="true" tabindex="-1"></a><span class="fu">coef</span>(<span class="fu">lm</span>(f_y_b <span class="sc">~</span> f_x_r))[<span class="dv">2</span>]   <span class="co"># Skrondal-Laake recipe: close to SEM</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>   f_x_r 
+1.447867 </code></pre>
+</div>
+</div>
+<p>The Skrondal–Laake procedure, however, is tied to this particular configuration (exogenous predictors, endogenous outcome, separate blocks); it does not generalize to arbitrary structural models. The general solution is to correct not the <em>scores</em> but their <em>moments</em>. Because the mapping from data to scores is a known linear map <span class="math inline">\mathbf{A}</span>, the model-implied moments of the scores are known functions of the latent moments, namely <span class="math inline">\text{Var}(\hat{\boldsymbol{\eta}}) = \mathbf{A}\boldsymbol{\Sigma}\mathbf{A}^{\prime}</span> and <span class="math inline">\text{Cov}(\hat{\boldsymbol{\eta}}, \boldsymbol{\eta}) = \mathbf{A}\boldsymbol{\Lambda}\boldsymbol{\Psi}^{*}</span>, and these relations can be inverted to recover consistent estimates of the latent variance matrix from the (biased) variance matrix of the factor scores. The idea was first developed by <span class="citation" data-cites="WallAmemiya2000">Wall and Amemiya (<a href="references.html#ref-WallAmemiya2000" role="doc-biblioref">2000</a>)</span>, in a paper on polynomial structural models: their estimator uses Bartlett scores whose measurement-error moments are subtracted out, and for a linear structural model it reduces exactly to the correction that <span class="citation" data-cites="Croon2002">Croon (<a href="references.html#ref-Croon2002" role="doc-biblioref">2002</a>)</span> derived independently two years later. For a long time the earlier paper went unnoticed in the factor score literature (its focus on nonlinear effects hid the general result), which is why the method became known as the “Croon correction”; the name has remained, but the credit belongs to Wall and Amemiya as much as to Croon. Simulation evidence <span class="citation" data-cites="DevliegerMayerRosseel2016">(<a href="references.html#ref-DevliegerMayerRosseel2016" role="doc-biblioref">Devlieger et al., 2016</a>)</span> shows that corrected factor score regression matches full-information SEM in terms of bias while often being more robust in small samples. This moment-correction idea, applied block by block with the factor score matrix from <code>fsm = TRUE</code> as the central element, is exactly the foundation of the structural-after-measurement (SAM) approach implemented in <span class="pkg">lavaan</span>’s <code>sam()</code> function, which is the topic of <a href="18_sam.html" class="quarto-xref"><span>Chapter 18</span></a>. The practical advice is therefore as follows: factor scores are well suited for description, visualization, ranking, and diagnostics, but if the goal is to estimate structural parameters in a stepwise fashion, do not regress raw factor scores on each other; use <code>sam()</code> instead.</p>
+</section>
+<section id="sec-fs-impl" class="level2" data-number="13.7">
+<h2 data-number="13.7" class="anchored" data-anchor-id="sec-fs-impl"><span class="header-section-number">13.7</span> Implementation notes</h2>
+<p>This section collects details that are tied to the current implementation of <span class="pkg">lavaan</span> (the R package, version 0.7-3) rather than to the concepts of the main text. Internal file and function names may change or move at any release, while everything reachable through the user interface stays put. All of the chapter’s computations pass through a small number of internal functions in the file <code>lav_predict.R</code> (with the categorical generalization of the Mahalanobis distances in <code>lav_predict_mdist.R</code> and <code>lavPredictY()</code> in <code>lav_predict_y.R</code>); knowing the pipeline makes it easy to locate any specific computation in the source.</p>
+<ol type="1">
+<li><p><code>lavPredict()</code> is a thin public wrapper: it validates the object, intercepts <code>efaList</code> input and random-slope models (the latter are handed to <code>lav_mvn_cl_rs_eb()</code>, <code>lav_mvnorm_cluster_rs.R</code>), and calls <code>lav_predict_internal()</code>. The internal version takes the model, the data, and the implied moments as separate arguments, so that it can work before a full <span class="pkg">lavaan</span> object exists, but in the current release it is called only from <code>lavPredict()</code>; the casewise-robust variance code of the standard-error chapter calls the lower-level <code>lav_predict_eta_normal()</code> directly.</p></li>
+<li><p><code>lav_predict_internal()</code> normalizes the <code>type</code> aliases, processes <code>newdata</code> (building a fresh <code>lavData</code> object when needed), and dispatches on <code>type</code>. For <code>type = "lv"</code> it calls <code>lav_predict_eta()</code>; for <code>"yhat"</code>/<code>"resid"</code> it calls <code>lav_predict_yhat()</code>; for <code>"fy"</code>, <code>lav_predict_fy()</code>. It also strips the dummy latent variables from the output, attaches the <code>fsm</code>, <code>rel</code>, <code>se</code>, <code>acov</code>, and <code>mdist</code> attributes, applies <code>append_data</code>/<code>assemble</code>, and sets the labels.</p></li>
+<li><p><code>lav_predict_eta()</code> normalizes the <code>method</code> aliases and branches on the data type: if all observed variables are numeric, the closed-form <code>lav_predict_eta_normal()</code> is used; otherwise, the per-case optimizer <code>lav_predict_eta_ebm_ml()</code>. The latter evaluates the casewise objective through <code>lav_predict_fy_eta_i()</code> and minimizes it with R’s <code>optim()</code> (<code>optim_method = "bfgs"</code>, the current default) or <code>nlminb()</code> (<code>optim_method = "nlminb"</code>).</p></li>
+<li><p><code>lav_predict_eta_normal()</code> assembles the ingredients from the model matrices (<code>lav_model_lambda()</code>, <code>lav_model_veta()</code>, <code>lav_model_eeta()</code>, <code>lav_model_ey()</code>, and the model-implied <code>lavimplied$cov</code>; with exogenous covariates, the case-conditional <code>lav_model_eetax()</code> and <code>lav_model_vetax()</code>), builds the coefficient matrix in the local helper <code>compute_fsc()</code> (with the Bartlett/regression switch, the pseudo-inverse fallback <code>lav_predict_solve()</code>, and the higher-order collapse), and computes the prediction variance in <code>compute_fscov()</code>. Missing patterns, groups, and levels are handled by looping with the block mapping <code>lav_predict_block_idx()</code> (block <span class="math inline">b = (g-1) \times
+\texttt{nlevels} + \texttt{level}</span>); per missing pattern, the inverse of the observed block of <span class="math inline">\hat{\boldsymbol{\Sigma}}</span> is obtained from the full inverse by <code>lav_mat_sym_inverse_update()</code>. The determinacy values of <a href="#sec-fs-indeterminacy" class="quarto-xref"><span>Section 13.2.5</span></a> are computed here as well, and so are the two-level scores: the first stage calls the E-step routines of the multilevel EM algorithm, <code>lav_mvn_cl_em_estep_ranef()</code> (complete data) and <code>lav_mvn_cl_mi_estep_ranef()</code> (<code>missing = "ml"</code>), in <code>lav_mvnorm_cluster.R</code> and <code>lav_mvnorm_cluster_missing.R</code>.</p></li>
+<li><p>The correlation-preserving transformations are implemented in <code>lav_predict_tmat_green()</code> and <code>lav_predict_tmat_det()</code>, with single-block versions that are reused by the local SAM code.</p></li>
+<li><p><code>lav_predict_yhat()</code> computes the predicted indicator values through <code>lav_model_yhat()</code>. The continuous Mahalanobis distances are computed inline in <code>lav_predict_internal()</code>; the categorical Mahalanobis distances are computed by <code>lav_predict_mdist_cat()</code>. <code>lavPredictY()</code> delegates to <code>lav_predict_y_conditional_mean()</code>, converting conditional moments to the joint scale with <code>lav_model_cond2joint_sigma()</code> and <code>lav_model_cond2joint_mu()</code> (<code>lav_model_compute.R</code>).</p></li>
+</ol>
+<p>The key design point is that <em>the model-implied moments feed the weights</em>: nothing in the pipeline touches the sample covariance matrix directly. Every weight matrix is a function of <span class="math inline">(\hat{\boldsymbol{\Lambda}}, \hat{\boldsymbol{\Psi}}^{*},
+\hat{\boldsymbol{\Theta}}, \hat{\boldsymbol{\Sigma}})</span> evaluated at <span class="math inline">\hat{\boldsymbol{\vartheta}}</span>, which is why factor scores can be computed for <code>newdata</code>, per missing pattern, or per level, without involving the estimation code again. One deliberate exception concerns sampling weights: a case’s factor score must not depend on its own sampling weight, so the weights enter only through the (weighted) parameter estimates and the weighted means used for centering. The casewise computation itself is unweighted.</p>
+
+
+<div id="refs" class="references csl-bib-body hanging-indent" data-entry-spacing="0" data-line-spacing="2" role="list" style="display: none">
+<div id="ref-Bartlett1937b" class="csl-entry" role="listitem">
+Bartlett, M. S. (1937). The statistical conception of mental factors. <em>British Journal of Psychology</em>, <em>28</em>(1), 97–104. <a href="https://doi.org/10.1111/j.2044-8295.1937.tb00863.x">https://doi.org/10.1111/j.2044-8295.1937.tb00863.x</a>
+</div>
+<div id="ref-BentlerYuan1997" class="csl-entry" role="listitem">
+Bentler, P. M., &amp; Yuan, K.-H. (1997). Optimal conditionally unbiased equivariant factor score estimators. In M. Berkane (Ed.), <em>Latent variable modeling and applications to causality</em> (pp. 259–281). Springer-Verlag. <a href="https://doi.org/10.1007/978-1-4612-1842-5_14">https://doi.org/10.1007/978-1-4612-1842-5_14</a>
+</div>
+<div id="ref-tenBergeKrijnenWansbeekShapiro1999" class="csl-entry" role="listitem">
+Berge, J. M. F. ten, Krijnen, W. P., Wansbeek, T., &amp; Shapiro, A. (1999). Some new results on correlation-preserving factor scores prediction methods. <em>Linear Algebra and Its Applications</em>, <em>289</em>(1–3), 311–318. <a href="https://doi.org/10.1016/S0024-3795(97)10007-6">https://doi.org/10.1016/S0024-3795(97)10007-6</a>
+</div>
+<div id="ref-Croon2002" class="csl-entry" role="listitem">
+Croon, M. (2002). Using predicted latent scores in general latent structure models. In G. A. Marcoulides &amp; I. Moustaki (Eds.), <em>Latent variable and latent structure models</em> (pp. 195–223). Lawrence Erlbaum.
+</div>
+<div id="ref-DeRooijEtAl2023" class="csl-entry" role="listitem">
+<span class="nocase">de Rooij, M., Karch, J. D., Fokkema, M., Bakk, Z., Pratiwi, B. C., &amp; Kelderman, H.</span> (2023). <span>SEM</span>-based out-of-sample predictions. <em>Structural Equation Modeling: A Multidisciplinary Journal</em>, <em>30</em>(1), 132–148. <a href="https://doi.org/10.1080/10705511.2022.2061494">https://doi.org/10.1080/10705511.2022.2061494</a>
+</div>
+<div id="ref-DevliegerMayerRosseel2016" class="csl-entry" role="listitem">
+Devlieger, I., Mayer, A., &amp; Rosseel, Y. (2016). Hypothesis testing using factor score regression: A comparison of four methods. <em>Educational and Psychological Measurement</em>, <em>76</em>(5), 741–770. <a href="https://doi.org/10.1177/0013164415607618">https://doi.org/10.1177/0013164415607618</a>
+</div>
+<div id="ref-Green1969" class="csl-entry" role="listitem">
+Green, B. F. (1969). Best linear composites with a specified structure. <em>Psychometrika</em>, <em>34</em>(3), 301–318. <a href="https://doi.org/10.1007/BF02289360">https://doi.org/10.1007/BF02289360</a>
+</div>
+<div id="ref-Grice2001" class="csl-entry" role="listitem">
+Grice, J. W. (2001). Computing and evaluating factor scores. <em>Psychological Methods</em>, <em>6</em>(4), 430–450. <a href="https://doi.org/10.1037/1082-989X.6.4.430">https://doi.org/10.1037/1082-989X.6.4.430</a>
+</div>
+<div id="ref-Guttman1955" class="csl-entry" role="listitem">
+Guttman, L. (1955). The determinacy of factor score matrices with implications for five other basic problems of common-factor theory. <em>British Journal of Statistical Psychology</em>, <em>8</em>(2), 65–81. <a href="https://doi.org/10.1111/j.2044-8317.1955.tb00321.x">https://doi.org/10.1111/j.2044-8317.1955.tb00321.x</a>
+</div>
+<div id="ref-LawleyMaxwell1971" class="csl-entry" role="listitem">
+Lawley, D. N., &amp; Maxwell, A. E. (1971). <em>Factor analysis as a statistical method</em> (2nd ed.). Butterworth.
+</div>
+<div id="ref-MansolfReise2017" class="csl-entry" role="listitem">
+Mansolf, M., &amp; Reise, S. P. (2017). Case diagnostics for factor analysis of ordered categorical data with applications to person-fit measurement. <em>Structural Equation Modeling: A Multidisciplinary Journal</em>, <em>25</em>(1), 86–100.
+</div>
+<div id="ref-McDonald1981" class="csl-entry" role="listitem">
+McDonald, R. P. (1981). Constrained least squares estimators of oblique common factors. <em>Psychometrika</em>, <em>46</em>(3), 337–341. <a href="https://doi.org/10.1007/BF02293740">https://doi.org/10.1007/BF02293740</a>
+</div>
+<div id="ref-SkrondalLaake2001" class="csl-entry" role="listitem">
+Skrondal, A., &amp; Laake, P. (2001). Regression among factor scores. <em>Psychometrika</em>, <em>66</em>(4), 563–575. <a href="https://doi.org/10.1007/BF02296196">https://doi.org/10.1007/BF02296196</a>
+</div>
+<div id="ref-SkrondalRabeHesketh2004" class="csl-entry" role="listitem">
+Skrondal, A., &amp; Rabe-Hesketh, S. (2004). <em>Generalized latent variable modeling: Multilevel, longitudinal, and structural equation models</em>. Chapman &amp; Hall/CRC.
+</div>
+<div id="ref-Thomson1939" class="csl-entry" role="listitem">
+Thomson, G. H. (1939). <em>The factorial analysis of human ability</em>. University of London Press.
+</div>
+<div id="ref-Thurstone1935" class="csl-entry" role="listitem">
+Thurstone, L. L. (1935). <em>The vectors of mind: Multiple-factor analysis for the isolation of primary traits</em>. University of Chicago Press.
+</div>
+<div id="ref-WallAmemiya2000" class="csl-entry" role="listitem">
+Wall, M. M., &amp; Amemiya, Y. (2000). Estimation for polynomial structural equation models. <em>Journal of the American Statistical Association</em>, <em>95</em>(451), 929–940. <a href="https://doi.org/10.1080/01621459.2000.10474283">https://doi.org/10.1080/01621459.2000.10474283</a>
+</div>
+</div>
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+<nav class="page-navigation">
+  <div class="nav-page nav-page-previous">
+      <a href="./12_stdcor.html" class="pagination-link" aria-label="Standardized solutions and correlation structures">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">12</span>&nbsp; <span class="chapter-title">Standardized solutions and correlation structures</span></span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="./14_categorical.html" class="pagination-link" aria-label="Categorical data in the SEM framework">
+        <span class="nav-page-text"><span class="chapter-number">14</span>&nbsp; <span class="chapter-title">Categorical data in the SEM framework</span></span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+      &nbsp;
+    </div>   
+    <div class="nav-footer-center">
+<p>The <span class="pkg">lavaan</span> book © 2026 Yves Rosseel. This online version is licensed under <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>.</p>
+</div>
+    <div class="nav-footer-right">
+      &nbsp;
+    </div>
+  </div>
+</footer>
+
+
+
+
+</body></html>

@@ -1,0 +1,1740 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.9.37">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>Appendix F — Options reference – The lavaan book</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/quarto-nav/headroom.min.js"></script>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="site_libs/quarto-search/fuse.min.js"></script>
+<script src="site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="./">
+<link href="./A7_inspect.html" rel="next">
+<link href="./A5_twolevel.html" rel="prev">
+<script src="site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-7f8f88aac4f3542376d5c11b86a4c14d.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap-a2ce6c4e261be1e7d425e7642dd564b3.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+
+  <script>window.backupDefine = window.define; window.define = undefined;</script><script src="https://cdn.jsdelivr.net/npm/katex@latest/dist/katex.min.js"></script>
+  <script>document.addEventListener("DOMContentLoaded", function () {
+ var mathElements = document.getElementsByClassName("math");
+ var macros = [];
+ for (var i = 0; i < mathElements.length; i++) {
+  var texText = mathElements[i].firstChild;
+  if (mathElements[i].tagName == "SPAN") {
+   katex.render(texText.data, mathElements[i], {
+    displayMode: mathElements[i].classList.contains('display'),
+    throwOnError: false,
+    macros: macros,
+    fleqn: false
+   });
+}}});
+  </script>
+  <script>window.define = window.backupDefine; window.backupDefine = undefined;</script><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@latest/dist/katex.min.css">
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<link rel="stylesheet" href="custom.css">
+</head>
+
+<body class="nav-sidebar floating quarto-light">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+  <nav class="quarto-secondary-nav">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./A1_notation.html">Appendices</a></li><li class="breadcrumb-item"><a href="./A6_options.html"><span class="chapter-number">F</span>&nbsp; <span class="chapter-title">Options reference</span></a></li></ol></nav>
+        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header">
+    <div class="sidebar-title mb-0 py-0">
+      <a href="./">The <span class="pkg">lavaan</span> book</a> 
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Search"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Preface</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./01_introduction.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">Introduction</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./02_model_syntax.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">The <span class="pkg">lavaan</span> model syntax</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./03_parameter_table.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">The parameter table</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./04_matrix_representation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">The matrix representation</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./05_data_samplestats_h1.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">Data handling and sample statistics</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./06_start_bounds.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">Starting values and parameter bounds</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./07_estimation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Parameter estimation</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./08_setest.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Standard errors and test statistics</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./09_lavobject.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">The <span class="pkg">lavaan</span> object</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./10_fitresdiag.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">10</span>&nbsp; <span class="chapter-title">Fit measures, residuals, and other diagnostics</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./11_lrtwaldscore.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">11</span>&nbsp; <span class="chapter-title">Hypothesis testing</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./12_stdcor.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">12</span>&nbsp; <span class="chapter-title">Standardized solutions and correlation structures</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./13_factorscores.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">13</span>&nbsp; <span class="chapter-title">Factor scores</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./14_categorical.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">14</span>&nbsp; <span class="chapter-title">Categorical data in the SEM framework</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./15_rotation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">15</span>&nbsp; <span class="chapter-title">Rotation, EFA and ESEM</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./16_multilevel.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">16</span>&nbsp; <span class="chapter-title">Multilevel SEM</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./17_multistage.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">17</span>&nbsp; <span class="chapter-title">Multi-stage estimators</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./18_sam.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">18</span>&nbsp; <span class="chapter-title">The SAM approach to SEM</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./19_simulation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">19</span>&nbsp; <span class="chapter-title">Simulation studies with <span class="pkg">lavaan</span></span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./21_epilogue.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">20</span>&nbsp; <span class="chapter-title">Epilogue</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true">
+ <span class="menu-text">Appendices</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-1" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./A1_notation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">A</span>&nbsp; <span class="chapter-title">Notation</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./A2_matrix.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">B</span>&nbsp; <span class="chapter-title">Matrix algebra</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./A3_uvbvreg.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">C</span>&nbsp; <span class="chapter-title">Univariate and bivariate regression models</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./A4_mvnormal.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">D</span>&nbsp; <span class="chapter-title">The multivariate normal distribution</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./A5_twolevel.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">E</span>&nbsp; <span class="chapter-title">The two-level normal model</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./A6_options.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text"><span class="chapter-number">F</span>&nbsp; <span class="chapter-title">Options reference</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./A7_inspect.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">G</span>&nbsp; <span class="chapter-title">The <code>lavInspect()</code> / <code>lavTech()</code> keyword catalog</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./references.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">References</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">Table of contents</h2>
+   
+  <ul>
+  <li><a href="#sec-options-model" id="toc-sec-options-model" class="nav-link active" data-scroll-target="#sec-options-model"><span class="header-section-number">F.1</span> Model specification</a></li>
+  <li><a href="#sec-options-data" id="toc-sec-options-data" class="nav-link" data-scroll-target="#sec-options-data"><span class="header-section-number">F.2</span> Data, groups, and missing data</a></li>
+  <li><a href="#sec-options-estimation" id="toc-sec-options-estimation" class="nav-link" data-scroll-target="#sec-options-estimation"><span class="header-section-number">F.3</span> Estimation and optimization</a></li>
+  <li><a href="#sec-options-setest" id="toc-sec-options-setest" class="nav-link" data-scroll-target="#sec-options-setest"><span class="header-section-number">F.4</span> Standard errors, tests, and the bootstrap</a></li>
+  <li><a href="#sec-options-cat" id="toc-sec-options-cat" class="nav-link" data-scroll-target="#sec-options-cat"><span class="header-section-number">F.5</span> Categorical data</a></li>
+  <li><a href="#sec-options-rotation" id="toc-sec-options-rotation" class="nav-link" data-scroll-target="#sec-options-rotation"><span class="header-section-number">F.6</span> Rotation (EFA/ESEM)</a></li>
+  <li><a href="#sec-options-output" id="toc-sec-options-output" class="nav-link" data-scroll-target="#sec-options-output"><span class="header-section-number">F.7</span> What is computed and stored</a></li>
+  <li><a href="#sec-options-compat" id="toc-sec-options-compat" class="nav-link" data-scroll-target="#sec-options-compat"><span class="header-section-number">F.8</span> Compatibility switches</a></li>
+  <li><a href="#other-arguments" id="toc-other-arguments" class="nav-link" data-scroll-target="#other-arguments"><span class="header-section-number">F.9</span> Other arguments</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./A1_notation.html">Appendices</a></li><li class="breadcrumb-item"><a href="./A6_options.html"><span class="chapter-number">F</span>&nbsp; <span class="chapter-title">Options reference</span></a></li></ol></nav>
+<div class="quarto-title">
+<h1 class="title"><span id="sec-appendix-options" class="quarto-section-identifier">Appendix F — Options reference</span></h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<p>This appendix is a reference guide to the options of the fitting functions (<code>lavaan()</code>, <code>cfa()</code>, <code>sem()</code>, <code>growth()</code>), organized by theme. It is intended for consultation; the motivation for each option is found in the chapters, and the tables below point there. The authoritative, always-current source is the <code>lavOptions()</code> help page (<code>?lavOptions</code>); this appendix trades some of its completeness for organization and cross-references.</p>
+<p>The following points apply to all tables:</p>
+<ul>
+<li><p>Where options are set: options can be passed directly to the fitting functions (<code>cfa(model, data = d, missing = "ml")</code>). The full set, with current defaults, is returned by <code>lavOptions()</code>; a subset can be queried by name:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">lavOptions</span>(<span class="st">"missing"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>$missing
+[1] "default"</code></pre>
+</div>
+</div></li>
+<li><p>Names: the options below use the <code>snake_case</code> names (<code>group_equal</code>, <code>std_lv</code>) introduced in version 0.7; the classic dotted names (<code>group.equal</code>, <code>std.lv</code>), which <code>lavOptions()</code> itself still uses, are accepted everywhere as well (see <a href="01_introduction.html#sec-intro-snakecase" class="quarto-xref"><span>Section 1.4</span></a>).</p></li>
+<li><p>The <code>"default"</code> placeholder: many defaults are listed as <code>"default"</code>: the actual value is resolved at runtime, based on the data, the estimator, and other options. The resolved values are stored in the fitted object and can be inspected with <code>lavInspect(fit, "options")</code>:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>fit <span class="ot">&lt;-</span> <span class="fu">cfa</span>(<span class="st">'visual =~ x1 + x2 + x3'</span>, <span class="at">data =</span> HolzingerSwineford1939)</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="fu">lavInspect</span>(fit, <span class="st">"options"</span>)[<span class="fu">c</span>(<span class="st">"estimator"</span>, <span class="st">"missing"</span>,</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>                             <span class="st">"meanstructure"</span>, <span class="st">"se"</span>)]</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>$estimator
+[1] "ML"
+
+$missing
+[1] "listwise"
+
+$meanstructure
+[1] FALSE
+
+$se
+[1] "standard"</code></pre>
+</div>
+</div></li>
+<li><p>Coverage: the tables cover the user-facing options. A small number of purely internal switches, and options that only exist for compatibility with other packages, are collected at the end or omitted.</p></li>
+</ul>
+<section id="sec-options-model" class="level2" data-number="F.1">
+<h2 data-number="F.1" class="anchored" data-anchor-id="sec-options-model"><span class="header-section-number">F.1</span> Model specification</h2>
+<p>These options shape the parameter table (chapter <a href="03_parameter_table.html" class="quarto-xref"><span>3</span></a>): which parameters are added automatically, which are free, and how the latent variables are identified. The <code>auto_*</code> options are set by the <code>cfa()</code>/<code>sem()</code> wrappers and are rarely set directly.</p>
+<div id="tbl-options-model" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-options-model-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;F.1: Model-specification options.
+</figcaption>
+<div aria-describedby="tbl-options-model-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 23%">
+<col style="width: 23%">
+<col style="width: 52%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Option</th>
+<th style="text-align: left;">Default</th>
+<th style="text-align: left;">Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><code>meanstructure</code></td>
+<td style="text-align: left;"><code>"default"</code></td>
+<td style="text-align: left;">Add intercepts/means to the model. Resolves to <code>TRUE</code> when the data (or estimator, or <code>missing = "ml"</code>) require it.</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>int_ov_free</code></td>
+<td style="text-align: left;"><code>FALSE</code></td>
+<td style="text-align: left;">Free the intercepts of the observed variables (set by the wrappers).</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>int_lv_free</code></td>
+<td style="text-align: left;"><code>FALSE</code></td>
+<td style="text-align: left;">Free the means/intercepts of the latent variables.</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>marker_int_zero</code></td>
+<td style="text-align: left;"><code>FALSE</code></td>
+<td style="text-align: left;">Alternative mean identification: fix the marker intercepts to zero and free the latent means instead.</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>std_lv</code></td>
+<td style="text-align: left;"><code>FALSE</code></td>
+<td style="text-align: left;">Identify factors by unit variance instead of a marker loading; the first loading is then free.</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>effect_coding</code></td>
+<td style="text-align: left;"><code>FALSE</code></td>
+<td style="text-align: left;">Effect-coding identification: loadings of a factor sum to the number of indicators and/or intercepts sum to zero (<code>"loadings"</code>, <code>"intercepts"</code>, or <code>TRUE</code> for both).</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>auto_fix_first</code></td>
+<td style="text-align: left;">wrapper: <code>TRUE</code></td>
+<td style="text-align: left;">Fix the first loading of each factor to 1 (marker method); ignored when <code>std_lv = TRUE</code>.</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>bad_marker_crit</code></td>
+<td style="text-align: left;"><code>0.1</code></td>
+<td style="text-align: left;">With <code>auto_fix_first</code>, warn when a marker correlates weakly (corrected item–total correlation below this value) with its own indicators; <code>0</code> disables the check (see <a href="06_start_bounds.html#sec-bad-marker" class="quarto-xref"><span>Section 6.1.4</span></a>).</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>bad_marker_switch</code></td>
+<td style="text-align: left;"><code>FALSE</code></td>
+<td style="text-align: left;">If the <code>bad_marker_crit</code> check flags a poor marker: only warn (<code>FALSE</code>, the current default), or let the best available indicator set the metric instead (<code>TRUE</code>).</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>auto_fix_single</code></td>
+<td style="text-align: left;">wrapper: <code>TRUE</code></td>
+<td style="text-align: left;">Fix the residual variance of a single-indicator factor to zero.</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>auto_var</code></td>
+<td style="text-align: left;">wrapper: <code>TRUE</code></td>
+<td style="text-align: left;">Add (residual) variances for observed and latent variables.</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>auto_cov_lv_x</code></td>
+<td style="text-align: left;">wrapper: <code>TRUE</code></td>
+<td style="text-align: left;">Add covariances among exogenous latent variables.</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>auto_cov_y</code></td>
+<td style="text-align: left;">wrapper: <code>TRUE</code></td>
+<td style="text-align: left;">Add residual covariances among endogenous outcome variables.</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>auto_cov_rv</code></td>
+<td style="text-align: left;">wrapper: <code>TRUE</code></td>
+<td style="text-align: left;">Two-level models: add covariances between the random slopes (<code>rv()</code>) and the other random effects of the between level (<a href="16_multilevel.html#sec-mlsem-rv-autocov" class="quarto-xref"><span>Section 16.13.2</span></a>); not with <code>mimic = "Mplus"</code>.</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>auto_cov_x</code></td>
+<td style="text-align: left;"><code>FALSE</code></td>
+<td style="text-align: left;">Also free the covariances between exogenous latent and exogenous observed variables.</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>auto_th</code></td>
+<td style="text-align: left;">wrapper: <code>TRUE</code></td>
+<td style="text-align: left;">Add thresholds for ordered observed variables (chapter <a href="14_categorical.html" class="quarto-xref"><span>14</span></a>).</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>auto_delta</code></td>
+<td style="text-align: left;">wrapper: <code>TRUE</code></td>
+<td style="text-align: left;">Add scaling factors (<code>~*~</code>) for ordered variables, and free them where cross-group threshold constraints identify them (<a href="14_categorical.html#sec-cat-parameterization" class="quarto-xref"><span>Section 14.5.2</span></a>).</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>auto_efa</code></td>
+<td style="text-align: left;">wrapper: <code>TRUE</code></td>
+<td style="text-align: left;">Apply the EFA-block constraints for <code>efa("block")*</code> factors (chapter <a href="15_rotation.html" class="quarto-xref"><span>15</span></a>).</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>fixed_x</code></td>
+<td style="text-align: left;"><code>"default"</code></td>
+<td style="text-align: left;">Treat exogenous observed covariates as fixed (their moments become fixed parameters). Resolves to <code>TRUE</code> for ML-type estimation.</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>conditional_x</code></td>
+<td style="text-align: left;"><code>"default"</code></td>
+<td style="text-align: left;">Model the moments conditional on the exogenous covariates rather than jointly (<a href="07_estimation.html#sec-fiml" class="quarto-xref"><span>Section 7.3.4</span></a> resolves the interplay with missing data; default <code>TRUE</code> for categorical endogenous variables).</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>orthogonal</code></td>
+<td style="text-align: left;"><code>FALSE</code></td>
+<td style="text-align: left;">Constrain all covariances among (exogenous) latent variables to zero.</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>orthogonal_x</code> / <code>orthogonal_y</code></td>
+<td style="text-align: left;"><code>FALSE</code></td>
+<td style="text-align: left;">Same, restricted to the exogenous / endogenous side.</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>correlation</code></td>
+<td style="text-align: left;"><code>FALSE</code></td>
+<td style="text-align: left;">Fit a correlation structure instead of a covariance structure (default estimator: ML via Delta-augmentation; a character vector selects a <em>partial</em> correlation structure; <a href="12_stdcor.html#sec-correlation-structures" class="quarto-xref"><span>Section 12.5</span></a>).</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>parameterization</code></td>
+<td style="text-align: left;"><code>"default"</code></td>
+<td style="text-align: left;">For ordered data: <code>"Delta"</code> (default) or <code>"Theta"</code> (<a href="14_categorical.html#sec-cat-parameterization" class="quarto-xref"><span>Section 14.5.2</span></a>).</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>composites</code></td>
+<td style="text-align: left;"><code>TRUE</code></td>
+<td style="text-align: left;">Enable the composite (<code>&lt;~</code>) specification (<a href="04_matrix_representation.html#sec-composites-matrix" class="quarto-xref"><span>Section 4.4</span></a>); <code>FALSE</code> restores the legacy formative-factor treatment.</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>composites_cov</code></td>
+<td style="text-align: left;"><code>"default"</code></td>
+<td style="text-align: left;">Estimate the (co)variances among composite indicators freely (<code>"free"</code>) or fix them at sample values (<code>"fixed"</code>, single-level default).</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>ceq_simple</code></td>
+<td style="text-align: left;"><code>FALSE</code></td>
+<td style="text-align: left;">Absorb simple (label-based) equality constraints into a reduced parameter vector instead of explicit constraint rows (<a href="07_estimation.html#sec-ceq-simple" class="quarto-xref"><span>Section 7.7.7</span></a>).</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>std_ov</code></td>
+<td style="text-align: left;"><code>FALSE</code></td>
+<td style="text-align: left;">Standardize all observed variables before the analysis.</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>parser</code></td>
+<td style="text-align: left;"><code>"open"</code></td>
+<td style="text-align: left;">Model-syntax parser; <code>"old"</code> restores the pre-0.7 parser.</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+</section>
+<section id="sec-options-data" class="level2" data-number="F.2">
+<h2 data-number="F.2" class="anchored" data-anchor-id="sec-options-data"><span class="header-section-number">F.2</span> Data, groups, and missing data</h2>
+<div id="tbl-options-data" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-options-data-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;F.2: Data-related options.
+</figcaption>
+<div aria-describedby="tbl-options-data-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 23%">
+<col style="width: 23%">
+<col style="width: 52%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Option</th>
+<th style="text-align: left;">Default</th>
+<th style="text-align: left;">Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><code>group</code></td>
+<td style="text-align: left;"><code>NULL</code></td>
+<td style="text-align: left;">Name of the grouping variable for multiple-group analysis.</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>group_label</code></td>
+<td style="text-align: left;"><code>NULL</code></td>
+<td style="text-align: left;">Order/selection of the group levels.</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>group_equal</code></td>
+<td style="text-align: left;"><code>""</code></td>
+<td style="text-align: left;">Blocks of parameters equated across groups: <code>"loadings"</code>, <code>"composite.weights"</code>, <code>"intercepts"</code>, <code>"thresholds"</code>, <code>"residuals"</code>, <code>"residual.covariances"</code>, <code>"lv.variances"</code>, <code>"lv.covariances"</code>, <code>"regressions"</code>, <code>"means"</code>, or <code>"all"</code> for all of them (<a href="11_lrtwaldscore.html#sec-htest-invariance" class="quarto-xref"><span>Section 11.2.10</span></a>, <a href="14_categorical.html#sec-cat-invariance" class="quarto-xref"><span>Section 14.6.2</span></a>).</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>group_partial</code></td>
+<td style="text-align: left;"><code>""</code></td>
+<td style="text-align: left;">Parameters exempted from <code>group_equal</code> (partial invariance), e.g.&nbsp;<code>c("x3 ~ 1")</code>.</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>group_w_free</code></td>
+<td style="text-align: left;"><code>FALSE</code></td>
+<td style="text-align: left;">Treat the group frequencies as free parameters (Poisson model).</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>cluster</code></td>
+<td style="text-align: left;"><code>NULL</code></td>
+<td style="text-align: left;">Name of the cluster variable: enables two-level models (with <code>level:</code> syntax, chapter <a href="16_multilevel.html" class="quarto-xref"><span>16</span></a>) or cluster-robust corrections (without).</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>level_label</code></td>
+<td style="text-align: left;"><code>NULL</code></td>
+<td style="text-align: left;">Labels identifying the levels in <code>level:</code> syntax.</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>panel</code></td>
+<td style="text-align: left;"><code>NULL</code></td>
+<td style="text-align: left;">Long panel data: <code>c(id = "pid", time = "wave")</code> (optionally <code>sep = "_"</code>) reshapes the data to the wide format before the analysis (<a href="05_data_samplestats_h1.html#sec-data-panel" class="quarto-xref"><span>Section 5.1.5</span></a>); with a two-level model the data stay long and lagged variables (<code>y[t-1]</code>) become available (<a href="16_multilevel.html#sec-mlsem-lag" class="quarto-xref"><span>Section 16.14</span></a>).</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>ordered</code></td>
+<td style="text-align: left;"><code>NULL</code></td>
+<td style="text-align: left;">Names of the ordered (ordinal) variables; <code>TRUE</code> declares all of them (<a href="14_categorical.html#sec-cat-declare" class="quarto-xref"><span>Section 14.3</span></a>).</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>missing</code></td>
+<td style="text-align: left;"><code>"default"</code></td>
+<td style="text-align: left;">Missing-data treatment: <code>"listwise"</code> (default for complete-case estimators), <code>"ml"</code> (FIML, <a href="07_estimation.html#sec-fiml" class="quarto-xref"><span>Section 7.3.4</span></a>), <code>"ml.x"</code> (FIML including exogenous x), <code>"two.stage"</code>, <code>"robust.two.stage"</code>, <code>"pairwise"</code>, <code>"available.cases"</code>, <code>"doubly.robust"</code> (the last three for categorical/PML settings, <a href="14_categorical.html#sec-cat-missing" class="quarto-xref"><span>Section 14.8</span></a>).</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>sampling_weights</code></td>
+<td style="text-align: left;"><code>NULL</code></td>
+<td style="text-align: left;">Name of the sampling-weights variable; in a two-level model, the weights of the level-1 units within their cluster (<a href="16_multilevel.html#sec-mlsem-weights" class="quarto-xref"><span>Section 16.10</span></a>).</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>sampling_weights_cluster</code></td>
+<td style="text-align: left;"><code>NULL</code></td>
+<td style="text-align: left;">Two-level models: name of the variable with the sampling weights of the clusters.</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>sampling_weights_normalization</code></td>
+<td style="text-align: left;"><code>"group"</code></td>
+<td style="text-align: left;">Normalize weights to sum to the sample size per <code>"group"</code>, <code>"total"</code>, or <code>"none"</code>; in a two-level model, applied to the cluster weights.</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>sampling_weights_scaling</code></td>
+<td style="text-align: left;"><code>"cluster"</code></td>
+<td style="text-align: left;">Two-level models: rescale the level-1 weights within each cluster so that they sum to the cluster size (<code>"cluster"</code>) or to the effective cluster size (<code>"ecluster"</code>), or not at all (<code>"none"</code>).</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>sampling_weights_type</code></td>
+<td style="text-align: left;"><code>"design"</code></td>
+<td style="text-align: left;">Interpret the weights as design or frequency weights.</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>sample_cov_rescale</code></td>
+<td style="text-align: left;"><code>"default"</code></td>
+<td style="text-align: left;">Rescale a user-provided <code>sample_cov</code> by <span class="math inline">(N-1)/N</span>; resolves to <code>TRUE</code> for normal-theory ML.</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>sample_icov</code></td>
+<td style="text-align: left;"><code>TRUE</code></td>
+<td style="text-align: left;">Also compute the inverse of the sample covariance matrix.</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>ridge</code> / <code>ridge_constant</code></td>
+<td style="text-align: left;"><code>FALSE</code> / <code>1e-5</code></td>
+<td style="text-align: left;">Add a small ridge constant to the diagonal of the sample covariance matrix (near-singular data).</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>rescale_data</code></td>
+<td style="text-align: left;"><code>"auto"</code></td>
+<td style="text-align: left;">Internally rescale badly scaled variables (very heterogeneous or extreme standard deviations) and map the solution back to the original metric exactly; <code>TRUE</code> forces the rescaling, <code>FALSE</code>/<code>"none"</code> disables it (<a href="07_estimation.html#sec-convergence" class="quarto-xref"><span>Section 7.11</span></a>).</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+</section>
+<section id="sec-options-estimation" class="level2" data-number="F.3">
+<h2 data-number="F.3" class="anchored" data-anchor-id="sec-options-estimation"><span class="header-section-number">F.3</span> Estimation and optimization</h2>
+<p>The estimators themselves are the subject of chapter <a href="07_estimation.html" class="quarto-xref"><span>7</span></a>; bounds and starting values are covered in chapter <a href="06_start_bounds.html" class="quarto-xref"><span>6</span></a>.</p>
+<div id="tbl-options-estim" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-options-estim-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;F.3: Estimation and optimization options.
+</figcaption>
+<div aria-describedby="tbl-options-estim-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 23%">
+<col style="width: 23%">
+<col style="width: 52%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Option</th>
+<th style="text-align: left;">Default</th>
+<th style="text-align: left;">Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><code>estimator</code></td>
+<td style="text-align: left;"><code>"default"</code></td>
+<td style="text-align: left;"><code>"ML"</code> (default for continuous data), robust variants (<code>"MLM"</code>, <code>"MLMV"</code>, <code>"MLMVS"</code>, <code>"MLF"</code>, <code>"MLR"</code>), least squares (<code>"GLS"</code>, <code>"WLS"</code>, <code>"DWLS"</code>, <code>"ULS"</code> and their <code>M</code>/<code>MV</code> aliases, default <code>"WLSMV"</code> for ordered data), <code>"DLS"</code>, <code>"PML"</code>, <code>"MML"</code>, <code>"catML"</code>, non-iterative (<code>"FABIN2"</code>, <code>"FABIN3"</code>, <code>"MGM"</code>, <code>"JS"</code>/<code>"JSA"</code>, <code>"Bentler1982"</code>), <code>"IV"</code>/<code>"MIIV"</code>, and <code>"none"</code> (<a href="07_estimation.html#sec-estimators-overview" class="quarto-xref"><span>Section 7.2</span></a>; aliases resolve to a base estimator plus <code>se</code> and <code>test</code> settings, <a href="14_categorical.html#sec-cat-aliases" class="quarto-xref"><span>Section 14.5.4</span></a>).</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>estimator_args</code></td>
+<td style="text-align: left;"><code>list()</code></td>
+<td style="text-align: left;">Extra arguments for specific estimators (e.g., DLS weights, IV options such as <code>iv_method</code> (<code>"2SLS"</code>, <code>"LIML"</code>, <code>"Fuller"</code>), MGM/JS options such as <code>mgm_gamma</code>, <code>crossload_detect</code>, or the second-stage algorithm).</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>likelihood</code></td>
+<td style="text-align: left;"><code>"default"</code></td>
+<td style="text-align: left;"><code>"normal"</code> (<span class="math inline">N</span>-based) or <code>"wishart"</code> (<span class="math inline">N-1</span>-based) ML variants (<a href="07_estimation.html#sec-ml-discrepancy" class="quarto-xref"><span>Section 7.3.3</span></a>).</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>link</code></td>
+<td style="text-align: left;"><code>"default"</code></td>
+<td style="text-align: left;"><code>"probit"</code> (default) or <code>"logit"</code>; the latter only for <code>estimator = "MML"</code>.</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>representation</code></td>
+<td style="text-align: left;"><code>"default"</code></td>
+<td style="text-align: left;">Internal matrix representation: <code>"LISREL"</code> (default) or <code>"RAM"</code> (chapter <a href="04_matrix_representation.html" class="quarto-xref"><span>4</span></a>).</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>do_fit</code></td>
+<td style="text-align: left;"><code>TRUE</code></td>
+<td style="text-align: left;"><code>FALSE</code> runs the whole pipeline except the optimization; the returned object holds the model at its starting values.</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>backend</code></td>
+<td style="text-align: left;"><code>"lavaan"</code></td>
+<td style="text-align: left;">Estimation backend: the name of a backend registered with <code>lavBackendRegister()</code> (or a function) estimates the model <span class="pkg">lavaan</span> prepared, and the results are imported into the fitted object (<a href="02_model_syntax.html#sec-syntax-impl" class="quarto-xref"><span>Section 2.9</span></a>); required for data-defined (<code>:~</code>) parameters.</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>backend_args</code></td>
+<td style="text-align: left;"><code>list()</code></td>
+<td style="text-align: left;">Settings passed on to the backend.</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>start</code></td>
+<td style="text-align: left;"><code>"default"</code></td>
+<td style="text-align: left;">Starting values: <code>"default"</code>, <code>"simple"</code>, or a fitted object / parameter table supplying them (chapter <a href="06_start_bounds.html" class="quarto-xref"><span>6</span></a>; see also <a href="19_simulation.html#sec-sim-slots" class="quarto-xref"><span>Section 19.12.1</span></a>).</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>rstarts</code></td>
+<td style="text-align: left;"><code>0</code></td>
+<td style="text-align: left;">Number of additional random-starting-value runs; the best solution is kept.</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>bounds</code></td>
+<td style="text-align: left;"><code>"none"</code></td>
+<td style="text-align: left;">Parameter bounds during optimization: <code>"standard"</code> (recommended), <code>"wide"</code>, <code>"wide.zerovar"</code>, <code>"pos.var"</code>, <code>"pos.ov.var"</code>, <code>"pos.lv.var"</code>, <code>"user"</code> (<a href="06_start_bounds.html#sec-automatic-bounds" class="quarto-xref"><span>Section 6.2.2</span></a>).</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>optim_bounds</code></td>
+<td style="text-align: left;"><code>list()</code></td>
+<td style="text-align: left;">Fine-grained control over the automatic bounds (<a href="06_start_bounds.html#sec-automatic-bounds" class="quarto-xref"><span>Section 6.2.2</span></a>).</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>optim_method</code></td>
+<td style="text-align: left;"><code>"default"</code></td>
+<td style="text-align: left;">Optimizer: <code>"nlminb"</code> (default), <code>"BFGS"</code>, <code>"L-BFGS-B"</code>, <code>"GN"</code> (Gauss–Newton, default for DLS and some WLS settings), <code>"em"</code> (multilevel), <code>"noniter"</code>, <code>"none"</code> (chapter <a href="07_estimation.html" class="quarto-xref"><span>7</span></a>).</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>optim_gradient</code></td>
+<td style="text-align: left;"><code>"analytic"</code></td>
+<td style="text-align: left;">Analytic or numerical (<code>"numerical"</code>, <code>"simple"</code>) gradients.</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>optim_attempts</code></td>
+<td style="text-align: left;"><code>4</code></td>
+<td style="text-align: left;">Number of optimization attempts, with increasingly relaxed settings, before the optimization is declared to have failed.</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>optim_dx_tol</code></td>
+<td style="text-align: left;"><code>1e-3</code></td>
+<td style="text-align: left;">Tolerance for the scaled-gradient convergence check (<a href="07_estimation.html#sec-convergence" class="quarto-xref"><span>Section 7.11</span></a>).</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>optim_force_converged</code></td>
+<td style="text-align: left;"><code>FALSE</code></td>
+<td style="text-align: left;">Accept the final iterate as converged, without any convergence check.</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>optim_fix_saturated</code></td>
+<td style="text-align: left;"><code>TRUE</code></td>
+<td style="text-align: left;">Multilevel: temporarily fix the parameters of saturated blocks at their <span class="math inline">\mathsf{H}_1</span> estimates during optimization.</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>pd_lv</code></td>
+<td style="text-align: left;"><code>"default"</code></td>
+<td style="text-align: left;">Keep the covariance matrix of the latent variables positive definite, by optimizing over its Cholesky factor: <code>TRUE</code>, <code>FALSE</code>, or <code>"auto"</code> (apply wherever possible). The default is resolved to <code>"auto"</code> for models with random slopes, and to <code>FALSE</code> otherwise (<a href="07_estimation.html#sec-pd-lv" class="quarto-xref"><span>Section 7.11.4</span></a>).</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>optim_var_transform</code></td>
+<td style="text-align: left;"><code>"none"</code></td>
+<td style="text-align: left;">Optimize <code>sqrt</code>-transformed variances to enforce positivity.</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>optim_parscale</code></td>
+<td style="text-align: left;"><code>"none"</code></td>
+<td style="text-align: left;">Parameter rescaling during optimization; <code>"standardized"</code> optimizes in an (approximately) standardized parameter metric (each free parameter multiplied by the factor that maps it to its standardized metric; a latent variable takes the scale of its marker indicator). Safe with any type of constraint, since the constraints are imposed on the original parameters. The automatic retries (<code>optim_attempts</code>) use it when the first attempt fails. For badly scaled data, prefer <code>rescale_data</code> (<a href="#tbl-options-data" class="quarto-xref">Table&nbsp;<span>F.2</span></a>).</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>optim_partrace</code></td>
+<td style="text-align: left;"><code>FALSE</code></td>
+<td style="text-align: left;">Record the full parameter trace of the optimizer.</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>control</code></td>
+<td style="text-align: left;"><code>list()</code></td>
+<td style="text-align: left;">Passed through to the underlying optimizer (<code>nlminb()</code>, <code>optim()</code>).</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>em_args</code></td>
+<td style="text-align: left;">(list)</td>
+<td style="text-align: left;">EM controls for random-slopes/multilevel models: <code>max_iter</code> (10000), <code>fx_tol</code> (1e-8), <code>dx_tol</code> (1e-4), acceleration (<code>"squarem"</code>, <code>"qn"</code>, <code>"none"</code>), <code>nlminb_handoff</code> (complete the EM run with a quasi-Newton run), … (chapter <a href="16_multilevel.html" class="quarto-xref"><span>16</span></a>).</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>em_h1_args</code></td>
+<td style="text-align: left;">(list)</td>
+<td style="text-align: left;">EM controls for the unrestricted (<span class="math inline">\mathsf{H}_1</span>) two-level model with missing data: <code>max_iter</code>, <code>tol</code>, <code>min_variance</code>, <code>non_pd_action</code>, …</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>gn_args</code></td>
+<td style="text-align: left;">(list)</td>
+<td style="text-align: left;">Gauss–Newton controls: <code>max_iter</code> (200), <code>tol_x</code> (1e-5), <code>tol_g</code> (1e-6).</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>integration_ngh</code></td>
+<td style="text-align: left;"><code>21</code></td>
+<td style="text-align: left;">Number of Gauss–Hermite quadrature points (<code>estimator = "MML"</code>, random slopes).</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>check_start</code></td>
+<td style="text-align: left;"><code>TRUE</code></td>
+<td style="text-align: left;">Check the starting values for plausibility.</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>check_gradient</code></td>
+<td style="text-align: left;"><code>TRUE</code></td>
+<td style="text-align: left;">Warn when the first-order conditions are violated at the solution (<a href="07_estimation.html#sec-convergence" class="quarto-xref"><span>Section 7.11</span></a>).</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>check_post</code></td>
+<td style="text-align: left;"><code>TRUE</code></td>
+<td style="text-align: left;">Post-estimation admissibility checks (negative variances, non-PD matrices; <a href="07_estimation.html#sec-inadmissible" class="quarto-xref"><span>Section 7.11.3</span></a>).</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>check_vcov</code></td>
+<td style="text-align: left;"><code>TRUE</code></td>
+<td style="text-align: left;">Warn when the observed information matrix is not positive definite.</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>check_lv_names</code></td>
+<td style="text-align: left;"><code>TRUE</code></td>
+<td style="text-align: left;">Stop when latent-variable names clash with observed-variable names.</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+</section>
+<section id="sec-options-setest" class="level2" data-number="F.4">
+<h2 data-number="F.4" class="anchored" data-anchor-id="sec-options-setest"><span class="header-section-number">F.4</span> Standard errors, tests, and the bootstrap</h2>
+<p>Chapter <a href="08_setest.html" class="quarto-xref"><span>8</span></a> develops the theory behind all of these; the information matrix options are discussed in <a href="08_setest.html#sec-information-expected" class="quarto-xref"><span>Section 8.2.1</span></a> and the sections that follow it, and <span class="math inline">\boldsymbol{\Gamma}</span> estimation in <a href="08_setest.html#sec-gamma-est" class="quarto-xref"><span>Section 8.3</span></a>.</p>
+<div id="tbl-options-setest" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-options-setest-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;F.4: Standard error, test, and bootstrap options.
+</figcaption>
+<div aria-describedby="tbl-options-setest-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 23%">
+<col style="width: 23%">
+<col style="width: 52%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Option</th>
+<th style="text-align: left;">Default</th>
+<th style="text-align: left;">Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><code>se</code></td>
+<td style="text-align: left;"><code>"default"</code></td>
+<td style="text-align: left;">Standard errors: <code>"standard"</code>, <code>"robust.huber.white"</code> (MLR sandwich), <code>"robust.sem"</code> (MLM-style), <code>"robust.cluster"</code>, <code>"robust.cluster.sem"</code>, <code>"two.stage"</code>, <code>"robust.two.stage"</code>, <code>"first.order"</code>, <code>"bootstrap"</code>, <code>"none"</code> (<a href="08_setest.html#sec-se" class="quarto-xref"><span>Section 8.4</span></a>).</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>test</code></td>
+<td style="text-align: left;"><code>"default"</code></td>
+<td style="text-align: left;">Test statistic(s): <code>"standard"</code>, <code>"satorra.bentler"</code>, <code>"scaled.shifted"</code>, <code>"mean.var.adjusted"</code>, <code>"yuan.bentler(.mplus)"</code>, <code>"browne.residual.(adf|nt)(.model)"</code>, <code>"RLS"</code>, corrected variants, <code>"bootstrap"</code> (Bollen–Stine), <code>"none"</code>; several may be requested at once. <code>"default"</code> for <code>estimator = "ML"</code> resolves to <code>c("standard", "browne.residual.nt.model")</code> (<a href="08_setest.html#sec-test" class="quarto-xref"><span>Section 8.5</span></a>).</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>standard_test</code> / <code>scaled_test</code></td>
+<td style="text-align: left;"><code>"standard"</code></td>
+<td style="text-align: left;">Which statistic plays the role of the base / scaled test when both are computed (<a href="08_setest.html#sec-test-options" class="quarto-xref"><span>Section 8.5.9</span></a>).</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>information</code></td>
+<td style="text-align: left;"><code>("default", "default")</code></td>
+<td style="text-align: left;">Expected, observed, or first-order information for (1) standard errors and (2) test statistics (<a href="08_setest.html#sec-information-expected" class="quarto-xref"><span>Section 8.2.1</span></a>).</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>observed_information</code></td>
+<td style="text-align: left;"><code>("hessian", "default")</code></td>
+<td style="text-align: left;">How the observed information is computed: analytic/numerical <code>"hessian"</code> or <code>"h1"</code> (via the <span class="math inline">\mathsf{H}_1</span> model).</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>h1_information</code></td>
+<td style="text-align: left;"><code>("structured", "structured")</code></td>
+<td style="text-align: left;">Evaluate the <span class="math inline">\mathsf{H}_1</span> part of the information at the <code>"structured"</code> (model-implied) or <code>"unstructured"</code> (sample) moments.</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>information_meat</code> / <code>h1_information_meat</code></td>
+<td style="text-align: left;"><code>"default"</code></td>
+<td style="text-align: left;">Same choices for the meat of sandwich estimators.</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>information_bread</code></td>
+<td style="text-align: left;"><code>"default"</code></td>
+<td style="text-align: left;">Information type (<code>"expected"</code> or <code>"observed"</code>) for the bread of a sandwich estimator (<code>se = "robust.sem"</code>/<code>"robust.huber.white"</code>), independent of the meat; <code>"default"</code> reuses <code>information[1]</code>, except for categorical DWLS/ULS with <code>se = "robust.sem"</code> (single-level or two-level), where it resolves to <code>"observed"</code> (<a href="14_categorical.html#sec-cat-setest" class="quarto-xref"><span>Section 14.5.6</span></a>), and for the structural part of a <code>sam()</code> model with <code>se = "local"</code> (<a href="18_sam.html#sec-sam-se-local" class="quarto-xref"><span>Section 18.7.1</span></a>).</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>information_meat_hc</code></td>
+<td style="text-align: left;"><code>"HC0"</code></td>
+<td style="text-align: left;">Small-sample correction of the meat of a sandwich estimator (<code>se = "robust.sem"</code>/<code>"robust.huber.white"</code>, and the local and two-step Huber–White standard errors of <code>sam()</code>): <code>"HC0"</code> (none), <code>"HC1"</code> (the factor <span class="math inline">N/(N - T)</span>), <code>"HC2"</code> and <code>"HC3"</code> (leverage adjustment of the regression coefficients; <a href="08_setest.html#sec-se-sandwich-options" class="quarto-xref"><span>Section 8.4.9</span></a>). Single-level data only.</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>omega_*</code> (4 options)</td>
+<td style="text-align: left;"><code>"default"</code></td>
+<td style="text-align: left;">Overrides for the <span class="math inline">\boldsymbol{\Omega}</span> (meat) construction in scaled tests; rarely needed.</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>h1_missing_method</code></td>
+<td style="text-align: left;"><code>"em"</code></td>
+<td style="text-align: left;">Algorithm for the unrestricted model under <code>missing = "ml"</code> in two-level settings (<code>"em"</code> or <code>"fiml"</code>).</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>gamma_n_minus_one</code></td>
+<td style="text-align: left;"><code>FALSE</code></td>
+<td style="text-align: left;">Divide <span class="math inline">\boldsymbol{\Gamma}</span> by <span class="math inline">N-1</span> instead of <span class="math inline">N</span>.</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>gamma_unbiased</code></td>
+<td style="text-align: left;"><code>FALSE</code></td>
+<td style="text-align: left;">Use the unbiased estimator of <span class="math inline">\boldsymbol{\Gamma}</span> (<a href="08_setest.html#sec-gamma-est" class="quarto-xref"><span>Section 8.3</span></a>).</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>se_def</code></td>
+<td style="text-align: left;"><code>"default"</code></td>
+<td style="text-align: left;">Standard errors for <code>:=</code> parameters: <code>"delta"</code> (default) or <code>"monte.carlo"</code> (<a href="08_setest.html#sec-se-defined" class="quarto-xref"><span>Section 8.4.14</span></a>).</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>se_delta_second_order</code></td>
+<td style="text-align: left;"><code>FALSE</code></td>
+<td style="text-align: left;">Second-order delta method for defined and standardized parameters.</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>monte_carlo</code></td>
+<td style="text-align: left;"><code>list(R = 20000, seed = NULL)</code></td>
+<td style="text-align: left;">Settings for the Monte Carlo method (<a href="08_setest.html#sec-se-defined" class="quarto-xref"><span>Section 8.4.14</span></a>, <a href="08_setest.html#sec-laveffects" class="quarto-xref"><span>Section 8.4.15</span></a>).</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>bootstrap</code></td>
+<td style="text-align: left;"><code>list(R = 1000, method = "refit", guard = TRUE, guard_tol = 0.25)</code></td>
+<td style="text-align: left;">Bootstrap settings for <code>se = "bootstrap"</code> / <code>test = "bootstrap"</code> (a single number is taken as <code>R</code>, the number of draws; <a href="08_setest.html#sec-se-bootstrap" class="quarto-xref"><span>Section 8.4.12</span></a>). <code>method</code>: <code>"refit"</code>, or the approximations <code>"ij"</code> and <code>"hoij2"</code>, the latter with a guard that refits the draws that are not accurate enough (<a href="08_setest.html#sec-se-bootstrap-approx" class="quarto-xref"><span>Section 8.4.13</span></a>).</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>parallel</code> / <code>ncpus</code> / <code>cl</code></td>
+<td style="text-align: left;"><code>"no"</code> / 2 / <code>NULL</code></td>
+<td style="text-align: left;">Parallelization of the bootstrap (<code>"multicore"</code>, <code>"snow"</code>).</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>iseed</code></td>
+<td style="text-align: left;"><code>NULL</code></td>
+<td style="text-align: left;">Seed for reproducible bootstrap/simulation draws (<a href="19_simulation.html#sec-sim-seeds" class="quarto-xref"><span>Section 19.10</span></a>).</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+</section>
+<section id="sec-options-cat" class="level2" data-number="F.5">
+<h2 data-number="F.5" class="anchored" data-anchor-id="sec-options-cat"><span class="header-section-number">F.5</span> Categorical data</h2>
+<p>Chapter <a href="14_categorical.html" class="quarto-xref"><span>14</span></a> provides the background for this small table; <code>ordered</code>, <code>parameterization</code>, and <code>missing</code> (in its categorical variants) appear in the earlier tables.</p>
+<div id="tbl-options-cat" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-options-cat-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;F.5: Categorical-data options.
+</figcaption>
+<div aria-describedby="tbl-options-cat-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 23%">
+<col style="width: 23%">
+<col style="width: 52%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Option</th>
+<th style="text-align: left;">Default</th>
+<th style="text-align: left;">Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><code>zero_add</code></td>
+<td style="text-align: left;"><code>c(0.5, 0.0)</code></td>
+<td style="text-align: left;">Values added to empty cells of the bivariate frequency tables when computing polychoric correlations (first element: 2×2 tables; second: larger tables).</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>zero_keep_margins</code></td>
+<td style="text-align: left;"><code>"default"</code> (<code>TRUE</code>)</td>
+<td style="text-align: left;">When a value is added to an empty cell of a 2×2 table, adjust the other cells so the margins are preserved.</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>zero_cell_warn</code></td>
+<td style="text-align: left;"><code>FALSE</code></td>
+<td style="text-align: left;">Warn about empty bivariate cells.</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>allow_empty_cell</code></td>
+<td style="text-align: left;"><code>FALSE</code></td>
+<td style="text-align: left;">Tolerate variables with fewer observed categories than declared (used by <span class="pkg">blavaan</span>).</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>cat_wls_w</code></td>
+<td style="text-align: left;"><code>TRUE</code></td>
+<td style="text-align: left;">Compute the weight-matrix ingredients during the categorical sample-statistics step (internal; disable only to save memory when they are not needed).</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+</section>
+<section id="sec-options-rotation" class="level2" data-number="F.6">
+<h2 data-number="F.6" class="anchored" data-anchor-id="sec-options-rotation"><span class="header-section-number">F.6</span> Rotation (EFA/ESEM)</h2>
+<p>Chapter <a href="15_rotation.html" class="quarto-xref"><span>15</span></a> explains the criteria and the algorithms; these options apply when the model contains <code>efa()</code> blocks (or through the <code>efa()</code> user-facing function).</p>
+<div id="tbl-options-rot" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-options-rot-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;F.6: Rotation options.
+</figcaption>
+<div aria-describedby="tbl-options-rot-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 23%">
+<col style="width: 23%">
+<col style="width: 52%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Option</th>
+<th style="text-align: left;">Default</th>
+<th style="text-align: left;">Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><code>rotation</code></td>
+<td style="text-align: left;"><code>"geomin"</code></td>
+<td style="text-align: left;">Rotation criterion: <code>"geomin"</code>, <code>"varimax"</code>, <code>"quartimin"</code>, <code>"oblimin"</code>, <code>"promax"</code>, <code>"cf"</code>, <code>"target"</code>, <code>"pst"</code>, <code>"bi.geomin"</code>, <code>"bi.quartimin"</code>, … (<a href="15_rotation.html#sec-rot-criteria" class="quarto-xref"><span>Section 15.4</span></a>). To set rotation options, pass a list whose first element is the criterion and whose named elements are the options (<code>rotation = list("geomin", geomin_epsilon = 0.01, rstarts = 100)</code>; <a href="15_rotation.html#sec-rot-args" class="quarto-xref"><span>Section 15.5.6</span></a>), including <code>orthogonal</code> (<code>FALSE</code>), <code>geomin_epsilon</code> (0.001), <code>simplimax_k</code> (0, meaning <span class="math inline">P(M-1)</span>), <code>target</code> / <code>target_mask</code> (target rotation; a named list of targets rotates each EFA block separately), <code>rstarts</code> (30), <code>algorithm</code> (<code>"gpa"</code> or <code>"pairwise"</code>), <code>pairwise_accelerate</code> (<code>TRUE</code>), <code>reflect</code> (<code>TRUE</code>), <code>order_lv_by</code> (<code>"index"</code>), <code>std_ov</code> (<code>TRUE</code>), <code>row_weights</code>, <code>mg_agreement</code> (the multiple-group agreement rotation, <code>TRUE</code> or a preset <code>"mgfr"</code>/<code>"alignment"</code>, with its <code>mg_agreement_*</code> settings; <a href="15_rotation.html#sec-rot-mg-agreement" class="quarto-xref"><span>Section 15.9.3</span></a>), and convergence controls (<code>gpa_tol</code>, <code>max_iter</code>).</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>rotation_se</code></td>
+<td style="text-align: left;"><code>"bordered"</code></td>
+<td style="text-align: left;">Standard errors for the rotated solution: <code>"bordered"</code> (default) or <code>"delta"</code>.</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>alignment</code></td>
+<td style="text-align: left;"><code>"none"</code></td>
+<td style="text-align: left;">Alignment of a multiple-group confirmatory model: <code>"fixed"</code> (factor means zero in the reference group) or <code>"free"</code> (<a href="15_rotation.html#sec-rot-mg-alignment" class="quarto-xref"><span>Section 15.9.5</span></a>). Requires the configural model (<code>std_lv = TRUE</code>, mean structure). Settings follow the type in a list, as for <code>rotation</code>: <code>alignment = list("fixed", method = "relative.alignment")</code>, with <code>method</code> (<code>"loading.alignment"</code>, <code>"relative.alignment"</code>, <code>"procrustes"</code>), <code>epsilon</code> (0.01), <code>group_weights</code> (<code>"sqrt.nobs"</code>), <code>identification</code> (<code>"reference"</code>), <code>std_ov</code> (<code>FALSE</code>), <code>rstarts</code> (30), <code>reference_group</code> (1 or <code>"auto"</code>).</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+</section>
+<section id="sec-options-output" class="level2" data-number="F.7">
+<h2 data-number="F.7" class="anchored" data-anchor-id="sec-options-output"><span class="header-section-number">F.7</span> What is computed and stored</h2>
+<p>These switches do not change the estimates; they control which by-products are computed and kept. These are the options used in <a href="19_simulation.html#sec-sim-speed" class="quarto-xref"><span>Section 19.9</span></a> to speed up simulation studies and other high-volume loops.</p>
+<div id="tbl-options-output" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-options-output-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;F.7: Output-control options.
+</figcaption>
+<div aria-describedby="tbl-options-output-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 23%">
+<col style="width: 23%">
+<col style="width: 52%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Option</th>
+<th style="text-align: left;">Default</th>
+<th style="text-align: left;">Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><code>h1</code></td>
+<td style="text-align: left;"><code>TRUE</code></td>
+<td style="text-align: left;">Fit the unrestricted (<span class="math inline">\mathsf{H}_1</span>) model; needed for the chi-square test and many fit measures.</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>baseline</code></td>
+<td style="text-align: left;"><code>TRUE</code></td>
+<td style="text-align: left;">Fit the baseline (independence) model; needed for CFI/TLI (<a href="10_fitresdiag.html#sec-fit-baseline" class="quarto-xref"><span>Section 10.2.1</span></a>).</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>baseline_type</code></td>
+<td style="text-align: left;"><code>"independence"</code></td>
+<td style="text-align: left;">Structure of the automatically generated baseline model; <code>"nested"</code> (experimental) derives it from the user’s parameter table so that it is nested by construction. A fully custom baseline is passed to <code>fitMeasures()</code> via <code>baseline_model</code> instead (<a href="10_fitresdiag.html#sec-fit-baseline" class="quarto-xref"><span>Section 10.2.1</span></a>).</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>baseline_conditional_x_free_slopes</code></td>
+<td style="text-align: left;"><code>TRUE</code></td>
+<td style="text-align: left;">Free the slopes of the exogenous covariates in the baseline model when <code>conditional_x = TRUE</code>.</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>baseline_fixed_x_free_cov</code></td>
+<td style="text-align: left;"><code>TRUE</code></td>
+<td style="text-align: left;">Retain the covariances among the exogenous covariates in the baseline model (free if <code>fixed_x = FALSE</code>, fixed at their sample values if <code>fixed_x = TRUE</code>; same baseline chi-square either way) instead of constraining them to zero. <code>FALSE</code> under <code>mimic = "EQS"</code> or <code>"LISREL"</code>.</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>loglik</code></td>
+<td style="text-align: left;"><code>TRUE</code></td>
+<td style="text-align: left;">Compute the log-likelihood (and AIC/BIC) when applicable.</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>implied</code></td>
+<td style="text-align: left;"><code>TRUE</code></td>
+<td style="text-align: left;">Store the model-implied moments.</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>samplestats</code></td>
+<td style="text-align: left;"><code>TRUE</code></td>
+<td style="text-align: left;">Compute the sample statistics (disable only in special cases).</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>store_vcov</code></td>
+<td style="text-align: left;"><code>"default"</code></td>
+<td style="text-align: left;">Store the full variance–covariance matrix of the parameters in the fitted object.</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>fit_by_level</code></td>
+<td style="text-align: left;"><code>TRUE</code></td>
+<td style="text-align: left;">For two-level models: compute level-specific fit measures (<a href="10_fitresdiag.html#sec-fit-by-level" class="quarto-xref"><span>Section 10.7</span></a>).</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+</section>
+<section id="sec-options-compat" class="level2" data-number="F.8">
+<h2 data-number="F.8" class="anchored" data-anchor-id="sec-options-compat"><span class="header-section-number">F.8</span> Compatibility switches</h2>
+<div id="tbl-options-compat" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-options-compat-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;F.8: Compatibility options.
+</figcaption>
+<div aria-describedby="tbl-options-compat-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 23%">
+<col style="width: 23%">
+<col style="width: 52%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Option</th>
+<th style="text-align: left;">Default</th>
+<th style="text-align: left;">Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><code>mimic</code></td>
+<td style="text-align: left;"><code>"lavaan"</code></td>
+<td style="text-align: left;">Emulate the conventions of another program: <code>"Mplus"</code> or <code>"EQS"</code> adjust a set of the switches below (and a few internal details) at once.</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>rmsea_scaled_mplus</code></td>
+<td style="text-align: left;"><code>"default"</code></td>
+<td style="text-align: left;">Use <span class="pkg">Mplus</span>’s convention for the scaled RMSEA (resolves to <code>TRUE</code> under <code>mimic = "Mplus"</code>).</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>information_expected_mplus</code>, <code>gamma_vcov_mplus</code>, <code>gamma_wls_mplus</code>, <code>gls_v11_mplus</code></td>
+<td style="text-align: left;"><code>"default"</code></td>
+<td style="text-align: left;">Further Mplus-compatibility details for information matrices and <span class="math inline">\boldsymbol{\Gamma}</span>.</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>ug2_old_approach</code></td>
+<td style="text-align: left;"><code>FALSE</code></td>
+<td style="text-align: left;">Reproduce the pre-0.6-13 computation of the scaled-test ingredients.</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>std_ov_interaction</code></td>
+<td style="text-align: left;"><code>"component"</code></td>
+<td style="text-align: left;">How product terms with an observed component (<code>x1:x2</code>, <code>f1:x1</code>) are standardized: like latent product terms (scaled by the product of the component SDs, main effects as simple slopes at the means), or as variables in their own right (<code>"product"</code>, the pre-0.7-3 behavior; <a href="12_stdcor.html#sec-stdlv-products" class="quarto-xref"><span>Section 12.1.6</span></a>).</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+</section>
+<section id="other-arguments" class="level2" data-number="F.9">
+<h2 data-number="F.9" class="anchored" data-anchor-id="other-arguments"><span class="header-section-number">F.9</span> Other arguments</h2>
+<p>Some settings accepted by the fitting functions are arguments rather than options in the <code>lavOptions()</code> sense, most notably the data interface (<code>data=</code>, <code>sample_cov=</code>, <code>sample_mean=</code>, <code>sample_nobs=</code>, <code>sample_th=</code>, <code>nacov=</code>, <code>wls_v=</code>), the <code>constraints=</code> argument, the <code>aux=</code> argument for auxiliary variables under missing data (<a href="07_estimation.html#sec-fiml-aux" class="quarto-xref"><span>Section 7.3.5</span></a>), and the <code>slot_*</code> recycling arguments of <a href="19_simulation.html#sec-sim-slots" class="quarto-xref"><span>Section 19.12.1</span></a>. They are documented on the <code>?lavaan</code> help page.</p>
+<p>Two practices resolve most questions about options. First, <code>lavInspect(fit, "options")</code> returns the values that were actually used, after all <code>"default"</code> values have been resolved. It is a more reliable source than the call. Second, the complete set of options can be enumerated:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="fu">length</span>(<span class="fu">lavOptions</span>())</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 139</code></pre>
+</div>
+</div>
+<p>and every one of them has an entry in <code>?lavOptions</code>. When an analysis gives unexpected results after an option change, comparing <code>lavInspect(fit, "options")</code> for the two fits with <code>setdiff()</code> locates the responsible option faster than inspecting the output.</p>
+
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+<nav class="page-navigation">
+  <div class="nav-page nav-page-previous">
+      <a href="./A5_twolevel.html" class="pagination-link" aria-label="The two-level normal model">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">E</span>&nbsp; <span class="chapter-title">The two-level normal model</span></span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="./A7_inspect.html" class="pagination-link" aria-label="The `lavInspect()` / `lavTech()` keyword catalog">
+        <span class="nav-page-text"><span class="chapter-number">G</span>&nbsp; <span class="chapter-title">The <code>lavInspect()</code> / <code>lavTech()</code> keyword catalog</span></span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+      &nbsp;
+    </div>   
+    <div class="nav-footer-center">
+<p>The <span class="pkg">lavaan</span> book © 2026 Yves Rosseel. This online version is licensed under <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>.</p>
+</div>
+    <div class="nav-footer-right">
+      &nbsp;
+    </div>
+  </div>
+</footer>
+
+
+
+
+</body></html>

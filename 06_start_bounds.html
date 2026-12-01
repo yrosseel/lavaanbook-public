@@ -1,0 +1,1522 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.9.37">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>6&nbsp; Starting values and parameter bounds – The lavaan book</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+/* CSS for citations */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+  margin-bottom: 0em;
+}
+.hanging-indent div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}</style>
+
+
+<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/quarto-nav/headroom.min.js"></script>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="site_libs/quarto-search/fuse.min.js"></script>
+<script src="site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="./">
+<link href="./07_estimation.html" rel="next">
+<link href="./05_data_samplestats_h1.html" rel="prev">
+<script src="site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-7f8f88aac4f3542376d5c11b86a4c14d.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap-a2ce6c4e261be1e7d425e7642dd564b3.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+
+  <script>window.backupDefine = window.define; window.define = undefined;</script><script src="https://cdn.jsdelivr.net/npm/katex@latest/dist/katex.min.js"></script>
+  <script>document.addEventListener("DOMContentLoaded", function () {
+ var mathElements = document.getElementsByClassName("math");
+ var macros = [];
+ for (var i = 0; i < mathElements.length; i++) {
+  var texText = mathElements[i].firstChild;
+  if (mathElements[i].tagName == "SPAN") {
+   katex.render(texText.data, mathElements[i], {
+    displayMode: mathElements[i].classList.contains('display'),
+    throwOnError: false,
+    macros: macros,
+    fleqn: false
+   });
+}}});
+  </script>
+  <script>window.define = window.backupDefine; window.backupDefine = undefined;</script><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@latest/dist/katex.min.css">
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<link rel="stylesheet" href="custom.css">
+</head>
+
+<body class="nav-sidebar floating quarto-light">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+  <nav class="quarto-secondary-nav">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./06_start_bounds.html"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">Starting values and parameter bounds</span></a></li></ol></nav>
+        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header">
+    <div class="sidebar-title mb-0 py-0">
+      <a href="./">The <span class="pkg">lavaan</span> book</a> 
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Search"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Preface</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./01_introduction.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">Introduction</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./02_model_syntax.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">The <span class="pkg">lavaan</span> model syntax</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./03_parameter_table.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">The parameter table</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./04_matrix_representation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">The matrix representation</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./05_data_samplestats_h1.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">Data handling and sample statistics</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./06_start_bounds.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">Starting values and parameter bounds</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./07_estimation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Parameter estimation</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./08_setest.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Standard errors and test statistics</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./09_lavobject.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">The <span class="pkg">lavaan</span> object</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./10_fitresdiag.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">10</span>&nbsp; <span class="chapter-title">Fit measures, residuals, and other diagnostics</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./11_lrtwaldscore.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">11</span>&nbsp; <span class="chapter-title">Hypothesis testing</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./12_stdcor.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">12</span>&nbsp; <span class="chapter-title">Standardized solutions and correlation structures</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./13_factorscores.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">13</span>&nbsp; <span class="chapter-title">Factor scores</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./14_categorical.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">14</span>&nbsp; <span class="chapter-title">Categorical data in the SEM framework</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./15_rotation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">15</span>&nbsp; <span class="chapter-title">Rotation, EFA and ESEM</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./16_multilevel.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">16</span>&nbsp; <span class="chapter-title">Multilevel SEM</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./17_multistage.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">17</span>&nbsp; <span class="chapter-title">Multi-stage estimators</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./18_sam.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">18</span>&nbsp; <span class="chapter-title">The SAM approach to SEM</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./19_simulation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">19</span>&nbsp; <span class="chapter-title">Simulation studies with <span class="pkg">lavaan</span></span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./21_epilogue.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">20</span>&nbsp; <span class="chapter-title">Epilogue</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true">
+ <span class="menu-text">Appendices</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-1" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./A1_notation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">A</span>&nbsp; <span class="chapter-title">Notation</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./A2_matrix.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">B</span>&nbsp; <span class="chapter-title">Matrix algebra</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./A3_uvbvreg.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">C</span>&nbsp; <span class="chapter-title">Univariate and bivariate regression models</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./A4_mvnormal.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">D</span>&nbsp; <span class="chapter-title">The multivariate normal distribution</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./A5_twolevel.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">E</span>&nbsp; <span class="chapter-title">The two-level normal model</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./A6_options.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">F</span>&nbsp; <span class="chapter-title">Options reference</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./A7_inspect.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">G</span>&nbsp; <span class="chapter-title">The <code>lavInspect()</code> / <code>lavTech()</code> keyword catalog</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./references.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">References</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">Table of contents</h2>
+   
+  <ul>
+  <li><a href="#sec-start" id="toc-sec-start" class="nav-link active" data-scroll-target="#sec-start"><span class="header-section-number">6.1</span> Starting values</a>
+  <ul class="collapse">
+  <li><a href="#specifying-starting-values-manually" id="toc-specifying-starting-values-manually" class="nav-link" data-scroll-target="#specifying-starting-values-manually"><span class="header-section-number">6.1.1</span> Specifying starting values manually</a></li>
+  <li><a href="#extracting-starting-values-from-a-parameter-table" id="toc-extracting-starting-values-from-a-parameter-table" class="nav-link" data-scroll-target="#extracting-starting-values-from-a-parameter-table"><span class="header-section-number">6.1.2</span> Extracting starting values from a parameter table</a></li>
+  <li><a href="#automatic-generation-of-starting-values" id="toc-automatic-generation-of-starting-values" class="nav-link" data-scroll-target="#automatic-generation-of-starting-values"><span class="header-section-number">6.1.3</span> Automatic generation of starting values</a></li>
+  <li><a href="#sec-bad-marker" id="toc-sec-bad-marker" class="nav-link" data-scroll-target="#sec-bad-marker"><span class="header-section-number">6.1.4</span> Detecting a poor marker indicator</a></li>
+  <li><a href="#inspecting-starting-values" id="toc-inspecting-starting-values" class="nav-link" data-scroll-target="#inspecting-starting-values"><span class="header-section-number">6.1.5</span> Inspecting starting values</a></li>
+  </ul></li>
+  <li><a href="#sec-bounds" id="toc-sec-bounds" class="nav-link" data-scroll-target="#sec-bounds"><span class="header-section-number">6.2</span> Parameter bounds</a>
+  <ul class="collapse">
+  <li><a href="#manual-bounds" id="toc-manual-bounds" class="nav-link" data-scroll-target="#manual-bounds"><span class="header-section-number">6.2.1</span> Manual bounds</a></li>
+  <li><a href="#sec-automatic-bounds" id="toc-sec-automatic-bounds" class="nav-link" data-scroll-target="#sec-automatic-bounds"><span class="header-section-number">6.2.2</span> Automatic bounds</a></li>
+  <li><a href="#how-automatic-bounds-are-computed" id="toc-how-automatic-bounds-are-computed" class="nav-link" data-scroll-target="#how-automatic-bounds-are-computed"><span class="header-section-number">6.2.3</span> How automatic bounds are computed</a></li>
+  <li><a href="#standard-versus-wide-bounds" id="toc-standard-versus-wide-bounds" class="nav-link" data-scroll-target="#standard-versus-wide-bounds"><span class="header-section-number">6.2.4</span> Standard versus wide bounds</a></li>
+  <li><a href="#fine-grained-control-via-optim_bounds" id="toc-fine-grained-control-via-optim_bounds" class="nav-link" data-scroll-target="#fine-grained-control-via-optim_bounds"><span class="header-section-number">6.2.5</span> Fine-grained control via <code>optim_bounds</code></a></li>
+  <li><a href="#bounds-in-the-summary-output" id="toc-bounds-in-the-summary-output" class="nav-link" data-scroll-target="#bounds-in-the-summary-output"><span class="header-section-number">6.2.6</span> Bounds in the <code>summary()</code> output</a></li>
+  <li><a href="#limitations" id="toc-limitations" class="nav-link" data-scroll-target="#limitations"><span class="header-section-number">6.2.7</span> Limitations</a></li>
+  </ul></li>
+  <li><a href="#sec-random-starts" id="toc-sec-random-starts" class="nav-link" data-scroll-target="#sec-random-starts"><span class="header-section-number">6.3</span> Random starting values (<code>rstarts</code>)</a>
+  <ul class="collapse">
+  <li><a href="#how-it-works" id="toc-how-it-works" class="nav-link" data-scroll-target="#how-it-works"><span class="header-section-number">6.3.1</span> How it works</a></li>
+  <li><a href="#usage" id="toc-usage" class="nav-link" data-scroll-target="#usage"><span class="header-section-number">6.3.2</span> Usage</a></li>
+  <li><a href="#how-many-random-starts" id="toc-how-many-random-starts" class="nav-link" data-scroll-target="#how-many-random-starts"><span class="header-section-number">6.3.3</span> How many random starts?</a></li>
+  <li><a href="#relation-to-parameter-bounds" id="toc-relation-to-parameter-bounds" class="nav-link" data-scroll-target="#relation-to-parameter-bounds"><span class="header-section-number">6.3.4</span> Relation to parameter bounds</a></li>
+  </ul></li>
+  <li><a href="#sec-start-impl" id="toc-sec-start-impl" class="nav-link" data-scroll-target="#sec-start-impl"><span class="header-section-number">6.4</span> Implementation notes</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title"><span id="sec-startbounds" class="quarto-section-identifier"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">Starting values and parameter bounds</span></span></h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<div style="display:none">
+<p>$$</p>
+<p>$$</p>
+</div>
+<section id="sec-start" class="level2" data-number="6.1">
+<h2 data-number="6.1" class="anchored" data-anchor-id="sec-start"><span class="header-section-number">6.1</span> Starting values</h2>
+<p>Before the estimation process can begin, every free parameter in the model must be assigned an initial value. These starting values provide the optimizer with a first guess of where to begin searching for parameter estimates that minimize (or maximize) the fitting criterion. Although starting values are not the final estimates, they can influence how quickly the optimizer converges, and in some cases whether it converges at all.</p>
+<p>In principle, starting values can be specified manually by the user. This approach gives the user complete control over the initialization of individual parameters. However, providing all starting values by hand can be tedious and, in some cases, difficult, particularly when the model is large or complex. For this reason, most applications rely on <span class="pkg">lavaan</span>’s ability to generate automatic starting values. A hybrid strategy is also possible: critical parameters for which good prior information is available can be assigned user-defined starting values in the syntax, while <span class="pkg">lavaan</span> automatically generates starting values for all remaining free parameters. This offers a balance between precision and convenience.</p>
+<section id="specifying-starting-values-manually" class="level3" data-number="6.1.1">
+<h3 data-number="6.1.1" class="anchored" data-anchor-id="specifying-starting-values-manually"><span class="header-section-number">6.1.1</span> Specifying starting values manually</h3>
+<p>The most direct way to provide manual starting values is by using the <code>start()</code> modifier in the model syntax. Consider the following one-factor example, where starting values are assigned to all free parameters:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>model <span class="ot">&lt;-</span> <span class="st">'</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="st">  f =~ 1*y1 + start(0.7)*y2 + start(0.9)*y3</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="st">  y1 ~~ start(1.1)*y1</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="st">  y2 ~~ start(1.2)*y2</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="st">  y3 ~~ start(1.3)*y3</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="st">  f ~~ start(1.5)*f</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="st">'</span></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>fit <span class="ot">&lt;-</span> <span class="fu">sem</span>(model, <span class="at">data =</span> Demo.twolevel)</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a><span class="fu">parTable</span>(fit)[<span class="fu">c</span>(<span class="st">"lhs"</span>, <span class="st">"op"</span>, <span class="st">"rhs"</span>, <span class="st">"free"</span>, <span class="st">"ustart"</span>, <span class="st">"start"</span>, <span class="st">"est"</span>)]</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>  lhs op rhs free ustart start   est
+1   f =~  y1    0    1.0   1.0 1.000
+2   f =~  y2    1    0.7   0.7 0.733
+3   f =~  y3    2    0.9   0.9 0.648
+4  y1 ~~  y1    3    1.1   1.1 1.010
+5  y2 ~~  y2    4    1.2   1.2 1.202
+6  y3 ~~  y3    5    1.3   1.3 1.186
+7   f ~~   f    6    1.5   1.5 1.978</code></pre>
+</div>
+</div>
+<p>The user-specified starting values entered in the model syntax appear in the <code>ustart</code> column. Since all parameters have explicit starting values, the <code>start</code> column, containing the final starting values used in estimation, is identical to <code>ustart</code>. The <code>est</code> column displays the final point estimates after model fitting.</p>
+<p>An alternative is to supply starting values via the <code>start</code> argument, using a numeric vector that lists starting values for all free parameters. For example:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>model <span class="ot">&lt;-</span> <span class="st">'f =~ y1 + y2 + y3'</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>my_starting_values <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="fl">0.7</span>, <span class="fl">0.9</span>, <span class="fl">1.1</span>, <span class="fl">1.2</span>, <span class="fl">1.3</span>, <span class="fl">1.5</span>)</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>fit <span class="ot">&lt;-</span> <span class="fu">sem</span>(model, <span class="at">data =</span> Demo.twolevel, <span class="at">start =</span> my_starting_values)</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a><span class="fu">parTable</span>(fit)[<span class="fu">c</span>(<span class="st">"lhs"</span>, <span class="st">"op"</span>, <span class="st">"rhs"</span>, <span class="st">"free"</span>, <span class="st">"ustart"</span>, <span class="st">"start"</span>, <span class="st">"est"</span>)]</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>  lhs op rhs free ustart start   est
+1   f =~  y1    0      1   1.0 1.000
+2   f =~  y2    1     NA   0.7 0.733
+3   f =~  y3    2     NA   0.9 0.648
+4  y1 ~~  y1    3     NA   1.1 1.010
+5  y2 ~~  y2    4     NA   1.2 1.202
+6  y3 ~~  y3    5     NA   1.3 1.186
+7   f ~~   f    6     NA   1.5 1.978</code></pre>
+</div>
+</div>
+<p>In this case, the <code>ustart</code> column contains only <code>NA</code> for the free parameters, since no values were provided directly in the syntax. Instead, the values from <code>my_starting_values</code> are inserted directly into the <code>start</code> column of the parameter table.</p>
+<p>It is essential that the vector of starting values contains only entries for free parameters, and that the order matches the order of the parameter table. To avoid errors, it is often advisable to generate the parameter table first (perhaps without fitting the model) to check the sequence of the free parameters before supplying a vector of starting values.</p>
+</section>
+<section id="extracting-starting-values-from-a-parameter-table" class="level3" data-number="6.1.2">
+<h3 data-number="6.1.2" class="anchored" data-anchor-id="extracting-starting-values-from-a-parameter-table"><span class="header-section-number">6.1.2</span> Extracting starting values from a parameter table</h3>
+<p>If the same model has already been fitted, possibly on a different dataset, it is often convenient to reuse the parameter estimates as starting values. This can be done by supplying either a parameter table or a fitted <span class="pkg">lavaan</span> object to the <code>start</code> argument of the fitting function.</p>
+<p>When a parameter table is provided, <span class="pkg">lavaan</span> checks for the presence of certain columns in a fixed order. If an <code>est</code> column is available, the values in this column corresponding to the free parameters are used as starting values. If no <code>est</code> column is found, <span class="pkg">lavaan</span> looks for a <code>start</code> column instead. If such a column exists, its values for the free parameters are used. If neither <code>est</code> nor <code>start</code> is available, <span class="pkg">lavaan</span> falls back on the <code>ustart</code> column, taking all non-missing entries for the free parameters as starting values. Any remaining parameters with <code>NA</code> values are assigned automatic starting values by <span class="pkg">lavaan</span>.</p>
+</section>
+<section id="automatic-generation-of-starting-values" class="level3" data-number="6.1.3">
+<h3 data-number="6.1.3" class="anchored" data-anchor-id="automatic-generation-of-starting-values"><span class="header-section-number">6.1.3</span> Automatic generation of starting values</h3>
+<p>In most applications, starting values are not supplied manually, and <span class="pkg">lavaan</span> therefore generates them automatically. If some, but not all, free parameters have assigned starting values, the missing ones are filled in automatically. The procedure depends on the value of the <code>start</code> argument.</p>
+<p>When <code>start = "simple"</code>, <span class="pkg">lavaan</span> employs a straightforward rule-based approach:</p>
+<ul>
+<li><p>Factor loadings are set to 0.7.</p></li>
+<li><p>Variances are set to 1.0.</p></li>
+<li><p>Scaling parameters (defined by the <code>~*~</code> operator) are set to 1.0.</p></li>
+<li><p>All other parameters are set to zero.</p></li>
+</ul>
+<p>Although rudimentary, this scheme is often sufficient to provide stable initialization and allows estimation to proceed, even when the unrestricted (<span class="math inline">\mathsf{H}_1</span>) model-implied statistics are unavailable. Earlier versions of <span class="pkg">lavaan</span> initialized factor loadings at 1.0, but in practice this choice led to instability in some situations. Empirical testing showed that 0.7 is generally a more robust default across a wide variety of models.</p>
+<p>When <code>start = "default"</code>, <span class="pkg">lavaan</span> uses a more refined procedure that relies mainly on the unrestricted (<span class="math inline">\mathsf{H}_1</span>) model-implied statistics. The rules are as follows:</p>
+<ul>
+<li><p>Factor loadings: free loadings are initialized using a non-iterative estimator, the FABIN3 method, applied separately for each factor.</p></li>
+<li><p>Residual variances of indicators are set to half of their observed variances.</p></li>
+<li><p>Composite weights are set to 1.0 if <code>std_lv = FALSE</code> and 0.1 if <code>std_lv = TRUE</code>.</p></li>
+<li><p>Means and intercepts are set to the unrestricted means or, if <code>conditional_x = TRUE</code>, to the unrestricted intercepts.</p></li>
+<li><p>Thresholds are set to the unrestricted thresholds or, if <code>conditional_x = TRUE</code>, to the residual thresholds.</p></li>
+<li><p>Means and covariances of exogenous covariates are set to their sample-based statistics.</p></li>
+<li><p>Regressions among observed variables are set to their ordinary least squares (OLS) estimates.</p></li>
+<li><p>Scaling parameters (defined by the <code>~*~</code> operator) are set to 1.0.</p></li>
+<li><p>Latent variances are set to 0.05.</p></li>
+<li><p>All other parameters are set to zero.</p></li>
+</ul>
+<p>This strategy provides starting values that are usually close to the final estimates, improving both convergence and stability of the optimization. Most of the required quantities are taken from the unrestricted (<span class="math inline">\mathsf{H}_1</span>) model-implied statistics (<a href="05_data_samplestats_h1.html#sec-h1-model" class="quarto-xref"><span>Section 5.7</span></a>), with the plain sample statistics serving as a fallback when these are unavailable.</p>
+</section>
+<section id="sec-bad-marker" class="level3" data-number="6.1.4">
+<h3 data-number="6.1.4" class="anchored" data-anchor-id="sec-bad-marker"><span class="header-section-number">6.1.4</span> Detecting a poor marker indicator</h3>
+<p>By default, <span class="pkg">lavaan</span> sets the metric of each latent variable by fixing the factor loading of the first indicator (the marker indicator) to 1.0. This works well, except when the first indicator is a poor item, in the sense that it correlates only weakly with the other indicators of the same factor. Fixing the loading of such a poor item to unity often leads to (serious) convergence problems, and the cause is not obvious to the user.</p>
+<p>To guard against this, <span class="pkg">lavaan</span> checks whether the first indicator of each latent variable is a poor item. The check runs once the unrestricted (<span class="math inline">\mathsf{H}_1</span>) sample statistics are available, but before bounds and starting values are computed. The quality of an indicator is measured by its <em>corrected item-total correlation</em>: the correlation between the indicator and the sum score of the other indicators of the same factor, computed from the (pooled) unrestricted covariance matrix. Before the sum score is formed, the indicators are aligned with their dominant common direction, so that a reverse-coded (but otherwise good) indicator does not distort the check. If the absolute value of this correlation falls below the threshold set by the <code>bad_marker_crit</code> option (0.1 by default), while a clearly better indicator (with a value above the threshold) is available, <span class="pkg">lavaan</span> issues a warning that names the latent variable, the poor marker, and its item-total correlation. Under the current default, no further action is taken: the model is estimated exactly as specified. The following example illustrates the check; the first indicator <code>y1</code> is pure noise:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">123</span>)</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>f <span class="ot">&lt;-</span> <span class="fu">rnorm</span>(<span class="dv">200</span>)</span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>Data <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">y1 =</span> <span class="fu">rnorm</span>(<span class="dv">200</span>),</span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>                   <span class="at">y2 =</span> <span class="fl">0.8</span> <span class="sc">*</span> f <span class="sc">+</span> <span class="fu">rnorm</span>(<span class="dv">200</span>, <span class="at">sd =</span> <span class="fl">0.6</span>),</span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>                   <span class="at">y3 =</span> <span class="fl">0.7</span> <span class="sc">*</span> f <span class="sc">+</span> <span class="fu">rnorm</span>(<span class="dv">200</span>, <span class="at">sd =</span> <span class="fl">0.6</span>),</span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>                   <span class="at">y4 =</span> <span class="fl">0.9</span> <span class="sc">*</span> f <span class="sc">+</span> <span class="fu">rnorm</span>(<span class="dv">200</span>, <span class="at">sd =</span> <span class="fl">0.6</span>))</span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>fit <span class="ot">&lt;-</span> <span class="fu">cfa</span>(<span class="st">'f =~ y1 + y2 + y3 + y4'</span>, <span class="at">data =</span> Data)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stderr">
+<pre><code>Warning: lavaan-&gt;lavaan():  
+   the first indicator (the marker item) of the following latent variable(s) 
+   is a poor item (low corrected item-total correlation); this may lead to 
+   convergence problems; consider using a better indicator to set the metric, 
+   or set bad_marker_switch = TRUE to let lavaan switch the marker 
+   automatically (bad_marker_crit = 0 disables this check): f (y1, r = 0.01)</code></pre>
+</div>
+<div class="cell-output cell-output-stderr">
+<pre><code>Warning: lavaan-&gt;lav_step11_estoptim():  
+   the optimizer warns that a solution has NOT been found!</code></pre>
+</div>
+</div>
+<p>The first warning identifies <code>y1</code> as a poor marker item; the second warning shows the consequence: the model fails to converge. The user can now either reorder the indicators (so that a good item comes first), or ask <span class="pkg">lavaan</span> to switch the marker automatically by setting <code>bad_marker_switch = TRUE</code>. In that case, <span class="pkg">lavaan</span> rebuilds the parameter table so that the best indicator (the one with the largest corrected item-total correlation in absolute value) becomes the marker instead. Because this happens before the automatic bounds and starting values are generated, both are based on the new marker:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>fit <span class="ot">&lt;-</span> <span class="fu">cfa</span>(<span class="st">'f =~ y1 + y2 + y3 + y4'</span>, <span class="at">data =</span> Data,</span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>           <span class="at">bad_marker_switch =</span> <span class="cn">TRUE</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stderr">
+<pre><code>Warning: lavaan-&gt;lavaan():  
+   the first indicator of the following latent variable(s) is a poor item; 
+   switching to another marker item (to set the metric) to avoid convergence 
+   problems; use bad_marker_switch = FALSE to only warn about this: f (y1, r 
+   = 0.01 -&gt; y4, r = 0.58)</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>pt <span class="ot">&lt;-</span> <span class="fu">parTable</span>(fit)</span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>pt[pt<span class="sc">$</span>op <span class="sc">==</span> <span class="st">"=~"</span>, <span class="fu">c</span>(<span class="st">"lhs"</span>, <span class="st">"op"</span>, <span class="st">"rhs"</span>, <span class="st">"free"</span>, <span class="st">"ustart"</span>, <span class="st">"est"</span>)]</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>  lhs op rhs free ustart   est
+1   f =~  y1    1     NA 0.000
+2   f =~  y2    2     NA 0.968
+3   f =~  y3    3     NA 0.806
+4   f =~  y4    0      1 1.000</code></pre>
+</div>
+</div>
+<p>The warning explains that the marker was switched from <code>y1</code> to <code>y4</code>, and the parameter table confirms that the loading of <code>y4</code> (rather than <code>y1</code>) is now fixed to 1.0; the model converges without problems. The switch is not the default because it silently changes the metric of the latent variable (and hence the scale of all the parameters that depend on it), which is a decision that should be left to the user.</p>
+<p>The check is only performed in the unmodified default situation: the model was given as model syntax (not as a parameter table), the first loading is the only fixed loading of the factor (in every block) and its value is 1.0, and none of the loadings of the factor carry user-specified modifiers (labels, starting values, bounds, priors) or are referenced in user-specified constraints. If the user has set the scaling in any other way (e.g., <code>std_lv = TRUE</code>, or a manually chosen marker), nothing is checked, and the parameter table is left untouched. Moreover, the switching mechanism can never make convergence worse: if the model with the switched marker(s) fails to converge, <span class="pkg">lavaan</span> automatically reverts to the original marker(s) and refits the model. Composites (defined by the <code>&lt;~</code> operator) receive a similar treatment, but using the implied relative weight of the first indicator as the quality measure. Setting <code>bad_marker_crit = 0</code> disables the check (and its warning) entirely; values larger than the default 0.1 make the check stricter.</p>
+</section>
+<section id="inspecting-starting-values" class="level3" data-number="6.1.5">
+<h3 data-number="6.1.5" class="anchored" data-anchor-id="inspecting-starting-values"><span class="header-section-number">6.1.5</span> Inspecting starting values</h3>
+<p>After a model has been fitted, starting values can be examined in two different ways. The first method is through the parameter table. In the example below, the default starting values computed by <span class="pkg">lavaan</span> are used:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>model <span class="ot">&lt;-</span> <span class="st">'f =~ y1 + y2 + y3'</span> </span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>fit <span class="ot">&lt;-</span> <span class="fu">sem</span>(model, <span class="at">data =</span> Demo.twolevel)</span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a><span class="fu">parTable</span>(fit)[<span class="fu">c</span>(<span class="st">"lhs"</span>, <span class="st">"op"</span>, <span class="st">"rhs"</span>, <span class="st">"free"</span>, <span class="st">"ustart"</span>, <span class="st">"start"</span>, <span class="st">"est"</span>)]</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>  lhs op rhs free ustart start   est
+1   f =~  y1    0      1 1.000 1.000
+2   f =~  y2    1     NA 0.733 0.733
+3   f =~  y3    2     NA 0.648 0.648
+4  y1 ~~  y1    3     NA 1.494 1.010
+5  y2 ~~  y2    4     NA 1.132 1.202
+6  y3 ~~  y3    5     NA 1.009 1.186
+7   f ~~   f    6     NA 0.050 1.978</code></pre>
+</div>
+</div>
+<p>Here, the <code>start</code> column displays the starting values for the free parameters.</p>
+<p>The second method uses the <code>lavInspect()</code> function with the <code>"start"</code> option:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb14"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="fu">lavInspect</span>(fit, <span class="st">"start"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>$lambda
+       f
+y1 1.000
+y2 0.733
+y3 0.648
+
+$theta
+      y1    y2    y3
+y1 1.494            
+y2 0.000 1.132      
+y3 0.000 0.000 1.009
+
+$psi
+     f
+f 0.05</code></pre>
+</div>
+</div>
+<p>This command returns the starting values, together with the fixed values, as they appear in the model matrices.</p>
+</section>
+</section>
+<section id="sec-bounds" class="level2" data-number="6.2">
+<h2 data-number="6.2" class="anchored" data-anchor-id="sec-bounds"><span class="header-section-number">6.2</span> Parameter bounds</h2>
+<p>In addition to starting values, <span class="pkg">lavaan</span> can also assign parameter bounds, that is, lower and/or upper limits on the admissible values of certain free parameters. These bounds are not required for estimation, but when present they may help the optimizer (see <a href="07_estimation.html#sec-estim-what" class="quarto-xref"><span>Section 7.1</span></a>) by restricting the search space to values that are meaningful or numerically stable. In particular, bounds can prevent the optimizer from exploring implausible regions of the parameter space, which in turn may increase the chances of convergence. This matters most in small samples, where the likelihood surface is often flat or nearly flat, so that the optimizer may move into regions of the parameter space that are statistically implausible (e.g., large negative variances).</p>
+<section id="manual-bounds" class="level3" data-number="6.2.1">
+<h3 data-number="6.2.1" class="anchored" data-anchor-id="manual-bounds"><span class="header-section-number">6.2.1</span> Manual bounds</h3>
+<p>The most direct way to impose bounds is to specify them explicitly in the model syntax using the <code>lower()</code> and <code>upper()</code> modifiers. For example:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb16"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a>model <span class="ot">&lt;-</span> <span class="st">'</span></span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a><span class="st">  f =~ y1 + lower(0)*y2 + y3</span></span>
+<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a><span class="st">  f ~~ upper(2)*f</span></span>
+<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a><span class="st">'</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>Here, the loading of <code>y2</code> on <code>f</code> is constrained to be non-negative, and the variance of <code>f</code> is constrained to be at most 2. The modifiers accept a single numeric value that serves as the lower or upper limit for that parameter. In a multiple-group model, a vector with one value per group (for example, <code>lower(c(0.5, 0.3))*y2</code>) sets a different limit in each group, in the same way as the <code>start()</code> modifier.</p>
+<p>After fitting the model, the bounds that were used during estimation can be inspected with the <code>parTable()</code> function. For example:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb17"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a>model <span class="ot">&lt;-</span> <span class="st">'</span></span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a><span class="st">  f =~ y1 + lower(0.3)*y2 + upper(3)*y3</span></span>
+<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a><span class="st">  f ~~ upper(2)*f</span></span>
+<span id="cb17-4"><a href="#cb17-4" aria-hidden="true" tabindex="-1"></a><span class="st">'</span></span>
+<span id="cb17-5"><a href="#cb17-5" aria-hidden="true" tabindex="-1"></a>fit <span class="ot">&lt;-</span> <span class="fu">sem</span>(model, <span class="at">data =</span> Demo.twolevel)</span>
+<span id="cb17-6"><a href="#cb17-6" aria-hidden="true" tabindex="-1"></a><span class="fu">parTable</span>(fit)[<span class="fu">c</span>(<span class="st">"lhs"</span>, <span class="st">"op"</span>, <span class="st">"rhs"</span>, <span class="st">"ustart"</span>, <span class="st">"free"</span>, <span class="st">"lower"</span>, <span class="st">"upper"</span>, <span class="st">"est"</span>)]</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>  lhs op rhs ustart free lower upper   est
+1   f =~  y1      1    0   1.0     1 1.000
+2   f =~  y2     NA    1   0.3   Inf 0.733
+3   f =~  y3     NA    2  -Inf     3 0.648
+4   f ~~   f     NA    3  -Inf     2 1.978
+5  y1 ~~  y1     NA    4  -Inf   Inf 1.010
+6  y2 ~~  y2     NA    5  -Inf   Inf 1.202
+7  y3 ~~  y3     NA    6  -Inf   Inf 1.186</code></pre>
+</div>
+</div>
+<p>The <code>lower</code> and <code>upper</code> columns contain <code>-Inf</code> and <code>+Inf</code> by default. Any manually specified bound overwrites the default for that parameter. Bounds are only relevant for free parameters. If a parameter (e.g., the factor loading <code>f =~ y1</code> on the first row) is fixed to a constant, then the lower and upper bounds are also set to that constant.</p>
+</section>
+<section id="sec-automatic-bounds" class="level3" data-number="6.2.2">
+<h3 data-number="6.2.2" class="anchored" data-anchor-id="sec-automatic-bounds"><span class="header-section-number">6.2.2</span> Automatic bounds</h3>
+<p>Rather than specifying bounds parameter by parameter, <span class="pkg">lavaan</span> can generate data-driven bounds automatically. These bounds are computed from the sample statistics before estimation begins, and are designed to keep the optimizer within a region of the parameter space that is statistically plausible for the observed data <span class="citation" data-cites="DeJonckereRosseel2022">(<a href="references.html#ref-DeJonckereRosseel2022" role="doc-biblioref">De Jonckere &amp; Rosseel, 2022</a>)</span>.</p>
+<p>Automatic bounds are activated by the <code>bounds</code> argument of the fitting functions (<code>sem()</code>, <code>cfa()</code>, etc.). The main options are:</p>
+<ul>
+<li><p><code>bounds = "none"</code> (the default): no automatic bounds are applied.</p></li>
+<li><p><code>bounds = TRUE</code> or <code>bounds = "wide"</code>: activates the default automatic bounding scheme (described below).</p></li>
+<li><p><code>bounds = "standard"</code>: a tighter version that uses exact data-derived limits without any widening.</p></li>
+<li><p><code>bounds = "pos.var"</code>: only imposes lower bounds of zero on all observed and latent variable variances.</p></li>
+<li><p><code>bounds = "pos.ov.var"</code>: only imposes lower bounds of zero on observed variable variances.</p></li>
+<li><p><code>bounds = "pos.lv.var"</code>: only imposes lower bounds of zero on latent variable variances.</p></li>
+</ul>
+<p>For example, to fit a CFA model with wide automatic bounds:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb19"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a>model <span class="ot">&lt;-</span> <span class="st">'f =~ y1 + y2 + y3'</span></span>
+<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a>fit <span class="ot">&lt;-</span> <span class="fu">cfa</span>(model, <span class="at">data =</span> Demo.twolevel, <span class="at">bounds =</span> <span class="st">"wide"</span>)</span>
+<span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a><span class="fu">parTable</span>(fit)[<span class="fu">c</span>(<span class="st">"lhs"</span>, <span class="st">"op"</span>, <span class="st">"rhs"</span>, <span class="st">"ustart"</span>, <span class="st">"free"</span>, <span class="st">"lower"</span>, <span class="st">"upper"</span>, <span class="st">"est"</span>)]</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>  lhs op rhs ustart free  lower upper   est
+1   f =~  y1      1    0  1.000 1.000 1.000
+2   f =~  y2     NA    1 -3.304 3.304 0.733
+3   f =~  y3     NA    2 -3.118 3.118 0.648
+4  y1 ~~  y1     NA    3 -0.134 3.227 1.010
+5  y2 ~~  y2     NA    4 -0.113 2.717 1.202
+6  y3 ~~  y3     NA    5 -0.101 2.421 1.186
+7   f ~~   f     NA    6  0.299 3.795 1.978</code></pre>
+</div>
+</div>
+</section>
+<section id="how-automatic-bounds-are-computed" class="level3" data-number="6.2.3">
+<h3 data-number="6.2.3" class="anchored" data-anchor-id="how-automatic-bounds-are-computed"><span class="header-section-number">6.2.3</span> How automatic bounds are computed</h3>
+<p>The way bounds are computed depends on how the metric of the latent variable is set. <span class="pkg">lavaan</span> supports two common identification strategies: fixing the variance of the factor to unity (<code>std_lv = TRUE</code>), or fixing the first factor loading to unity (the default, <code>std_lv = FALSE</code>). The two strategies lead to different bound formulas, which are described below for a single-factor model with indicators <span class="math inline">y_1, \ldots, y_P</span>.</p>
+<p>When <code>std_lv = TRUE</code>, the factor variance is fixed at 1. All factor loadings are therefore free parameters. For each indicator <span class="math inline">y_p</span> we have <span class="math display">
+\text{Var}(y_p) = \lambda_p^2 \cdot 1 + \text{Var}(\epsilon_p),
+</span> so <span class="math inline">|\lambda_p| \leq \sqrt{\text{Var}(y_p)}</span> and <span class="math inline">\text{Var}(\epsilon_p) \leq \text{Var}(y_p)</span>. The standard bounds for this setting are:</p>
+<div id="tbl-bounds-stdlv" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-bounds-stdlv-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;6.1: Standard lower and upper bounds for the factor variance, factor loadings, and residual variances of a one-factor model, fixing the variance of the factor to unity for identification (<code>std_lv = TRUE</code>).
+</figcaption>
+<div aria-describedby="tbl-bounds-stdlv-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 32%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Parameter</th>
+<th style="text-align: center;">Lower bound</th>
+<th style="text-align: center;">Upper bound</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><span class="math inline">\text{Var}(f)</span></td>
+<td style="text-align: center;"><span class="math inline">1</span></td>
+<td style="text-align: center;"><span class="math inline">1</span></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><span class="math inline">\lambda_p</span></td>
+<td style="text-align: center;"><span class="math inline">-\sqrt{\text{Var}(y_p)}</span></td>
+<td style="text-align: center;"><span class="math inline">+\sqrt{\text{Var}(y_p)}</span></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><span class="math inline">\text{Var}(\epsilon_p)</span></td>
+<td style="text-align: center;"><span class="math inline">0</span></td>
+<td style="text-align: center;"><span class="math inline">\text{Var}(y_p)</span></td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p>Because the factor variance is fixed, its bounds are trivially equal to its fixed value. The loading and residual-variance bounds follow directly from the variance decomposition above.</p>
+<p>When <code>std_lv = FALSE</code> (the default), the metric is set by fixing the first factor loading to unity: <span class="math inline">\lambda_1 = 1</span>. The first indicator <span class="math inline">y_1</span> is called the marker indicator. Its variance satisfies <span class="math display">
+\text{Var}(y_1) = \text{Var}(f) + \text{Var}(\epsilon_1),
+</span> so the factor variance is at most <span class="math inline">\text{Var}(y_1)</span>. For the free loadings (<span class="math inline">p \neq 1</span>) the variance equation is <span class="math display">
+\text{Var}(y_p) = \lambda_p^2 \,\text{Var}(f) + \text{Var}(\epsilon_p),
+</span> from which a finite bound on <span class="math inline">\lambda_p</span> can only be derived if the factor variance is bounded away from zero.</p>
+<p>To obtain a positive lower bound for the factor variance, <span class="pkg">lavaan</span> assumes a minimum reliability <span class="math inline">\text{Rel}(y_1)</span> for the marker indicator. The minimum reliability controls the upper bound on the residual variance of the marker: <span class="math display">
+\text{Var}(\epsilon_1) \leq \bigl[1 - \text{Rel}(y_1)\bigr] \cdot \text{Var}(y_1).
+</span> It then follows from the variance equation for <span class="math inline">y_1</span> that the factor variance is bounded below by <span class="math display">
+\psi^{(l)} = \text{Var}(y_1) - \bigl[1 - \text{Rel}(y_1)\bigr] \cdot \text{Var}(y_1)
+           = \text{Rel}(y_1) \cdot \text{Var}(y_1).
+</span> For a free loading <span class="math inline">\lambda_p</span> (<span class="math inline">p \neq 1</span>), the upper bound is then <span class="math display">
+|\lambda_p| \leq \sqrt{\frac{\text{Var}(y_p)}{\psi^{(l)}}}.
+</span> The standard bounds for this setting are:</p>
+<div id="tbl-bounds-marker" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-bounds-marker-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;6.2: Standard lower and upper bounds for the factor variance, factor loadings, and residual variances of a one-factor model, fixing the first factor loading to unity for identification (<code>std_lv = FALSE</code>). The lower bound for the factor variance is <span class="math inline">\psi^{(l)} = \text{Rel}(y_1) \cdot \text{Var}(y_1)</span>, where <span class="math inline">\text{Rel}(y_1)</span> is a user-specified minimum reliability for the marker indicator <span class="math inline">y_1</span>.
+</figcaption>
+<div aria-describedby="tbl-bounds-marker-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 25%">
+<col style="width: 37%">
+<col style="width: 37%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Parameter</th>
+<th style="text-align: center;">Lower bound</th>
+<th style="text-align: center;">Upper bound</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><span class="math inline">\text{Var}(f)</span></td>
+<td style="text-align: center;"><span class="math inline">\psi^{(l)}</span></td>
+<td style="text-align: center;"><span class="math inline">\text{Var}(y_1)</span></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><span class="math inline">\lambda_1</span></td>
+<td style="text-align: center;"><span class="math inline">1</span></td>
+<td style="text-align: center;"><span class="math inline">1</span></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><span class="math inline">\lambda_p</span> (<span class="math inline">p \neq 1</span>)</td>
+<td style="text-align: center;"><span class="math inline">-\sqrt{\text{Var}(y_p)/\psi^{(l)}}</span></td>
+<td style="text-align: center;"><span class="math inline">+\sqrt{\text{Var}(y_p)/\psi^{(l)}}</span></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><span class="math inline">\text{Var}(\epsilon_1)</span></td>
+<td style="text-align: center;"><span class="math inline">0</span></td>
+<td style="text-align: center;"><span class="math inline">(1-\text{Rel}(y_1))\cdot\text{Var}(y_1)</span></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><span class="math inline">\text{Var}(\epsilon_p)</span></td>
+<td style="text-align: center;"><span class="math inline">0</span></td>
+<td style="text-align: center;"><span class="math inline">\text{Var}(y_p)</span></td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p>The minimum reliability defaults to <span class="math inline">\text{Rel}(y_1) = 0.1</span>, which is a very conservative assumption: it only requires the marker to explain at least 10% of its own variance. This leads to wide bounds that help convergence without substantially distorting the estimates. The value is controlled by <code>min_reliability_marker</code> in <code>optim_bounds</code>.</p>
+<p>In a structural model, latent variables that are regressed on other latent variables have a residual variance rather than a total variance as their free parameter. The upper bound for such a residual variance is taken to be <span class="math inline">\text{Var}(y_1)</span>, the variance of the marker indicator. The lower bound is set to a small positive constant <code>min_var_lv_endo</code> (default 0.005) rather than <span class="math inline">\psi^{(l)}</span>, because allowing the residual variance to collapse to zero would imply perfect predictability of that latent variable, which is generally not of interest.</p>
+<p>For a free covariance between two variables <span class="math inline">x</span> and <span class="math inline">y</span>, the bound is derived from the Cauchy–Schwarz inequality: a correlation cannot exceed 1 in absolute value, so <span class="math inline">|\text{Cov}(x, y)| \leq \sqrt{\text{Var}(x) \cdot \text{Var}(y)}</span>. <span class="pkg">lavaan</span> uses the upper bounds on the respective variances as conservative estimates, giving <span class="math display">
+|\text{Cov}(x, y)| \leq \sqrt{u_x \cdot u_y},
+</span> where <span class="math inline">u_x</span> and <span class="math inline">u_y</span> are the upper variance bounds for <span class="math inline">x</span> and <span class="math inline">y</span>. Regression coefficients in the structural part of the model are not bounded.</p>
+</section>
+<section id="standard-versus-wide-bounds" class="level3" data-number="6.2.4">
+<h3 data-number="6.2.4" class="anchored" data-anchor-id="standard-versus-wide-bounds"><span class="header-section-number">6.2.4</span> Standard versus wide bounds</h3>
+<p>The <code>bounds = "standard"</code> option uses the exact data-derived limits described above. The <code>bounds = "wide"</code> option (the default when <code>bounds = TRUE</code>) widens these limits by applying scaling factors, so that the optimizer can move somewhat beyond the sample-based limits. The current widening factors (tuning constants, not statistical necessities) are:</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Parameter type</th>
+<th style="text-align: center;">Lower factor</th>
+<th style="text-align: center;">Upper factor</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><code>ov.var</code></td>
+<td style="text-align: center;">1.05</td>
+<td style="text-align: center;">1.20</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>lv.var</code></td>
+<td style="text-align: center;">1.00</td>
+<td style="text-align: center;">1.30</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>loadings</code></td>
+<td style="text-align: center;">1.10</td>
+<td style="text-align: center;">1.10</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>covariances</code></td>
+<td style="text-align: center;">1.00</td>
+<td style="text-align: center;">1.00</td>
+</tr>
+</tbody>
+</table>
+<p>A factor greater than 1.0 means the interval <span class="math inline">[\text{lower},\, \text{upper}]</span> is expanded by that fraction of its width. For example, an upper factor of 1.20 for <code>ov.var</code> means the upper limit is increased by 20% of the original interval width.</p>
+<p>To illustrate the difference, consider the same one-factor model used throughout this chapter, fitted to the <code>Demo.twolevel</code> dataset with the marker-variable approach (the default). The standard bounds are obtained with <code>bounds = "standard"</code>:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb21"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a>model <span class="ot">&lt;-</span> <span class="st">'f =~ y1 + y2 + y3'</span></span>
+<span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a>fit_std <span class="ot">&lt;-</span> <span class="fu">sem</span>(model, <span class="at">data =</span> Demo.twolevel, <span class="at">bounds =</span> <span class="st">"standard"</span>)</span>
+<span id="cb21-3"><a href="#cb21-3" aria-hidden="true" tabindex="-1"></a><span class="fu">parTable</span>(fit_std)[<span class="fu">c</span>(<span class="st">"lhs"</span>, <span class="st">"op"</span>, <span class="st">"rhs"</span>, <span class="st">"ustart"</span>, <span class="st">"free"</span>, <span class="st">"lower"</span>, <span class="st">"upper"</span>, <span class="st">"est"</span>)]</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>  lhs op rhs ustart free  lower upper   est
+1   f =~  y1      1    0  1.000 1.000 1.000
+2   f =~  y2     NA    1 -2.753 2.753 0.733
+3   f =~  y3     NA    2 -2.599 2.599 0.648
+4  y1 ~~  y1     NA    3  0.000 2.703 1.010
+5  y2 ~~  y2     NA    4  0.000 2.276 1.202
+6  y3 ~~  y3     NA    5  0.000 2.028 1.186
+7   f ~~   f     NA    6  0.299 2.988 1.978</code></pre>
+</div>
+</div>
+<p>The bounds reflect the formulas in <a href="#tbl-bounds-marker" class="quarto-xref">Table&nbsp;<span>6.2</span></a> directly. For example, the factor variance (<code>f ~~ f</code>) has lower bound <span class="math inline">\psi^{(l)} = 0.1 \times \text{Var}(y_1) \approx 0.299</span> and upper bound <span class="math inline">\text{Var}(y_1) \approx 2.988</span>. The free loadings (<code>f =~ y2</code> and <code>f =~ y3</code>) are bounded symmetrically by <span class="math inline">\pm\sqrt{\text{Var}(y_p)/\psi^{(l)}}</span>.</p>
+<p>The wide bounds are obtained with <code>bounds = "wide"</code> (or equivalently <code>bounds = TRUE</code>):</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb23"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a>fit_wide <span class="ot">&lt;-</span> <span class="fu">sem</span>(model, <span class="at">data =</span> Demo.twolevel, <span class="at">bounds =</span> <span class="st">"wide"</span>)</span>
+<span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a><span class="fu">parTable</span>(fit_wide)[<span class="fu">c</span>(<span class="st">"lhs"</span>, <span class="st">"op"</span>, <span class="st">"rhs"</span>, <span class="st">"ustart"</span>, <span class="st">"free"</span>, <span class="st">"lower"</span>, <span class="st">"upper"</span>, <span class="st">"est"</span>)]</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>  lhs op rhs ustart free  lower upper   est
+1   f =~  y1      1    0  1.000 1.000 1.000
+2   f =~  y2     NA    1 -3.304 3.304 0.733
+3   f =~  y3     NA    2 -3.118 3.118 0.648
+4  y1 ~~  y1     NA    3 -0.134 3.227 1.010
+5  y2 ~~  y2     NA    4 -0.113 2.717 1.202
+6  y3 ~~  y3     NA    5 -0.101 2.421 1.186
+7   f ~~   f     NA    6  0.299 3.795 1.978</code></pre>
+</div>
+</div>
+<p>Comparing the two outputs, the loading bounds and the upper bound on the factor variance are noticeably wider. For the factor variance, the upper bound increases from <span class="math inline">\approx 2.988</span> to <span class="math inline">\approx 3.795</span> (a 30% widening of the interval). For the free loadings, both the lower and upper bounds expand by 10%. The residual variances also acquire a small negative lower bound and an enlarged upper bound due to the 5% downward and 20% upward widening of their interval.</p>
+</section>
+<section id="fine-grained-control-via-optim_bounds" class="level3" data-number="6.2.5">
+<h3 data-number="6.2.5" class="anchored" data-anchor-id="fine-grained-control-via-optim_bounds"><span class="header-section-number">6.2.5</span> Fine-grained control via <code>optim_bounds</code></h3>
+<p>For full control over the bounding scheme, the <code>optim_bounds</code> argument accepts a named list. When <code>optim_bounds</code> is provided, <code>bounds</code> is automatically set to <code>"user"</code>. The recognized elements are:</p>
+<ul>
+<li><p><code>lower</code>: character vector naming which parameter types receive lower bounds. Possible values: <code>"ov.var"</code>, <code>"lv.var"</code>, <code>"loadings"</code>, <code>"covariances"</code>.</p></li>
+<li><p><code>upper</code>: character vector naming which parameter types receive upper bounds. Same possible values.</p></li>
+<li><p><code>lower_factor</code>: numeric vector of scaling factors, one per element of <code>lower</code>. A value of 1.0 means the lower bound is not widened; a value greater than 1.0 extends the lower bound further below the data-derived limit.</p></li>
+<li><p><code>upper_factor</code>: numeric vector of scaling factors, one per element of <code>upper</code>. A value greater than 1.0 widens the interval upward.</p></li>
+<li><p><code>min_reliability_marker</code>: minimum reliability for the marker indicator (default 0.1). Controls the upper bound on the residual variance of the marker and the lower bound on the corresponding factor variance.</p></li>
+<li><p><code>min_var_lv_endo</code>: minimum variance for endogenous latent variables (default 0.005). Prevents degenerate solutions where the residual variance of a latent dependent variable collapses to zero.</p></li>
+<li><p><code>upper_factor_between</code>: only used for two-level models; the factor by which the between-level variances of the unrestricted model are multiplied before the upper bounds of the between-level parameters are computed (default 1.5; see <a href="16_multilevel.html#sec-mlsem-start" class="quarto-xref"><span>Section 16.7.1</span></a>).</p></li>
+</ul>
+<p>For example, to apply lower bounds only on observed variable residual variances, with no widening:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb25"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a>fit <span class="ot">&lt;-</span> <span class="fu">sem</span>(<span class="st">'f =~ y1 + y2 + y3'</span>,</span>
+<span id="cb25-2"><a href="#cb25-2" aria-hidden="true" tabindex="-1"></a>           <span class="at">data =</span> Demo.twolevel,</span>
+<span id="cb25-3"><a href="#cb25-3" aria-hidden="true" tabindex="-1"></a>           <span class="at">optim_bounds =</span> <span class="fu">list</span>(<span class="at">lower =</span> <span class="st">"ov.var"</span>, <span class="at">lower_factor =</span> <span class="fl">1.0</span>))</span>
+<span id="cb25-4"><a href="#cb25-4" aria-hidden="true" tabindex="-1"></a><span class="fu">parTable</span>(fit)[<span class="fu">c</span>(<span class="st">"lhs"</span>, <span class="st">"op"</span>, <span class="st">"rhs"</span>, <span class="st">"ustart"</span>, <span class="st">"free"</span>, <span class="st">"lower"</span>, <span class="st">"upper"</span>, <span class="st">"est"</span>)]</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>  lhs op rhs ustart free lower upper   est
+1   f =~  y1      1    0     1     1 1.000
+2   f =~  y2     NA    1  -Inf   Inf 0.733
+3   f =~  y3     NA    2  -Inf   Inf 0.648
+4  y1 ~~  y1     NA    3     0   Inf 1.010
+5  y2 ~~  y2     NA    4     0   Inf 1.202
+6  y3 ~~  y3     NA    5     0   Inf 1.186
+7   f ~~   f     NA    6  -Inf   Inf 1.978</code></pre>
+</div>
+</div>
+</section>
+<section id="bounds-in-the-summary-output" class="level3" data-number="6.2.6">
+<h3 data-number="6.2.6" class="anchored" data-anchor-id="bounds-in-the-summary-output"><span class="header-section-number">6.2.6</span> Bounds in the <code>summary()</code> output</h3>
+<p>When a parameter estimate is at (or very close to) a lower bound, the label <code>(lb)</code> appears next to the estimate in the printed output. For upper-bound cases the label <code>(ub)</code> is used. This is illustrated in the following example:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb27"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a>model <span class="ot">&lt;-</span> <span class="st">'</span></span>
+<span id="cb27-2"><a href="#cb27-2" aria-hidden="true" tabindex="-1"></a><span class="st">  f =~ y1 + lower(0.8)*y2 + y3 + y4</span></span>
+<span id="cb27-3"><a href="#cb27-3" aria-hidden="true" tabindex="-1"></a><span class="st">  f ~~ upper(1.8)*f</span></span>
+<span id="cb27-4"><a href="#cb27-4" aria-hidden="true" tabindex="-1"></a><span class="st">'</span></span>
+<span id="cb27-5"><a href="#cb27-5" aria-hidden="true" tabindex="-1"></a>fit <span class="ot">&lt;-</span> <span class="fu">sem</span>(model, <span class="at">data =</span> Demo.twolevel)</span>
+<span id="cb27-6"><a href="#cb27-6" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(fit, <span class="at">header =</span> <span class="cn">FALSE</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Parameter Estimates:
+
+  Standard errors                             Standard
+  Information                                 Expected
+  Information saturated (h1) model          Structured
+
+Latent Variables:
+                   Estimate  Std.Err  z-value  P(&gt;|z|)
+  f =~                                                
+    y1                1.000                           
+    y2        (lb)    0.800                           
+    y3                0.685    0.021   31.899    0.000
+    y4                0.202    0.026    7.762    0.000
+
+Variances:
+                   Estimate  Std.Err  z-value  P(&gt;|z|)
+    f         (ub)    1.800                           
+   .y1                1.118    0.053   21.222    0.000
+   .y2                1.152    0.043   26.716    0.000
+   .y3                1.167    0.043   27.192    0.000
+   .y4                2.310    0.066   35.022    0.000</code></pre>
+</div>
+</div>
+<p>Note that parameters that are estimated to be equal to their lower or upper bound have no standard errors, and no p-value.</p>
+</section>
+<section id="limitations" class="level3" data-number="6.2.7">
+<h3 data-number="6.2.7" class="anchored" data-anchor-id="limitations"><span class="header-section-number">6.2.7</span> Limitations</h3>
+<p>A few limitations of the automatic bounding scheme are worth noting:</p>
+<ul>
+<li><p>For two-level models, the bounds are computed for each level separately, from the within and between variances of the unrestricted model (see <a href="16_multilevel.html#sec-mlsem-start" class="quarto-xref"><span>Section 16.7.1</span></a>). Models with random slopes are not covered in version 0.7-3: a warning is given, and no automatic bounds are added.</p></li>
+<li><p>Effect coding is not covered either: automatic bounds are not available when the <code>effect_coding</code> option is active, for the reason given next.</p></li>
+<li><p>Linear equality constraints can invalidate the bounds. When parameters are tied together by such constraints, the automatic bounds may no longer be individually valid. In such cases it is safer to disable automatic bounds and specify manual bounds if needed.</p></li>
+<li><p>Bounds act on one parameter at a time. They can keep every variance positive, but they cannot guarantee that a covariance matrix as a whole is positive definite (a latent correlation may still exceed one). For the covariance matrix of the latent variables, the <code>pd_lv</code> option of <a href="07_estimation.html#sec-pd-lv" class="quarto-xref"><span>Section 7.11.4</span></a> does exactly that.</p></li>
+<li><p>Regression coefficients are never bounded. The automatic scheme applies to variances, loadings, and covariances only; regression coefficients (structural paths) are left unbounded.</p></li>
+</ul>
+</section>
+</section>
+<section id="sec-random-starts" class="level2" data-number="6.3">
+<h2 data-number="6.3" class="anchored" data-anchor-id="sec-random-starts"><span class="header-section-number">6.3</span> Random starting values (<code>rstarts</code>)</h2>
+<p>Even with automatic starting values and parameter bounds, some models may fail to converge, particularly in small samples. A second concern, independent of sample size, is that iterative optimizers can converge to a local minimum of the discrepancy function rather than finding the global minimum. Because the optimizer moves downhill from its starting point, a poor choice of starting values can lead it into a basin of attraction of a local solution that is not the true optimum. Trying multiple sets of starting values and retaining the solution with the lowest discrepancy value is a practical safeguard against both nonconvergence and local minima. This is controlled by the <code>rstarts</code> argument of the fitting functions.</p>
+<section id="how-it-works" class="level3" data-number="6.3.1">
+<h3 data-number="6.3.1" class="anchored" data-anchor-id="how-it-works"><span class="header-section-number">6.3.1</span> How it works</h3>
+<p>When <code>rstarts = k</code> is specified (with <code>k &gt; 0</code>), <span class="pkg">lavaan</span> first runs the standard estimation procedure with the default starting values. It then performs <code>k</code> additional estimation runs, each using a newly generated set of random starting values. If any of those runs converge, the solution with the smallest value of the discrepancy function is selected. If that solution is better than the one obtained from the default starting values (or if the default run did not converge at all), it replaces the default result.</p>
+<p>The procedure for generating one random starting-value set (mapped in the implementation notes at the end of this chapter) proceeds as follows:</p>
+<ol type="1">
+<li><p>The standard bounds are always computed first, regardless of whether the user requested automatic bounds. This ensures that all random values are statistically plausible for the observed data.</p></li>
+<li><p>The latent variable (residual) variances are drawn independently from a uniform distribution within their lower and upper bounds.</p></li>
+<li><p>The latent covariances (if any are free) are generated by first drawing a correlation uniformly from <span class="math inline">(-0.5, +0.5)</span> and then rescaling by the square roots of the corresponding random latent variances from step 2. This guarantees that the latent variance matrix is positive definite.</p></li>
+<li><p>The observed variable (residual) variances are drawn independently from a uniform distribution within their lower and upper bounds.</p></li>
+<li><p>The observed residual covariances (if any are free) are handled analogously to step 3, using the already-generated observed variances.</p></li>
+<li><p>The factor loadings are drawn uniformly within bounds that are recomputed from the random variances already generated in steps 2 and 4, using <span class="math inline">\lambda_p^{(u)} = \sqrt{\text{Var}(\epsilon_p) / \text{Var}(f)}</span>, where <span class="math inline">\text{Var}(\epsilon_p)</span> and <span class="math inline">\text{Var}(f)</span> are the random values from the current run. This means the loading bounds adapt to the randomly chosen variances rather than being based on the sample-based variances.</p></li>
+<li><p>The regression coefficients are always set to zero and are not randomized. Good starting values for regression coefficients are less critical for convergence than for the variances and loadings <span class="citation" data-cites="DeJonckereRosseel2025">(<a href="references.html#ref-DeJonckereRosseel2025" role="doc-biblioref">De Jonckere &amp; Rosseel, 2025</a>)</span>.</p></li>
+</ol>
+<p>Occasionally, the initial model-implied covariance matrix for this set of starting values is not positive-definite. In that case, <span class="pkg">lavaan</span> proceeds nevertheless, but the optimization will typically halt immediately and the run is counted as a non-convergence for that starting value set.</p>
+</section>
+<section id="usage" class="level3" data-number="6.3.2">
+<h3 data-number="6.3.2" class="anchored" data-anchor-id="usage"><span class="header-section-number">6.3.2</span> Usage</h3>
+<p>The <code>rstarts</code> argument is available in <code>sem()</code>, <code>cfa()</code>, and <code>lavaan()</code>. For example:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb29"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a>model <span class="ot">&lt;-</span> <span class="st">'f =~ y1 + y2 + y3 + y4 + y5'</span></span>
+<span id="cb29-2"><a href="#cb29-2" aria-hidden="true" tabindex="-1"></a>fit <span class="ot">&lt;-</span> <span class="fu">cfa</span>(model, <span class="at">data =</span> Demo.twolevel, <span class="at">rstarts =</span> <span class="dv">5</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>Here, <span class="pkg">lavaan</span> first fits the model with the default starting values, and then performs 5 additional runs with random starting values. The run that converged with the smallest discrepancy function value is reported as the final result.</p>
+<p>Setting <code>verbose = TRUE</code> shows the progress of each attempt (not shown here):</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb30"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb30-1"><a href="#cb30-1" aria-hidden="true" tabindex="-1"></a>fit <span class="ot">&lt;-</span> <span class="fu">cfa</span>(model, <span class="at">data =</span> Demo.twolevel, <span class="at">rstarts =</span> <span class="dv">5</span>, <span class="at">verbose =</span> <span class="cn">TRUE</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>The results of all random-start runs are returned by <code>lavInspect(fit, "rstarts")</code>, which can be informative for diagnostic purposes. Each element of the returned list corresponds to one random-start run and carries several attributes. The convergence status of each run:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb31"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb31-1"><a href="#cb31-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sapply</span>(<span class="fu">lavInspect</span>(fit, <span class="st">"rstarts"</span>), attr, <span class="st">"converged"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] FALSE  TRUE  TRUE  TRUE  TRUE</code></pre>
+</div>
+</div>
+<p>The discrepancy function value at the solution:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb33"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb33-1"><a href="#cb33-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sapply</span>(<span class="fu">lavInspect</span>(fit, <span class="st">"rstarts"</span>), attr, <span class="st">"fx"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 0.3595879 0.1200994 0.1200994 0.1200994 0.1200994</code></pre>
+</div>
+</div>
+<p>The starting values used for each run (one row per run, one column per free parameter, named after the free parameters):</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb35"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb35-1"><a href="#cb35-1" aria-hidden="true" tabindex="-1"></a><span class="fu">t</span>(<span class="fu">sapply</span>(<span class="fu">lavInspect</span>(fit, <span class="st">"rstarts"</span>), attr, <span class="st">"start"</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>           f=~y2       f=~y3       f=~y4       f=~y5    y1~~y1    y2~~y2
+[1,] -0.07180013 -1.06364665 -1.25949896 -0.71955224 0.3905731 0.3395022
+[2,]  0.36773898 -0.35585617 -0.33075090 -0.37946895 0.7225383 1.3622845
+[3,]  0.31501320  0.05652193 -0.05007292  0.18688432 1.1839134 2.2705233
+[4,]  0.19188938  0.44696008  0.33733349  0.43519380 1.5611350 1.3427101
+[5,]  0.51834332 -0.61625372 -1.10298826 -0.04651581 0.4723528 0.9906213
+        y3~~y3    y4~~y4    y5~~y5      f~~f
+[1,] 1.0432350 1.1805013 1.2181555 0.7281914
+[2,] 1.2341956 2.3765816 0.3778727 2.5871964
+[3,] 0.3989321 0.2670276 0.4955619 2.9810570
+[4,] 0.4520823 0.2479018 1.4556492 1.8429012
+[5,] 1.5462093 2.2014106 1.7920201 1.4681374</code></pre>
+</div>
+</div>
+<p>When multiple runs converge to the same function value, the parameter estimates are effectively the same and the model has a unique optimum for this dataset. If the function values differ across runs, the run with the smallest value is selected, and the discrepancy between runs may indicate the presence of local minima.</p>
+</section>
+<section id="how-many-random-starts" class="level3" data-number="6.3.3">
+<h3 data-number="6.3.3" class="anchored" data-anchor-id="how-many-random-starts"><span class="header-section-number">6.3.3</span> How many random starts?</h3>
+<p>The number of sets needed depends on the model and the sample size. Simulation results in <span class="citation" data-cites="DeJonckereRosseel2025">De Jonckere and Rosseel (<a href="references.html#ref-DeJonckereRosseel2025" role="doc-biblioref">2025</a>)</span> showed that for simple one-factor or two-factor models with <span class="math inline">N = 20</span>, convergence was achieved in about 87% of cases within 150 random starting-value sets. The improvement is steep at first (many cases converge within the first 15–30 sets) and then levels off. For more complex models (e.g., models with crossloadings, or multistate-single-trait models), more sets may be needed to achieve similar convergence rates.</p>
+<p>As a practical rule, <code>rstarts = 10</code> is a reasonable default for routine use, while values of 50 to 150 may be appropriate when convergence is known to be difficult or when results need to be compared across many random draws.</p>
+<p>Note that when <code>rstarts &gt; 0</code>, the secondary default estimation attempts (e.g., with rescaled parameters or simple starting values) that <span class="pkg">lavaan</span> tries when <code>optim_attempts &gt; 1</code> are skipped; the random starts take their place.</p>
+</section>
+<section id="relation-to-parameter-bounds" class="level3" data-number="6.3.4">
+<h3 data-number="6.3.4" class="anchored" data-anchor-id="relation-to-parameter-bounds"><span class="header-section-number">6.3.4</span> Relation to parameter bounds</h3>
+<p>Random starting values and parameter bounds are complementary strategies. Parameter bounds (<a href="#sec-bounds" class="quarto-xref"><span>Section 6.2</span></a>) restrict the search space during optimization, while random starting values explore different entry points into that space. When <code>rstarts</code> is used, <span class="pkg">lavaan</span> always computes standard bounds internally to define the region from which random values are drawn, even if the user has not requested automatic bounds (or has specified <code>bounds = "none"</code>). The user-specified bounds, if any, are used during the actual optimization runs as usual.</p>
+</section>
+</section>
+<section id="sec-start-impl" class="level2" data-number="6.4">
+<h2 data-number="6.4" class="anchored" data-anchor-id="sec-start-impl"><span class="header-section-number">6.4</span> Implementation notes</h2>
+<p>This section collects details that are tied to the current implementation of <span class="pkg">lavaan</span> (the R package, version 0.7-3) rather than to the concepts of the main text. Internal file and function names may change or move at any release, while everything reachable through the user interface stays put. <a href="#tbl-start-files" class="quarto-xref">Table&nbsp;<span>6.3</span></a> maps the procedures of this chapter to their source files.</p>
+<div class="tbl-hang">
+<div id="tbl-start-files" class="quarto-float quarto-figure quarto-figure-center anchored" data-tbl-colwidths="[62,38]">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-start-files-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;6.3: Source files behind the starting values and bounds.
+</figcaption>
+<div aria-describedby="tbl-start-files-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 62%">
+<col style="width: 38%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Topic</th>
+<th style="text-align: left;">File(s)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">starting-values logic (<code>lav_start()</code>)</td>
+<td style="text-align: left;"><code>lav_start.R</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">FABIN3 estimates for single-factor blocks</td>
+<td style="text-align: left;"><code>lav_cfa_1fac.R</code></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">automatic parameter bounds</td>
+<td style="text-align: left;"><code>lav_partable_bounds.R</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">random starting-value sets (<code>lav_pt_random()</code>)</td>
+<td style="text-align: left;"><code>lav_partable_random.R</code></td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+</div>
+
+
+<div id="refs" class="references csl-bib-body hanging-indent" data-entry-spacing="0" data-line-spacing="2" role="list" style="display: none">
+<div id="ref-DeJonckereRosseel2022" class="csl-entry" role="listitem">
+De Jonckere, J., &amp; Rosseel, Y. (2022). Using bounded estimation to avoid nonconvergence in small sample structural equation modeling. <em>Structural Equation Modeling: A Multidisciplinary Journal</em>, <em>29</em>(3), 412–427. <a href="https://doi.org/10.1080/10705511.2021.1982716">https://doi.org/10.1080/10705511.2021.1982716</a>
+</div>
+<div id="ref-DeJonckereRosseel2025" class="csl-entry" role="listitem">
+De Jonckere, J., &amp; Rosseel, Y. (2025). A note on using random starting values in small sample SEM. <em>Behavior Research Methods</em>, <em>57</em>. <a href="https://doi.org/10.3758/s13428-024-02543-9">https://doi.org/10.3758/s13428-024-02543-9</a>
+</div>
+</div>
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+<nav class="page-navigation">
+  <div class="nav-page nav-page-previous">
+      <a href="./05_data_samplestats_h1.html" class="pagination-link" aria-label="Data handling and sample statistics">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">Data handling and sample statistics</span></span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="./07_estimation.html" class="pagination-link" aria-label="Parameter estimation">
+        <span class="nav-page-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Parameter estimation</span></span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+      &nbsp;
+    </div>   
+    <div class="nav-footer-center">
+<p>The <span class="pkg">lavaan</span> book © 2026 Yves Rosseel. This online version is licensed under <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>.</p>
+</div>
+    <div class="nav-footer-right">
+      &nbsp;
+    </div>
+  </div>
+</footer>
+
+
+
+
+</body></html>

@@ -1,0 +1,1384 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.9.37">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>Appendix B — Matrix algebra – The lavaan book</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+/* CSS for citations */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+  margin-bottom: 0em;
+}
+.hanging-indent div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}</style>
+
+
+<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/quarto-nav/headroom.min.js"></script>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="site_libs/quarto-search/fuse.min.js"></script>
+<script src="site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="./">
+<link href="./A3_uvbvreg.html" rel="next">
+<link href="./A1_notation.html" rel="prev">
+<script src="site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-7f8f88aac4f3542376d5c11b86a4c14d.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap-a2ce6c4e261be1e7d425e7642dd564b3.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+
+  <script>window.backupDefine = window.define; window.define = undefined;</script><script src="https://cdn.jsdelivr.net/npm/katex@latest/dist/katex.min.js"></script>
+  <script>document.addEventListener("DOMContentLoaded", function () {
+ var mathElements = document.getElementsByClassName("math");
+ var macros = [];
+ for (var i = 0; i < mathElements.length; i++) {
+  var texText = mathElements[i].firstChild;
+  if (mathElements[i].tagName == "SPAN") {
+   katex.render(texText.data, mathElements[i], {
+    displayMode: mathElements[i].classList.contains('display'),
+    throwOnError: false,
+    macros: macros,
+    fleqn: false
+   });
+}}});
+  </script>
+  <script>window.define = window.backupDefine; window.backupDefine = undefined;</script><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@latest/dist/katex.min.css">
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<link rel="stylesheet" href="custom.css">
+</head>
+
+<body class="nav-sidebar floating quarto-light">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+  <nav class="quarto-secondary-nav">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./A1_notation.html">Appendices</a></li><li class="breadcrumb-item"><a href="./A2_matrix.html"><span class="chapter-number">B</span>&nbsp; <span class="chapter-title">Matrix algebra</span></a></li></ol></nav>
+        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header">
+    <div class="sidebar-title mb-0 py-0">
+      <a href="./">The <span class="pkg">lavaan</span> book</a> 
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Search"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Preface</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./01_introduction.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">Introduction</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./02_model_syntax.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">The <span class="pkg">lavaan</span> model syntax</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./03_parameter_table.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">The parameter table</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./04_matrix_representation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">The matrix representation</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./05_data_samplestats_h1.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">Data handling and sample statistics</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./06_start_bounds.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">Starting values and parameter bounds</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./07_estimation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Parameter estimation</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./08_setest.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Standard errors and test statistics</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./09_lavobject.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">The <span class="pkg">lavaan</span> object</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./10_fitresdiag.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">10</span>&nbsp; <span class="chapter-title">Fit measures, residuals, and other diagnostics</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./11_lrtwaldscore.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">11</span>&nbsp; <span class="chapter-title">Hypothesis testing</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./12_stdcor.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">12</span>&nbsp; <span class="chapter-title">Standardized solutions and correlation structures</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./13_factorscores.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">13</span>&nbsp; <span class="chapter-title">Factor scores</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./14_categorical.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">14</span>&nbsp; <span class="chapter-title">Categorical data in the SEM framework</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./15_rotation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">15</span>&nbsp; <span class="chapter-title">Rotation, EFA and ESEM</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./16_multilevel.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">16</span>&nbsp; <span class="chapter-title">Multilevel SEM</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./17_multistage.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">17</span>&nbsp; <span class="chapter-title">Multi-stage estimators</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./18_sam.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">18</span>&nbsp; <span class="chapter-title">The SAM approach to SEM</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./19_simulation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">19</span>&nbsp; <span class="chapter-title">Simulation studies with <span class="pkg">lavaan</span></span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./21_epilogue.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">20</span>&nbsp; <span class="chapter-title">Epilogue</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true">
+ <span class="menu-text">Appendices</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-1" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./A1_notation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">A</span>&nbsp; <span class="chapter-title">Notation</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./A2_matrix.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text"><span class="chapter-number">B</span>&nbsp; <span class="chapter-title">Matrix algebra</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./A3_uvbvreg.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">C</span>&nbsp; <span class="chapter-title">Univariate and bivariate regression models</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./A4_mvnormal.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">D</span>&nbsp; <span class="chapter-title">The multivariate normal distribution</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./A5_twolevel.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">E</span>&nbsp; <span class="chapter-title">The two-level normal model</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./A6_options.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">F</span>&nbsp; <span class="chapter-title">Options reference</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./A7_inspect.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">G</span>&nbsp; <span class="chapter-title">The <code>lavInspect()</code> / <code>lavTech()</code> keyword catalog</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./references.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">References</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">Table of contents</h2>
+   
+  <ul>
+  <li><a href="#sec-mat-vech" id="toc-sec-mat-vech" class="nav-link active" data-scroll-target="#sec-mat-vech"><span class="header-section-number">B.1</span> The vec and vech operators</a></li>
+  <li><a href="#sec-mat-dup" id="toc-sec-mat-dup" class="nav-link" data-scroll-target="#sec-mat-dup"><span class="header-section-number">B.2</span> The duplication matrix</a>
+  <ul class="collapse">
+  <li><a href="#the-generalized-inverse-of-the-duplication-matrix" id="toc-the-generalized-inverse-of-the-duplication-matrix" class="nav-link" data-scroll-target="#the-generalized-inverse-of-the-duplication-matrix"><span class="header-section-number">B.2.1</span> The generalized inverse of the duplication matrix</a></li>
+  <li><a href="#efficient-pre--and-post-multiplication" id="toc-efficient-pre--and-post-multiplication" class="nav-link" data-scroll-target="#efficient-pre--and-post-multiplication"><span class="header-section-number">B.2.2</span> Efficient pre- and post-multiplication</a></li>
+  </ul></li>
+  <li><a href="#the-commutation-matrix" id="toc-the-commutation-matrix" class="nav-link" data-scroll-target="#the-commutation-matrix"><span class="header-section-number">B.3</span> The commutation matrix</a></li>
+  <li><a href="#the-kronecker-product" id="toc-the-kronecker-product" class="nav-link" data-scroll-target="#the-kronecker-product"><span class="header-section-number">B.4</span> The Kronecker product</a></li>
+  <li><a href="#the-trace-of-a-matrix" id="toc-the-trace-of-a-matrix" class="nav-link" data-scroll-target="#the-trace-of-a-matrix"><span class="header-section-number">B.5</span> The trace of a matrix</a>
+  <ul class="collapse">
+  <li><a href="#cyclic-invariance-of-the-trace" id="toc-cyclic-invariance-of-the-trace" class="nav-link" data-scroll-target="#cyclic-invariance-of-the-trace"><span class="header-section-number">B.5.1</span> Cyclic invariance of the trace</a></li>
+  </ul></li>
+  <li><a href="#inverse-of-a-partitioned-matrix" id="toc-inverse-of-a-partitioned-matrix" class="nav-link" data-scroll-target="#inverse-of-a-partitioned-matrix"><span class="header-section-number">B.6</span> Inverse of a partitioned matrix</a></li>
+  <li><a href="#sec-mat-woodbury" id="toc-sec-mat-woodbury" class="nav-link" data-scroll-target="#sec-mat-woodbury"><span class="header-section-number">B.7</span> The Woodbury identity</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./A1_notation.html">Appendices</a></li><li class="breadcrumb-item"><a href="./A2_matrix.html"><span class="chapter-number">B</span>&nbsp; <span class="chapter-title">Matrix algebra</span></a></li></ol></nav>
+<div class="quarto-title">
+<h1 class="title"><span id="sec-app-matrix" class="quarto-section-identifier">Appendix B — Matrix algebra</span></h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<div style="display:none">
+<p>$$</p>
+<p>$$</p>
+</div>
+<p>This appendix collects several matrix algebra results that are used throughout this book. Proofs are omitted; readers are referred to <span class="citation" data-cites="MagnusNeudecker2019">Magnus and Neudecker (<a href="references.html#ref-MagnusNeudecker2019" role="doc-biblioref">2019</a>)</span> for a comprehensive treatment.</p>
+<section id="sec-mat-vech" class="level2" data-number="B.1">
+<h2 data-number="B.1" class="anchored" data-anchor-id="sec-mat-vech"><span class="header-section-number">B.1</span> The vec and vech operators</h2>
+<p>The <em>vec</em> operator transforms a matrix into a vector by stacking its columns one below the other. For an <span class="math inline">m \times n</span> matrix <span class="math inline">\mathbf{A}</span> with columns <span class="math inline">\mathbf{a}_1, \ldots, \mathbf{a}_n</span>:</p>
+<p><span class="math display">
+\text{vec}(\mathbf{A}) =
+  \begin{pmatrix} \mathbf{a}_1 \\ \mathbf{a}_2 \\ \vdots \\ \mathbf{a}_n \end{pmatrix}.
+</span></p>
+<p>The resulting vector has <span class="math inline">m \times n</span> elements. In <span class="pkg">lavaan</span>, <code>lav_mat_vec()</code> implements this operator; it is equivalent to R’s built-in <code>as.vector()</code>:<a href="#fn1" class="footnote-ref" id="fnref1" role="doc-noteref"><sup>1</sup></a></p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>A <span class="ot">&lt;-</span> <span class="fu">matrix</span>(<span class="dv">1</span><span class="sc">:</span><span class="dv">6</span>, <span class="at">nrow =</span> <span class="dv">2</span>)</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>A</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>     [,1] [,2] [,3]
+[1,]    1    3    5
+[2,]    2    4    6</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">lav_mat_vec</span>(A)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 1 2 3 4 5 6</code></pre>
+</div>
+</div>
+<p>The <em>vech</em> operator (half-vectorization) applies to a symmetric matrix <span class="math inline">\mathbf{S}</span> of order <span class="math inline">n</span>. It extracts the lower-triangular elements, including the diagonal, column by column, producing a vector of length <span class="math inline">n(n+1)/2</span>:</p>
+<p><span class="math display">
+\text{vech}(\mathbf{S}) =
+  (s_{11},\, s_{21},\, \ldots,\, s_{n1},\, s_{22},\, s_{32},\, \ldots,\, s_{nn})^{\prime}.
+</span></p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>S <span class="ot">&lt;-</span> <span class="fu">matrix</span>(<span class="fu">c</span>(<span class="dv">4</span>, <span class="dv">2</span>, <span class="dv">1</span>,</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>              <span class="dv">2</span>, <span class="dv">5</span>, <span class="dv">3</span>,</span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>              <span class="dv">1</span>, <span class="dv">3</span>, <span class="dv">6</span>), <span class="at">nrow =</span> <span class="dv">3</span>)</span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a><span class="fu">lav_mat_vech</span>(S)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 4 2 1 5 3 6</code></pre>
+</div>
+</div>
+<p>By default, <code>lav_mat_vech()</code> includes the diagonal. Setting <code>diagonal = FALSE</code> drops the diagonal elements, which is sometimes useful when working with correlation matrices.</p>
+</section>
+<section id="sec-mat-dup" class="level2" data-number="B.2">
+<h2 data-number="B.2" class="anchored" data-anchor-id="sec-mat-dup"><span class="header-section-number">B.2</span> The duplication matrix</h2>
+<p>The <span class="math inline">n^2 \times n(n+1)/2</span> <em>duplication matrix</em> <span class="math inline">\mathbf{D}_n</span> is the unique matrix of zeros and ones satisfying</p>
+<p><span class="math display">
+\mathbf{D}_n\, \text{vech}(\mathbf{S}) = \text{vec}(\mathbf{S})
+</span></p>
+<p>for every symmetric <span class="math inline">n \times n</span> matrix <span class="math inline">\mathbf{S}</span>. In other words, <span class="math inline">\mathbf{D}_n</span> “duplicates” the lower-triangular elements to reconstruct the full vectorized matrix:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>D3 <span class="ot">&lt;-</span> <span class="fu">lav_mat_dup</span>(<span class="dv">3</span>)</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>D3</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>      [,1] [,2] [,3] [,4] [,5] [,6]
+ [1,]    1    0    0    0    0    0
+ [2,]    0    1    0    0    0    0
+ [3,]    0    0    1    0    0    0
+ [4,]    0    1    0    0    0    0
+ [5,]    0    0    0    1    0    0
+ [6,]    0    0    0    0    1    0
+ [7,]    0    0    1    0    0    0
+ [8,]    0    0    0    0    1    0
+ [9,]    0    0    0    0    0    1</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="fu">as.vector</span>(D3 <span class="sc">%*%</span> <span class="fu">lav_mat_vech</span>(S))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 4 2 1 2 5 3 1 3 6</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="fu">lav_mat_vec</span>(S)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 4 2 1 2 5 3 1 3 6</code></pre>
+</div>
+</div>
+<section id="the-generalized-inverse-of-the-duplication-matrix" class="level3" data-number="B.2.1">
+<h3 data-number="B.2.1" class="anchored" data-anchor-id="the-generalized-inverse-of-the-duplication-matrix"><span class="header-section-number">B.2.1</span> The generalized inverse of the duplication matrix</h3>
+<p>The Moore-Penrose generalized inverse of <span class="math inline">\mathbf{D}_n</span> is</p>
+<p><span class="math display">
+\mathbf{D}_n^{+} = (\mathbf{D}_n^{\prime} \mathbf{D}_n)^{-1} \mathbf{D}_n^{\prime}.
+</span></p>
+<p>This matrix has dimensions <span class="math inline">n(n+1)/2 \times n^2</span>, and for every symmetric <span class="math inline">n \times n</span> matrix <span class="math inline">\mathbf{S}</span> it satisfies <span class="math inline">\mathbf{D}_n^{+}\, \text{vec}(\mathbf{S}) = \text{vech}(\mathbf{S})</span>:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a>D3plus <span class="ot">&lt;-</span> <span class="fu">lav_mat_dup_ginv</span>(<span class="dv">3</span>)</span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>D3plus</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>     [,1] [,2] [,3] [,4] [,5] [,6] [,7] [,8] [,9]
+[1,]    1  0.0  0.0  0.0    0  0.0  0.0  0.0    0
+[2,]    0  0.5  0.0  0.5    0  0.0  0.0  0.0    0
+[3,]    0  0.0  0.5  0.0    0  0.0  0.5  0.0    0
+[4,]    0  0.0  0.0  0.0    1  0.0  0.0  0.0    0
+[5,]    0  0.0  0.0  0.0    0  0.5  0.0  0.5    0
+[6,]    0  0.0  0.0  0.0    0  0.0  0.0  0.0    1</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="fu">as.vector</span>(D3plus <span class="sc">%*%</span> <span class="fu">lav_mat_vec</span>(S))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 4 2 1 5 3 6</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb17"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="fu">lav_mat_vech</span>(S)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 4 2 1 5 3 6</code></pre>
+</div>
+</div>
+<p>One can verify that <span class="math inline">\mathbf{D}_n^{+} \mathbf{D}_n = \mathbf{I}_{n(n+1)/2}</span>, but <span class="math inline">\mathbf{D}_n \mathbf{D}_n^{+} \neq \mathbf{I}_{n^2}</span> (since <span class="math inline">\mathbf{D}_n</span> is not square).</p>
+<p>For symmetric matrices, <span class="math inline">\mathbf{D}_n^{+}</span> has the same effect as the elimination matrix <span class="math inline">\mathbf{L}_n</span> of <span class="citation" data-cites="MagnusNeudecker2019">Magnus and Neudecker (<a href="references.html#ref-MagnusNeudecker2019" role="doc-biblioref">2019</a>)</span>, but the two matrices are not the same. The elimination matrix is a matrix of zeros and ones that satisfies <span class="math inline">\mathbf{L}_n\, \text{vec}(\mathbf{A}) = \text{vech}(\mathbf{A})</span> for every square matrix <span class="math inline">\mathbf{A}</span>: it selects the elements on and below the diagonal. The matrix <span class="math inline">\mathbf{D}_n^{+}</span> averages each pair of off-diagonal elements instead (its nonzero entries for these elements are equal to one half), and it gives <span class="math inline">\text{vech}(\mathbf{A})</span> only if <span class="math inline">\mathbf{A}</span> is symmetric.</p>
+</section>
+<section id="efficient-pre--and-post-multiplication" class="level3" data-number="B.2.2">
+<h3 data-number="B.2.2" class="anchored" data-anchor-id="efficient-pre--and-post-multiplication"><span class="header-section-number">B.2.2</span> Efficient pre- and post-multiplication</h3>
+<p>Because <span class="math inline">\mathbf{D}_n</span> and <span class="math inline">\mathbf{D}_n^+</span> are large sparse matrices, <span class="pkg">lavaan</span> avoids constructing them explicitly when only matrix products are needed. The following convenience functions are provided:</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Function</th>
+<th style="text-align: left;">Computes</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><code>lav_mat_dup_pre(A)</code></td>
+<td style="text-align: left;"><span class="math inline">\mathbf{D}_n^{\prime} \mathbf{A}</span></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>lav_mat_dup_post(A)</code></td>
+<td style="text-align: left;"><span class="math inline">\mathbf{A} \mathbf{D}_n</span></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>lav_mat_dup_pre_post(A)</code></td>
+<td style="text-align: left;"><span class="math inline">\mathbf{D}_n^{\prime} \mathbf{A} \mathbf{D}_n</span></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>lav_mat_dup_ginv_pre(A)</code></td>
+<td style="text-align: left;"><span class="math inline">\mathbf{D}_n^{+} \mathbf{A}</span></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>lav_mat_dup_ginv_pre_post(A)</code></td>
+<td style="text-align: left;"><span class="math inline">\mathbf{D}_n^{+} \mathbf{A} (\mathbf{D}_n^{+})^{\prime}</span></td>
+</tr>
+</tbody>
+</table>
+<p>These functions are used extensively in <span class="pkg">lavaan</span> when computing the asymptotic covariance matrix of the sample statistics.</p>
+</section>
+</section>
+<section id="the-commutation-matrix" class="level2" data-number="B.3">
+<h2 data-number="B.3" class="anchored" data-anchor-id="the-commutation-matrix"><span class="header-section-number">B.3</span> The commutation matrix</h2>
+<p>The <span class="math inline">mn \times mn</span> <em>commutation matrix</em> <span class="math inline">\mathbf{K}_{mn}</span> is the permutation matrix satisfying</p>
+<p><span class="math display">
+\mathbf{K}_{mn}\, \text{vec}(\mathbf{A}) = \text{vec}(\mathbf{A}^{\prime})
+</span></p>
+<p>for any <span class="math inline">m \times n</span> matrix <span class="math inline">\mathbf{A}</span>. Because <span class="math inline">\mathbf{K}_{mn}</span> is a permutation matrix, it is orthogonal: <span class="math inline">\mathbf{K}_{mn}^{\prime} = \mathbf{K}_{mn}^{-1} = \mathbf{K}_{nm}</span>.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb19"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a>K23 <span class="ot">&lt;-</span> <span class="fu">lav_mat_com</span>(<span class="dv">2</span>, <span class="dv">3</span>)</span>
+<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a>K23</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>     [,1] [,2] [,3] [,4] [,5] [,6]
+[1,]    1    0    0    0    0    0
+[2,]    0    0    1    0    0    0
+[3,]    0    0    0    0    1    0
+[4,]    0    1    0    0    0    0
+[5,]    0    0    0    1    0    0
+[6,]    0    0    0    0    0    1</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb21"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a>A   <span class="ot">&lt;-</span> <span class="fu">matrix</span>(<span class="dv">1</span><span class="sc">:</span><span class="dv">6</span>, <span class="at">nrow =</span> <span class="dv">2</span>)  <span class="co"># 2 x 3</span></span>
+<span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a><span class="fu">as.vector</span>(K23 <span class="sc">%*%</span> <span class="fu">lav_mat_vec</span>(A))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 1 3 5 2 4 6</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb23"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a><span class="fu">lav_mat_vec</span>(<span class="fu">t</span>(A))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 1 3 5 2 4 6</code></pre>
+</div>
+</div>
+<p>The commutation matrix enables commuting the factors of a Kronecker product. For matrices <span class="math inline">\mathbf{A}</span> (<span class="math inline">m \times n</span>) and <span class="math inline">\mathbf{B}</span> (<span class="math inline">p \times q</span>):</p>
+<p><span class="math display">
+\mathbf{K}_{pm} (\mathbf{A} \otimes \mathbf{B}) \mathbf{K}_{nq} = \mathbf{B} \otimes \mathbf{A}.
+</span></p>
+<p>As with the duplication matrix, <span class="pkg">lavaan</span> provides efficient pre- and post-multiplication functions (<code>lav_mat_com_pre()</code>, <code>lav_mat_com_post()</code>, <code>lav_mat_com_pre_post()</code>) that avoid constructing <span class="math inline">\mathbf{K}_{mn}</span> explicitly.</p>
+</section>
+<section id="the-kronecker-product" class="level2" data-number="B.4">
+<h2 data-number="B.4" class="anchored" data-anchor-id="the-kronecker-product"><span class="header-section-number">B.4</span> The Kronecker product</h2>
+<p>The <em>Kronecker product</em> <span class="math inline">\mathbf{A} \otimes \mathbf{B}</span> of an <span class="math inline">m \times n</span> matrix <span class="math inline">\mathbf{A}</span> and a <span class="math inline">p \times q</span> matrix <span class="math inline">\mathbf{B}</span> is the <span class="math inline">mp \times nq</span> block matrix</p>
+<p><span class="math display">
+\mathbf{A} \otimes \mathbf{B} =
+  \begin{pmatrix}
+    a_{11} \mathbf{B} &amp; a_{12} \mathbf{B} &amp; \cdots &amp; a_{1n} \mathbf{B} \\
+    a_{21} \mathbf{B} &amp; a_{22} \mathbf{B} &amp; \cdots &amp; a_{2n} \mathbf{B} \\
+    \vdots            &amp;                   &amp; \ddots &amp; \vdots             \\
+    a_{m1} \mathbf{B} &amp; a_{m2} \mathbf{B} &amp; \cdots &amp; a_{mn} \mathbf{B}
+  \end{pmatrix}.
+</span></p>
+<p>In R, the Kronecker product is computed with the <code>%x%</code> operator (or equivalently <code>kronecker(A, B)</code>):</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb25"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a>A <span class="ot">&lt;-</span> <span class="fu">matrix</span>(<span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">2</span>, <span class="dv">3</span>, <span class="dv">4</span>), <span class="at">nrow =</span> <span class="dv">2</span>)      <span class="co"># 2 x 2</span></span>
+<span id="cb25-2"><a href="#cb25-2" aria-hidden="true" tabindex="-1"></a>B <span class="ot">&lt;-</span> <span class="fu">matrix</span>(<span class="fu">c</span>(<span class="dv">10</span>, <span class="dv">10</span>, <span class="dv">20</span>, <span class="dv">20</span>), <span class="at">nrow =</span> <span class="dv">2</span>)  <span class="co"># 2 x 2</span></span>
+<span id="cb25-3"><a href="#cb25-3" aria-hidden="true" tabindex="-1"></a>A <span class="sc">%x%</span> B</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>     [,1] [,2] [,3] [,4]
+[1,]   10   20   30   60
+[2,]   10   20   30   60
+[3,]   20   40   40   80
+[4,]   20   40   40   80</code></pre>
+</div>
+</div>
+<p>Key algebraic properties (assuming all dimensions are conformable):</p>
+<ul>
+<li><p>Mixed-product property: <span class="math inline">(\mathbf{A} \otimes \mathbf{B})(\mathbf{C} \otimes \mathbf{D}) = (\mathbf{A}\mathbf{C}) \otimes (\mathbf{B}\mathbf{D})</span></p></li>
+<li><p>Transpose: <span class="math inline">(\mathbf{A} \otimes \mathbf{B})^{\prime} = \mathbf{A}^{\prime} \otimes \mathbf{B}^{\prime}</span></p></li>
+<li><p>Inverse: <span class="math inline">(\mathbf{A} \otimes \mathbf{B})^{-1} = \mathbf{A}^{-1} \otimes \mathbf{B}^{-1}</span></p></li>
+<li><p>Vec lemma: <span class="math inline">\text{vec}(\mathbf{A}\mathbf{B}\mathbf{C}) = (\mathbf{C}^{\prime} \otimes \mathbf{A})\, \text{vec}(\mathbf{B})</span></p></li>
+</ul>
+<p>The vec lemma is particularly important in SEM, as it allows expressing derivatives of matrix functions in a compact, closed form.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb27"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Verifying the vec lemma: vec(ABC) = (C' x A) vec(B)</span></span>
+<span id="cb27-2"><a href="#cb27-2" aria-hidden="true" tabindex="-1"></a>B_mat <span class="ot">&lt;-</span> <span class="fu">matrix</span>(<span class="fu">c</span>(<span class="dv">5</span>, <span class="dv">6</span>, <span class="dv">7</span>, <span class="dv">8</span>), <span class="at">nrow =</span> <span class="dv">2</span>)</span>
+<span id="cb27-3"><a href="#cb27-3" aria-hidden="true" tabindex="-1"></a>C_mat <span class="ot">&lt;-</span> <span class="fu">matrix</span>(<span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">0</span>, <span class="dv">2</span>, <span class="dv">1</span>), <span class="at">nrow =</span> <span class="dv">2</span>)</span>
+<span id="cb27-4"><a href="#cb27-4" aria-hidden="true" tabindex="-1"></a><span class="fu">lav_mat_vec</span>(A <span class="sc">%*%</span> B_mat <span class="sc">%*%</span> C_mat)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1]  23  34  77 114</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb29"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a><span class="fu">as.vector</span>((<span class="fu">t</span>(C_mat) <span class="sc">%x%</span> A) <span class="sc">%*%</span> <span class="fu">lav_mat_vec</span>(B_mat))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1]  23  34  77 114</code></pre>
+</div>
+</div>
+</section>
+<section id="the-trace-of-a-matrix" class="level2" data-number="B.5">
+<h2 data-number="B.5" class="anchored" data-anchor-id="the-trace-of-a-matrix"><span class="header-section-number">B.5</span> The trace of a matrix</h2>
+<p>The <em>trace</em> of a square <span class="math inline">n \times n</span> matrix <span class="math inline">\mathbf{A}</span>, denoted <span class="math inline">\text{tr}(\mathbf{A})</span>, is the sum of its diagonal elements:</p>
+<p><span class="math display">
+\text{tr}(\mathbf{A}) = \sum_{i=1}^{n} a_{ii} = a_{11} + a_{22} + \cdots + a_{nn}.
+</span></p>
+<p>For example:</p>
+<p><span class="math display">
+\mathbf{A} = \begin{pmatrix} 4 &amp; 2 &amp; 1 \\ 2 &amp; 5 &amp; 3 \\ 1 &amp; 3 &amp; 6 \end{pmatrix},
+\qquad
+\text{tr}(\mathbf{A}) = 4 + 5 + 6 = 15.
+</span></p>
+<p>In R the trace is computed as <code>sum(diag(A))</code>:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb31"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb31-1"><a href="#cb31-1" aria-hidden="true" tabindex="-1"></a>A <span class="ot">&lt;-</span> <span class="fu">matrix</span>(<span class="fu">c</span>(<span class="dv">4</span>, <span class="dv">2</span>, <span class="dv">1</span>,</span>
+<span id="cb31-2"><a href="#cb31-2" aria-hidden="true" tabindex="-1"></a>              <span class="dv">2</span>, <span class="dv">5</span>, <span class="dv">3</span>,</span>
+<span id="cb31-3"><a href="#cb31-3" aria-hidden="true" tabindex="-1"></a>              <span class="dv">1</span>, <span class="dv">3</span>, <span class="dv">6</span>), <span class="at">nrow =</span> <span class="dv">3</span>)</span>
+<span id="cb31-4"><a href="#cb31-4" aria-hidden="true" tabindex="-1"></a><span class="fu">sum</span>(<span class="fu">diag</span>(A))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 15</code></pre>
+</div>
+</div>
+<p>Basic properties (for square conformable matrices <span class="math inline">\mathbf{A}</span> and <span class="math inline">\mathbf{B}</span>, and scalar <span class="math inline">c</span>):</p>
+<ul>
+<li>Linearity: <span class="math inline">\text{tr}(\mathbf{A} + \mathbf{B}) = \text{tr}(\mathbf{A}) + \text{tr}(\mathbf{B})</span>, and <span class="math inline">\text{tr}(c\mathbf{A}) = c\,\text{tr}(\mathbf{A})</span>.</li>
+<li>Transpose: <span class="math inline">\text{tr}(\mathbf{A}^{\prime}) = \text{tr}(\mathbf{A})</span>.</li>
+<li>Frobenius inner product: <span class="math inline">\text{tr}(\mathbf{A}^{\prime}\mathbf{B}) = \sum_{i,j} a_{ij} b_{ij}</span>.</li>
+</ul>
+<section id="cyclic-invariance-of-the-trace" class="level3" data-number="B.5.1">
+<h3 data-number="B.5.1" class="anchored" data-anchor-id="cyclic-invariance-of-the-trace"><span class="header-section-number">B.5.1</span> Cyclic invariance of the trace</h3>
+<p>The most useful property of the trace is its invariance under cyclic permutations of a matrix product (cyclic invariance). For matrices <span class="math inline">\mathbf{A}</span> (<span class="math inline">m \times n</span>), <span class="math inline">\mathbf{B}</span> (<span class="math inline">n \times p</span>), and <span class="math inline">\mathbf{C}</span> (<span class="math inline">p \times m</span>):</p>
+<p><span class="math display">
+\text{tr}(\mathbf{A}\mathbf{B}\mathbf{C})
+  = \text{tr}(\mathbf{B}\mathbf{C}\mathbf{A})
+  = \text{tr}(\mathbf{C}\mathbf{A}\mathbf{B}).
+</span></p>
+<p>The two-matrix special case is <span class="math inline">\text{tr}(\mathbf{A}\mathbf{B}) = \text{tr}(\mathbf{B}\mathbf{A})</span>, where <span class="math inline">\mathbf{A}</span> is <span class="math inline">m \times n</span> and <span class="math inline">\mathbf{B}</span> is <span class="math inline">n \times m</span>. Note that only cyclic permutations preserve the trace; in general <span class="math inline">\text{tr}(\mathbf{A}\mathbf{B}\mathbf{C}) \neq \text{tr}(\mathbf{A}\mathbf{C}\mathbf{B})</span>.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb33"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb33-1"><a href="#cb33-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">42</span>)</span>
+<span id="cb33-2"><a href="#cb33-2" aria-hidden="true" tabindex="-1"></a>A_tr <span class="ot">&lt;-</span> <span class="fu">matrix</span>(<span class="fu">rnorm</span>(<span class="dv">6</span>), <span class="at">nrow =</span> <span class="dv">2</span>)   <span class="co"># 2 x 3</span></span>
+<span id="cb33-3"><a href="#cb33-3" aria-hidden="true" tabindex="-1"></a>B_tr <span class="ot">&lt;-</span> <span class="fu">matrix</span>(<span class="fu">rnorm</span>(<span class="dv">6</span>), <span class="at">nrow =</span> <span class="dv">3</span>)   <span class="co"># 3 x 2</span></span>
+<span id="cb33-4"><a href="#cb33-4" aria-hidden="true" tabindex="-1"></a><span class="fu">sum</span>(<span class="fu">diag</span>(A_tr <span class="sc">%*%</span> B_tr))             <span class="co"># tr(AB): 2 x 2 matrix</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 3.472394</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb35"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb35-1"><a href="#cb35-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sum</span>(<span class="fu">diag</span>(B_tr <span class="sc">%*%</span> A_tr))             <span class="co"># tr(BA): 3 x 3 matrix</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 3.472394</code></pre>
+</div>
+</div>
+<p>Cyclic invariance is frequently used in matrix calculus and in deriving likelihood gradients. A typical example in SEM is the normal-theory fit function:</p>
+<p><span class="math display">
+F(\boldsymbol{\vartheta}) = \text{tr}(\boldsymbol{\Sigma}(\boldsymbol{\vartheta})^{-1}\mathbf{S}) - \log|\boldsymbol{\Sigma}(\boldsymbol{\vartheta})^{-1}\mathbf{S}| - P,
+</span></p>
+<p>where <span class="math inline">\boldsymbol{\Sigma}(\boldsymbol{\vartheta})</span> is the model-implied covariance matrix as a function of the parameter vector <span class="math inline">\boldsymbol{\vartheta}</span>, <span class="math inline">\mathbf{S}</span> is the sample covariance matrix, and <span class="math inline">P</span> is the number of observed variables. When differentiating with respect to <span class="math inline">\boldsymbol{\vartheta}</span>, cyclic invariance allows one to reorder factors so that the derivative can be applied directly to <span class="math inline">\boldsymbol{\Sigma}(\boldsymbol{\vartheta})</span>.</p>
+</section>
+</section>
+<section id="inverse-of-a-partitioned-matrix" class="level2" data-number="B.6">
+<h2 data-number="B.6" class="anchored" data-anchor-id="inverse-of-a-partitioned-matrix"><span class="header-section-number">B.6</span> Inverse of a partitioned matrix</h2>
+<p>Let <span class="math inline">\mathbf{M}</span> be a square matrix partitioned as</p>
+<p><span class="math display">
+\mathbf{M} = \begin{pmatrix} \mathbf{A} &amp; \mathbf{B} \\ \mathbf{C} &amp; \mathbf{D} \end{pmatrix},
+</span></p>
+<p>where <span class="math inline">\mathbf{A}</span> and <span class="math inline">\mathbf{D}</span> are square and invertible. There are two equivalent identities for the inverse of <span class="math inline">\mathbf{M}</span>.</p>
+<p>The first identity is expressed in terms of the <em>Schur complement of <span class="math inline">\mathbf{D}</span></em>, defined as <span class="math inline">\mathbf{P} = \mathbf{A} - \mathbf{B}\mathbf{D}^{-1}\mathbf{C}</span>:</p>
+<p><span class="math display">
+\begin{pmatrix} \mathbf{A} &amp; \mathbf{B} \\ \mathbf{C} &amp; \mathbf{D} \end{pmatrix}^{-1}
+= \begin{pmatrix}
+    \mathbf{P}^{-1} &amp;
+    -\mathbf{P}^{-1} \mathbf{B} \mathbf{D}^{-1} \\[4pt]
+    -\mathbf{D}^{-1} \mathbf{C} \mathbf{P}^{-1} &amp;
+    \mathbf{D}^{-1} + \mathbf{D}^{-1} \mathbf{C} \mathbf{P}^{-1} \mathbf{B} \mathbf{D}^{-1}
+  \end{pmatrix}.
+</span></p>
+<p>The second identity is expressed in terms of the <em>Schur complement of <span class="math inline">\mathbf{A}</span></em>, defined as <span class="math inline">\mathbf{Q} = \mathbf{D} - \mathbf{C}\mathbf{A}^{-1}\mathbf{B}</span>:</p>
+<p><span class="math display">
+\begin{pmatrix} \mathbf{A} &amp; \mathbf{B} \\ \mathbf{C} &amp; \mathbf{D} \end{pmatrix}^{-1}
+= \begin{pmatrix}
+    \mathbf{A}^{-1} + \mathbf{A}^{-1} \mathbf{B} \mathbf{Q}^{-1} \mathbf{C} \mathbf{A}^{-1} &amp;
+    -\mathbf{A}^{-1} \mathbf{B} \mathbf{Q}^{-1} \\[4pt]
+    -\mathbf{Q}^{-1} \mathbf{C} \mathbf{A}^{-1} &amp;
+    \mathbf{Q}^{-1}
+  \end{pmatrix}.
+</span></p>
+<p>The Schur complement also arises in conditional distributions: if <span class="math inline">(\mathbf{x}_1^{\prime}, \mathbf{x}_2^{\prime})^{\prime}</span> follows a multivariate normal distribution with covariance matrix <span class="math inline">\mathbf{M}</span>, the conditional covariance of <span class="math inline">\mathbf{x}_1</span> given <span class="math inline">\mathbf{x}_2</span> equals <span class="math inline">\mathbf{P}</span>, the Schur complement of <span class="math inline">\mathbf{D}</span>, and the conditional covariance of <span class="math inline">\mathbf{x}_2</span> given <span class="math inline">\mathbf{x}_1</span> equals <span class="math inline">\mathbf{Q}</span>, the Schur complement of <span class="math inline">\mathbf{A}</span>.</p>
+<p>The determinant of a partitioned matrix can likewise be computed in two ways:</p>
+<p><span class="math display">
+|\mathbf{M}| = |\mathbf{D}| \cdot |\mathbf{A} - \mathbf{B}\mathbf{D}^{-1}\mathbf{C}|
+             = |\mathbf{A}| \cdot |\mathbf{D} - \mathbf{C}\mathbf{A}^{-1}\mathbf{B}|.
+</span></p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb37"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb37-1"><a href="#cb37-1" aria-hidden="true" tabindex="-1"></a>M <span class="ot">&lt;-</span> <span class="fu">matrix</span>(<span class="fu">c</span>(<span class="dv">4</span>, <span class="dv">2</span>, <span class="dv">1</span>, <span class="dv">0</span>,</span>
+<span id="cb37-2"><a href="#cb37-2" aria-hidden="true" tabindex="-1"></a>              <span class="dv">2</span>, <span class="dv">5</span>, <span class="dv">0</span>, <span class="dv">1</span>,</span>
+<span id="cb37-3"><a href="#cb37-3" aria-hidden="true" tabindex="-1"></a>              <span class="dv">1</span>, <span class="dv">0</span>, <span class="dv">3</span>, <span class="dv">1</span>,</span>
+<span id="cb37-4"><a href="#cb37-4" aria-hidden="true" tabindex="-1"></a>              <span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">1</span>, <span class="dv">4</span>), <span class="at">nrow =</span> <span class="dv">4</span>, <span class="at">byrow =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb37-5"><a href="#cb37-5" aria-hidden="true" tabindex="-1"></a>A_bl <span class="ot">&lt;-</span> M[<span class="dv">1</span><span class="sc">:</span><span class="dv">2</span>, <span class="dv">1</span><span class="sc">:</span><span class="dv">2</span>]; B_bl <span class="ot">&lt;-</span> M[<span class="dv">1</span><span class="sc">:</span><span class="dv">2</span>, <span class="dv">3</span><span class="sc">:</span><span class="dv">4</span>]</span>
+<span id="cb37-6"><a href="#cb37-6" aria-hidden="true" tabindex="-1"></a>C_bl <span class="ot">&lt;-</span> M[<span class="dv">3</span><span class="sc">:</span><span class="dv">4</span>, <span class="dv">1</span><span class="sc">:</span><span class="dv">2</span>]; D_bl <span class="ot">&lt;-</span> M[<span class="dv">3</span><span class="sc">:</span><span class="dv">4</span>, <span class="dv">3</span><span class="sc">:</span><span class="dv">4</span>]</span>
+<span id="cb37-7"><a href="#cb37-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb37-8"><a href="#cb37-8" aria-hidden="true" tabindex="-1"></a><span class="co"># Identity 1: Schur complement of D</span></span>
+<span id="cb37-9"><a href="#cb37-9" aria-hidden="true" tabindex="-1"></a>D_inv <span class="ot">&lt;-</span> <span class="fu">solve</span>(D_bl)</span>
+<span id="cb37-10"><a href="#cb37-10" aria-hidden="true" tabindex="-1"></a>M_sc_inv <span class="ot">&lt;-</span> <span class="fu">solve</span>(A_bl <span class="sc">-</span> B_bl <span class="sc">%*%</span> D_inv <span class="sc">%*%</span> C_bl)</span>
+<span id="cb37-11"><a href="#cb37-11" aria-hidden="true" tabindex="-1"></a>M_inv1 <span class="ot">&lt;-</span> <span class="fu">rbind</span>(</span>
+<span id="cb37-12"><a href="#cb37-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">cbind</span>(M_sc_inv,</span>
+<span id="cb37-13"><a href="#cb37-13" aria-hidden="true" tabindex="-1"></a>        <span class="sc">-</span>M_sc_inv <span class="sc">%*%</span> B_bl <span class="sc">%*%</span> D_inv),</span>
+<span id="cb37-14"><a href="#cb37-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">cbind</span>(<span class="sc">-</span>D_inv <span class="sc">%*%</span> C_bl <span class="sc">%*%</span> M_sc_inv,</span>
+<span id="cb37-15"><a href="#cb37-15" aria-hidden="true" tabindex="-1"></a>        D_inv <span class="sc">+</span> D_inv <span class="sc">%*%</span> C_bl <span class="sc">%*%</span> M_sc_inv <span class="sc">%*%</span> B_bl <span class="sc">%*%</span> D_inv)</span>
+<span id="cb37-16"><a href="#cb37-16" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb37-17"><a href="#cb37-17" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(M_inv1, <span class="dv">4</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>        [,1]    [,2]    [,3]    [,4]
+[1,]  0.3688 -0.1631 -0.1489  0.0780
+[2,] -0.1631  0.2837  0.0851 -0.0922
+[3,] -0.1489  0.0851  0.4255 -0.1277
+[4,]  0.0780 -0.0922 -0.1277  0.3050</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb39"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb39-1"><a href="#cb39-1" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">solve</span>(M), <span class="dv">4</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>        [,1]    [,2]    [,3]    [,4]
+[1,]  0.3688 -0.1631 -0.1489  0.0780
+[2,] -0.1631  0.2837  0.0851 -0.0922
+[3,] -0.1489  0.0851  0.4255 -0.1277
+[4,]  0.0780 -0.0922 -0.1277  0.3050</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb41"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb41-1"><a href="#cb41-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Identity 2: Schur complement of A</span></span>
+<span id="cb41-2"><a href="#cb41-2" aria-hidden="true" tabindex="-1"></a>A_inv <span class="ot">&lt;-</span> <span class="fu">solve</span>(A_bl)</span>
+<span id="cb41-3"><a href="#cb41-3" aria-hidden="true" tabindex="-1"></a>Q_inv <span class="ot">&lt;-</span> <span class="fu">solve</span>(D_bl <span class="sc">-</span> C_bl <span class="sc">%*%</span> A_inv <span class="sc">%*%</span> B_bl)</span>
+<span id="cb41-4"><a href="#cb41-4" aria-hidden="true" tabindex="-1"></a>M_inv2 <span class="ot">&lt;-</span> <span class="fu">rbind</span>(</span>
+<span id="cb41-5"><a href="#cb41-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">cbind</span>(A_inv <span class="sc">+</span> A_inv <span class="sc">%*%</span> B_bl <span class="sc">%*%</span> Q_inv <span class="sc">%*%</span> C_bl <span class="sc">%*%</span> A_inv,</span>
+<span id="cb41-6"><a href="#cb41-6" aria-hidden="true" tabindex="-1"></a>        <span class="sc">-</span>A_inv <span class="sc">%*%</span> B_bl <span class="sc">%*%</span> Q_inv),</span>
+<span id="cb41-7"><a href="#cb41-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">cbind</span>(<span class="sc">-</span>Q_inv <span class="sc">%*%</span> C_bl <span class="sc">%*%</span> A_inv, Q_inv)</span>
+<span id="cb41-8"><a href="#cb41-8" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb41-9"><a href="#cb41-9" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(M_inv2, <span class="dv">4</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>        [,1]    [,2]    [,3]    [,4]
+[1,]  0.3688 -0.1631 -0.1489  0.0780
+[2,] -0.1631  0.2837  0.0851 -0.0922
+[3,] -0.1489  0.0851  0.4255 -0.1277
+[4,]  0.0780 -0.0922 -0.1277  0.3050</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb43"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb43-1"><a href="#cb43-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Determinant identity</span></span>
+<span id="cb43-2"><a href="#cb43-2" aria-hidden="true" tabindex="-1"></a><span class="fu">det</span>(A_bl) <span class="sc">*</span> <span class="fu">det</span>(D_bl <span class="sc">-</span> C_bl <span class="sc">%*%</span> A_inv <span class="sc">%*%</span> B_bl)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 141</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb45"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb45-1"><a href="#cb45-1" aria-hidden="true" tabindex="-1"></a><span class="fu">det</span>(M)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 141</code></pre>
+</div>
+</div>
+</section>
+<section id="sec-mat-woodbury" class="level2" data-number="B.7">
+<h2 data-number="B.7" class="anchored" data-anchor-id="sec-mat-woodbury"><span class="header-section-number">B.7</span> The Woodbury identity</h2>
+<p>Throughout this section, <span class="math inline">\mathbf{A}</span> (<span class="math inline">p \times p</span>) is square and nonsingular, <span class="math inline">\mathbf{U}</span> (<span class="math inline">p \times r</span>), <span class="math inline">\mathbf{B}</span> (<span class="math inline">r \times r</span>), and <span class="math inline">\mathbf{V}</span> (<span class="math inline">r \times p</span>) may be rectangular or square. An overview of variants can be found in <span class="citation" data-cites="HendersonSearle1981">Henderson and Searle (<a href="references.html#ref-HendersonSearle1981" role="doc-biblioref">1981</a>)</span>.</p>
+<p>The first identity, the classic Woodbury identity, requires <span class="math inline">\mathbf{B}</span> to be nonsingular:</p>
+<p><span class="math display">
+(\mathbf{A} + \mathbf{U} \mathbf{B} \mathbf{V})^{-1}
+  = \mathbf{A}^{-1}
+  - \mathbf{A}^{-1} \mathbf{U}
+    (\mathbf{B}^{-1} + \mathbf{V} \mathbf{A}^{-1} \mathbf{U})^{-1}
+    \mathbf{V} \mathbf{A}^{-1}.
+</span></p>
+<p>The second identity, the generalized Woodbury identity, does not require <span class="math inline">\mathbf{B}</span> to be nonsingular:</p>
+<p><span class="math display">
+(\mathbf{A} + \mathbf{U} \mathbf{B} \mathbf{V})^{-1}
+  = \mathbf{A}^{-1}
+  - \mathbf{A}^{-1} \mathbf{U}
+    (\mathbf{I}_r + \mathbf{B} \mathbf{V} \mathbf{A}^{-1} \mathbf{U})^{-1}
+    \mathbf{B} \mathbf{V} \mathbf{A}^{-1}.
+</span></p>
+<p>Both identities are computationally attractive when <span class="math inline">p \gg r</span>: instead of inverting a <span class="math inline">p \times p</span> matrix, one only needs to invert an <span class="math inline">r \times r</span> matrix (given <span class="math inline">\mathbf{A}^{-1}</span>).</p>
+<p>The following <em>push-through</em> identities give expressions for the inverse post-multiplied by <span class="math inline">\mathbf{U}</span> (right) or pre-multiplied by <span class="math inline">\mathbf{V}</span> (left). Two versions are given in each case; the first requires <span class="math inline">\mathbf{B}</span> to be nonsingular, the second does not.</p>
+<p><em>Push-through right:</em></p>
+<p><span class="math display">
+(\mathbf{A} + \mathbf{U} \mathbf{B} \mathbf{V})^{-1} \mathbf{U}
+  = \mathbf{A}^{-1} \mathbf{U}
+    (\mathbf{B}^{-1} + \mathbf{V} \mathbf{A}^{-1} \mathbf{U})^{-1}
+    \mathbf{B}^{-1},
+</span></p>
+<p><span class="math display">
+(\mathbf{A} + \mathbf{U} \mathbf{B} \mathbf{V})^{-1} \mathbf{U}
+  = \mathbf{A}^{-1} \mathbf{U}
+    (\mathbf{I}_r + \mathbf{B} \mathbf{V} \mathbf{A}^{-1} \mathbf{U})^{-1}.
+</span></p>
+<p><em>Push-through left:</em></p>
+<p><span class="math display">
+\mathbf{V} (\mathbf{A} + \mathbf{U} \mathbf{B} \mathbf{V})^{-1}
+  = \mathbf{B}^{-1}
+    (\mathbf{B}^{-1} + \mathbf{V} \mathbf{A}^{-1} \mathbf{U})^{-1}
+    \mathbf{V} \mathbf{A}^{-1},
+</span></p>
+<p><span class="math display">
+\mathbf{V} (\mathbf{A} + \mathbf{U} \mathbf{B} \mathbf{V})^{-1}
+  = (\mathbf{I}_r + \mathbf{V} \mathbf{A}^{-1} \mathbf{U} \mathbf{B})^{-1}
+    \mathbf{V} \mathbf{A}^{-1}.
+</span></p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb47"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb47-1"><a href="#cb47-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">1</span>)</span>
+<span id="cb47-2"><a href="#cb47-2" aria-hidden="true" tabindex="-1"></a>p <span class="ot">&lt;-</span> <span class="dv">5</span>; r <span class="ot">&lt;-</span> <span class="dv">2</span></span>
+<span id="cb47-3"><a href="#cb47-3" aria-hidden="true" tabindex="-1"></a>A_w   <span class="ot">&lt;-</span> <span class="fu">diag</span>(<span class="fu">runif</span>(p, <span class="dv">1</span>, <span class="dv">3</span>))         <span class="co"># diagonal p x p (easy to invert)</span></span>
+<span id="cb47-4"><a href="#cb47-4" aria-hidden="true" tabindex="-1"></a>U_w   <span class="ot">&lt;-</span> <span class="fu">matrix</span>(<span class="fu">rnorm</span>(p <span class="sc">*</span> r), p, r)   <span class="co"># p x r</span></span>
+<span id="cb47-5"><a href="#cb47-5" aria-hidden="true" tabindex="-1"></a>B_w   <span class="ot">&lt;-</span> <span class="fu">crossprod</span>(<span class="fu">matrix</span>(<span class="fu">rnorm</span>(r <span class="sc">*</span> r), r, r))  <span class="co"># r x r, symmetric pd</span></span>
+<span id="cb47-6"><a href="#cb47-6" aria-hidden="true" tabindex="-1"></a>V_w   <span class="ot">&lt;-</span> <span class="fu">t</span>(U_w)                        <span class="co"># r x p (symmetric case)</span></span>
+<span id="cb47-7"><a href="#cb47-7" aria-hidden="true" tabindex="-1"></a>A_inv_w <span class="ot">&lt;-</span> <span class="fu">solve</span>(A_w)</span>
+<span id="cb47-8"><a href="#cb47-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb47-9"><a href="#cb47-9" aria-hidden="true" tabindex="-1"></a><span class="co"># Identity 1 (classic)</span></span>
+<span id="cb47-10"><a href="#cb47-10" aria-hidden="true" tabindex="-1"></a>lhs1 <span class="ot">&lt;-</span> <span class="fu">solve</span>(A_w <span class="sc">+</span> U_w <span class="sc">%*%</span> B_w <span class="sc">%*%</span> V_w)</span>
+<span id="cb47-11"><a href="#cb47-11" aria-hidden="true" tabindex="-1"></a>rhs1 <span class="ot">&lt;-</span> A_inv_w <span class="sc">-</span> A_inv_w <span class="sc">%*%</span> U_w <span class="sc">%*%</span></span>
+<span id="cb47-12"><a href="#cb47-12" aria-hidden="true" tabindex="-1"></a>          <span class="fu">solve</span>(<span class="fu">solve</span>(B_w) <span class="sc">+</span> V_w <span class="sc">%*%</span> A_inv_w <span class="sc">%*%</span> U_w) <span class="sc">%*%</span></span>
+<span id="cb47-13"><a href="#cb47-13" aria-hidden="true" tabindex="-1"></a>          V_w <span class="sc">%*%</span> A_inv_w</span>
+<span id="cb47-14"><a href="#cb47-14" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(lhs1, <span class="dv">4</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>        [,1]    [,2]    [,3]    [,4]    [,5]
+[1,]  0.5733 -0.0310  0.0669  0.0334  0.0250
+[2,] -0.0310  0.3555 -0.0266  0.0555  0.1318
+[3,]  0.0669 -0.0266  0.3966 -0.0171  0.0102
+[4,]  0.0334  0.0555 -0.0171  0.3323 -0.0357
+[5,]  0.0250  0.1318  0.0102 -0.0357  0.6323</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb49"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb49-1"><a href="#cb49-1" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(rhs1, <span class="dv">4</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>        [,1]    [,2]    [,3]    [,4]    [,5]
+[1,]  0.5733 -0.0310  0.0669  0.0334  0.0250
+[2,] -0.0310  0.3555 -0.0266  0.0555  0.1318
+[3,]  0.0669 -0.0266  0.3966 -0.0171  0.0102
+[4,]  0.0334  0.0555 -0.0171  0.3323 -0.0357
+[5,]  0.0250  0.1318  0.0102 -0.0357  0.6323</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb51"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb51-1"><a href="#cb51-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Identity 2 (generalized, works even if B is singular)</span></span>
+<span id="cb51-2"><a href="#cb51-2" aria-hidden="true" tabindex="-1"></a>rhs2 <span class="ot">&lt;-</span> A_inv_w <span class="sc">-</span> A_inv_w <span class="sc">%*%</span> U_w <span class="sc">%*%</span></span>
+<span id="cb51-3"><a href="#cb51-3" aria-hidden="true" tabindex="-1"></a>          <span class="fu">solve</span>(<span class="fu">diag</span>(r) <span class="sc">+</span> B_w <span class="sc">%*%</span> V_w <span class="sc">%*%</span> A_inv_w <span class="sc">%*%</span> U_w) <span class="sc">%*%</span></span>
+<span id="cb51-4"><a href="#cb51-4" aria-hidden="true" tabindex="-1"></a>          B_w <span class="sc">%*%</span> V_w <span class="sc">%*%</span> A_inv_w</span>
+<span id="cb51-5"><a href="#cb51-5" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(rhs2, <span class="dv">4</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>        [,1]    [,2]    [,3]    [,4]    [,5]
+[1,]  0.5733 -0.0310  0.0669  0.0334  0.0250
+[2,] -0.0310  0.3555 -0.0266  0.0555  0.1318
+[3,]  0.0669 -0.0266  0.3966 -0.0171  0.0102
+[4,]  0.0334  0.0555 -0.0171  0.3323 -0.0357
+[5,]  0.0250  0.1318  0.0102 -0.0357  0.6323</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb53"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb53-1"><a href="#cb53-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Push-through right (version 2)</span></span>
+<span id="cb53-2"><a href="#cb53-2" aria-hidden="true" tabindex="-1"></a>lhs_pt <span class="ot">&lt;-</span> <span class="fu">solve</span>(A_w <span class="sc">+</span> U_w <span class="sc">%*%</span> B_w <span class="sc">%*%</span> V_w) <span class="sc">%*%</span> U_w</span>
+<span id="cb53-3"><a href="#cb53-3" aria-hidden="true" tabindex="-1"></a>rhs_pt <span class="ot">&lt;-</span> A_inv_w <span class="sc">%*%</span> U_w <span class="sc">%*%</span></span>
+<span id="cb53-4"><a href="#cb53-4" aria-hidden="true" tabindex="-1"></a>            <span class="fu">solve</span>(<span class="fu">diag</span>(r) <span class="sc">+</span> B_w <span class="sc">%*%</span> V_w <span class="sc">%*%</span> A_inv_w <span class="sc">%*%</span> U_w)</span>
+<span id="cb53-5"><a href="#cb53-5" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(lhs_pt, <span class="dv">4</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>        [,1]    [,2]
+[1,]  0.5753 -0.0823
+[2,]  0.0585  0.6391
+[3,] -0.5239  0.2404
+[4,] -0.2063 -0.1043
+[5,] -0.0824 -0.3724</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb55"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb55-1"><a href="#cb55-1" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(rhs_pt, <span class="dv">4</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>        [,1]    [,2]
+[1,]  0.5753 -0.0823
+[2,]  0.0585  0.6391
+[3,] -0.5239  0.2404
+[4,] -0.2063 -0.1043
+[5,] -0.0824 -0.3724</code></pre>
+</div>
+</div>
+
+
+<div id="refs" class="references csl-bib-body hanging-indent" data-entry-spacing="0" data-line-spacing="2" role="list" style="display: none">
+<div id="ref-HendersonSearle1981" class="csl-entry" role="listitem">
+Henderson, H. V., &amp; Searle, S. R. (1981). On deriving the inverse of a sum of matrices. <em>SIAM Review</em>, <em>23</em>(1), 53–60. <a href="https://doi.org/10.1137/1023004">https://doi.org/10.1137/1023004</a>
+</div>
+<div id="ref-MagnusNeudecker2019" class="csl-entry" role="listitem">
+Magnus, J. R., &amp; Neudecker, H. (2019). <em>Matrix differential calculus with applications in statistics and econometrics</em> (3rd ed.). John Wiley &amp; Sons.
+</div>
+</div>
+</section>
+<section id="footnotes" class="footnotes footnotes-end-of-document" role="doc-endnotes">
+<hr>
+<ol>
+<li id="fn1"><p>Before version 0.7-2, these functions carried the longer prefix <code>lav_matrix_</code>; the longer names remain exported as aliases. See <a href="01_introduction.html#sec-intro-snakecase" class="quarto-xref"><span>Section 1.4</span></a>.<a href="#fnref1" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
+</ol>
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+<nav class="page-navigation">
+  <div class="nav-page nav-page-previous">
+      <a href="./A1_notation.html" class="pagination-link" aria-label="Notation">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">A</span>&nbsp; <span class="chapter-title">Notation</span></span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="./A3_uvbvreg.html" class="pagination-link" aria-label="Univariate and bivariate regression models">
+        <span class="nav-page-text"><span class="chapter-number">C</span>&nbsp; <span class="chapter-title">Univariate and bivariate regression models</span></span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+      &nbsp;
+    </div>   
+    <div class="nav-footer-center">
+<p>The <span class="pkg">lavaan</span> book © 2026 Yves Rosseel. This online version is licensed under <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>.</p>
+</div>
+    <div class="nav-footer-right">
+      &nbsp;
+    </div>
+  </div>
+</footer>
+
+
+
+
+</body></html>

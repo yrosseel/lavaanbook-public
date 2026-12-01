@@ -1,0 +1,1537 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.9.37">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>Appendix C — Univariate and bivariate regression models – The lavaan book</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+/* CSS for citations */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+  margin-bottom: 0em;
+}
+.hanging-indent div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}</style>
+
+
+<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/quarto-nav/headroom.min.js"></script>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="site_libs/quarto-search/fuse.min.js"></script>
+<script src="site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="./">
+<link href="./A4_mvnormal.html" rel="next">
+<link href="./A2_matrix.html" rel="prev">
+<script src="site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-7f8f88aac4f3542376d5c11b86a4c14d.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap-a2ce6c4e261be1e7d425e7642dd564b3.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+
+  <script>window.backupDefine = window.define; window.define = undefined;</script><script src="https://cdn.jsdelivr.net/npm/katex@latest/dist/katex.min.js"></script>
+  <script>document.addEventListener("DOMContentLoaded", function () {
+ var mathElements = document.getElementsByClassName("math");
+ var macros = [];
+ for (var i = 0; i < mathElements.length; i++) {
+  var texText = mathElements[i].firstChild;
+  if (mathElements[i].tagName == "SPAN") {
+   katex.render(texText.data, mathElements[i], {
+    displayMode: mathElements[i].classList.contains('display'),
+    throwOnError: false,
+    macros: macros,
+    fleqn: false
+   });
+}}});
+  </script>
+  <script>window.define = window.backupDefine; window.backupDefine = undefined;</script><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@latest/dist/katex.min.css">
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<link rel="stylesheet" href="custom.css">
+</head>
+
+<body class="nav-sidebar floating quarto-light">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+  <nav class="quarto-secondary-nav">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./A1_notation.html">Appendices</a></li><li class="breadcrumb-item"><a href="./A3_uvbvreg.html"><span class="chapter-number">C</span>&nbsp; <span class="chapter-title">Univariate and bivariate regression models</span></a></li></ol></nav>
+        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header">
+    <div class="sidebar-title mb-0 py-0">
+      <a href="./">The <span class="pkg">lavaan</span> book</a> 
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Search"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Preface</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./01_introduction.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">Introduction</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./02_model_syntax.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">The <span class="pkg">lavaan</span> model syntax</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./03_parameter_table.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">The parameter table</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./04_matrix_representation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">The matrix representation</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./05_data_samplestats_h1.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">Data handling and sample statistics</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./06_start_bounds.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">Starting values and parameter bounds</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./07_estimation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Parameter estimation</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./08_setest.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Standard errors and test statistics</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./09_lavobject.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">The <span class="pkg">lavaan</span> object</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./10_fitresdiag.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">10</span>&nbsp; <span class="chapter-title">Fit measures, residuals, and other diagnostics</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./11_lrtwaldscore.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">11</span>&nbsp; <span class="chapter-title">Hypothesis testing</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./12_stdcor.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">12</span>&nbsp; <span class="chapter-title">Standardized solutions and correlation structures</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./13_factorscores.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">13</span>&nbsp; <span class="chapter-title">Factor scores</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./14_categorical.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">14</span>&nbsp; <span class="chapter-title">Categorical data in the SEM framework</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./15_rotation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">15</span>&nbsp; <span class="chapter-title">Rotation, EFA and ESEM</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./16_multilevel.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">16</span>&nbsp; <span class="chapter-title">Multilevel SEM</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./17_multistage.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">17</span>&nbsp; <span class="chapter-title">Multi-stage estimators</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./18_sam.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">18</span>&nbsp; <span class="chapter-title">The SAM approach to SEM</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./19_simulation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">19</span>&nbsp; <span class="chapter-title">Simulation studies with <span class="pkg">lavaan</span></span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./21_epilogue.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">20</span>&nbsp; <span class="chapter-title">Epilogue</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true">
+ <span class="menu-text">Appendices</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-1" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./A1_notation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">A</span>&nbsp; <span class="chapter-title">Notation</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./A2_matrix.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">B</span>&nbsp; <span class="chapter-title">Matrix algebra</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./A3_uvbvreg.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text"><span class="chapter-number">C</span>&nbsp; <span class="chapter-title">Univariate and bivariate regression models</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./A4_mvnormal.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">D</span>&nbsp; <span class="chapter-title">The multivariate normal distribution</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./A5_twolevel.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">E</span>&nbsp; <span class="chapter-title">The two-level normal model</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./A6_options.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">F</span>&nbsp; <span class="chapter-title">Options reference</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./A7_inspect.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">G</span>&nbsp; <span class="chapter-title">The <code>lavInspect()</code> / <code>lavTech()</code> keyword catalog</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./references.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">References</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">Table of contents</h2>
+   
+  <ul>
+  <li><a href="#sec-uvbv-setting" id="toc-sec-uvbv-setting" class="nav-link active" data-scroll-target="#sec-uvbv-setting"><span class="header-section-number">C.1</span> Setting and notation</a></li>
+  <li><a href="#sec-uvreg" id="toc-sec-uvreg" class="nav-link" data-scroll-target="#sec-uvreg"><span class="header-section-number">C.2</span> The univariate linear regression model</a></li>
+  <li><a href="#sec-uvord" id="toc-sec-uvord" class="nav-link" data-scroll-target="#sec-uvord"><span class="header-section-number">C.3</span> The univariate ordered probit model</a></li>
+  <li><a href="#sec-bvn" id="toc-sec-bvn" class="nav-link" data-scroll-target="#sec-bvn"><span class="header-section-number">C.4</span> The bivariate standard normal distribution</a></li>
+  <li><a href="#sec-bvord" id="toc-sec-bvord" class="nav-link" data-scroll-target="#sec-bvord"><span class="header-section-number">C.5</span> The bivariate ordinal model: polychoric correlations</a></li>
+  <li><a href="#sec-bvreg" id="toc-sec-bvreg" class="nav-link" data-scroll-target="#sec-bvreg"><span class="header-section-number">C.6</span> The bivariate linear model: Pearson correlations</a></li>
+  <li><a href="#sec-bvmix" id="toc-sec-bvmix" class="nav-link" data-scroll-target="#sec-bvmix"><span class="header-section-number">C.7</span> The bivariate mixed model: polyserial correlations</a></li>
+  <li><a href="#sec-uvbv-gamma" id="toc-sec-uvbv-gamma" class="nav-link" data-scroll-target="#sec-uvbv-gamma"><span class="header-section-number">C.8</span> The categorical <span class="math inline">\boldsymbol{\Gamma}</span> matrix</a>
+  <ul class="collapse">
+  <li><a href="#sec-uvbv-gamma-layout" id="toc-sec-uvbv-gamma-layout" class="nav-link" data-scroll-target="#sec-uvbv-gamma-layout"><span class="header-section-number">C.8.1</span> The parameter vector and the casewise scores</a></li>
+  <li><a href="#sec-uvbv-gamma-bread" id="toc-sec-uvbv-gamma-bread" class="nav-link" data-scroll-target="#sec-uvbv-gamma-bread"><span class="header-section-number">C.8.2</span> The bread</a></li>
+  <li><a href="#sec-uvbv-gamma-sandwich" id="toc-sec-uvbv-gamma-sandwich" class="nav-link" data-scroll-target="#sec-uvbv-gamma-sandwich"><span class="header-section-number">C.8.3</span> The sandwich</a></li>
+  <li><a href="#sec-uvbv-gamma-delta" id="toc-sec-uvbv-gamma-delta" class="nav-link" data-scroll-target="#sec-uvbv-gamma-delta"><span class="header-section-number">C.8.4</span> From correlations to covariances, and the sign of the means</a></li>
+  <li><a href="#sec-uvbv-gamma-weights" id="toc-sec-uvbv-gamma-weights" class="nav-link" data-scroll-target="#sec-uvbv-gamma-weights"><span class="header-section-number">C.8.5</span> Weights, clusters, and missing data</a></li>
+  </ul></li>
+  <li><a href="#sec-uvbv-impl" id="toc-sec-uvbv-impl" class="nav-link" data-scroll-target="#sec-uvbv-impl"><span class="header-section-number">C.9</span> Implementation notes</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./A1_notation.html">Appendices</a></li><li class="breadcrumb-item"><a href="./A3_uvbvreg.html"><span class="chapter-number">C</span>&nbsp; <span class="chapter-title">Univariate and bivariate regression models</span></a></li></ol></nav>
+<div class="quarto-title">
+<h1 class="title"><span id="sec-app-uvbv" class="quarto-section-identifier">Appendix C — Univariate and bivariate regression models</span></h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<p>This appendix collects the technical details of the small regression models that <span class="pkg">lavaan</span> fits one variable, or one pair of variables, at a time when some of the endogenous variables are ordinal: the univariate linear and ordered probit regressions of step 1 and the bivariate linear, ordinal, and mixed models of step 2 of the stage-wise estimator described in <a href="14_categorical.html#sec-cat-h1" class="quarto-xref"><span>Section 14.4</span></a>. For each model we give the log-likelihood, the casewise scores, the gradient, and the Hessian, and for the bivariate models also the derivatives with respect to the univariate parameters that step 3 (<a href="14_categorical.html#sec-cat-gamma" class="quarto-xref"><span>Section 14.4.3</span></a>) needs. The last section (<a href="#sec-uvbv-gamma" class="quarto-xref"><span>Section C.8</span></a>) then assembles these ingredients into the categorical <span class="math inline">\boldsymbol{\Gamma}</span> matrix, block by block, for the all-ordinal, mixed, and conditional settings alike. The formulas are written exactly as they are evaluated; the implementation notes at the end of the appendix (<a href="#sec-uvbv-impl" class="quarto-xref"><span>Section C.9</span></a>) map them to the functions that compute them.</p>
+<section id="sec-uvbv-setting" class="level2" data-number="C.1">
+<h2 data-number="C.1" class="anchored" data-anchor-id="sec-uvbv-setting"><span class="header-section-number">C.1</span> Setting and notation</h2>
+<p>Throughout, cases are indexed by <span class="math inline">i = 1, \ldots, N</span>, and each case carries a nonnegative weight <span class="math inline">w_i</span> (all equal to one unless sampling weights are supplied). Every log-likelihood is a weighted sum of casewise contributions, <span class="math inline">\ell = \sum_i w_i\, \ell_i</span>, and the gradient and Hessian are the corresponding weighted sums of casewise first and second derivatives; we write <span class="math inline">N_w = \sum_i w_i</span> for the sum of the weights. A case with a missing value contributes nothing to the sums of the models it cannot inform; this is how the pairwise-deletion option of <a href="14_categorical.html#sec-cat-missing" class="quarto-xref"><span>Section 14.8</span></a> enters.</p>
+<p>The exogenous covariates of case <span class="math inline">i</span> are collected in the <span class="math inline">Q \times 1</span> vector <span class="math inline">\mathbf{x}_i</span>; the linear model also uses the augmented vector <span class="math inline">\tilde{\mathbf{x}}_i = (1, \mathbf{x}_i^{\prime})^{\prime}</span>, which carries the intercept. When no covariates are present, <span class="math inline">\mathbf{x}_i</span> is empty and <span class="math inline">\tilde{\mathbf{x}}_i = 1</span>. The symbols <span class="math inline">\phi</span> and <span class="math inline">\Phi</span> denote the standard normal density and distribution function, <span class="math inline">\phi_2</span> and <span class="math inline">\Phi_2</span> their bivariate standard normal counterparts with correlation <span class="math inline">\rho</span>, and <span class="math inline">\omega = \sqrt{1 - \rho^2}</span>.</p>
+<p>The univariate models have several parameters and are fitted by a quasi-Newton optimizer with analytic gradient and Hessian. Each bivariate model has a single free parameter, the correlation <span class="math inline">\rho</span>: the univariate parameters of both variables are held fixed at their step 1 estimates, which is the two-step estimator of <span class="citation" data-cites="Olsson1979">Olsson (<a href="references.html#ref-Olsson1979" role="doc-biblioref">1979</a>)</span> discussed in <a href="14_categorical.html#sec-cat-step2" class="quarto-xref"><span>Section 14.4.2</span></a>. For the bivariate models, the derivatives with respect to the univariate parameters are nevertheless needed in step 3 of <a href="14_categorical.html#sec-cat-gamma" class="quarto-xref"><span>Section 14.4.3</span></a>, where the uncertainty of the step 1 estimates is propagated into the asymptotic variability of the correlations: the casewise scores with respect to the univariate parameters, evaluated at the fixed values, form the crossproducts of the <span class="math inline">\mathbf{A}_{21}</span> block, and for the pairs that involve a continuous variable the observed second derivatives <span class="math inline">\partial^2 \ell / \partial\rho\, \partial\boldsymbol{\theta}</span> replace them. Both are given below.</p>
+</section>
+<section id="sec-uvreg" class="level2" data-number="C.2">
+<h2 data-number="C.2" class="anchored" data-anchor-id="sec-uvreg"><span class="header-section-number">C.2</span> The univariate linear regression model</h2>
+<p>For a continuous variable <span class="math inline">y</span>, the model is the normal linear regression</p>
+<p><span id="eq-uvreg-model"><span class="math display">
+y_i = \tilde{\mathbf{x}}_i^{\prime} \tilde{\boldsymbol{\beta}} + \epsilon_i,
+\qquad \epsilon_i \sim \mathcal{N}(0, \sigma^2),
+\tag{C.1}</span></span></p>
+<p>with parameter vector <span class="math inline">\boldsymbol{\theta} = (\tilde{\boldsymbol{\beta}}^{\prime},
+\sigma^2)^{\prime}</span>, where <span class="math inline">\tilde{\boldsymbol{\beta}} = (\beta_0,
+\boldsymbol{\beta}^{\prime})^{\prime}</span> holds the intercept and the slopes. Writing <span class="math inline">e_i = y_i - \tilde{\mathbf{x}}_i^{\prime}\tilde{\boldsymbol{\beta}}</span> for the residual of case <span class="math inline">i</span>, the log-likelihood is</p>
+<p><span id="eq-uvreg-logl"><span class="math display">
+\ell(\boldsymbol{\theta}) = \sum_{i=1}^{N} w_i \left[
+  -\frac{1}{2}\log(2\pi\sigma^2) - \frac{e_i^2}{2\sigma^2}
+\right].
+\tag{C.2}</span></span></p>
+<p>The casewise scores (the derivatives of <span class="math inline">\ell_i</span>, before weighting) are</p>
+<p><span id="eq-uvreg-score"><span class="math display">
+\frac{\partial \ell_i}{\partial \tilde{\boldsymbol{\beta}}}
+  = \frac{e_i}{\sigma^2}\, \tilde{\mathbf{x}}_i,
+\qquad
+\frac{\partial \ell_i}{\partial \sigma^2}
+  = -\frac{1}{2\sigma^2} + \frac{e_i^2}{2\sigma^4},
+\tag{C.3}</span></span></p>
+<p>and the gradient is the weighted sum <span class="math inline">\sum_i w_i\, \partial \ell_i /
+\partial \boldsymbol{\theta}</span>. The Hessian has blocks</p>
+<p><span id="eq-uvreg-hessian"><span class="math display">
+\frac{\partial^2 \ell}{\partial \tilde{\boldsymbol{\beta}}\,
+                       \partial \tilde{\boldsymbol{\beta}}^{\prime}}
+  = -\frac{1}{\sigma^2} \sum_i w_i\, \tilde{\mathbf{x}}_i \tilde{\mathbf{x}}_i^{\prime},
+\qquad
+\frac{\partial^2 \ell}{\partial \tilde{\boldsymbol{\beta}}\, \partial \sigma^2}
+  = -\frac{1}{\sigma^4} \sum_i w_i\, e_i\, \tilde{\mathbf{x}}_i,
+\qquad
+\frac{\partial^2 \ell}{\partial (\sigma^2)^2}
+  = \frac{N_w}{2\sigma^4} - \frac{1}{\sigma^6} \sum_i w_i\, e_i^2 .
+\tag{C.4}</span></span></p>
+<p>The ML solution is available in closed form: <span class="math inline">\tilde{\boldsymbol{\beta}}</span> is the weighted least squares estimate, and <span class="math inline">\sigma^2 = \sum_i w_i e_i^2
+/ N_w</span> is the residual variance with the (weighted) number of cases, not the degrees of freedom, in the denominator. <span class="pkg">lavaan</span> uses this closed-form solution as the starting value, so that the optimizer converges immediately; it is still called, so that all univariate models share one code path. At the solution, the off-diagonal block of <a href="#eq-uvreg-hessian" class="quarto-xref">Equation&nbsp;<span>C.4</span></a> vanishes and <span class="math inline">\sum_i w_i e_i^2 = N_w
+\sigma^2</span>, so the observed and expected information coincide:</p>
+<p><span id="eq-uvreg-information"><span class="math display">
+\mathcal{I}(\boldsymbol{\theta}) = \begin{pmatrix}
+  \sigma^{-2} \sum_i w_i\, \tilde{\mathbf{x}}_i \tilde{\mathbf{x}}_i^{\prime} &amp; \mathbf{0} \\
+  \mathbf{0} &amp; N_w / (2\sigma^4)
+\end{pmatrix}.
+\tag{C.5}</span></span></p>
+<p>This is the information that step 3 uses for the continuous variables in the <span class="math inline">\mathbf{A}_{11}</span> block (<a href="14_categorical.html#sec-cat-gamma" class="quarto-xref"><span>Section 14.4.3</span></a>). It is the information of the normal model whether or not <span class="math inline">y</span> is normally distributed, which is why it is preferred there over the crossproduct of the scores <a href="#eq-uvreg-score" class="quarto-xref">Equation&nbsp;<span>C.3</span></a>: for a non-normal <span class="math inline">y</span> (a 0/1 dummy declared numeric is the extreme case), the scores for the intercept and the variance are nearly collinear, and their crossproduct is nearly singular.</p>
+</section>
+<section id="sec-uvord" class="level2" data-number="C.3">
+<h2 data-number="C.3" class="anchored" data-anchor-id="sec-uvord"><span class="header-section-number">C.3</span> The univariate ordered probit model</h2>
+<p>For an ordinal variable <span class="math inline">y</span> with categories <span class="math inline">c = 1, \ldots, C</span>, the model is the ordered probit regression of <a href="14_categorical.html#sec-cat-step1" class="quarto-xref"><span>Section 14.4.1</span></a>: a latent response <span class="math inline">y^{\star}_i = \mathbf{x}_i^{\prime} \boldsymbol{\beta} + \epsilon_i</span> with <span class="math inline">\epsilon_i \sim \mathcal{N}(0, 1)</span> falls between the thresholds <span class="math inline">\tau_{c-1}</span> and <span class="math inline">\tau_c</span> when <span class="math inline">y_i = c</span>, with <span class="math inline">\tau_0 = -\infty</span> and <span class="math inline">\tau_C = +\infty</span>. There is no intercept: the thresholds take its place, and the residual variance is fixed to one. The parameter vector is <span class="math inline">\boldsymbol{\theta} = (\tau_1, \ldots, \tau_{C-1},
+\boldsymbol{\beta}^{\prime})^{\prime}</span>. With the linear predictor <span class="math inline">\eta_i
+= \mathbf{x}_i^{\prime}\boldsymbol{\beta}</span> (zero without covariates), define the upper and lower bounds of the interval of case <span class="math inline">i</span>,</p>
+<p><span id="eq-uvord-bounds"><span class="math display">
+u_i = \tau_{y_i} - \eta_i,
+\qquad
+l_i = \tau_{y_i - 1} - \eta_i,
+\tag{C.6}</span></span></p>
+<p>so that the probability of the observed category and the log-likelihood are</p>
+<p><span id="eq-uvord-logl"><span class="math display">
+\pi_i = \Phi(u_i) - \Phi(l_i),
+\qquad
+\ell(\boldsymbol{\theta}) = \sum_{i=1}^{N} w_i \log \pi_i .
+\tag{C.7}</span></span></p>
+<p>To express the derivatives with respect to the thresholds compactly, let <span class="math inline">\delta^{u}_{ic} = 1</span> if <span class="math inline">\tau_c</span> is the upper bound of case <span class="math inline">i</span> (that is, <span class="math inline">y_i = c</span>) and <span class="math inline">\delta^{l}_{ic} = 1</span> if it is the lower bound (<span class="math inline">y_i =
+c + 1</span>), and zero otherwise, for <span class="math inline">c = 1, \ldots, C - 1</span>; then <span class="math inline">\partial
+u_i / \partial \tau_c = \delta^{u}_{ic}</span> and <span class="math inline">\partial l_i / \partial
+\tau_c = \delta^{l}_{ic}</span>, while <span class="math inline">\partial u_i / \partial
+\boldsymbol{\beta} = \partial l_i / \partial \boldsymbol{\beta} =
+-\mathbf{x}_i</span>. The casewise scores are</p>
+<p><span id="eq-uvord-score"><span class="math display">
+\frac{\partial \ell_i}{\partial \tau_c}
+  = \frac{\delta^{u}_{ic}\, \phi(u_i) - \delta^{l}_{ic}\, \phi(l_i)}{\pi_i},
+\qquad
+\frac{\partial \ell_i}{\partial \boldsymbol{\beta}}
+  = -\frac{\phi(u_i) - \phi(l_i)}{\pi_i}\, \mathbf{x}_i .
+\tag{C.8}</span></span></p>
+<p>For the Hessian, write <span class="math inline">\mathbf{a}_i</span> for the <span class="math inline">(C-1) \times 1</span> vector with elements <span class="math inline">\delta^{u}_{ic}\, \phi(u_i) - \delta^{l}_{ic}\, \phi(l_i)</span> (the numerators of the threshold scores), <span class="math inline">\mathbf{b}_i = (\phi(u_i) -
+\phi(l_i))\, \mathbf{x}_i</span>, and <span class="math inline">\boldsymbol{\delta}^{u}_i</span> and <span class="math inline">\boldsymbol{\delta}^{l}_i</span> for the indicator vectors. Using <span class="math inline">\phi^{\prime}(z) = -z\,\phi(z)</span>,</p>
+<p><span id="eq-uvord-hessian"><span class="math display">
+\begin{aligned}
+\frac{\partial^2 \ell}{\partial \boldsymbol{\tau}\, \partial \boldsymbol{\tau}^{\prime}}
+  &amp;= \sum_i w_i \left[
+     \frac{\phi^{\prime}(u_i)\, \boldsymbol{\delta}^{u}_i \boldsymbol{\delta}^{u\prime}_i
+         - \phi^{\prime}(l_i)\, \boldsymbol{\delta}^{l}_i \boldsymbol{\delta}^{l\prime}_i}{\pi_i}
+     - \frac{\mathbf{a}_i \mathbf{a}_i^{\prime}}{\pi_i^2}
+     \right], \\
+\frac{\partial^2 \ell}{\partial \boldsymbol{\beta}\, \partial \boldsymbol{\beta}^{\prime}}
+  &amp;= \sum_i w_i \left[
+     \frac{\phi^{\prime}(u_i) - \phi^{\prime}(l_i)}{\pi_i}\, \mathbf{x}_i \mathbf{x}_i^{\prime}
+     - \frac{\mathbf{b}_i \mathbf{b}_i^{\prime}}{\pi_i^2}
+     \right], \\
+\frac{\partial^2 \ell}{\partial \boldsymbol{\tau}\, \partial \boldsymbol{\beta}^{\prime}}
+  &amp;= \sum_i w_i \left[
+     -\frac{\phi^{\prime}(u_i)\, \boldsymbol{\delta}^{u}_i
+          - \phi^{\prime}(l_i)\, \boldsymbol{\delta}^{l}_i}{\pi_i}\, \mathbf{x}_i^{\prime}
+     + \frac{\mathbf{a}_i \mathbf{b}_i^{\prime}}{\pi_i^2}
+     \right].
+\end{aligned}
+\tag{C.9}</span></span></p>
+<p>Without covariates, the log-likelihood depends on the data only through the category proportions, and the ML estimates are the closed-form thresholds <span class="math inline">\tau_c = \Phi^{-1}(\hat{p}_1 + \cdots + \hat{p}_c)</span> of <a href="14_categorical.html#sec-cat-step1" class="quarto-xref"><span>Section 14.4.1</span></a>, with weighted proportions when weights are present. Without covariates, these values are the starting values. With covariates, the thresholds start at the quantiles of equally spaced probabilities and the slopes at zero. In both cases, the model is fitted by the optimizer. Three numerical details are worth recording. The infinite outer thresholds are implemented by adding <span class="math inline">+100</span> to <span class="math inline">u_i</span> for the top category and <span class="math inline">-100</span> to <span class="math inline">l_i</span> for the bottom category, so that <span class="math inline">\Phi</span> evaluates to one or zero there and the same formulas apply to every case. When both bounds are far in the upper tail, <span class="math inline">\pi_i</span> is computed from the upper tail probabilities <span class="math inline">\Phi(-l_i) - \Phi(-u_i)</span> to avoid cancellation. Finally, the objective function returns <span class="math inline">+\infty</span> when the first few thresholds are not in increasing order, which keeps the optimizer away from inadmissible regions.</p>
+<p>For the ordinal variables, step 3 of <a href="14_categorical.html#sec-cat-gamma" class="quarto-xref"><span>Section 14.4.3</span></a> does not use the Hessian <a href="#eq-uvord-hessian" class="quarto-xref">Equation&nbsp;<span>C.9</span></a> but the crossproduct of the scores <a href="#eq-uvord-score" class="quarto-xref">Equation&nbsp;<span>C.8</span></a>, relying on the information identity. Without covariates, the ordered probit model is saturated (it has one free parameter per category proportion), and the crossproduct of the scores equals the observed information exactly at the solution. With covariates, the two are no longer equal in the sample, but they estimate the same matrix if the probit model holds.</p>
+<p><span class="pkg">lavaan</span> also defines a logistic variant of this model, obtained by replacing <span class="math inline">\Phi</span>, <span class="math inline">\phi</span>, and <span class="math inline">\phi^{\prime}</span> by their logistic counterparts; it is not used by the estimators of chapter <a href="14_categorical.html" class="quarto-xref"><span>14</span></a>.</p>
+</section>
+<section id="sec-bvn" class="level2" data-number="C.4">
+<h2 data-number="C.4" class="anchored" data-anchor-id="sec-bvn"><span class="header-section-number">C.4</span> The bivariate standard normal distribution</h2>
+<p>The three bivariate models share a few facts about the bivariate standard normal distribution with correlation <span class="math inline">\rho</span>. Its density is</p>
+<p><span id="eq-bvn-density"><span class="math display">
+\phi_2(u, v; \rho) = \frac{1}{2\pi\omega}
+  \exp\left\{ -\frac{u^2 - 2\rho u v + v^2}{2\omega^2} \right\},
+\qquad \omega^2 = 1 - \rho^2,
+\tag{C.10}</span></span></p>
+<p>and <span class="math inline">\Phi_2(u, v; \rho) = \Pr(U \leq u, V \leq v)</span> is its distribution function. The probability of a rectangle <span class="math inline">(l_1, u_1] \times (l_2, u_2]</span> is the four-corner combination</p>
+<p><span id="eq-bvn-rectangle"><span class="math display">
+\Pr(l_1 &lt; U \leq u_1,\, l_2 &lt; V \leq u_2)
+  = \Phi_2(u_1, u_2) - \Phi_2(l_1, u_2) - \Phi_2(u_1, l_2) + \Phi_2(l_1, l_2),
+\tag{C.11}</span></span></p>
+<p>where the dependence on <span class="math inline">\rho</span> is suppressed. Three derivatives are needed. The derivative of the distribution function with respect to the correlation is the density,</p>
+<p><span id="eq-bvn-drho"><span class="math display">
+\frac{\partial \Phi_2(u, v; \rho)}{\partial \rho} = \phi_2(u, v; \rho),
+\tag{C.12}</span></span></p>
+<p>so that the derivative of a rectangle probability with respect to <span class="math inline">\rho</span> is the four-corner combination of densities. The derivative with respect to a bound follows from the conditional distribution <span class="math inline">V \mid U = u \sim
+\mathcal{N}(\rho u, \omega^2)</span>:</p>
+<p><span id="eq-bvn-dbound"><span class="math display">
+\frac{\partial \Phi_2(u, v; \rho)}{\partial u}
+  = \phi(u)\, \Phi\!\left( \frac{v - \rho u}{\omega} \right).
+\tag{C.13}</span></span></p>
+<p>Finally, the derivative of the density with respect to <span class="math inline">\rho</span> is the density times a factor,</p>
+<p><span id="eq-bvn-dlogphi"><span class="math display">
+\frac{\partial \phi_2(u, v; \rho)}{\partial \rho}
+  = \phi_2(u, v; \rho)\, g(u, v; \rho),
+\qquad
+g(u, v; \rho) = \frac{u v\, \omega^2 - \rho\,(u^2 - 2\rho u v + v^2) + \rho\, \omega^2}{\omega^4},
+\tag{C.14}</span></span></p>
+<p>which is needed for the second derivative of a rectangle probability. In the same way, the second derivative of the rectangle probability with respect to <span class="math inline">\rho</span> is the four-corner combination of <span class="math inline">\phi_2 \cdot g</span>.</p>
+</section>
+<section id="sec-bvord" class="level2" data-number="C.5">
+<h2 data-number="C.5" class="anchored" data-anchor-id="sec-bvord"><span class="header-section-number">C.5</span> The bivariate ordinal model: polychoric correlations</h2>
+<p>For two ordinal variables <span class="math inline">y_1</span> and <span class="math inline">y_2</span> with fitted univariate models of <a href="#sec-uvord" class="quarto-xref"><span>Section C.3</span></a>, the latent responses <span class="math inline">(y^{\star}_1, y^{\star}_2)</span> are bivariate standard normal with correlation <span class="math inline">\rho</span>, and the thresholds and slopes of both variables are held fixed. With the bounds <a href="#eq-uvord-bounds" class="quarto-xref">Equation&nbsp;<span>C.6</span></a> of each variable, <span class="math inline">u_{1i}, l_{1i}</span> and <span class="math inline">u_{2i}, l_{2i}</span>, the probability of the observed pair of categories is the rectangle probability</p>
+<p><span id="eq-bvord-pi"><span class="math display">
+\pi_i(\rho) = \Phi_2(u_{1i}, u_{2i}) - \Phi_2(l_{1i}, u_{2i})
+            - \Phi_2(u_{1i}, l_{2i}) + \Phi_2(l_{1i}, l_{2i}),
+\tag{C.15}</span></span></p>
+<p>and the log-likelihood is <span class="math inline">\ell(\rho) = \sum_i w_i \log \pi_i(\rho)</span>. Without covariates, the bounds are the same for all cases in the same cell of the two-way table, and the log-likelihood reduces to <span class="math inline">\sum_{a}\sum_{b} n_{ab} \log \pi_{ab}(\rho)</span> with the (weighted) cell frequencies <span class="math inline">n_{ab}</span> and the cell probabilities <a href="14_categorical.html#eq-cat-pi" class="quarto-xref">Equation&nbsp;<span>14.5</span></a> of <a href="14_categorical.html#sec-cat-step2" class="quarto-xref"><span>Section 14.4.2</span></a>; <span class="pkg">lavaan</span> then evaluates <span class="math inline">\Phi_2</span> once per threshold crossing rather than once per case. With covariates, the bounds are case-specific, and the casewise form is used.</p>
+<p>By <a href="#eq-bvn-drho" class="quarto-xref">Equation&nbsp;<span>C.12</span></a>, the derivative of <span class="math inline">\pi_i</span> with respect to <span class="math inline">\rho</span> is the four-corner combination of densities,</p>
+<p><span id="eq-bvord-dpi"><span class="math display">
+\pi_i^{\prime} = \phi_2(u_{1i}, u_{2i}) - \phi_2(l_{1i}, u_{2i})
+               - \phi_2(u_{1i}, l_{2i}) + \phi_2(l_{1i}, l_{2i}),
+\tag{C.16}</span></span></p>
+<p>and by <a href="#eq-bvn-dlogphi" class="quarto-xref">Equation&nbsp;<span>C.14</span></a> the second derivative <span class="math inline">\pi_i^{\prime\prime}</span> is the same combination of <span class="math inline">\phi_2 \cdot g</span>. The score, gradient, and Hessian are then</p>
+<p><span id="eq-bvord-score"><span class="math display">
+\frac{\partial \ell_i}{\partial \rho} = \frac{\pi_i^{\prime}}{\pi_i},
+\qquad
+\frac{\partial \ell}{\partial \rho} = \sum_i w_i \frac{\pi_i^{\prime}}{\pi_i},
+\qquad
+\frac{\partial^2 \ell}{\partial \rho^2} = \sum_i w_i \left[
+  \frac{\pi_i^{\prime\prime}}{\pi_i} - \frac{(\pi_i^{\prime})^2}{\pi_i^2}
+\right].
+\tag{C.17}</span></span></p>
+<p>Step 3 also needs the casewise scores with respect to the univariate parameters of both variables, evaluated at their fixed values. By <a href="#eq-bvn-dbound" class="quarto-xref">Equation&nbsp;<span>C.13</span></a>, the derivative of <span class="math inline">\pi_i</span> with respect to the upper bound <span class="math inline">u_{1i}</span> is</p>
+<p><span id="eq-bvord-dbound"><span class="math display">
+\frac{\partial \pi_i}{\partial u_{1i}} = \phi(u_{1i}) \left[
+  \Phi\!\left( \frac{u_{2i} - \rho u_{1i}}{\omega} \right) -
+  \Phi\!\left( \frac{l_{2i} - \rho u_{1i}}{\omega} \right) \right],
+\tag{C.18}</span></span></p>
+<p>and the derivative with respect to the lower bound <span class="math inline">l_{1i}</span> has the opposite sign,</p>
+<p><span id="eq-bvord-dbound-lower"><span class="math display">
+\frac{\partial \pi_i}{\partial l_{1i}} = -\phi(l_{1i}) \left[
+  \Phi\!\left( \frac{u_{2i} - \rho l_{1i}}{\omega} \right) -
+  \Phi\!\left( \frac{l_{2i} - \rho l_{1i}}{\omega} \right) \right]
+\tag{C.19}</span></span></p>
+<p>(and likewise, with the roles of the variables exchanged, for the bounds of <span class="math inline">y_2</span>). Since the bounds depend on the thresholds and slopes of <span class="math inline">y_1</span> exactly as in <a href="#sec-uvord" class="quarto-xref"><span>Section C.3</span></a>, the chain rule gives</p>
+<p><span id="eq-bvord-cross"><span class="math display">
+\frac{\partial \ell_i}{\partial \tau_{1c}}
+  = \frac{1}{\pi_i} \left[
+    \delta^{u}_{1ic}\, \frac{\partial \pi_i}{\partial u_{1i}}
+  + \delta^{l}_{1ic}\, \frac{\partial \pi_i}{\partial l_{1i}} \right],
+\qquad
+\frac{\partial \ell_i}{\partial \boldsymbol{\beta}_1}
+  = -\frac{1}{\pi_i} \left[
+    \frac{\partial \pi_i}{\partial u_{1i}} + \frac{\partial \pi_i}{\partial l_{1i}}
+    \right] \mathbf{x}_i ,
+\tag{C.20}</span></span></p>
+<p>and likewise for <span class="math inline">y_2</span>. For polychoric pairs, these scores enter the <span class="math inline">\mathbf{A}_{21}</span> block of <a href="14_categorical.html#sec-cat-gamma" class="quarto-xref"><span>Section 14.4.3</span></a> through their crossproducts with the <span class="math inline">\rho</span>-scores; no second derivatives are needed.</p>
+<p>The correlation is estimated by the optimizer within the bounds <span class="math inline">-0.999
+&lt; \rho &lt; 0.999</span>, starting from the Pearson correlation of the integer codes; if the first attempt fails, a second attempt starts from <span class="math inline">\rho =
+0</span> without derivatives. The special cases of <span class="math inline">2 \times 2</span> tables (two empty cells on a diagonal, a zero odds ratio, two zero thresholds) and the treatment of empty cells are described in <a href="14_categorical.html#sec-cat-step2" class="quarto-xref"><span>Section 14.4.2</span></a>.</p>
+</section>
+<section id="sec-bvreg" class="level2" data-number="C.6">
+<h2 data-number="C.6" class="anchored" data-anchor-id="sec-bvreg"><span class="header-section-number">C.6</span> The bivariate linear model: Pearson correlations</h2>
+<p>For two continuous variables with fitted univariate models of <a href="#sec-uvreg" class="quarto-xref"><span>Section C.2</span></a>, the residuals <span class="math inline">e_{1i} = y_{1i} -
+\tilde{\mathbf{x}}_i^{\prime}\tilde{\boldsymbol{\beta}}_1</span> and <span class="math inline">e_{2i}</span> are bivariate normal with zero means, variances <span class="math inline">\sigma_1^2</span> and <span class="math inline">\sigma_2^2</span>, and correlation <span class="math inline">\rho</span>; the regression coefficients and variances are held fixed. With the standardized crossproduct and the quadratic form</p>
+<p><span id="eq-bvreg-t"><span class="math display">
+t_{1i} = \frac{e_{1i}\, e_{2i}}{\sigma_1 \sigma_2},
+\qquad
+t_{2i} = \frac{e_{1i}^2}{\sigma_1^2} - 2\rho\, t_{1i} + \frac{e_{2i}^2}{\sigma_2^2},
+\tag{C.21}</span></span></p>
+<p>the casewise log-likelihood is</p>
+<p><span id="eq-bvreg-logl"><span class="math display">
+\ell_i(\rho) = -\log(2\pi \sigma_1 \sigma_2) - \frac{1}{2}\log \omega^2
+               - \frac{t_{2i}}{2\omega^2}.
+\tag{C.22}</span></span></p>
+<p>Differentiating with respect to <span class="math inline">\rho</span> (note that <span class="math inline">t_{2i}</span> depends on <span class="math inline">\rho</span>, with <span class="math inline">\partial t_{2i} / \partial \rho = -2 t_{1i}</span>) gives the score and, after a second differentiation, the Hessian contribution:</p>
+<p><span id="eq-bvreg-score"><span class="math display">
+\frac{\partial \ell_i}{\partial \rho}
+  = \frac{\rho + t_{1i}}{\omega^2} - \frac{\rho\, t_{2i}}{\omega^4},
+\qquad
+\frac{\partial^2 \ell_i}{\partial \rho^2}
+  = \frac{(1 + \rho^2) + 4\rho\, t_{1i}}{\omega^4}
+  - \frac{(1 + 3\rho^2)\, t_{2i}}{\omega^6}.
+\tag{C.23}</span></span></p>
+<p>With complete data, the solution is the sample correlation of the two residual vectors (with the same weights), and no optimization is performed. With missing values, the two-step ML solution differs from the pairwise sample correlation, because the univariate parameters are those of the (larger) univariate samples, and the correlation is then found by the optimizer.</p>
+<p>The casewise scores with respect to the univariate parameters follow from <span class="math inline">\partial \ell_i / \partial e_{1i} = -(e_{1i}/\sigma_1^2 - \rho\,
+e_{2i}/(\sigma_1\sigma_2))/\omega^2</span> and <span class="math inline">\partial e_{1i} / \partial
+\tilde{\boldsymbol{\beta}}_1 = -\tilde{\mathbf{x}}_i</span>:</p>
+<p><span id="eq-bvreg-cross"><span class="math display">
+\frac{\partial \ell_i}{\partial \tilde{\boldsymbol{\beta}}_1}
+  = \frac{1}{\omega^2} \left( \frac{e_{1i}}{\sigma_1^2}
+    - \frac{\rho\, e_{2i}}{\sigma_1 \sigma_2} \right) \tilde{\mathbf{x}}_i,
+\qquad
+\frac{\partial \ell_i}{\partial \sigma_1^2}
+  = -\frac{1}{2\sigma_1^2} + \frac{1}{2\omega^2} \left(
+    \frac{e_{1i}^2}{\sigma_1^4} - \frac{\rho\, e_{1i} e_{2i}}{\sigma_1^3 \sigma_2}
+    \right),
+\tag{C.24}</span></span></p>
+<p>and symmetrically for <span class="math inline">y_2</span>. For the pairs that involve a continuous variable, step 3 replaces the crossproducts of these scores with the <span class="math inline">\rho</span>-scores by the observed second derivatives <span class="math inline">\partial^2 \ell / \partial\rho\, \partial\boldsymbol{\theta}_1</span>, which are obtained by differentiating the <span class="math inline">\rho</span>-score <span class="math inline">s_i = \partial \ell_i /
+\partial \rho</span> in <a href="#eq-bvreg-score" class="quarto-xref">Equation&nbsp;<span>C.23</span></a> through <span class="math inline">e_{1i}</span> and <span class="math inline">\sigma_1^2</span>:</p>
+<p><span id="eq-bvreg-cross2"><span class="math display">
+\frac{\partial s_i}{\partial e_{1i}}
+  = \frac{1}{\omega^2} \left[ \frac{e_{2i}}{\sigma_1 \sigma_2}
+    - \frac{\rho}{\omega^2} \left( \frac{2 e_{1i}}{\sigma_1^2}
+    - \frac{2\rho\, e_{2i}}{\sigma_1 \sigma_2} \right) \right],
+\qquad
+\frac{\partial s_i}{\partial \sigma_1^2}
+  = \frac{1}{\omega^2} \left[ -\frac{t_{1i}}{2\sigma_1^2}
+    - \frac{\rho}{\omega^2} \left( -\frac{e_{1i}^2}{\sigma_1^4}
+    + \frac{\rho\, t_{1i}}{\sigma_1^2} \right) \right],
+\tag{C.25}</span></span></p>
+<p>so that <span class="math inline">\partial^2 \ell / \partial\rho\, \partial\tilde{\boldsymbol{\beta}}_1
+= -\sum_i w_i\, (\partial s_i / \partial e_{1i})\, \tilde{\mathbf{x}}_i</span> and <span class="math inline">\partial^2 \ell / \partial\rho\, \partial\sigma_1^2 = \sum_i w_i\,
+\partial s_i / \partial \sigma_1^2</span>.</p>
+</section>
+<section id="sec-bvmix" class="level2" data-number="C.7">
+<h2 data-number="C.7" class="anchored" data-anchor-id="sec-bvmix"><span class="header-section-number">C.7</span> The bivariate mixed model: polyserial correlations</h2>
+<p>For a continuous variable <span class="math inline">y_1</span> with fitted linear model of <a href="#sec-uvreg" class="quarto-xref"><span>Section C.2</span></a> and an ordinal variable <span class="math inline">y_2</span> with fitted ordered probit model of <a href="#sec-uvord" class="quarto-xref"><span>Section C.3</span></a>, the model is the one of <a href="14_categorical.html#eq-cat-polyserial" class="quarto-xref">Equation&nbsp;<span>14.6</span></a> in <a href="14_categorical.html#sec-cat-step2" class="quarto-xref"><span>Section 14.4.2</span></a>: <span class="math inline">y_1</span> and the latent response <span class="math inline">y^{\star}_2</span> are bivariate normal with correlation <span class="math inline">\rho</span>. Let <span class="math inline">z_i = (y_{1i} -
+\tilde{\mathbf{x}}_i^{\prime}\tilde{\boldsymbol{\beta}}_1)/\sigma_1</span> be the standardized residual of <span class="math inline">y_1</span>, and let <span class="math inline">u_{2i}</span> and <span class="math inline">l_{2i}</span> be the bounds <a href="#eq-uvord-bounds" class="quarto-xref">Equation&nbsp;<span>C.6</span></a> of <span class="math inline">y_2</span>. Conditionally on <span class="math inline">y_1</span>, <span class="math inline">y^{\star}_2</span> is normal with mean <span class="math inline">\rho z_i</span> and variance <span class="math inline">\omega^2</span>, so with the conditional bounds</p>
+<p><span id="eq-bvmix-bounds"><span class="math display">
+u^{\star}_i = \frac{u_{2i} - \rho z_i}{\omega},
+\qquad
+l^{\star}_i = \frac{l_{2i} - \rho z_i}{\omega},
+\qquad
+p_i = \Phi(u^{\star}_i) - \Phi(l^{\star}_i),
+\tag{C.26}</span></span></p>
+<p>the casewise log-likelihood is the sum of the marginal normal log-density of <span class="math inline">y_1</span> and the conditional log-probability of the observed category of <span class="math inline">y_2</span>:</p>
+<p><span id="eq-bvmix-logl"><span class="math display">
+\ell_i(\rho) = \log \phi(z_i) - \log \sigma_1 + \log p_i .
+\tag{C.27}</span></span></p>
+<p>Only <span class="math inline">p_i</span> depends on <span class="math inline">\rho</span>. Using <span class="math inline">\partial u^{\star}_i / \partial
+\rho = (\rho u_{2i} - z_i)/\omega^3</span> and the same for <span class="math inline">l^{\star}_i</span>, and writing <span class="math inline">d^{u}_i = \rho u_{2i} - z_i</span> and <span class="math inline">d^{l}_i = \rho l_{2i} - z_i</span>, the score is</p>
+<p><span id="eq-bvmix-score"><span class="math display">
+\frac{\partial \ell_i}{\partial \rho} = \frac{g_i}{p_i\, \omega^3},
+\qquad
+g_i = \phi(u^{\star}_i)\, d^{u}_i - \phi(l^{\star}_i)\, d^{l}_i,
+\tag{C.28}</span></span></p>
+<p>and, since <span class="math inline">\partial p_i / \partial \rho = g_i / \omega^3</span>, the Hessian contribution is</p>
+<p><span id="eq-bvmix-hessian"><span class="math display">
+\frac{\partial^2 \ell_i}{\partial \rho^2}
+  = \frac{1}{p_i\, \omega^3} \left[
+      \phi(u^{\star}_i) \left( u_{2i} - \frac{u^{\star}_i (d^{u}_i)^2}{\omega^3} \right)
+    - \phi(l^{\star}_i) \left( l_{2i} - \frac{l^{\star}_i (d^{l}_i)^2}{\omega^3} \right)
+    \right]
+  + \frac{3\rho\, g_i}{p_i\, \omega^5}
+  - \frac{g_i^2}{p_i^2\, \omega^6}.
+\tag{C.29}</span></span></p>
+<p>The casewise scores with respect to the univariate parameters go through <span class="math inline">z_i</span> for the continuous variable (with <span class="math inline">\partial z_i / \partial
+\tilde{\boldsymbol{\beta}}_1 = -\tilde{\mathbf{x}}_i / \sigma_1</span> and <span class="math inline">\partial
+z_i / \partial \sigma_1^2 = -z_i / (2\sigma_1^2)</span>) and through the bounds for the ordinal variable:</p>
+<p><span id="eq-bvmix-cross"><span class="math display">
+\begin{aligned}
+\frac{\partial \ell_i}{\partial \tilde{\boldsymbol{\beta}}_1}
+  &amp;= \frac{1}{\sigma_1} \left[ z_i + \frac{\rho}{\omega}\,
+     \frac{\phi(u^{\star}_i) - \phi(l^{\star}_i)}{p_i} \right] \tilde{\mathbf{x}}_i, \\
+\frac{\partial \ell_i}{\partial \sigma_1^2}
+  &amp;= \frac{1}{2\sigma_1^2} \left[ (z_i^2 - 1) + \frac{\rho z_i}{\omega}\,
+     \frac{\phi(u^{\star}_i) - \phi(l^{\star}_i)}{p_i} \right], \\
+\frac{\partial \ell_i}{\partial \tau_{2c}}
+  &amp;= \frac{\delta^{u}_{2ic}\, \phi(u^{\star}_i) - \delta^{l}_{2ic}\, \phi(l^{\star}_i)}
+          {\omega\, p_i},
+\qquad
+\frac{\partial \ell_i}{\partial \boldsymbol{\beta}_2}
+  = -\frac{\phi(u^{\star}_i) - \phi(l^{\star}_i)}{\omega\, p_i}\, \mathbf{x}_i .
+\end{aligned}
+\tag{C.30}</span></span></p>
+<p>As for the Pearson pairs, step 3 uses observed second derivatives for the polyserial pairs. With <span class="math inline">s_i = g_i / (p_i \omega^3)</span> the <span class="math inline">\rho</span>-score of <a href="#eq-bvmix-score" class="quarto-xref">Equation&nbsp;<span>C.28</span></a>, the derivative with respect to any univariate quantity <span class="math inline">v \in \{z_i, u_{2i}, l_{2i}\}</span> is</p>
+<p><span id="eq-bvmix-cross2"><span class="math display">
+\frac{\partial s_i}{\partial v} =
+  \frac{(\partial g_i / \partial v)\, p_i - g_i\, (\partial p_i / \partial v)}
+       {p_i^2\, \omega^3},
+\tag{C.31}</span></span></p>
+<p>with</p>
+<p><span id="eq-bvmix-cross3"><span class="math display">
+\begin{aligned}
+\frac{\partial g_i}{\partial z_i}
+  &amp;= \frac{\rho}{\omega} \left( u^{\star}_i \phi(u^{\star}_i)\, d^{u}_i
+     - l^{\star}_i \phi(l^{\star}_i)\, d^{l}_i \right)
+     - \left( \phi(u^{\star}_i) - \phi(l^{\star}_i) \right),
+&amp;\frac{\partial p_i}{\partial z_i}
+  &amp;= -\frac{\rho}{\omega} \left( \phi(u^{\star}_i) - \phi(l^{\star}_i) \right), \\
+\frac{\partial g_i}{\partial u_{2i}}
+  &amp;= -\frac{u^{\star}_i \phi(u^{\star}_i)\, d^{u}_i}{\omega} + \rho\, \phi(u^{\star}_i),
+&amp;\frac{\partial p_i}{\partial u_{2i}}
+  &amp;= \frac{\phi(u^{\star}_i)}{\omega}, \\
+\frac{\partial g_i}{\partial l_{2i}}
+  &amp;= \frac{l^{\star}_i \phi(l^{\star}_i)\, d^{l}_i}{\omega} - \rho\, \phi(l^{\star}_i),
+&amp;\frac{\partial p_i}{\partial l_{2i}}
+  &amp;= -\frac{\phi(l^{\star}_i)}{\omega},
+\end{aligned}
+\tag{C.32}</span></span></p>
+<p>after which the chain rule maps <span class="math inline">z_i</span> to <span class="math inline">\tilde{\boldsymbol{\beta}}_1</span> and <span class="math inline">\sigma_1^2</span> as above, and <span class="math inline">u_{2i}</span> and <span class="math inline">l_{2i}</span> to the thresholds (through the indicators <span class="math inline">\delta^{u}_{2ic}</span> and <span class="math inline">\delta^{l}_{2ic}</span>) and to the slopes <span class="math inline">\boldsymbol{\beta}_2</span> (through <span class="math inline">-\mathbf{x}_i</span> for both bounds).</p>
+<p>The starting value is the moment estimator of <span class="citation" data-cites="OlssonDrasgowDorans1982">Olsson et al. (<a href="references.html#ref-OlssonDrasgowDorans1982" role="doc-biblioref">1982</a>)</span>, <span class="math inline">\rho_0 = r_{12}\, s_2 / \sum_c \phi(\tau_{2c})</span>, with <span class="math inline">r_{12}</span> the Pearson correlation between <span class="math inline">y_1</span> (its standardized residual, with covariates) and the integer codes of <span class="math inline">y_2</span> and <span class="math inline">s_2</span> the standard deviation of those codes; <span class="math inline">\rho_0</span> is halved when it exceeds <span class="math inline">0.9</span> in absolute value. The correlation is estimated within <span class="math inline">-0.995 &lt; \rho &lt;
+0.995</span> with the analytic gradient; if the optimizer fails, <span class="pkg">lavaan</span> retries without derivatives, then from <span class="math inline">\rho = 0</span>, and finally falls back to a one-dimensional golden-section search over the interval.</p>
+</section>
+<section id="sec-uvbv-gamma" class="level2" data-number="C.8">
+<h2 data-number="C.8" class="anchored" data-anchor-id="sec-uvbv-gamma"><span class="header-section-number">C.8</span> The categorical <span class="math inline">\boldsymbol{\Gamma}</span> matrix</h2>
+<p>This section gives the complete recipe for the step 3 sandwich of <a href="14_categorical.html#sec-cat-gamma" class="quarto-xref"><span>Section 14.4.3</span></a>, the categorical <span class="math inline">\hat{\boldsymbol{\Gamma}}</span> of <a href="14_categorical.html#eq-cat-gamma-sandwich" class="quarto-xref">Equation&nbsp;<span>14.7</span></a>, in a form that covers the all-ordinal setting, the mixed setting of <a href="14_categorical.html#sec-cat-mixed" class="quarto-xref"><span>Section 14.4.4</span></a>, and the conditional setting of <a href="14_categorical.html#sec-cat-conditional" class="quarto-xref"><span>Section 14.4.5</span></a> at once. Everything below is evaluated at the step 1 and step 2 estimates. The sampling weights <span class="math inline">w_i</span> of <a href="#sec-uvbv-setting" class="quarto-xref"><span>Section C.1</span></a> are written explicitly; without sampling weights, they are all equal to one.</p>
+<section id="sec-uvbv-gamma-layout" class="level3" data-number="C.8.1">
+<h3 data-number="C.8.1" class="anchored" data-anchor-id="sec-uvbv-gamma-layout"><span class="header-section-number">C.8.1</span> The parameter vector and the casewise scores</h3>
+<p>Let there be <span class="math inline">P</span> endogenous variables, <span class="math inline">P_o</span> of them ordinal and <span class="math inline">P_c</span> continuous, and <span class="math inline">Q</span> exogenous covariates (<span class="math inline">Q = 0</span> without covariates). The vector of sample statistics <span class="math inline">\mathbf{s}</span>, and with it every matrix of this section, is laid out in four blocks, in this order:</p>
+<ol type="1">
+<li>thresholds and means: for each variable <span class="math inline">p = 1, \ldots, P</span> in turn, its <span class="math inline">C_p - 1</span> thresholds if it is ordinal, or one slot holding its intercept <span class="math inline">\beta_{p0}</span> (its mean, without covariates) if it is continuous; <span class="math inline">T = \sum_{p\, \mathrm{ordinal}} (C_p - 1) + P_c</span> slots in all;</li>
+<li>slopes, if <span class="math inline">Q &gt; 0</span>: the <span class="math inline">P \times Q</span> matrix of regression coefficients of the <span class="math inline">P</span> variables on the <span class="math inline">Q</span> covariates, stored column by column, so that the slopes of all variables on the first covariate come first; <span class="math inline">PQ</span> slots;</li>
+<li>residual variances of the continuous variables, in the order of the variables; <span class="math inline">P_c</span> slots;</li>
+<li>the <span class="math inline">P^{\star}_{\rho} = P(P-1)/2</span> correlations <span class="math inline">\rho_{pp^{\prime}}</span>, <span class="math inline">p &gt; p^{\prime}</span>, in the column-major order of the strict lower triangle: <span class="math inline">(2,1), (3,1), \ldots, (P,1), (3,2), \ldots</span>.</li>
+</ol>
+<p>The first three blocks are the univariate parameters of step 1, with <span class="math inline">K = T + PQ + P_c</span> slots; the fourth block holds the correlations of step 2. The model-implied vector <span class="math inline">\boldsymbol{\sigma}(\boldsymbol{\vartheta})</span> of <a href="14_categorical.html#sec-cat-model" class="quarto-xref"><span>Section 14.5.1</span></a> uses the same layout, and the dimension of <span class="math inline">\hat{\boldsymbol{\Gamma}}</span> is <span class="math inline">P^{\star} = K
++ P^{\star}_{\rho}</span>. (Under the default <code>conditional_x = TRUE</code>, the slots of block 1 hold the residual thresholds and intercepts of the regressions on the covariates; without covariates, block 2 is empty and the thresholds and means are marginal.)</p>
+<p>For every case <span class="math inline">i</span>, a score vector <span class="math inline">\mathbf{g}_i</span> of length <span class="math inline">P^{\star}</span> is assembled in the same layout from the casewise scores of this appendix:</p>
+<ul>
+<li>for an ordinal variable, the threshold scores and the slope scores of the ordered probit model, <a href="#eq-uvord-score" class="quarto-xref">Equation&nbsp;<span>C.8</span></a>;</li>
+<li>for a continuous variable, the intercept score, the slope scores, and the variance score of the linear model, <a href="#eq-uvreg-score" class="quarto-xref">Equation&nbsp;<span>C.3</span></a>, with the intercept score in block 1 and the variance score in block 3;</li>
+<li>for each pair, the <span class="math inline">\rho</span>-score of the bivariate model of the pair: <a href="#eq-bvord-score" class="quarto-xref">Equation&nbsp;<span>C.17</span></a> for two ordinal variables, <a href="#eq-bvreg-score" class="quarto-xref">Equation&nbsp;<span>C.23</span></a> for two continuous variables, and <a href="#eq-bvmix-score" class="quarto-xref">Equation&nbsp;<span>C.28</span></a> for a mixed pair.</li>
+</ul>
+<p>The vector <span class="math inline">\mathbf{g}_i</span> is the unweighted score of case <span class="math inline">i</span>. Under <code>missing = "pairwise"</code>, a case that is missing on a variable has a zero score for that variable’s parameters and for every correlation involving it. Stacking the weighted scores <span class="math inline">w_i\, \mathbf{g}_i^{\prime}</span> as the rows of the <span class="math inline">N\times P^{\star}</span> score matrix <span class="math inline">\mathbf{G}</span>, the meat of the sandwich is</p>
+<p><span id="eq-uvbv-gamma-meat"><span class="math display">
+\mathbf{B} = \mathbf{G}^{\prime}\mathbf{G} = \sum_{i=1}^{N} w_i^2\, \mathbf{g}_i \mathbf{g}_i^{\prime},
+\tag{C.33}</span></span></p>
+<p>a <span class="math inline">P^{\star} \times P^{\star}</span> matrix that is dense: the scores of different variables and pairs are correlated across cases, and these cross-correlations are what make the asymptotic variances of the correlations depend on the thresholds.</p>
+</section>
+<section id="sec-uvbv-gamma-bread" class="level3" data-number="C.8.2">
+<h3 data-number="C.8.2" class="anchored" data-anchor-id="sec-uvbv-gamma-bread"><span class="header-section-number">C.8.2</span> The bread</h3>
+<p>The bread <span class="math inline">\mathbf{A}</span> is the <span class="math inline">P^{\star} \times P^{\star}</span> matrix of (minus) derivatives of the stacked estimating equations with respect to the parameters. The estimating equations of step 1 (the gradients of the univariate models) do not involve the correlations, and the estimating equation of each correlation (the <span class="math inline">\rho</span>-gradient of its bivariate model) involves only <span class="math inline">\rho</span> itself and the univariate parameters of its two variables. <span class="math inline">\mathbf{A}</span> is therefore block lower-triangular, with the partition <span class="math inline">K + P^{\star}_{\rho}</span> of <a href="14_categorical.html#eq-cat-gamma-sandwich" class="quarto-xref">Equation&nbsp;<span>14.7</span></a>, and its three nonzero blocks are built as follows.</p>
+<p>The block <span class="math inline">\mathbf{A}_{11}</span> (<span class="math inline">K \times K</span>) is block-diagonal, with one block per variable covering that variable’s slots in blocks 1 to 3 of the layout (its thresholds or intercept, its slopes, and its variance). For an ordinal variable <span class="math inline">p</span>, the block is the crossproduct of its own scores,</p>
+<p><span id="eq-uvbv-gamma-a11-ord"><span class="math display">
+[\mathbf{A}_{11}]_{pp} = \sum_i w_i\, \mathbf{g}_{pi} \mathbf{g}_{pi}^{\prime},
+\qquad
+\mathbf{g}_{pi} = \left( \frac{\partial \ell_{pi}}{\partial \boldsymbol{\tau}_p},
+                         \frac{\partial \ell_{pi}}{\partial \boldsymbol{\beta}_p} \right),
+\tag{C.34}</span></span></p>
+<p>which estimates its information matrix by the information identity (<a href="#sec-uvord" class="quarto-xref"><span>Section C.3</span></a>); without covariates, where the ordered probit model is saturated, the two are equal. For a continuous variable <span class="math inline">p</span>, the block is the analytic information of the normal regression, <a href="#eq-uvreg-information" class="quarto-xref">Equation&nbsp;<span>C.5</span></a>, in the order (intercept, slopes, variance):</p>
+<p><span id="eq-uvbv-gamma-a11-num"><span class="math display">
+[\mathbf{A}_{11}]_{pp} = \begin{pmatrix}
+  \sigma_p^{-2} \sum_i w_i\, \tilde{\mathbf{x}}_i \tilde{\mathbf{x}}_i^{\prime} &amp; \mathbf{0} \\
+  \mathbf{0} &amp; N_w / (2\sigma_p^4)
+\end{pmatrix}.
+\tag{C.35}</span></span></p>
+<p>This is the <code>numeric_bread = "observed"</code> choice of <a href="14_categorical.html#sec-cat-gamma" class="quarto-xref"><span>Section 14.4.3</span></a>; under <code>mimic = "Mplus"</code>, the crossproduct of the scores is used for the continuous variables as well. Note that <span class="math inline">\mathbf{A}_{11}</span> is a sparse version of the upper-left <span class="math inline">K \times K</span> block of <span class="math inline">\mathbf{B}</span>: without sampling weights, the within-variable blocks coincide (for the ordinal variables exactly, for the continuous variables up to the choice just made), while the between-variable blocks of <span class="math inline">\mathbf{B}</span> are dropped, because each univariate model is estimated on its own.</p>
+<p>The block <span class="math inline">\mathbf{A}_{22}</span> (<span class="math inline">P^{\star}_{\rho} \times P^{\star}_{\rho}</span>) is diagonal, one element per pair, because every correlation is estimated separately. For a pair of ordinal variables, the element is the crossproduct of the pair’s <span class="math inline">\rho</span>-scores,</p>
+<p><span id="eq-uvbv-gamma-a22-ord"><span class="math display">
+[\mathbf{A}_{22}]_{(pp^{\prime})(pp^{\prime})}
+  = \sum_i w_i \left( \frac{\partial \ell_{pp^{\prime}i}}{\partial \rho_{pp^{\prime}}} \right)^2,
+\tag{C.36}</span></span></p>
+<p>and for a pair that involves a continuous variable it is the observed information, minus the second derivative of the bivariate log-likelihood, <a href="#eq-bvreg-score" class="quarto-xref">Equation&nbsp;<span>C.23</span></a> or <a href="#eq-bvmix-hessian" class="quarto-xref">Equation&nbsp;<span>C.29</span></a> summed over the cases:</p>
+<p><span id="eq-uvbv-gamma-a22-num"><span class="math display">
+[\mathbf{A}_{22}]_{(pp^{\prime})(pp^{\prime})}
+  = -\sum_i w_i\, \frac{\partial^2 \ell_{pp^{\prime}i}}{\partial \rho_{pp^{\prime}}^2}.
+\tag{C.37}</span></span></p>
+<p>The block <span class="math inline">\mathbf{A}_{21}</span> (<span class="math inline">P^{\star}_{\rho} \times K</span>) has one row per pair, which is nonzero only in the columns of the univariate parameters of the pair’s two variables (their thresholds or intercepts, their slopes, and their variances). For a pair of ordinal variables, the entries are the crossproducts of the pair’s <span class="math inline">\rho</span>-scores with its scores with respect to the univariate parameters, <a href="#eq-bvord-cross" class="quarto-xref">Equation&nbsp;<span>C.20</span></a>:</p>
+<p><span id="eq-uvbv-gamma-a21-ord"><span class="math display">
+[\mathbf{A}_{21}]_{(pp^{\prime}),\, \theta}
+  = \sum_i w_i\, \frac{\partial \ell_{pp^{\prime}i}}{\partial \rho_{pp^{\prime}}}\,
+                 \frac{\partial \ell_{pp^{\prime}i}}{\partial \theta},
+\qquad
+\theta \in \{ \boldsymbol{\tau}_p, \boldsymbol{\beta}_p,
+              \boldsymbol{\tau}_{p^{\prime}}, \boldsymbol{\beta}_{p^{\prime}} \}.
+\tag{C.38}</span></span></p>
+<p>For a pair that involves a continuous variable, the entries are the observed cross-derivatives, minus <a href="#eq-bvreg-cross2" class="quarto-xref">Equation&nbsp;<span>C.25</span></a> or <a href="#eq-bvmix-cross2" class="quarto-xref">Equation&nbsp;<span>C.31</span></a> mapped to the univariate parameters and summed over the cases:</p>
+<p><span id="eq-uvbv-gamma-a21-num"><span class="math display">
+[\mathbf{A}_{21}]_{(pp^{\prime}),\, \theta}
+  = -\sum_i w_i\, \frac{\partial^2 \ell_{pp^{\prime}i}}{\partial \rho_{pp^{\prime}}\, \partial \theta},
+\qquad
+\theta \in \{ \tilde{\boldsymbol{\beta}}_p, \sigma_p^2,
+              \boldsymbol{\tau}_{p^{\prime}}, \boldsymbol{\beta}_{p^{\prime}} \}
+              \text{ or }
+              \{ \tilde{\boldsymbol{\beta}}_p, \sigma_p^2,
+                 \tilde{\boldsymbol{\beta}}_{p^{\prime}}, \sigma_{p^{\prime}}^2 \}.
+\tag{C.39}</span></span></p>
+<p>The two forms agree in expectation when the continuous variable is normally distributed, and differ otherwise; the observed form is the one that remains valid.</p>
+</section>
+<section id="sec-uvbv-gamma-sandwich" class="level3" data-number="C.8.3">
+<h3 data-number="C.8.3" class="anchored" data-anchor-id="sec-uvbv-gamma-sandwich"><span class="header-section-number">C.8.3</span> The sandwich</h3>
+<p>Because <span class="math inline">\mathbf{A}</span> is block lower-triangular and <span class="math inline">\mathbf{A}_{22}</span> is diagonal, its inverse is available without factorizing a <span class="math inline">P^{\star}
+\times P^{\star}</span> matrix:</p>
+<p><span id="eq-uvbv-gamma-ainv"><span class="math display">
+\mathbf{A}^{-1} = \begin{pmatrix}
+  \mathbf{A}_{11}^{-1} &amp; \mathbf{0} \\
+  -\mathbf{A}_{22}^{-1} \mathbf{A}_{21} \mathbf{A}_{11}^{-1} &amp; \mathbf{A}_{22}^{-1}
+\end{pmatrix},
+\tag{C.40}</span></span></p>
+<p>where <span class="math inline">\mathbf{A}_{11}^{-1}</span> is itself block-diagonal, one small inverse per variable. (When a declared category is empty and <code>allow_empty_cell = TRUE</code>, the slots of its pseudo-thresholds have zero scores and zero rows in <span class="math inline">\mathbf{A}_{11}</span>, and a generalized inverse is used.) The sandwich</p>
+<p><span id="eq-uvbv-gamma-w"><span class="math display">
+\mathbf{W} = \mathbf{A}^{-1}\, \mathbf{B}\, (\mathbf{A}^{-1})^{\prime}
+\tag{C.41}</span></span></p>
+<p>is the estimated variance matrix of the stage-wise estimates in the metric in which they were estimated: thresholds and intercepts, slopes, variances, and correlations. Written out, its lower-right block is</p>
+<p><span id="eq-uvbv-gamma-wrho"><span class="math display">
+\mathbf{W}_{\rho\rho} = \mathbf{A}_{22}^{-1} \left[
+  \mathbf{B}_{22}
+  - \mathbf{A}_{21} \mathbf{A}_{11}^{-1} \mathbf{B}_{12}
+  - \mathbf{B}_{21} \mathbf{A}_{11}^{-1} \mathbf{A}_{21}^{\prime}
+  + \mathbf{A}_{21} \mathbf{A}_{11}^{-1} \mathbf{B}_{11} \mathbf{A}_{11}^{-1} \mathbf{A}_{21}^{\prime}
+  \right] \mathbf{A}_{22}^{-1},
+\tag{C.42}</span></span></p>
+<p>with <span class="math inline">\mathbf{B}</span> partitioned like <span class="math inline">\mathbf{A}</span>. The first term alone, <span class="math inline">\mathbf{A}_{22}^{-1} \mathbf{B}_{22} \mathbf{A}_{22}^{-1}</span>, is what one would obtain by treating the thresholds as known; the other three terms are the correction for their estimation, and they vanish when <span class="math inline">\mathbf{A}_{21} = \mathbf{0}</span>.</p>
+</section>
+<section id="sec-uvbv-gamma-delta" class="level3" data-number="C.8.4">
+<h3 data-number="C.8.4" class="anchored" data-anchor-id="sec-uvbv-gamma-delta"><span class="header-section-number">C.8.4</span> From correlations to covariances, and the sign of the means</h3>
+<p>The sample statistics vector <span class="math inline">\mathbf{s}</span> of <a href="14_categorical.html#sec-cat-wls" class="quarto-xref"><span>Section 14.5.3</span></a> differs from the stage-wise parameter vector in two respects when continuous variables are present, and <span class="math inline">\mathbf{W}</span> is transformed accordingly.</p>
+<p>First, the covariance matrix that the model reproduces is in the mixed metric of <a href="14_categorical.html#sec-cat-mixed" class="quarto-xref"><span>Section 14.4.4</span></a>: for a pair of continuous variables the sample statistic is the covariance <span class="math inline">\sigma_{pp^{\prime}} = \rho_{pp^{\prime}}
+\sigma_p \sigma_{p^{\prime}}</span>, for a mixed pair it is <span class="math inline">\rho_{pp^{\prime}}
+\sigma_p</span> with <span class="math inline">p</span> the continuous variable, and for a pair of ordinal variables it is the correlation itself. The delta rule maps <span class="math inline">\mathbf{W}</span> to this metric through the <span class="math inline">P^{\star} \times P^{\star}</span> Jacobian</p>
+<p><span id="eq-uvbv-gamma-h"><span class="math display">
+\mathbf{H} = \begin{pmatrix} \mathbf{I}_K &amp; \mathbf{0} \\ \mathbf{H}_{21} &amp; \mathbf{H}_{22} \end{pmatrix},
+\qquad
+\mathbf{W} \leftarrow \mathbf{H}\, \mathbf{W}\, \mathbf{H}^{\prime},
+\tag{C.43}</span></span></p>
+<p>where <span class="math inline">\mathbf{H}_{22}</span> is diagonal and <span class="math inline">\mathbf{H}_{21}</span> is nonzero only in the variance columns (block 3) of the continuous variables. For a pair of continuous variables,</p>
+<p><span id="eq-uvbv-gamma-h-num"><span class="math display">
+[\mathbf{H}_{22}]_{(pp^{\prime})(pp^{\prime})} = \sigma_p \sigma_{p^{\prime}},
+\qquad
+[\mathbf{H}_{21}]_{(pp^{\prime}),\, \sigma_p^2} = \frac{\rho_{pp^{\prime}}\, \sigma_{p^{\prime}}}{2\sigma_p},
+\qquad
+[\mathbf{H}_{21}]_{(pp^{\prime}),\, \sigma_{p^{\prime}}^2} = \frac{\rho_{pp^{\prime}}\, \sigma_p}{2\sigma_{p^{\prime}}},
+\tag{C.44}</span></span></p>
+<p>and for a mixed pair with continuous variable <span class="math inline">p</span>,</p>
+<p><span id="eq-uvbv-gamma-h-mix"><span class="math display">
+[\mathbf{H}_{22}]_{(pp^{\prime})(pp^{\prime})} = \sigma_p,
+\qquad
+[\mathbf{H}_{21}]_{(pp^{\prime}),\, \sigma_p^2} = \frac{\rho_{pp^{\prime}}}{2\sigma_p};
+\tag{C.45}</span></span></p>
+<p>the rows of the ordinal pairs are rows of the identity. Without continuous variables, <span class="math inline">\mathbf{H} = \mathbf{I}</span> and this step is skipped.</p>
+<p>Second, the mean (intercept) of a continuous variable enters <span class="math inline">\mathbf{s}</span> with a minus sign, so that its slot follows the “threshold minus mean” form of the implied thresholds <a href="14_categorical.html#eq-cat-th-implied" class="quarto-xref">Equation&nbsp;<span>14.9</span></a>. The rows and columns of <span class="math inline">\mathbf{W}</span> that belong to the intercept slots of the continuous variables are therefore multiplied by <span class="math inline">-1</span> (equivalently, <span class="math inline">\mathbf{W} \leftarrow \mathbf{D}\, \mathbf{W}\, \mathbf{D}</span> with <span class="math inline">\mathbf{D}</span> the diagonal sign matrix). Finally,</p>
+<p><span id="eq-uvbv-gamma-final"><span class="math display">
+\hat{\boldsymbol{\Gamma}} = N\, \mathbf{W},
+\tag{C.46}</span></span></p>
+<p>which is <a href="14_categorical.html#eq-cat-gamma-sandwich" class="quarto-xref">Equation&nbsp;<span>14.7</span></a>; its diagonal, inverted, is the DWLS weight matrix, and its full inverse the WLS weight matrix of <a href="14_categorical.html#sec-cat-wls" class="quarto-xref"><span>Section 14.5.3</span></a>.</p>
+</section>
+<section id="sec-uvbv-gamma-weights" class="level3" data-number="C.8.5">
+<h3 data-number="C.8.5" class="anchored" data-anchor-id="sec-uvbv-gamma-weights"><span class="header-section-number">C.8.5</span> Weights, clusters, and missing data</h3>
+<p>With sampling weights, the scores in <span class="math inline">\mathbf{G}</span> are weighted by <span class="math inline">w_i</span>, and the bread blocks use the weighted sums written above (in the crossproduct forms, this is <span class="math inline">\sum_i w_i \mathbf{g}_i \mathbf{g}_i^{\prime}</span>, with the unweighted casewise scores). Two meats are then possible. The design-based meat (<code>sampling_weights_type = "design"</code>, the default) is <span class="math inline">\mathbf{G}^{\prime}\mathbf{G} = \sum_i w_i^2\, \mathbf{g}_i
+\mathbf{g}_i^{\prime}</span>, which treats the weights as inverse selection probabilities and matches <span class="pkg">Mplus</span>; the frequency meat (<code>"frequency"</code>) is <span class="math inline">\sum_i w_i\, \mathbf{g}_i \mathbf{g}_i^{\prime}</span>, which treats the weights as case multiplicities, so that <span class="math inline">\hat{\boldsymbol{\Gamma}}</span> coincides with the one computed from the data with each row replicated <span class="math inline">w_i</span> times. Without weights the two coincide.</p>
+<p>With clustered data (a <code>cluster=</code> argument in a single-level model), the bread is unchanged, and the meat is formed from the cluster totals of the scores, <span class="math inline">\mathbf{B}^{\mathrm{clus}} = \sum_{j} \mathbf{g}_{(j)}
+\mathbf{g}_{(j)}^{\prime}</span> with <span class="math inline">\mathbf{g}_{(j)} = \sum_{i \in j}
+\mathbf{g}_i</span>, giving <span class="math inline">\hat{\boldsymbol{\Gamma}}^{\mathrm{clus}}</span> with an additional finite-sample factor <span class="math inline">J/(J-1)</span> for <span class="math inline">J</span> clusters. This matrix replaces <span class="math inline">\hat{\boldsymbol{\Gamma}}</span> in the robust standard errors and test statistics; the weight matrix for point estimation is still derived from the independent cases version.</p>
+<p>Under <code>missing = "pairwise"</code>, the univariate and bivariate models are fitted to the cases available for each variable and each pair, and the casewise scores of the cases that do not inform a parameter are set to zero before <span class="math inline">\mathbf{B}</span> and the bread blocks are formed; the factor <span class="math inline">N</span> in <a href="#eq-uvbv-gamma-final" class="quarto-xref">Equation&nbsp;<span>C.46</span></a> is the total number of cases.</p>
+</section>
+</section>
+<section id="sec-uvbv-impl" class="level2" data-number="C.9">
+<h2 data-number="C.9" class="anchored" data-anchor-id="sec-uvbv-impl"><span class="header-section-number">C.9</span> Implementation notes</h2>
+<p>This section collects details that are tied to the current implementation of <span class="pkg">lavaan</span> (the R package, version 0.7-3) rather than to the concepts of the main text. Internal file and function names may change or move at any release, while everything reachable through the user interface stays put.</p>
+<p><a href="#tbl-uvbv-functions" class="quarto-xref">Table&nbsp;<span>C.1</span></a> maps the models of this appendix to the functions that compute them. The five modules share one design, defined in <code>lav_uvbv_common.R</code>: each model keeps its data, its fixed quantities, and the current parameter vector in a cache environment; the compute functions (log-likelihood, casewise scores, gradient, Hessian) evaluate in that environment and store their intermediate results there, so that the gradient reuses what the log-likelihood computed and the Hessian reuses what the gradient computed; and the wrappers handed to the optimizer maintain this chain. The optimizer is R’s <code>nlminb()</code>, which minimizes <span class="math inline">-\ell / N_w</span>, with the gradient and Hessian scaled accordingly. The univariate models and the polychoric model use the analytic gradient and Hessian; the Pearson and polyserial models use the gradient only (<code>optim_method = "nlminb1"</code>), the Hessian of <a href="#eq-bvreg-score" class="quarto-xref">Equation&nbsp;<span>C.23</span></a> and <a href="#eq-bvmix-hessian" class="quarto-xref">Equation&nbsp;<span>C.29</span></a> being available but not needed for a one-parameter problem.</p>
+<div class="tbl-hang">
+<div id="tbl-uvbv-functions" class="quarto-float quarto-figure quarto-figure-center anchored" data-tbl-colwidths="[34,40,26]">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-uvbv-functions-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;C.1: Functions behind the models of this appendix. Each <code>lav_uv*</code>/<code>lav_bv*</code> file has a two-level counterpart (suffix <code>_2l</code>) for the multilevel categorical setting of <a href="16_multilevel.html#sec-mlsem-cat" class="quarto-xref"><span>Section 16.11</span></a>.
+</figcaption>
+<div aria-describedby="tbl-uvbv-functions-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 34%">
+<col style="width: 40%">
+<col style="width: 26%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Model</th>
+<th style="text-align: left;">Functions</th>
+<th style="text-align: left;">File</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">univariate linear regression (<a href="#sec-uvreg" class="quarto-xref"><span>Section C.2</span></a>): fit, log-likelihood, casewise scores, gradient, Hessian</td>
+<td style="text-align: left;"><code>lav_uvreg_fit()</code>, <code>lav_uvreg_loglik()</code>, <code>lav_uvreg_sc()</code>, <code>lav_uvreg_grad()</code>, <code>lav_uvreg_hessian()</code></td>
+<td style="text-align: left;"><code>lav_uvreg.R</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">univariate ordered probit (<a href="#sec-uvord" class="quarto-xref"><span>Section C.3</span></a>): closed-form thresholds, fit, log-likelihood, casewise scores, gradient, Hessian</td>
+<td style="text-align: left;"><code>lav_uvord_th()</code>, <code>lav_uvord_fit()</code>, <code>lav_uvord_loglik()</code>, <code>lav_uvord_sc()</code>, <code>lav_uvord_grad_cache()</code>, <code>lav_uvord_hessian()</code>; the bounds <a href="#eq-uvord-bounds" class="quarto-xref">Equation&nbsp;<span>C.6</span></a> are <code>z1</code>/<code>z2</code> in the code and are computed by <code>lav_uvord_z12()</code></td>
+<td style="text-align: left;"><code>lav_uvord.R</code></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">bivariate standard normal (<a href="#sec-bvn" class="quarto-xref"><span>Section C.4</span></a>): density, the factor <span class="math inline">g</span> of <a href="#eq-bvn-dlogphi" class="quarto-xref">Equation&nbsp;<span>C.14</span></a>, rectangle probabilities</td>
+<td style="text-align: left;"><code>lav_dbinorm()</code>, <code>lav_dbinorm_guv()</code>, <code>pbinorm()</code> (a wrapper around <code>pbivnorm::pbivnorm()</code>)</td>
+<td style="text-align: left;"><code>lav_bvreg.R</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">polychoric correlation (<a href="#sec-bvord" class="quarto-xref"><span>Section C.5</span></a>): two-step fit, cell probabilities, four-corner sums, casewise scores (including <a href="#eq-bvord-cross" class="quarto-xref">Equation&nbsp;<span>C.20</span></a>)</td>
+<td style="text-align: left;"><code>lav_bvord_cor_twostep_fit()</code>, <code>lav_bvord_noexo_pi()</code>, <code>lav_bvord_corner_sum()</code>, <code>lav_bvord_cor_sc()</code></td>
+<td style="text-align: left;"><code>lav_bvord.R</code></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Pearson correlation (<a href="#sec-bvreg" class="quarto-xref"><span>Section C.6</span></a>): two-step fit, casewise scores (<a href="#eq-bvreg-cross" class="quarto-xref">Equation&nbsp;<span>C.24</span></a>), observed cross-derivatives (<a href="#eq-bvreg-cross2" class="quarto-xref">Equation&nbsp;<span>C.25</span></a>)</td>
+<td style="text-align: left;"><code>lav_bvreg_cor_twostep_fit()</code>, <code>lav_bvreg_cor_sc()</code>, <code>lav_bvreg_cor_hessian_uni_cache()</code></td>
+<td style="text-align: left;"><code>lav_bvreg.R</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">polyserial correlation (<a href="#sec-bvmix" class="quarto-xref"><span>Section C.7</span></a>): two-step fit, casewise scores (<a href="#eq-bvmix-cross" class="quarto-xref">Equation&nbsp;<span>C.30</span></a>), observed cross-derivatives (<a href="#eq-bvmix-cross2" class="quarto-xref">Equation&nbsp;<span>C.31</span></a>)</td>
+<td style="text-align: left;"><code>lav_bvmix_cor_twostep_fit()</code>, <code>lav_bvmix_cor_sc()</code>, <code>lav_bvmix_cor_hessian_uni_cache()</code></td>
+<td style="text-align: left;"><code>lav_bvmix.R</code></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">shared cache and optimizer wrappers</td>
+<td style="text-align: left;"><code>lav_uvbv_wt_check()</code>, <code>lav_uvbv_optim_fns()</code>, <code>lav_uvbv_min_fns()</code></td>
+<td style="text-align: left;"><code>lav_uvbv_common.R</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">the categorical <span class="math inline">\boldsymbol{\Gamma}</span> (<a href="#sec-uvbv-gamma" class="quarto-xref"><span>Section C.8</span></a>): driver, layout, the three bread blocks, the pair scores and observed derivatives, the block inverse <a href="#eq-uvbv-gamma-ainv" class="quarto-xref">Equation&nbsp;<span>C.40</span></a>; the delta-rule matrix <span class="math inline">\mathbf{H}</span> and the sign flip are applied in the driver</td>
+<td style="text-align: left;"><code>muthen1984()</code>, <code>lav_m84_layout()</code>, <code>lav_m84_a11()</code> (with <code>lav_m84_a11_numeric()</code>), <code>lav_m84_a21()</code>, <code>lav_m84_a22()</code>, <code>lav_m84_pair_sc()</code>, <code>lav_m84_pair_obs_deriv()</code>, <code>lav_m84_b_inv()</code></td>
+<td style="text-align: left;"><code>lav_muthen1984.R</code></td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+</div>
+<p>In <code>muthen1984()</code>, the meat <a href="#eq-uvbv-gamma-meat" class="quarto-xref">Equation&nbsp;<span>C.33</span></a> is called <code>INNER</code>, the sandwich <a href="#eq-uvbv-gamma-w" class="quarto-xref">Equation&nbsp;<span>C.41</span></a> (after the delta rule and the sign flip) is returned as <code>WLS.W</code>, and the multiplication by <span class="math inline">N</span> of <a href="#eq-uvbv-gamma-final" class="quarto-xref">Equation&nbsp;<span>C.46</span></a> happens when the result is stored as the <code>NACOV</code> slot of the sample statistics object (with a cluster-aggregated <code>WLS.W.cluster</code> next to it when a <code>cluster=</code> argument is present).</p>
+<p>The fit objects returned by the univariate functions are plain lists that carry the parameter estimates (<code>theta</code>), index vectors into them (<code>th_idx</code>, <code>slope_idx</code>, <code>beta_idx</code>, <code>var_idx</code>), the data, and the fitted bounds or fitted values at the solution; the bivariate functions take two such fits as input. The step 1 and step 2 loops of <a href="14_categorical.html#sec-cat-step1" class="quarto-xref"><span>Section 14.4.1</span></a> and <a href="14_categorical.html#sec-cat-step2" class="quarto-xref"><span>Section 14.4.2</span></a> (<code>lav_samp_step1()</code> and <code>lav_samp_step2()</code> in <code>lav_samplestats_step1.R</code> and <code>lav_samplestats_step2.R</code>) call these functions, and <code>muthen1984()</code> in <code>lav_muthen1984.R</code> assembles the scores and derivatives into the blocks of <a href="14_categorical.html#eq-cat-gamma-sandwich" class="quarto-xref">Equation&nbsp;<span>14.7</span></a>.</p>
+<p>The formulas can be checked against the internal functions. For the polychoric model of <a href="#sec-bvord" class="quarto-xref"><span>Section C.5</span></a>, the analytic gradient <a href="#eq-bvord-score" class="quarto-xref">Equation&nbsp;<span>C.17</span></a> at the solution is zero, and the casewise <span class="math inline">\rho</span>-scores sum to the same value:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>HSord <span class="ot">&lt;-</span> HolzingerSwineford1939</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> (v <span class="cf">in</span> <span class="fu">c</span>(<span class="st">"x1"</span>, <span class="st">"x2"</span>)) {</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>  HSord[[v]] <span class="ot">&lt;-</span> <span class="fu">cut</span>(HolzingerSwineford1939[[v]],</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>                    <span class="at">breaks =</span> <span class="fu">quantile</span>(HolzingerSwineford1939[[v]],</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>                                      <span class="at">probs =</span> <span class="fu">seq</span>(<span class="dv">0</span>, <span class="dv">1</span>, <span class="fl">0.25</span>)),</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>                    <span class="at">include.lowest =</span> <span class="cn">TRUE</span>, <span class="at">labels =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>f1 <span class="ot">&lt;-</span> lavaan<span class="sc">:::</span><span class="fu">lav_uvord_fit</span>(<span class="at">y =</span> HSord<span class="sc">$</span>x1)</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>f2 <span class="ot">&lt;-</span> lavaan<span class="sc">:::</span><span class="fu">lav_uvord_fit</span>(<span class="at">y =</span> HSord<span class="sc">$</span>x2)</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>rho <span class="ot">&lt;-</span> lavaan<span class="sc">:::</span><span class="fu">lav_bvord_cor_twostep_fit</span>(<span class="at">fit_y1 =</span> f1, <span class="at">fit_y2 =</span> f2)</span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>sc <span class="ot">&lt;-</span> lavaan<span class="sc">:::</span><span class="fu">lav_bvord_cor_sc</span>(<span class="at">y1 =</span> HSord<span class="sc">$</span>x1, <span class="at">y2 =</span> HSord<span class="sc">$</span>x2, <span class="at">rho =</span> rho,</span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>                                <span class="at">fit_y1 =</span> f1, <span class="at">fit_y2 =</span> f2)</span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(<span class="at">rho =</span> rho, <span class="at">sum_score_rho =</span> <span class="fu">sum</span>(sc<span class="sc">$</span>dx_rho))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>          rho sum_score_rho 
+ 3.067054e-01 -4.157652e-09 </code></pre>
+</div>
+</div>
+<p>The threshold scores of <a href="#eq-bvord-cross" class="quarto-xref">Equation&nbsp;<span>C.20</span></a>, in contrast, do not sum to zero at the two-step solution: the thresholds maximize the univariate likelihood of <a href="#sec-uvord" class="quarto-xref"><span>Section C.3</span></a>, not the bivariate one, so the bivariate log-likelihood still has a nonzero slope in their direction. This is the quantity that the <span class="math inline">\mathbf{A}_{21}</span> block of <a href="14_categorical.html#sec-cat-gamma" class="quarto-xref"><span>Section 14.4.3</span></a> captures when it propagates the sampling variability of the thresholds into that of the polychoric correlation:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">colSums</span>(sc<span class="sc">$</span>dx_th_y1), <span class="dv">4</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1]  1.0107 -2.5676  0.6269</code></pre>
+</div>
+</div>
+<p>The recipe of <a href="#sec-uvbv-gamma" class="quarto-xref"><span>Section C.8</span></a> can be followed by hand with the same internal functions. For a one-factor model with two ordinal and one continuous indicator and one covariate, the layout of <a href="#sec-uvbv-gamma-layout" class="quarto-xref"><span>Section C.8.1</span></a> has <span class="math inline">K = 11</span> univariate slots (six thresholds, one intercept, three slopes, one variance) and three correlations. Building <span class="math inline">\mathbf{G}</span>, <span class="math inline">\mathbf{A}_{11}</span>, <span class="math inline">\mathbf{A}_{21}</span>, <span class="math inline">\mathbf{A}_{22}</span>, <span class="math inline">\mathbf{H}</span>, and the sign flip exactly as described reproduces <code>lavInspect(fit, "gamma")</code>:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>d <span class="ot">&lt;-</span> HolzingerSwineford1939[, <span class="fu">c</span>(<span class="st">"x1"</span>, <span class="st">"x2"</span>, <span class="st">"x4"</span>, <span class="st">"ageyr"</span>)]</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> (v <span class="cf">in</span> <span class="fu">c</span>(<span class="st">"x1"</span>, <span class="st">"x2"</span>)) {</span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>  d[[v]] <span class="ot">&lt;-</span> <span class="fu">cut</span>(d[[v]], <span class="at">breaks =</span> <span class="fu">quantile</span>(d[[v]], <span class="fu">seq</span>(<span class="dv">0</span>, <span class="dv">1</span>, <span class="fl">0.25</span>)),</span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>                <span class="at">include.lowest =</span> <span class="cn">TRUE</span>, <span class="at">labels =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>fit <span class="ot">&lt;-</span> <span class="fu">sem</span>(<span class="st">'f =~ x1 + x2 + x4</span></span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a><span class="st">            f ~ ageyr'</span>, <span class="at">data =</span> d, <span class="at">ordered =</span> <span class="fu">c</span>(<span class="st">"x1"</span>, <span class="st">"x2"</span>))</span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>N <span class="ot">&lt;-</span> <span class="fu">nrow</span>(d); X <span class="ot">&lt;-</span> <span class="fu">as.matrix</span>(d[<span class="st">"ageyr"</span>]); X1 <span class="ot">&lt;-</span> <span class="fu">cbind</span>(<span class="dv">1</span>, X)</span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a><span class="co"># step 1: univariate fits and casewise scores</span></span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a>f1 <span class="ot">&lt;-</span> lavaan<span class="sc">:::</span><span class="fu">lav_uvord_fit</span>(<span class="at">y =</span> d<span class="sc">$</span>x1, <span class="at">x =</span> X)</span>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a>f2 <span class="ot">&lt;-</span> lavaan<span class="sc">:::</span><span class="fu">lav_uvord_fit</span>(<span class="at">y =</span> d<span class="sc">$</span>x2, <span class="at">x =</span> X)</span>
+<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a>f4 <span class="ot">&lt;-</span> lavaan<span class="sc">:::</span><span class="fu">lav_uvreg_fit</span>(<span class="at">y =</span> d<span class="sc">$</span>x4, <span class="at">x =</span> X)</span>
+<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a>sc1 <span class="ot">&lt;-</span> lavaan<span class="sc">:::</span><span class="fu">lav_uvord_sc</span>(<span class="at">y =</span> d<span class="sc">$</span>x1, <span class="at">x =</span> X)   <span class="co"># thresholds, slope</span></span>
+<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a>sc2 <span class="ot">&lt;-</span> lavaan<span class="sc">:::</span><span class="fu">lav_uvord_sc</span>(<span class="at">y =</span> d<span class="sc">$</span>x2, <span class="at">x =</span> X)</span>
+<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a>sc4 <span class="ot">&lt;-</span> lavaan<span class="sc">:::</span><span class="fu">lav_uvreg_sc</span>(<span class="at">y =</span> d<span class="sc">$</span>x4, <span class="at">x =</span> X)   <span class="co"># intercept, slope, variance</span></span>
+<span id="cb5-16"><a href="#cb5-16" aria-hidden="true" tabindex="-1"></a><span class="co"># step 2: correlations and their casewise scores</span></span>
+<span id="cb5-17"><a href="#cb5-17" aria-hidden="true" tabindex="-1"></a>r21 <span class="ot">&lt;-</span> lavaan<span class="sc">:::</span><span class="fu">lav_bvord_cor_twostep_fit</span>(<span class="at">fit_y1 =</span> f1, <span class="at">fit_y2 =</span> f2)</span>
+<span id="cb5-18"><a href="#cb5-18" aria-hidden="true" tabindex="-1"></a>r41 <span class="ot">&lt;-</span> lavaan<span class="sc">:::</span><span class="fu">lav_bvmix_cor_twostep_fit</span>(<span class="at">fit_y1 =</span> f4, <span class="at">fit_y2 =</span> f1)</span>
+<span id="cb5-19"><a href="#cb5-19" aria-hidden="true" tabindex="-1"></a>r42 <span class="ot">&lt;-</span> lavaan<span class="sc">:::</span><span class="fu">lav_bvmix_cor_twostep_fit</span>(<span class="at">fit_y1 =</span> f4, <span class="at">fit_y2 =</span> f2)</span>
+<span id="cb5-20"><a href="#cb5-20" aria-hidden="true" tabindex="-1"></a>p21 <span class="ot">&lt;-</span> lavaan<span class="sc">:::</span><span class="fu">lav_bvord_cor_sc</span>(<span class="at">y1 =</span> d<span class="sc">$</span>x1, <span class="at">y2 =</span> d<span class="sc">$</span>x2, <span class="at">rho =</span> r21,</span>
+<span id="cb5-21"><a href="#cb5-21" aria-hidden="true" tabindex="-1"></a>                                 <span class="at">fit_y1 =</span> f1, <span class="at">fit_y2 =</span> f2)</span>
+<span id="cb5-22"><a href="#cb5-22" aria-hidden="true" tabindex="-1"></a>p41 <span class="ot">&lt;-</span> lavaan<span class="sc">:::</span><span class="fu">lav_bvmix_cor_sc</span>(<span class="at">y1 =</span> d<span class="sc">$</span>x4, <span class="at">y2 =</span> d<span class="sc">$</span>x1, <span class="at">rho =</span> r41,</span>
+<span id="cb5-23"><a href="#cb5-23" aria-hidden="true" tabindex="-1"></a>                                 <span class="at">fit_y1 =</span> f4, <span class="at">fit_y2 =</span> f1)</span>
+<span id="cb5-24"><a href="#cb5-24" aria-hidden="true" tabindex="-1"></a>p42 <span class="ot">&lt;-</span> lavaan<span class="sc">:::</span><span class="fu">lav_bvmix_cor_sc</span>(<span class="at">y1 =</span> d<span class="sc">$</span>x4, <span class="at">y2 =</span> d<span class="sc">$</span>x2, <span class="at">rho =</span> r42,</span>
+<span id="cb5-25"><a href="#cb5-25" aria-hidden="true" tabindex="-1"></a>                                 <span class="at">fit_y1 =</span> f4, <span class="at">fit_y2 =</span> f2)</span>
+<span id="cb5-26"><a href="#cb5-26" aria-hidden="true" tabindex="-1"></a><span class="co"># layout: th x1 (1:3), th x2 (4:6), mean x4 (7), slopes (8:10),</span></span>
+<span id="cb5-27"><a href="#cb5-27" aria-hidden="true" tabindex="-1"></a><span class="co">#         var x4 (11), correlations (12:14)</span></span>
+<span id="cb5-28"><a href="#cb5-28" aria-hidden="true" tabindex="-1"></a>G <span class="ot">&lt;-</span> <span class="fu">cbind</span>(sc1[, <span class="dv">1</span><span class="sc">:</span><span class="dv">3</span>], sc2[, <span class="dv">1</span><span class="sc">:</span><span class="dv">3</span>], sc4[, <span class="dv">1</span>], sc1[, <span class="dv">4</span>], sc2[, <span class="dv">4</span>],</span>
+<span id="cb5-29"><a href="#cb5-29" aria-hidden="true" tabindex="-1"></a>           sc4[, <span class="dv">2</span>], sc4[, <span class="dv">3</span>], p21<span class="sc">$</span>dx_rho, p41<span class="sc">$</span>dx_rho, p42<span class="sc">$</span>dx_rho)</span>
+<span id="cb5-30"><a href="#cb5-30" aria-hidden="true" tabindex="-1"></a>B <span class="ot">&lt;-</span> <span class="fu">crossprod</span>(G)</span>
+<span id="cb5-31"><a href="#cb5-31" aria-hidden="true" tabindex="-1"></a><span class="co"># A11: crossproducts for the ordinal, analytic information for x4</span></span>
+<span id="cb5-32"><a href="#cb5-32" aria-hidden="true" tabindex="-1"></a>i1 <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="dv">1</span><span class="sc">:</span><span class="dv">3</span>, <span class="dv">8</span>); i2 <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="dv">4</span><span class="sc">:</span><span class="dv">6</span>, <span class="dv">9</span>); i4 <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="dv">7</span>, <span class="dv">10</span>, <span class="dv">11</span>)</span>
+<span id="cb5-33"><a href="#cb5-33" aria-hidden="true" tabindex="-1"></a>A11 <span class="ot">&lt;-</span> <span class="fu">matrix</span>(<span class="dv">0</span>, <span class="dv">11</span>, <span class="dv">11</span>)</span>
+<span id="cb5-34"><a href="#cb5-34" aria-hidden="true" tabindex="-1"></a>A11[i1, i1] <span class="ot">&lt;-</span> B[i1, i1]; A11[i2, i2] <span class="ot">&lt;-</span> B[i2, i2]</span>
+<span id="cb5-35"><a href="#cb5-35" aria-hidden="true" tabindex="-1"></a>s2 <span class="ot">&lt;-</span> f4<span class="sc">$</span>theta[f4<span class="sc">$</span>var_idx]</span>
+<span id="cb5-36"><a href="#cb5-36" aria-hidden="true" tabindex="-1"></a>A11[i4, i4] <span class="ot">&lt;-</span> <span class="fu">rbind</span>(<span class="fu">cbind</span>(<span class="fu">crossprod</span>(X1) <span class="sc">/</span> s2, <span class="dv">0</span>), <span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">0</span>, N <span class="sc">/</span> (<span class="dv">2</span> <span class="sc">*</span> s2<span class="sc">^</span><span class="dv">2</span>)))</span>
+<span id="cb5-37"><a href="#cb5-37" aria-hidden="true" tabindex="-1"></a><span class="co"># A21 and A22: crossproducts for the polychoric pair (x2, x1)</span></span>
+<span id="cb5-38"><a href="#cb5-38" aria-hidden="true" tabindex="-1"></a>A21 <span class="ot">&lt;-</span> <span class="fu">matrix</span>(<span class="dv">0</span>, <span class="dv">3</span>, <span class="dv">11</span>); A22 <span class="ot">&lt;-</span> <span class="fu">matrix</span>(<span class="dv">0</span>, <span class="dv">3</span>, <span class="dv">3</span>)</span>
+<span id="cb5-39"><a href="#cb5-39" aria-hidden="true" tabindex="-1"></a>A21[<span class="dv">1</span>, <span class="dv">1</span><span class="sc">:</span><span class="dv">3</span>] <span class="ot">&lt;-</span> <span class="fu">crossprod</span>(p21<span class="sc">$</span>dx_rho, p21<span class="sc">$</span>dx_th_y1)</span>
+<span id="cb5-40"><a href="#cb5-40" aria-hidden="true" tabindex="-1"></a>A21[<span class="dv">1</span>, <span class="dv">4</span><span class="sc">:</span><span class="dv">6</span>] <span class="ot">&lt;-</span> <span class="fu">crossprod</span>(p21<span class="sc">$</span>dx_rho, p21<span class="sc">$</span>dx_th_y2)</span>
+<span id="cb5-41"><a href="#cb5-41" aria-hidden="true" tabindex="-1"></a>A21[<span class="dv">1</span>, <span class="dv">8</span>]   <span class="ot">&lt;-</span> <span class="fu">crossprod</span>(p21<span class="sc">$</span>dx_rho, p21<span class="sc">$</span>dx_sl_y1)</span>
+<span id="cb5-42"><a href="#cb5-42" aria-hidden="true" tabindex="-1"></a>A21[<span class="dv">1</span>, <span class="dv">9</span>]   <span class="ot">&lt;-</span> <span class="fu">crossprod</span>(p21<span class="sc">$</span>dx_rho, p21<span class="sc">$</span>dx_sl_y2)</span>
+<span id="cb5-43"><a href="#cb5-43" aria-hidden="true" tabindex="-1"></a>A22[<span class="dv">1</span>, <span class="dv">1</span>]   <span class="ot">&lt;-</span> <span class="fu">sum</span>(p21<span class="sc">$</span>dx_rho<span class="sc">^</span><span class="dv">2</span>)</span>
+<span id="cb5-44"><a href="#cb5-44" aria-hidden="true" tabindex="-1"></a><span class="co"># ... and observed second derivatives for the polyserial pairs</span></span>
+<span id="cb5-45"><a href="#cb5-45" aria-hidden="true" tabindex="-1"></a>obs <span class="ot">&lt;-</span> <span class="cf">function</span>(y2, rho, fit_y2) {</span>
+<span id="cb5-46"><a href="#cb5-46" aria-hidden="true" tabindex="-1"></a>  cache <span class="ot">&lt;-</span> lavaan<span class="sc">:::</span><span class="fu">lav_bvmix_cache_from_args</span>(<span class="at">y1 =</span> d<span class="sc">$</span>x4, <span class="at">y2 =</span> y2,</span>
+<span id="cb5-47"><a href="#cb5-47" aria-hidden="true" tabindex="-1"></a>             <span class="at">rho =</span> rho, <span class="at">fit_y1 =</span> f4, <span class="at">fit_y2 =</span> fit_y2, <span class="at">scores =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb5-48"><a href="#cb5-48" aria-hidden="true" tabindex="-1"></a>  lavaan<span class="sc">:::</span><span class="fu">lav_bvmix_logl_cache</span>(cache); lavaan<span class="sc">:::</span><span class="fu">lav_bvmix_grad_cache</span>(cache)</span>
+<span id="cb5-49"><a href="#cb5-49" aria-hidden="true" tabindex="-1"></a>  <span class="fu">list</span>(<span class="at">d_rho =</span> <span class="sc">-</span><span class="fu">drop</span>(lavaan<span class="sc">:::</span><span class="fu">lav_bvmix_hessian_cache</span>(cache)),</span>
+<span id="cb5-50"><a href="#cb5-50" aria-hidden="true" tabindex="-1"></a>       <span class="at">uni   =</span> lavaan<span class="sc">:::</span><span class="fu">lav_bvmix_cor_hessian_uni_cache</span>(cache))</span>
+<span id="cb5-51"><a href="#cb5-51" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb5-52"><a href="#cb5-52" aria-hidden="true" tabindex="-1"></a>o <span class="ot">&lt;-</span> <span class="fu">obs</span>(d<span class="sc">$</span>x1, r41, f1)</span>
+<span id="cb5-53"><a href="#cb5-53" aria-hidden="true" tabindex="-1"></a>A22[<span class="dv">2</span>, <span class="dv">2</span>] <span class="ot">&lt;-</span> o<span class="sc">$</span>d_rho; A21[<span class="dv">2</span>, <span class="dv">1</span><span class="sc">:</span><span class="dv">3</span>] <span class="ot">&lt;-</span> o<span class="sc">$</span>uni<span class="sc">$</span>th_y2; A21[<span class="dv">2</span>, <span class="dv">8</span>] <span class="ot">&lt;-</span> o<span class="sc">$</span>uni<span class="sc">$</span>sl_y2</span>
+<span id="cb5-54"><a href="#cb5-54" aria-hidden="true" tabindex="-1"></a>A21[<span class="dv">2</span>, <span class="fu">c</span>(<span class="dv">7</span>, <span class="dv">10</span>, <span class="dv">11</span>)] <span class="ot">&lt;-</span> <span class="fu">c</span>(o<span class="sc">$</span>uni<span class="sc">$</span>beta_y1, o<span class="sc">$</span>uni<span class="sc">$</span>evar_y1)</span>
+<span id="cb5-55"><a href="#cb5-55" aria-hidden="true" tabindex="-1"></a>o <span class="ot">&lt;-</span> <span class="fu">obs</span>(d<span class="sc">$</span>x2, r42, f2)</span>
+<span id="cb5-56"><a href="#cb5-56" aria-hidden="true" tabindex="-1"></a>A22[<span class="dv">3</span>, <span class="dv">3</span>] <span class="ot">&lt;-</span> o<span class="sc">$</span>d_rho; A21[<span class="dv">3</span>, <span class="dv">4</span><span class="sc">:</span><span class="dv">6</span>] <span class="ot">&lt;-</span> o<span class="sc">$</span>uni<span class="sc">$</span>th_y2; A21[<span class="dv">3</span>, <span class="dv">9</span>] <span class="ot">&lt;-</span> o<span class="sc">$</span>uni<span class="sc">$</span>sl_y2</span>
+<span id="cb5-57"><a href="#cb5-57" aria-hidden="true" tabindex="-1"></a>A21[<span class="dv">3</span>, <span class="fu">c</span>(<span class="dv">7</span>, <span class="dv">10</span>, <span class="dv">11</span>)] <span class="ot">&lt;-</span> <span class="fu">c</span>(o<span class="sc">$</span>uni<span class="sc">$</span>beta_y1, o<span class="sc">$</span>uni<span class="sc">$</span>evar_y1)</span>
+<span id="cb5-58"><a href="#cb5-58" aria-hidden="true" tabindex="-1"></a><span class="co"># block inverse and sandwich</span></span>
+<span id="cb5-59"><a href="#cb5-59" aria-hidden="true" tabindex="-1"></a>A11i <span class="ot">&lt;-</span> <span class="fu">solve</span>(A11); A22i <span class="ot">&lt;-</span> <span class="fu">diag</span>(<span class="dv">1</span> <span class="sc">/</span> <span class="fu">diag</span>(A22))</span>
+<span id="cb5-60"><a href="#cb5-60" aria-hidden="true" tabindex="-1"></a>Ainv <span class="ot">&lt;-</span> <span class="fu">rbind</span>(<span class="fu">cbind</span>(A11i, <span class="fu">matrix</span>(<span class="dv">0</span>, <span class="dv">11</span>, <span class="dv">3</span>)),</span>
+<span id="cb5-61"><a href="#cb5-61" aria-hidden="true" tabindex="-1"></a>              <span class="fu">cbind</span>(<span class="sc">-</span>A22i <span class="sc">%*%</span> A21 <span class="sc">%*%</span> A11i, A22i))</span>
+<span id="cb5-62"><a href="#cb5-62" aria-hidden="true" tabindex="-1"></a>W <span class="ot">&lt;-</span> Ainv <span class="sc">%*%</span> B <span class="sc">%*%</span> <span class="fu">t</span>(Ainv)</span>
+<span id="cb5-63"><a href="#cb5-63" aria-hidden="true" tabindex="-1"></a><span class="co"># delta rule (two mixed pairs), sign of the mean slot, times N</span></span>
+<span id="cb5-64"><a href="#cb5-64" aria-hidden="true" tabindex="-1"></a>H <span class="ot">&lt;-</span> <span class="fu">diag</span>(<span class="dv">14</span>); sd4 <span class="ot">&lt;-</span> <span class="fu">sqrt</span>(s2)</span>
+<span id="cb5-65"><a href="#cb5-65" aria-hidden="true" tabindex="-1"></a>H[<span class="dv">13</span>, <span class="dv">11</span>] <span class="ot">&lt;-</span> r41 <span class="sc">/</span> (<span class="dv">2</span> <span class="sc">*</span> sd4); H[<span class="dv">13</span>, <span class="dv">13</span>] <span class="ot">&lt;-</span> sd4</span>
+<span id="cb5-66"><a href="#cb5-66" aria-hidden="true" tabindex="-1"></a>H[<span class="dv">14</span>, <span class="dv">11</span>] <span class="ot">&lt;-</span> r42 <span class="sc">/</span> (<span class="dv">2</span> <span class="sc">*</span> sd4); H[<span class="dv">14</span>, <span class="dv">14</span>] <span class="ot">&lt;-</span> sd4</span>
+<span id="cb5-67"><a href="#cb5-67" aria-hidden="true" tabindex="-1"></a>W <span class="ot">&lt;-</span> H <span class="sc">%*%</span> W <span class="sc">%*%</span> <span class="fu">t</span>(H)</span>
+<span id="cb5-68"><a href="#cb5-68" aria-hidden="true" tabindex="-1"></a>W[<span class="dv">7</span>, ] <span class="ot">&lt;-</span> <span class="sc">-</span>W[<span class="dv">7</span>, ]; W[, <span class="dv">7</span>] <span class="ot">&lt;-</span> <span class="sc">-</span>W[, <span class="dv">7</span>]</span>
+<span id="cb5-69"><a href="#cb5-69" aria-hidden="true" tabindex="-1"></a><span class="fu">max</span>(<span class="fu">abs</span>(N <span class="sc">*</span> W <span class="sc">-</span> <span class="fu">lavInspect</span>(fit, <span class="st">"gamma"</span>)))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 2.620126e-14</code></pre>
+</div>
+</div>
+
+
+<div id="refs" class="references csl-bib-body hanging-indent" data-entry-spacing="0" data-line-spacing="2" role="list" style="display: none">
+<div id="ref-Olsson1979" class="csl-entry" role="listitem">
+Olsson, U. (1979). Maximum likelihood estimation of the polychoric correlation coefficient. <em>Psychometrika</em>, <em>44</em>(4), 443–460. <a href="https://doi.org/10.1007/BF02296207">https://doi.org/10.1007/BF02296207</a>
+</div>
+<div id="ref-OlssonDrasgowDorans1982" class="csl-entry" role="listitem">
+Olsson, U., Drasgow, F., &amp; Dorans, N. J. (1982). The polyserial correlation coefficient. <em>Psychometrika</em>, <em>47</em>(3), 337–347. <a href="https://doi.org/10.1007/BF02294164">https://doi.org/10.1007/BF02294164</a>
+</div>
+</div>
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+<nav class="page-navigation">
+  <div class="nav-page nav-page-previous">
+      <a href="./A2_matrix.html" class="pagination-link" aria-label="Matrix algebra">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">B</span>&nbsp; <span class="chapter-title">Matrix algebra</span></span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="./A4_mvnormal.html" class="pagination-link" aria-label="The multivariate normal distribution">
+        <span class="nav-page-text"><span class="chapter-number">D</span>&nbsp; <span class="chapter-title">The multivariate normal distribution</span></span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+      &nbsp;
+    </div>   
+    <div class="nav-footer-center">
+<p>The <span class="pkg">lavaan</span> book © 2026 Yves Rosseel. This online version is licensed under <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>.</p>
+</div>
+    <div class="nav-footer-right">
+      &nbsp;
+    </div>
+  </div>
+</footer>
+
+
+
+
+</body></html>
