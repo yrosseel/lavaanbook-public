@@ -1,0 +1,2607 @@
+# Rotation, EFA and ESEM {#sec-rotation}
+
+::: {.content-hidden when-format="pdf"}
+
+```{r}
+#| results: asis
+#| echo: false
+if (knitr::is_html_output()) {
+  paste("", "{{< include SEM_notation.inp >}}", "") |> cat(sep = "\n")
+}
+```
+
+:::
+
+```{r}
+#| echo: false
+#| warning: false
+#| message: false
+source("_common.R")
+```
+
+## From confirmatory to exploratory {#sec-rot-overview}
+
+Up to this point, every model in this book was confirmatory: the user
+decides in advance which indicators load on which factors, and all other
+factor loadings are fixed to zero. In many applications, however, no such
+loading pattern is available, or the zero-loading restrictions of a
+confirmatory model are too strict. Exploratory factor analysis
+(EFA) drops the pattern hypothesis altogether: every indicator is allowed
+to load on every factor, and the analysis itself should reveal which
+loadings matter. The consequence of this freedom is rotational
+indeterminacy: without further restrictions, infinitely many loading
+matrices reproduce the data equally well, and an additional criterion,
+the rotation criterion, is needed to single out an interpretable
+solution.
+
+Historically, EFA and SEM developed as separate traditions with separate
+software. Yet an exploratory factor model is a structural equation
+model with an unrestricted loading matrix, and once it is treated that
+way, everything in the preceding chapters (estimators, missing data
+handling, categorical data, robust standard errors and test statistics,
+fit measures) becomes available for EFA as well. Moreover, exploratory
+and confirmatory parts can be freely combined within a single model, an
+approach known as exploratory structural equation modeling (ESEM)
+[@AsparouhovMuthen2009; @MarshMorinParkerKaur2014]. lavaan implements EFA
+and ESEM through this route: the `efa()` function is a thin wrapper around
+`sem()`, and the `efa("block")*` modifier in the model syntax (introduced
+in @sec-syntax-lhs-modifiers) marks any set of factors as an exploratory
+block inside an otherwise ordinary model.
+
+This chapter documents the full pipeline. We first define the unrestricted
+factor model and the echelon pattern that lavaan uses to identify the
+unrotated solution (@sec-rot-efa-model). We then discuss how the unrotated
+solution is estimated (@sec-rot-extraction), catalog the rotation criteria
+(@sec-rot-criteria), and
+describe the gradient projection and pairwise rotation algorithms together
+with all the rotation options (@sec-rot-engine). Standard errors for the rotated parameters require
+special care; @sec-rot-se derives the two approaches. The user-facing `efa()` function and its
+output are covered in @sec-rot-efa-function, followed by ESEM: syntax
+and a worked example (@sec-rot-esem). The chapter closes with the
+three perspectives on rotation in multiple groups, including the
+multigroup factor rotation and the alignment method (@sec-rot-mg). Throughout, the running example is once again the
+Holzinger--Swineford dataset, using the nine indicators of the familiar
+three-factor model:
+
+```{r}
+HS9 <- HolzingerSwineford1939[paste0("x", 1:9)]
+```
+
+## The exploratory factor model {#sec-rot-efa-model}
+
+The common factor model for a $P$-dimensional vector of centered observed
+variables $\lavY$ with $M$ common factors $\lavEta$ is
+
+$$
+\lavY = \lavMMLambda \lavEta + \lavRESepsilon,
+\qquad
+\lavCovStructure = \lavMMLambda \lavMMPsi \lavMMLambda^{\prime} +
+                   \lavMMTheta,
+$$ {#eq-rot-efa}
+
+where $\lavMMLambda$ is the $P \times M$ matrix of factor loadings,
+$\lavMMPsi$ is the $M \times M$ covariance matrix of the factors (often
+written $\lavMMPhi$ in the EFA literature; we keep the $\lavMMPsi$
+notation of the all-y representation of @sec-lisrel-notation), and $\lavMMTheta$ is the diagonal matrix of unique
+variances. In a confirmatory analysis, most elements of $\lavMMLambda$
+are fixed to zero. In an exploratory analysis, all $P \times M$
+loadings are free.
+
+### Rotational indeterminacy {#sec-rot-indeterminacy}
+
+The unrestricted model @eq-rot-efa is not identified. Let $\mathbf{M}$ be
+any nonsingular $M \times M$ matrix. Then the transformed parameter
+matrices
+
+$$
+\lavMMLambda^{*} = \lavMMLambda \mathbf{M}, \qquad
+\lavMMPsi^{*} = \mathbf{M}^{-1} \lavMMPsi (\mathbf{M}^{-1})^{\prime}
+$$ {#eq-rot-indet}
+
+reproduce exactly the same covariance matrix:
+$\lavMMLambda^{*} \lavMMPsi^{*} \lavMMLambda^{*\prime} =
+\lavMMLambda \lavMMPsi \lavMMLambda^{\prime}$. All these solutions are
+therefore observationally equivalent, and the data cannot distinguish
+between them. The set of transformations has $M^2$ free elements, so
+$M^2$ restrictions are needed to obtain a unique solution. Fixing the
+factor variances to one ($\mathrm{diag}(\lavMMPsi) = \mathbf{1}$) absorbs
+$M$ of them; the remaining $M(M-1)$ restrictions must come from
+elsewhere. The classic strategy proceeds in two steps:
+
+1.  Extraction: estimate one arbitrary (and typically
+    uninterpretable) solution, the unrotated solution, by imposing
+    $M(M-1)$ convenient identification restrictions.
+
+2.  Rotation: replace the unrotated solution by the observationally
+    equivalent solution $\lavMMLambda \mathbf{M}$ that optimizes a
+    simplicity criterion, in the spirit of Thurstone's simple structure
+    [@Thurstone1947].
+
+If the rotation is restricted to be orthogonal, the factors remain
+uncorrelated ($\lavMMPsi = \mathbf{I}$): $\mathbf{M}$ must then be an
+orthogonal matrix, which has only $M(M-1)/2$ free elements. An oblique
+rotation allows the factors to correlate and uses the full $M(M-1)$
+degrees of indeterminacy: $M(M-1)/2$ for the loadings and $M(M-1)/2$ for
+the factor correlations.
+
+### The echelon pattern of the unrotated solution {#sec-rot-echelon}
+
+The unrotated solution needs $M(M-1)/2$ identification restrictions on
+top of the unit factor variances and the zero factor covariances. In the
+classical EFA literature, the restriction of choice is that the
+$M \times M$ matrix $\lavMMLambda^{\prime} \lavMMTheta^{-1} \lavMMLambda$
+be diagonal [@LawleyMaxwell1971; @Joreskog1967, equation 14 and the
+sentence following it]. This choice has a computational advantage: for
+given unique variances $\lavMMTheta$, it makes the columns of
+$\lavMMTheta^{-1/2}\lavMMLambda$ eigenvectors of
+$\lavMMTheta^{-1/2}\mathbf{S}\lavMMTheta^{-1/2}$, so that the optimal
+loadings have a closed form and the likelihood only needs to be
+maximized over the $P$ unique variances. lavaan uses exactly this
+eigenvalue-based solution, but only to compute starting values
+(@sec-rot-extraction). To identify the unrotated solution of the fitted
+model, lavaan uses a different and more flexible device: an echelon
+(staircase) pattern of fixed zeros, in which the loadings above the
+"diagonal" of $\lavMMLambda$ are fixed to zero. Factor 2 has a zero
+loading for the first indicator, factor 3 has zero loadings for the first
+two indicators, and so on; factor $m$ contributes $m - 1$ zero
+restrictions, for a total of $M(M-1)/2$. Combined with unit factor
+variances and zero factor covariances, this identifies the unrotated
+solution (up to sign changes of the columns). The reason for preferring
+this pattern is that lavaan does not only target EFA: the restrictions
+are ordinary fixed parameters, so they fit in the parameter table like
+any other restriction and work unchanged when the EFA block is only one
+part of a larger ESEM model, with regressions and confirmatory factors
+around it, where the eigenvalue-based solution is of no use. A triangular
+pattern of fixed zeros of this kind was already used by @Joreskog1969 to
+obtain an unrestricted solution with confirmatory factor analysis
+software.
+
+These identification restrictions are added to the parameter table
+automatically, triggered by the `auto_efa = TRUE` argument of
+`lavParTable()` (set automatically by `sem()`, `cfa()` and `growth()`; see
+@sec-partable-auto-free-fix and the overview table in
+@sec-partable-wrappers). For each EFA block ("set") in each group/level
+block, it
+
+*   fixes the echelon loadings to zero, and
+
+*   fixes the factor covariances within the set to zero (only when the
+    planned rotation is oblique; for an orthogonal rotation, the
+    covariances are already fixed to zero by the `orthogonal_efa`
+    mechanism).
+
+Crucially, these parameters are not marked as ordinary fixed parameters:
+their `user` column is set to the special code `7` (or `77` when
+equality constraints across groups or blocks make the restrictions
+redundant; see @sec-partable-user-codes for all codes in use). After rotation, the `user = 7` parameters are freed again
+(@sec-rot-se), which is why they must remain distinguishable from
+genuinely fixed parameters.
+
+Two restrictions follow from this logic. The identification restrictions
+assume that no other constraints are placed on the loadings of an EFA
+set: fixing or constraining individual loadings inside a set (other than
+through `group_equal` or matching labels across groups) interferes with
+the echelon pattern and is not supported; a target rotation
+(@sec-rot-target) is the way to express a pattern hypothesis for an
+exploratory block. And each factor needs enough indicators: within a
+set, factor $m$ must have at least $m - 1$ indicators available for its
+echelon zeros, and lavaan stops with an error otherwise. In practice,
+all factors of a set should load on the same indicators.
+
+The easiest way to see the echelon pattern is to ask `efa()` for the
+unrotated solution directly, by setting `rotation = "none"`:
+
+```{r}
+fit3_none <- efa(data = HS9, nfactors = 3, rotation = "none",
+                 output = "lavaan")
+lavInspect(fit3_none, "est")$lambda
+```
+
+The upper-right corner of $\lavMMLambda$ contains (structural) zeros. The
+parameter table shows the special `user` codes for exactly these three
+elements:
+
+```{r}
+PT <- parTable(fit3_none)
+PT[PT$op == "=~" & PT$user == 7L, c("lhs", "op", "rhs", "free", "user",
+                                    "ustart")]
+```
+
+As expected, the first factor is a "general" factor on which all nine
+indicators load, while the second and third factors are difficult to
+interpret. The unrotated solution should be viewed as a way to fix the
+subspace spanned by the factors, not as a substantively meaningful
+solution.
+
+### Degrees of freedom {#sec-rot-df}
+
+Because the identification restrictions are exact restatements of the
+rotational indeterminacy, they do not affect the fit. The number
+of independently estimable parameters of an $M$-factor EFA model is
+
+$$
+\lavNPar = PM + P - \frac{M(M-1)}{2},
+$$ {#eq-rot-npar}
+
+($PM$ loadings minus the echelon zeros, plus $P$ unique variances; the
+factor variances are fixed), and the degrees of freedom against the
+saturated covariance matrix are
+
+$$
+\mathrm{df} = \frac{P(P+1)}{2} - \lavNPar
+            = \frac{(P - M)^2 - (P + M)}{2}.
+$$ {#eq-rot-df}
+
+For $P = 9$ and $M = 3$: $\mathrm{df} = (36 - 12)/2 = 12$, which matches
+the fitted object:
+
+```{r}
+fitMeasures(fit3_none, c("chisq", "df", "pvalue"))
+```
+
+Equation @eq-rot-df also shows that the number of factors cannot grow
+without bound: the model only has positive degrees of freedom when
+$(P - M)^2 \ge P + M$, the Ledermann bound. The `efa()` function checks
+this before fitting and rejects, with an error, values of `nfactors` for
+which the number of parameters exceeds the number of sample statistics
+(for $P = 9$ the maximum is $M = 5$).
+
+Every rotated solution is a one-to-one transformation of the unrotated
+solution, so all rotated solutions share the same model-implied moments
+$\lavMomentsHat$, the same log-likelihood, the same test statistics, and
+the same fit measures. Rotation changes the parameter estimates and their
+standard errors, and nothing else.
+
+## Estimating the unrotated solution {#sec-rot-extraction}
+
+In the classical EFA literature, estimating the unrotated solution is
+called factor extraction, and dedicated algorithms exist for it
+(principal axis factoring, MINRES, the eigenvalue-based maximum
+likelihood method of @Joreskog1967). lavaan does not need any of these:
+the unrotated model is an ordinary structural equation model, and it is
+fitted in exactly the same way as any other model in this book.
+As a consequence, every estimator of chapter -@sec-estimation is
+available: `estimator = "ML"` (the default) with all its variants
+(`missing = "ml"` for incomplete data, robust standard errors and test
+statistics for nonnormal data), but also `ULS`, `GLS`, `WLS`, and
+`DWLS`. When the indicators are declared `ordered`, the usual categorical
+pipeline applies (chapter -@sec-categorical): lavaan first
+computes polychoric correlations and then fits the unrotated model with
+DWLS (or ULS), which yields a categorical EFA without further steps.
+Multiple groups, sampling weights, and two-level data are supported as
+well, since the EFA block is part of a regular parameter table.
+
+Two classical extraction methods are nevertheless used in lavaan, in a
+supporting role: they provide starting values and noniterative
+estimates.
+
+lavaan implements the concentrated
+(eigenvalue-based) ULS and ML extraction methods: the unique variances
+$\lavMMTheta$ are the only free parameters, and for a given $\lavMMTheta$
+the optimal $\lavMMLambda$ has a closed form in terms of the leading
+eigenvectors of a matrix derived from the sample correlation matrix
+[@Joreskog1967; @LawleyMaxwell1971], and the resulting loading matrix is
+transformed to the echelon pattern. This extraction is run when the
+starting values for the factor loadings and residual variances of each
+EFA block are computed. Because the extraction method is itself (quasi)
+maximum likelihood, these starting values are usually excellent. For
+complete continuous data they are essentially the ML solution already,
+up to the $N$ versus $N-1$ scaling of the input matrix; the
+implementation notes at the end of this chapter (@sec-rot-impl) show the
+comparison with the fitted unrotated $\lavMMLambda$ of @sec-rot-echelon.
+
+lavaan also implements the partitioned covariance matrix estimator
+(PACE) described by @Cudeck1991, a fast,
+noniterative, scale-equivariant estimator of the unique variances that goes
+back to Albert (1944) and @IharaKano1986. For each variable, it selects
+subsets of "instrumental" variables by sweeping the sample correlation
+matrix, and obtains an estimate of the unique variance after $2M + 1$
+sweep operations. In lavaan, PACE serves as a fallback: the noniterative
+CFA estimators [see @Hagglund1982] of @sec-ms-legacy use it whenever their
+own residual-variance computations fail. The same routine can also
+return a full loading matrix (the eigenvalue solution of page 37 of
+@Cudeck1991), but this feature is not used elsewhere in the package.
+
+Finally, note that `efa()` by default sets `bounds = "pos.var"`, so that
+the unique variances (and factor variances) are constrained to be
+nonnegative during optimization; see @sec-automatic-bounds in
+chapter -@sec-startbounds for how these bounds are computed.
+
+## Rotation criteria {#sec-rot-criteria}
+
+A rotation criterion is a scalar function $Q(\lavMMLambda)$ that measures
+the complexity of a loading matrix: the further $\lavMMLambda$ is from
+an interpretable simple structure, the larger $Q$. The rotated solution
+is defined as the transformation of the unrotated matrix $\mathbf{A}$
+that minimizes $Q$:
+
+$$
+\min_{\mathbf{M}} \; Q(\mathbf{A}\mathbf{M})
+\quad \text{subject to} \quad
+\begin{cases}
+\mathbf{M}^{\prime}\mathbf{M} = \mathbf{I} & \text{(orthogonal)}\\
+\mathrm{diag}(\mathbf{M}^{-1}(\mathbf{M}^{-1})^{\prime}) = \mathbf{1} &
+   \text{(oblique)},
+\end{cases}
+$$ {#eq-rot-min}
+
+where the oblique constraint keeps the factor variances equal to one.
+@Browne2001 gives an authoritative overview of the criteria that have
+been proposed over the years; lavaan implements nearly all of them.
+Each criterion is implemented as a small function that returns the
+value of $Q$ and, when requested, its gradient
+$\partial Q / \partial \lavMMLambda$, the only two ingredients the
+rotation algorithms of @sec-rot-engine need.
+The implementation was written from scratch (rather than borrowed from
+the GPArotation package, @BernaardsJennrich2005) to have direct access to
+the gradients and to avoid an extra dependency.
+
+The rotation method is selected with the `rotation` argument of
+`efa()`, `sem()`, `cfa()` or `lavaan()`. @tbl-rot-methods lists all
+accepted values. In the subsections below, $\lambda_{pm}$ denotes element
+$(p,m)$ of $\lavMMLambda$, $P$ the number of indicators (rows), and $M$
+the number of factors (columns) within the EFA block being rotated.
+
+| `rotation=` | Criterion | Default mode | Reference |
+|:------------|:----------|:------|:----------|
+| `"geomin"` (default) | geomin (@eq-rot-geomin) | oblique | @Yates1987; @Browne2001 |
+| `"varimax"` | varimax (@eq-rot-varimax) | orthogonal (forced) | @Kaiser1958 |
+| `"quartimax"` | quartimax (@eq-rot-quartimax) | oblique (!) | @Browne2001 |
+| `"orthomax"` | orthomax family (@eq-rot-orthomax); $\gamma$ = `orthomax_gamma` | oblique (!) | @Harman1976 |
+| `"cf"`, `"crawford.ferguson"` | Crawford--Ferguson family (@eq-rot-cf) | oblique | @CrawfordFerguson1970 |
+| `"cf.quartimax"`, `"cf.varimax"`, `"cf.equamax"`, `"cf.parsimax"`, `"cf.facparsim"` | CF family with preset $\gamma$ | oblique | @CrawfordFerguson1970 |
+| `"oblimin"` | oblimin family (@eq-rot-oblimin); $\gamma$ = `oblimin_gamma` | oblique | @Harman1976 |
+| `"quartimin"` | quartimin (oblimin, $\gamma = 0$) | oblique | @Harman1976 |
+| `"target.strict"` | fully specified target (@eq-rot-target) | oblique | @Browne2001 |
+| `"target"`, `"pst"` | partially specified target (@eq-rot-pst) | oblique | @Browne2001 |
+| `"bi.quartimin"` | bifactor quartimin | oblique | @JennrichBentler2011 |
+| `"bi.geomin"` | bifactor geomin | oblique | @JennrichBentler2012 |
+| `"promax"` | varimax + procrustes (two-step) | oblique | @HendricksonWhite1964 |
+| `"oblimax"` | oblimax (@eq-rot-oblimax) | oblique | @Harman1976 |
+| `"entropy"` | simple entropy (@eq-rot-entropy) | orthogonal (forced) | @Browne2001 |
+| `"mccammon"` | McCammon's minimum entropy (@eq-rot-mccammon) | orthogonal (forced) | @Browne2001 |
+| `"infomax"` | McKeon's infomax (@eq-rot-infomax) | oblique | @Browne2001 |
+| `"tandem1"`, `"tandem2"` | Comrey's tandem criteria I/II (@eq-rot-tandem1, @eq-rot-tandem2) | orthogonal (forced) | @Comrey1967 |
+| `"bentler"` | Bentler's invariant pattern simplicity (@eq-rot-bentler) | oblique | @Bentler1977 |
+| `"simplimax"` | simplimax (@eq-rot-simplimax); $k$ = `simplimax_k` | oblique | @Kiers1994 |
+| `"none"` | no rotation (echelon solution) | n/a | |
+
+: Rotation methods accepted by the `rotation` argument. "Default mode"
+shows whether the criterion is combined with an oblique or an orthogonal
+rotation when the rotation option `orthogonal` is left unspecified; "(forced)"
+means the option is overridden to `TRUE` during option processing.
+{#tbl-rot-methods tbl-colwidths="[22,34,20,24]"}
+
+Two remarks about @tbl-rot-methods. First, the default is oblique
+rotation (rotation option `orthogonal = FALSE`) for every method except
+varimax, entropy, mccammon and the two tandem criteria, which only make
+sense (or only behave well) under orthogonality and are therefore forced
+to be orthogonal. This includes quartimax and orthomax, which are
+historically orthogonal criteria: the textbook versions are obtained by
+setting `orthogonal = TRUE` explicitly. Second, the generic `"cf"` method takes
+its $\gamma$ value from the `cf_gamma` rotation argument (default 0,
+which gives quartimin); in practice, the named special cases
+(`cf.varimax` and the other `cf.*` variants) are a more readable
+interface to the CF family.
+
+### The orthomax family {#sec-rot-orthomax}
+
+The orthomax family [@Harman1976] penalizes the lack of variability of
+the squared loadings within each column:
+
+$$
+Q_{\text{orthomax}}(\lavMMLambda) = -\frac{1}{4} \sum_{m=1}^{M} \left[
+  \sum_{p=1}^{P} \lambda_{pm}^4 -
+  \frac{\gamma}{P}\left(\sum_{p=1}^{P} \lambda_{pm}^2\right)^{\!2}
+\right],
+$$ {#eq-rot-orthomax}
+
+where the family parameter $\gamma$ (argument `orthomax_gamma`, default
+1) interpolates between well-known special cases: $\gamma = 0$ gives
+quartimax, $\gamma = 1/2$ biquartimax, $\gamma = M/2$ equamax, and
+$\gamma = 1$ varimax.
+
+With $\gamma = 1$, @eq-rot-orthomax is (proportional to)
+minus the sum over factors of the variance of the squared loadings
+within each column, which is Kaiser's well-known varimax criterion
+[@Kaiser1958]:
+
+$$
+Q_{\text{varimax}}(\lavMMLambda) = -\frac{1}{4} \sum_{m=1}^{M}
+  \sum_{p=1}^{P} \left(\lambda_{pm}^2 - \overline{\lambda_{m}^2}
+  \right)^2,
+\qquad
+\overline{\lambda_{m}^2} = \frac{1}{P}\sum_{p=1}^{P}
+  \lambda_{pm}^2 .
+$$ {#eq-rot-varimax}
+
+Here $\overline{\lambda_{m}^2}$ is the mean of the squared loadings in
+column $m$. Maximizing the column variances of $\lambda_{pm}^2$ drives
+each column towards a mix of large and near-zero loadings. Varimax is combined by
+default with Kaiser row weighting (@sec-rot-weights).
+
+With $\gamma = 0$ the criterion reduces to
+
+$$
+Q_{\text{quartimax}}(\lavMMLambda) =
+  -\frac{1}{4} \sum_{p=1}^{P}\sum_{m=1}^{M} \lambda_{pm}^4 ,
+$$ {#eq-rot-quartimax}
+
+which maximizes the fourth moments of the loadings and tends to produce
+one dominant general factor.
+
+### The Crawford--Ferguson family {#sec-rot-cf}
+
+@CrawfordFerguson1970 proposed a two-part criterion that penalizes row
+complexity (an indicator loading on several factors) and column
+complexity (a factor receiving loadings from many indicators):
+
+$$
+Q_{\text{CF}}(\lavMMLambda) =
+  \frac{(1 - \gamma)}{4} \sum_{p=1}^{P} \sum_{m \neq m'}
+  \lambda_{pm}^2 \lambda_{pm'}^2
+  \; + \;
+  \frac{\gamma}{4} \sum_{m=1}^{M} \sum_{p \neq p'}
+  \lambda_{pm}^2 \lambda_{p'm}^2 .
+$$ {#eq-rot-cf}
+
+Under orthogonal rotation, the row sums of squares (the communalities)
+are invariant, and the family is equivalent to orthomax; the named
+variants fix $\gamma$ accordingly: `cf.quartimax` ($\gamma = 0$),
+`cf.varimax` ($\gamma = 1/P$), `cf.equamax` ($\gamma = M/(2P)$),
+`cf.parsimax` ($\gamma = (M-1)/(P+M-2)$), and `cf.facparsim`
+($\gamma = 1$, pure factor parsimony). Unlike orthomax, however, the CF
+criteria remain sensible under oblique rotation, which is why Browne's
+CEFA program, and lavaan, offer them as a family in their own
+right.
+
+### The oblimin family {#sec-rot-oblimin}
+
+The (direct) oblimin family, Carroll's criterion as described by
+@Harman1976, penalizes products of squared loadings across different
+columns:
+
+$$
+Q_{\text{oblimin}}(\lavMMLambda) =
+  \frac{1}{4}\sum_{m \neq m'} \sum_{p=1}^{P}
+  \lambda_{pm}^2 \left( \lambda_{pm'}^2 -
+    \frac{\gamma}{P} \sum_{p'=1}^{P} \lambda_{p'm'}^2 \right),
+$$ {#eq-rot-oblimin}
+
+with `oblimin_gamma` $= \gamma$: $\gamma = 0$ gives quartimin,
+$\gamma = 1/2$ biquartimin, and $\gamma = 1$ covarimin. For orthogonal
+rotation the family is again equivalent to orthomax. The quartimin
+special case,
+
+$$
+Q_{\text{quartimin}}(\lavMMLambda) =
+  \frac{1}{4} \sum_{m \neq m'} \sum_{p=1}^{P}
+  \lambda_{pm}^2 \lambda_{pm'}^2 ,
+$$ {#eq-rot-quartimin}
+
+is one of the oldest and best-behaved oblique criteria and is available
+directly as `rotation = "quartimin"`.
+
+### Geomin {#sec-rot-geomin}
+
+The default rotation method in lavaan (as in Mplus) is geomin,
+originally due to @Yates1987 in the smoothed form popularized by
+@Browne2001. It minimizes the sum over indicators of the geometric mean
+of the (slightly shifted) squared loadings:
+
+$$
+Q_{\text{geomin}}(\lavMMLambda) = \sum_{p=1}^{P}
+  \left( \prod_{m=1}^{M} \left( \lambda_{pm}^2 + \epsilon \right)
+  \right)^{1/M}.
+$$ {#eq-rot-geomin}
+
+A row contributes little to $Q$ as soon as one of its loadings is
+near zero, so geomin rewards rows with at least one vanishing loading,
+a direct translation of Thurstone's simple structure. The constant
+$\epsilon > 0$ (argument `geomin_epsilon`, default $0.001$; earlier
+versions used $0.01$) smooths the criterion: with
+$\epsilon = 0$ the geometric mean has a non-differentiable kink at zero
+loadings, and the rotation problem becomes badly behaved. Larger values
+of $\epsilon$ make the criterion smoother but also change the solution;
+Mplus uses values between $0.0001$ and $0.01$ depending on the number of
+factors, so exact agreement between packages requires matching
+$\epsilon$. Internally, the implementation computes the row products via
+the numerically stable $\exp/\log$ formulation of @BernaardsJennrich2005.
+Geomin is well known to have multiple local minima; this is the reason
+random starts are enabled by default (@sec-rot-rstarts).
+
+### Target rotation {#sec-rot-target}
+
+Instead of an abstract simplicity function, the user may rotate towards a
+pre-specified target pattern $\mathbf{T}$, a semi-confirmatory
+approach that is popular in measurement invariance research. The strict
+version (`rotation = "target.strict"`) minimizes the total squared
+deviation from a fully specified target,
+
+$$
+Q_{\text{target}}(\lavMMLambda) = \sum_{p,m}
+  \left( \lambda_{pm} - t_{pm} \right)^2,
+$$ {#eq-rot-target}
+
+whereas the partially specified target (PST) rotation of @Browne2001
+(`rotation = "target"` or `"pst"`) only counts a subset of cells, selected
+by a binary weight matrix $\mathbf{W}$:
+
+$$
+Q_{\text{pst}}(\lavMMLambda) = \sum_{p,m} w_{pm}
+  \left( \lambda_{pm} - t_{pm} \right)^2 .
+$$ {#eq-rot-pst}
+
+Both criteria are minimized by the same gradient projection algorithm
+as the other criteria of this section, so standard errors and all the
+other machinery of the chapter remain available. The target matrix
+$\mathbf{T}$ and the mask $\mathbf{W}$ are passed as the rotation options
+`target` and `target_mask`, that is, as named elements of the list given
+to the `rotation` argument (@sec-rot-args). Both are $P \times M$
+matrices for the EFA block being rotated: the rows follow the order of
+the indicators in the model (the order of the variables in the data, or
+in `ov_names`, for `efa()`; the order given by `lavNames()` for an ESEM),
+and the columns follow the order in which the factors are declared. The
+meaning of the cells of the target depends on the rotation method.
+There are three cases.
+
+The first and most common case is a zero-only target, selected with
+`rotation = "target"` (or its synonym `"pst"`) and no mask. Here only
+the cells of $\mathbf{T}$ that are exactly zero act as targets. Every
+other cell, whatever its value (`1`, `NA`, or any other number), is
+ignored by the criterion, so the solution is the rotation in which the
+targeted loadings are as close to zero as possible, while the remaining
+loadings are free to take any value. Internally lavaan builds the mask
+with $w_{pm} = 1$ for the zero cells and $w_{pm} = 0$ for the nonzero
+cells, and `NA` cells are dropped from the criterion directly.
+For the Holzinger--Swineford data, the natural target is the confirmatory
+pattern, written with zeros where no loading is expected and ones
+elsewhere:
+
+```{r}
+target <- matrix(0, nrow = 9, ncol = 3)
+target[1:3, 1] <- 1; target[4:6, 2] <- 1; target[7:9, 3] <- 1
+target
+fit_target <- efa(data = HS9, nfactors = 3,
+                  rotation = list("target", target = target),
+                  output = "lavaan")
+round(lavInspect(fit_target, "std")$lambda, 3)
+```
+
+The ones in this matrix are not targets of one: they only mark the cells
+that are ignored. Writing `NA` instead of `1` is therefore a more
+accurate notation, and gives the identical solution:
+
+```{r}
+target_na <- target
+target_na[target == 1] <- NA
+fit_target_na <- efa(data = HS9, nfactors = 3,
+                     rotation = list("target", target = target_na),
+                     output = "lavaan")
+max(abs(lavInspect(fit_target_na, "std")$lambda -
+        lavInspect(fit_target,    "std")$lambda))
+```
+
+The second case is the strict target, `rotation = "target.strict"`.
+Now every cell counts, and every cell counts towards its value: a
+one in the target requests a loading of one. Since the rotation
+criterion is evaluated on the loadings of the standardized indicators
+(`std_ov = TRUE`, @sec-rot-weights), the target values must be
+standardized loadings. The same zero/one matrix therefore produces a
+different, and worse, solution: the hypothesized loadings are pulled
+towards one, a value no standardized loading in these data comes close
+to, and the cross-loadings deteriorate in the process:
+
+```{r}
+fit_strict <- efa(data = HS9, nfactors = 3,
+                  rotation = list("target.strict", target = target),
+                  output = "lavaan")
+round(lavInspect(fit_strict, "std")$lambda, 3)
+```
+
+A strict target is only useful when realistic values are available for
+all cells, for example the standardized loadings from an earlier study or
+from a confirmatory model. With such values (here taken from the
+three-factor CFA), the strict rotation is close to the zero-only
+solution above:
+
+```{r}
+model_hs <- '
+    visual  =~ x1 + x2 + x3
+    textual =~ x4 + x5 + x6
+    speed   =~ x7 + x8 + x9
+'
+fit_hs <- cfa(model_hs, data = HolzingerSwineford1939)
+target_std <- unname(lavInspect(fit_hs, "std")$lambda)
+fit_strict2 <- efa(data = HS9, nfactors = 3,
+                   rotation = list("target.strict", target = target_std),
+                   output = "lavaan")
+round(lavInspect(fit_strict2, "std")$lambda, 3)
+```
+
+If a strict target contains `NA` cells, lavaan switches to the partially
+specified criterion, with a warning: the `NA` cells are ignored, but the
+remaining cells, zero or not, keep their values as targets. This is the
+way to ask for specific nonzero values in some cells while leaving
+others free, without writing a mask.
+
+The third case is the partially specified target with an explicit mask,
+`rotation = "pst"` together with `target_mask`. The mask gives full
+control: a cell with $w_{pm} = 1$ is pulled towards its target value, a
+cell with $w_{pm} = 0$ is ignored, whatever the target says there. The
+zero-only target of the first case is the special case where the
+mask is the indicator of the zero cells. The explicit form is needed,
+for example, when only a few loadings should be targeted. The smallest
+useful mask specifies $M - 1$ cells per column, here two zero loadings
+per factor:
+
+```{r}
+mask <- matrix(0, nrow = 9, ncol = 3)
+mask[c(4, 7), 1] <- 1; mask[c(1, 7), 2] <- 1; mask[c(1, 4), 3] <- 1
+fit_pst <- efa(data = HS9, nfactors = 3,
+               rotation = list("pst", target = matrix(0, 9, 3),
+                               target_mask = mask),
+               output = "lavaan")
+round(lavInspect(fit_pst, "std")$lambda, 3)
+```
+
+With exactly $M(M - 1)$ specified cells, as here, the target is matched
+exactly: the six targeted loadings are zero, and the remaining loadings
+are determined by the data once that choice of orientation is made.
+With more specified cells, the rotation is a compromise, and the
+targeted loadings are close to, but not exactly at, their target
+values.
+
+A few implications follow from these three cases, and they hold for all
+target rotations:
+
+*   A target rotation is still a rotation. Like every other criterion in
+    this section, it leaves the model-implied moments, the chi-square
+    statistic and the fit measures untouched; the fit of `fit_target`,
+    `fit_strict` and `fit_pst` is identical to that of the geomin
+    solution. The target does not constrain the loadings; it only
+    selects one orientation of the factors. A loading that is targeted
+    at zero but comes out large is therefore informative: the data do
+    not support that part of the hypothesized pattern.
+
+*   The target must identify the rotation. For an oblique rotation,
+    each column of the mask needs at least $M - 1$ specified cells, in
+    distinct rows, so that the position of each factor is determined
+    [@Algina1980; @Browne2001]. With fewer
+    specified cells in some column, the criterion is flat along the
+    unspecified directions and the solution for that factor is
+    arbitrary: different random starts return different loadings, all
+    with the same (minimal) criterion value. Masks and zero-only
+    targets with fewer than $M - 1$ zeros in a column should be avoided.
+
+*   The values in a target are standardized loadings (unless
+    `std_ov = FALSE`); a zero-only target is unaffected by this, but a
+    strict or value target must be written in the standardized metric.
+
+*   Since the target defines the orientation of the factors, the
+    columns are not reordered after the rotation (`order_lv_by` is
+    forced to `"none"`), so the factors come out in the order of the
+    target columns. Columns with a negative sum are still reflected
+    (`reflect = TRUE`); a target with predominantly negative values in
+    some column therefore requires `reflect = FALSE`.
+
+Finally, for multiple groups and for models with several EFA blocks, the
+target (and the mask) may be a list of matrices. A nameless list is
+interpreted as one matrix per group, in the order of the groups; a named
+list is keyed by the EFA block labels of the model syntax, so that each
+block gets its own target (the same target is then used in all groups),
+and every block with two or more factors must be present in the list. In
+code:
+
+```{r}
+#| eval: false
+# one target for all groups and blocks
+rotation = list("target", target = target)
+# one target per group (two groups)
+rotation = list("target", target = list(target_g1, target_g2))
+# one target per EFA block, for efa("a") and efa("b") in the syntax
+rotation = list("target", target = list(a = target_a, b = target_b))
+```
+
+When both a target and a mask are given as lists, they must use the same
+convention (both nameless or both named).
+
+### Bifactor rotation {#sec-rot-bifactor}
+
+The bifactor criteria of @JennrichBentler2011 and @JennrichBentler2012
+adapt quartimin and geomin to models with a general factor: the first
+column of $\lavMMLambda$ is exempted from the simplicity criterion, which
+is applied only to the remaining $M - 1$ "group factor" columns,
+
+$$
+Q_{\text{bi-}q}(\lavMMLambda) = Q_{q}(\lavMMLambda_{[,-1]}),
+$$ {#eq-rot-bifactor}
+
+with $q$ either quartimin (`rotation = "bi.quartimin"`) or geomin
+(`rotation = "bi.geomin"`). The general factor is thus free to load on
+all indicators, while the group factors are rotated to simple structure.
+The general factor stays in the first column, where the criterion puts
+it; the ordering rule of `order_lv_by` (@sec-rot-order) is applied to
+the group factors only, so that their order does not depend on which
+random start provides the solution. The same pinning of the first column
+applies when the group solutions are aligned to the first group in a
+multiple-group rotation (@sec-rot-mg) and when bootstrap
+replications are aligned to the full-sample solution (@sec-rot-se-boot):
+the general factor only has its sign aligned, and the signed-permutation
+search runs over the group factors.
+
+### Remaining criteria {#sec-rot-other}
+
+The remaining entries of @tbl-rot-methods are provided mainly for
+completeness and for methodological research; @Browne2001 discusses their
+properties in detail. For reference, we give the criterion $Q$ of each of
+them in the form in which lavaan minimizes it. Several of these criteria
+are built from the squared loadings $\lambda_{pm}^2$ and their sums, for
+which we write
+
+$$
+r_p = \sum_{m=1}^{M} \lambda_{pm}^2, \qquad
+c_m = \sum_{p=1}^{P} \lambda_{pm}^2, \qquad
+s = \sum_{p=1}^{P} \sum_{m=1}^{M} \lambda_{pm}^2,
+$$
+
+for the row sums (the communalities), the column sums, and the total.
+Two of them use the entropy function of information theory, which for a
+vector $\mathbf{x}$ of nonnegative elements that sum to one is defined as
+$H(\mathbf{x}) = -\sum_i x_i \log x_i$, with the convention
+$0 \log 0 = 0$. The entropy is zero when a single element equals one and
+all others are zero, and maximal (equal to the log of the number of
+elements) when all elements are equal.
+
+Oblimax (Saunders' criterion; see @Harman1976) is a kurtosis-like ratio
+of the fourth to the squared second moments of the loadings. lavaan
+minimizes its negative logarithm,
+
+$$
+Q_{\text{oblimax}}(\lavMMLambda) =
+  -\log \sum_{p=1}^{P}\sum_{m=1}^{M} \lambda_{pm}^4
+  + 2 \log \sum_{p=1}^{P}\sum_{m=1}^{M} \lambda_{pm}^2 .
+$$ {#eq-rot-oblimax}
+
+Under orthogonal rotation the total $s$ is invariant, so the second term
+is a constant and oblimax reduces to quartimax. It was proposed as an
+oblique criterion, where the denominator matters.
+
+The entropy criterion (listed as "simple entropy" in
+@tbl-rot-methods) applies the entropy function to the matrix of squared
+loadings as a whole,
+
+$$
+Q_{\text{entropy}}(\lavMMLambda) =
+  -\frac{1}{2} \sum_{p=1}^{P}\sum_{m=1}^{M}
+  \lambda_{pm}^2 \log \lambda_{pm}^2 .
+$$ {#eq-rot-entropy}
+
+Under orthogonal rotation, where $s$ is fixed, minimizing this quantity
+concentrates the squared loadings in as few cells as possible. It is
+forced to be orthogonal in lavaan, since under oblique rotation it can
+be decreased without bound by letting factors collapse.
+
+McCammon's minimum entropy criterion [@McCammon1966; see also
+@Browne2001] balances the within-column entropies against the entropy
+of the column sums. Writing $\mathbf{x}_m$ for the vector of proportions
+$\lambda_{pm}^2 / c_m$ ($p = 1, \ldots, P$) within column $m$, and
+$\mathbf{c}/s$ for the vector of proportions $c_m / s$ of the column
+sums, lavaan minimizes
+
+$$
+Q_{\text{mccammon}}(\lavMMLambda) =
+  \log \sum_{m=1}^{M} H(\mathbf{x}_m) - \log H(\mathbf{c}/s) .
+$$ {#eq-rot-mccammon}
+
+The first term rewards columns with a few large and many small squared
+loadings; the second term is smallest when the column sums are equal,
+so the criterion also discourages a dominant general factor. McCammon
+intended it for orthogonal rotation only, and @Browne2001 reports that
+it is unsatisfactory in oblique rotation, which is why lavaan forces
+orthogonality.
+
+McKeon's infomax criterion [@McKeon1968; @Browne2001] treats the matrix
+of squared loadings as a two-way contingency table and maximizes the association between its
+rows and columns, measured by mutual information. Subtracted from its
+upper bound, this becomes the complexity function
+
+$$
+Q_{\text{infomax}}(\lavMMLambda) =
+  \log M + H(\mathbf{S}/s) - H(\mathbf{c}/s) - H(\mathbf{r}/s) ,
+$$ {#eq-rot-infomax}
+
+where $\mathbf{S}/s$ is the full $P \times M$ matrix of proportions
+$\lambda_{pm}^2 / s$ (the entropy is taken over all $PM$ cells), and
+$\mathbf{r}/s$ the vector of proportions $r_p / s$ of the row sums. This
+is the formulation of @BernaardsJennrich2005; the version in @Browne2001
+uses the within-column proportions $\lambda_{pm}^2 / c_m$ in the first
+term instead. The criterion attains its minimum of zero for a perfect
+cluster configuration (one nonzero loading per row) with equal column
+sums, and it behaves well in both orthogonal and oblique rotation.
+
+Bentler's invariant pattern simplicity criterion [@Bentler1977] is
+based on the $M \times M$ matrix $\mathbf{S}^{\prime}\mathbf{S}$ of
+cross-products among the columns of the matrix $\mathbf{S}$ of squared
+loadings:
+
+$$
+Q_{\text{bentler}}(\lavMMLambda) =
+  -\frac{1}{4} \left[
+    \log \det(\mathbf{S}^{\prime}\mathbf{S}) -
+    \log \det\left(\mathrm{diag}(\mathbf{S}^{\prime}\mathbf{S})\right)
+  \right] .
+$$ {#eq-rot-bentler}
+
+The bracketed quantity is the log-determinant of the correlation-like
+matrix obtained by scaling $\mathbf{S}^{\prime}\mathbf{S}$ to a unit
+diagonal. It is zero when the columns of squared loadings are mutually
+orthogonal, that is, when no indicator has substantial squared loadings
+in two columns, and it decreases as the columns overlap more. The
+criterion is invariant to a rescaling of the columns of $\mathbf{S}$,
+hence its name.
+
+Simplimax [@Kiers1994] is an oblique rotation towards an optimal target
+with a given number $k$ of zero cells. In the gradient-based form used
+by lavaan (following the GPArotation package), the criterion is the sum
+of the $k$ smallest squared loadings,
+
+$$
+Q_{\text{simplimax}}(\lavMMLambda) =
+  \sum_{(p,m) \in \mathcal{K}} \lambda_{pm}^2 ,
+$$ {#eq-rot-simplimax}
+
+where $\mathcal{K}$ is the set of the $k$ cells with the smallest squared
+loadings at the current $\lavMMLambda$. This is a partially specified
+target rotation (@sec-rot-target) with a zero target and a mask that is
+redetermined at every evaluation. The number $k$ is set by the rotation
+option `simplimax_k`; its default value `0` stands for $k = P(M - 1)$,
+the number of zeros of a perfect cluster solution in which every
+indicator loads on exactly one factor. @Kiers1994 recommends comparing
+solutions for several values of $k$.
+
+The tandem criteria of @Comrey1967 bring the correlations among
+the indicators into the criterion. Let $\rho_{pp'} = \sum_m
+\lambda_{pm}\lambda_{p'm}$ be the correlation between indicators $p$ and
+$p'$ reproduced by the (orthogonal) factors, and let $\sum_m
+\lambda_{pm}^2 \lambda_{p'm}^2$ measure the extent to which the two
+indicators load on the same factors. Tandem I,
+
+$$
+Q_{\text{tandem I}}(\lavMMLambda) =
+  -\sum_{p=1}^{P}\sum_{p'=1}^{P} \rho_{pp'}^2
+  \sum_{m=1}^{M} \lambda_{pm}^2 \lambda_{p'm}^2 ,
+$$ {#eq-rot-tandem1}
+
+rewards solutions in which highly correlated indicators load on the same
+factors, while tandem II,
+
+$$
+Q_{\text{tandem II}}(\lavMMLambda) =
+  \sum_{p=1}^{P}\sum_{p'=1}^{P} \left( 1 - \rho_{pp'}^2 \right)
+  \sum_{m=1}^{M} \lambda_{pm}^2 \lambda_{p'm}^2 ,
+$$ {#eq-rot-tandem2}
+
+penalizes solutions in which uncorrelated indicators load on the same
+factors. Comrey proposed to use them in sequence: tandem I to locate the
+major factors (and to decide how many to retain), tandem II to rotate
+the retained factors to simple structure. Both are orthogonal criteria
+and are forced to be orthogonal in lavaan.
+
+Finally, promax [@HendricksonWhite1964] is not a criterion but a
+two-step procedure: a varimax rotation is followed by an oblique
+procrustes rotation towards an "idealized" power-transformed pattern
+(power `promax_kappa`, default 4). lavaan borrows the varimax step from
+base R and implements the procrustes step itself (see the implementation
+notes at the end of this chapter). Because promax does not use the
+gradient-based algorithms, no standard errors are available: `se` is
+forced to `"none"`. Promax is
+included only for comparability with legacy software; for a modern
+oblique rotation, geomin, quartimin or a CF criterion should be
+preferred.
+
+## The rotation algorithms {#sec-rot-engine}
+
+Given the unrotated matrix $\mathbf{A}$ of an EFA block and a criterion
+$Q$, the actual optimization of @eq-rot-min is carried out by a single
+rotation routine that performs the
+main work of the chapter: it evaluates row weights, runs the rotation
+algorithm (possibly from many random starts), and post-processes the
+solution (reflection and reordering of the factors). We discuss each step
+in turn, and then summarize all the rotation options and how they are
+passed.
+
+Throughout this section it is useful to fix the parameterization. lavaan
+follows @Jennrich2002 (and the GPArotation package) and optimizes over
+the $M \times M$ matrix $\mathbf{T}$:
+
+$$
+\text{orthogonal:}\quad
+  \lavMMLambda = \mathbf{A}\mathbf{T}, \;\;
+  \lavMMPsi = \mathbf{I},
+  \qquad
+\text{oblique:}\quad
+  \lavMMLambda = \mathbf{A}(\mathbf{T}^{\prime})^{-1}, \;\;
+  \lavMMPsi = \mathbf{T}^{\prime}\mathbf{T},
+$$ {#eq-rot-param}
+
+where $\mathbf{T}$ is constrained to be orthogonal
+($\mathbf{T}^{\prime}\mathbf{T} = \mathbf{I}$) in the first case and
+normal (unit-length columns, so that
+$\mathrm{diag}(\lavMMPsi) = \mathbf{1}$) in the second. In both cases
+$\lavMMLambda \lavMMPsi \lavMMLambda^{\prime} =
+\mathbf{A}\mathbf{A}^{\prime}$, so the model-implied covariance matrix is
+untouched.
+
+### The gradient projection algorithm {#sec-rot-gpa}
+
+The default algorithm (rotation option `algorithm = "gpa"`) is the
+gradient projection algorithm (GPA) of @Jennrich2001 for the orthogonal
+case and @Jennrich2002 for the oblique case, in the unified formulation of
+@BernaardsJennrich2005, on whose published code lavaan's implementation
+is directly based. Write $f(\mathbf{T}) = Q(\lavMMLambda(\mathbf{T}))$
+for the criterion as a function of $\mathbf{T}$. Its gradient is obtained
+from the criterion gradient $\mathbf{G}_q = \partial Q / \partial
+\lavMMLambda$ by the chain rule:
+
+$$
+\mathbf{G} = \frac{\partial f}{\partial \mathbf{T}} =
+\begin{cases}
+\mathbf{A}^{\prime} \mathbf{G}_q & \text{(orthogonal)}\\[2pt]
+-\,(\mathbf{T}^{\prime})^{-1}\,\mathbf{G}_q^{\prime}\,
+   \lavMMLambda & \text{(oblique)}.
+\end{cases}
+$$ {#eq-rot-gpa-grad}
+
+Each iteration takes a steepest-descent step $\mathbf{X} = \mathbf{T} -
+\alpha \mathbf{G}_p$ in the direction of the projected gradient
+$\mathbf{G}_p$ (the component of $\mathbf{G}$ tangent to the constraint
+manifold), and then projects $\mathbf{X}$ back onto the manifold: in the
+orthogonal case via the singular value decomposition ($\mathbf{X} =
+\mathbf{U}\mathbf{D}\mathbf{V}^{\prime} \Rightarrow \mathbf{T} =
+\mathbf{U}\mathbf{V}^{\prime}$), in the oblique case by
+renormalizing the columns of $\mathbf{X}$ to unit length. The
+algorithm stops when the Frobenius norm of $\mathbf{G}_p$ drops below
+`gpa_tol` (default $10^{-5}$) or after `max_iter` (default 10000)
+iterations.
+
+What remains is the choice of the step size $\alpha$, which is governed by
+the `gpa_algorithm` option. In the original algorithm
+(`gpa_algorithm = "legacy"`), the previously accepted step size is doubled
+and then halved until the criterion decreases sufficiently (a monotone
+line search). In line with recent versions of the GPArotation
+package, the default is `gpa_algorithm = "bb"`: the
+trial step size is set by the two-point method of @BarzilaiBorwein1988,
+$\alpha = \|\Delta\mathbf{T}\|^2 / |\langle \Delta\mathbf{T},
+\Delta\mathbf{G}_p \rangle|$, where $\Delta$ denotes the change between
+two successive iterations. This inexpensive secant-type approximation of
+the curvature typically needs far fewer iterations than steepest descent with
+step halving, but it does not decrease the criterion at every iteration.
+It is therefore combined with the non-monotone line search of
+@GrippoEtAl1986: a step is accepted if it improves sufficiently on the
+worst criterion value of the last `gpa_fwindow` iterations (the default
+`0` means 10 for `"bb"`, and 1, a monotone search, for `"legacy"`).
+For orthogonal rotation only, a third variant (`gpa_algorithm = "cayley"`)
+replaces the SVD projection by the Cayley transform, which moves along a
+descent curve that never leaves the manifold of orthogonal matrices. All
+three variants converge to the same stationary points; they differ only in
+speed and, at very tight tolerances where the legacy line search tends
+to stall, in robustness.
+
+In the oblique case, a trial step may produce a (numerically) singular
+$\mathbf{X}$. This is treated as a failed step (the step size is halved and
+the step is retried). A related problem is factor collapse: some criteria
+are unbounded below for oblique rotation (for example, oblimin with
+$\gamma > 0$), so that the algorithm can drift towards a solution in which
+two factors correlate (nearly) perfectly while the criterion keeps
+decreasing. A run in which the factors have collapsed, or in which the
+criterion has diverged far below its starting value, is flagged as
+degenerate. Degenerate random starts (@sec-rot-rstarts) are discarded
+with a warning, so that they cannot be selected as the solution with the
+lowest criterion value; if all the starts fail, an informative error is
+raised.
+
+The projected gradient is zero exactly at the stationary
+points of the constrained problem, a fact we will exploit again in
+@sec-rot-se. GPA is attractive precisely because it needs nothing beyond
+$Q$ and $\mathbf{G}_q$: adding a new rotation criterion to lavaan means
+writing one small function.
+
+Everything the algorithm produces is kept in the fitted object and can
+be retrieved with the `"rotation"` keyword of `lavInspect()`. It returns,
+per EFA block, the method and the algorithm, the convergence flag and
+the number of iterations, the criterion value at the optimum, the
+rotation matrix $\mathbf{T}$, the factor correlation matrix
+$\mathbf{T}^{\prime}\mathbf{T}$, the column permutation that was
+applied, and the results of the random starts. We fit the default
+three-factor geomin solution here, since it serves as the running
+example for the rest of the chapter, and show the scalar elements:
+
+```{r}
+set.seed(1234)
+fit3 <- efa(data = HS9, nfactors = 3, output = "lavaan")
+rot3 <- lavInspect(fit3, "rotation")$efa
+data.frame(rot3[c("method", "algorithm", "converged", "iterations",
+                  "criterion")])
+```
+
+The list is keyed by the EFA block label, which is `"efa"` for a model
+generated by `efa()`. The remaining elements are illustrated below, where
+they are relevant.
+
+### The pairwise algorithm {#sec-rot-pairwise}
+
+As an alternative, the rotation option `algorithm = "pairwise"` selects a
+plane-wise algorithm in the tradition of Kaiser's original varimax
+procedure [@Kaiser1958] and the direct oblimin algorithm of Jennrich and
+Sampson, made generic for any criterion as suggested by @Browne2001
+[p. 130]. Instead of moving all of $\mathbf{T}$ at once, one sweep
+visits every pair of factors (every plane) in turn and minimizes $Q$
+over the one-parameter transformation of that plane, holding the other
+columns fixed. Sweeps are repeated until no plane can be improved. The
+algorithm is gradient-driven: every evaluation of a criterion returns
+$Q$ and $\mathbf{G}_q$, and both are used to decide which planes to
+visit and where the minimum within a plane lies.
+
+For orthogonal rotation, the transformation of the plane of columns
+$(m, m')$ is a Givens rotation by an angle $t$,
+
+$$
+\boldsymbol{\lambda}_m(t) = \cos t \; \boldsymbol{\lambda}_m -
+                            \sin t \; \boldsymbol{\lambda}_{m'},
+\qquad
+\boldsymbol{\lambda}_{m'}(t) = \sin t \; \boldsymbol{\lambda}_m +
+                               \cos t \; \boldsymbol{\lambda}_{m'},
+$$ {#eq-rot-plane-orth}
+
+with $t \in [-\pi/4, \pi/4]$ (a larger angle only permutes or reflects
+the two columns), and $\lavMMPsi = \mathbf{I}$ throughout; a sweep
+visits $M(M-1)/2$ planes. For oblique rotation, the transformation of
+the ordered pair $(m, m')$ is a shear that replaces factor $m$ by a
+normalized combination of itself and factor $m'$. With $\phi_{mm'}$ the
+current correlation between the two factors, a shear parameter $\delta$
+with $|\delta| \le 1$, and $\gamma = (1 + 2\delta\phi_{mm'} +
+\delta^2)^{1/2}$, the loadings and the factor correlations change as
+
+$$
+\boldsymbol{\lambda}_m \leftarrow \gamma \, \boldsymbol{\lambda}_m,
+\qquad
+\boldsymbol{\lambda}_{m'} \leftarrow \boldsymbol{\lambda}_{m'} -
+  \delta \, \boldsymbol{\lambda}_m,
+\qquad
+\phi_{m m''} \leftarrow \frac{\phi_{m m''} + \delta\,\phi_{m' m''}}{\gamma}
+  \quad (m'' \neq m),
+$$ {#eq-rot-plane-obl}
+
+where $\gamma$ keeps the variance of the new factor $m$ equal to one.
+Only factor $m$ moves, so the plane $(m, m')$ differs from the plane
+$(m', m)$, and a sweep visits $M(M-1)$ planes. The sweep must start from
+the current factor correlation matrix, since the normalization depends
+on it; this matters when the starting matrices are themselves obliquely
+rotated, as in the multiple-group rotation of @sec-rot-mg.
+
+The derivative of $Q$ along a plane at the current point costs nothing
+beyond the gradient that is already available. Writing
+$\mathbf{g}_m$ for column $m$ of $\mathbf{G}_q$,
+
+$$
+g_0 = \frac{d Q}{d t}\Big|_{t = 0} =
+\begin{cases}
+-\langle \mathbf{g}_m, \boldsymbol{\lambda}_{m'} \rangle +
+ \langle \mathbf{g}_{m'}, \boldsymbol{\lambda}_m \rangle & \text{(orthogonal)}\\[2pt]
+\phi_{mm'} \langle \mathbf{g}_m, \boldsymbol{\lambda}_m \rangle -
+ \langle \mathbf{g}_{m'}, \boldsymbol{\lambda}_m \rangle & \text{(oblique)},
+\end{cases}
+$$ {#eq-rot-plane-deriv}
+
+with $\langle \cdot, \cdot \rangle$ the inner product of two vectors.
+These plane derivatives are the components of the projected gradient
+$\mathbf{G}_p$ of @sec-rot-gpa expressed in the directions of the
+planes: for orthogonal rotation, $\|\mathbf{G}_p\|^2 = \tfrac{1}{2}
+\sum_{m < m'} g_{0,mm'}^2$. The pairwise algorithm therefore uses the
+same convergence standard as GPA, and the same option: it stops when the
+largest $|g_0|$ over all planes drops below `gpa_tol`. A plane whose
+derivative is already far below the tolerance (by a factor 100) is
+skipped without evaluating $Q$, so that a sweep near convergence only
+touches the planes that still matter.
+
+Within a plane that is visited, the one-dimensional problem is solved
+exactly, in one of three ways.
+
+*   For orthogonal rotation with a criterion that is a quadratic form in
+    the squared loadings with the same coefficient structure for every
+    pair of columns (the orthomax family including quartimax and
+    varimax, the Crawford--Ferguson family, and the oblimin family
+    including quartimin), the row sums $\lambda_{pm}^2 +
+    \lambda_{pm'}^2$ are invariant under @eq-rot-plane-orth, and the
+    criterion restricted to the plane has the closed form
+
+    $$
+    Q(t) = a + b \cos 4t + c \sin 4t ,
+    $$ {#eq-rot-plane-quartic}
+
+    of which Kaiser's varimax formula is the special case with $b$ and
+    $c$ written out. Since $Q(0) = a + b$ and $Q'(0) = 4c = 4 g_0$ are
+    already known, a single additional evaluation at $t = \pi/8$ (where
+    $Q = a + c$) fixes the three coefficients, and the minimizer follows
+    from $4 t^{*} = \mathrm{atan2}(c, b) + \pi$, wrapped into the
+    admissible interval. One more evaluation at $t^{*}$ provides the
+    gradient for the next planes: two evaluations per plane. Not every
+    polynomial criterion has this form; the bifactor variant of
+    quartimin, for example, does not, because excluding the general
+    factor breaks the symmetry between the two columns.
+
+*   For every other criterion with a gradient (geomin, the entropy and
+    information criteria, Bentler's criterion, the tandem criteria, the
+    target criteria, the bifactor criteria, and all criteria under
+    oblique rotation), the minimizer is found as the zero of $Q'(t)$ by
+    a secant search: a Newton trial step $t_1 = -g_0 / \hat{\kappa}$
+    from the curvature $\hat{\kappa}$ remembered for this plane from the
+    previous sweep (a fixed fraction of the maximal step in the first
+    sweep), expansion of the step until $Q'$ changes sign, and a few
+    modified regula falsi iterations within the bracket. The best
+    evaluated point is taken, and only if it lowers $Q$. This typically
+    costs three to six evaluations per plane, against fifteen to
+    twenty-five for a derivative-free search.
+
+*   For a criterion without a usable gradient, lavaan falls back to a
+    derivative-free line search per plane (Brent's method) and declares
+    convergence when the criterion changes by less than `tol` (default
+    $10^{-8}$) over a sweep. This is the original form of the algorithm,
+    and the only place where `tol` is used. Simplimax (@eq-rot-simplimax)
+    always takes this path: its criterion has kinks
+    where the set of the $k$ smallest loadings changes, and the
+    derivative-based search tends to stall in poor local minima.
+
+Plane sweeps converge linearly, and the sequence of cumulative
+transformations $\mathbf{M}_k$ after sweep $k$ (so that $\lavMMLambda_k
+= \mathbf{A} \mathbf{M}_k$) is therefore extrapolated after every
+sweep (rotation option `pairwise_accelerate`, default `TRUE`). With
+$\mathbf{d}_k = \mathbf{M}_k - \mathbf{M}_{k-1}$ and the contraction
+ratio $r = \|\mathbf{d}_k\| / \|\mathbf{d}_{k-1}\|$, the extrapolated
+point is
+
+$$
+\mathbf{M}^{*} = \mathbf{M}_k + \frac{r}{1 - r} \, \mathbf{d}_k ,
+$$ {#eq-rot-plane-aitken}
+
+Aitken's $\Delta^2$ acceleration applied to the whole transformation
+(only when $r$ lies in a safe range, and with the factor capped). The
+point is projected back onto the manifold, by the polar projection for
+orthogonal rotation and by rescaling the columns so that the factors
+keep unit variance for oblique rotation, and accepted only if it lowers
+the criterion, at the cost of one evaluation per sweep. The optima are
+unchanged, and the number of sweeps drops by a factor of 1.5 to 4 on the
+multiple-group problems of @sec-rot-mg.
+
+Single-group solutions of the pairwise algorithm coincide with those of
+GPA to about $10^{-6}$ for all criteria on which both have been
+compared, since both stop at the same stationarity standard. GPA remains
+the default. The pairwise algorithm is the natural engine when the
+objective couples several loading matrices through a cheap per-plane
+update, as in the multiple-group agreement rotation, for criteria that
+are not smooth, and as an independent check of a GPA solution. Like
+GPA, it guards against factor collapse in oblique rotation: a plane step
+that would push a factor correlation to one is refused, a sweep that
+drives the criterion far below its starting value is stopped, and such a
+run is flagged as degenerate, with the same consequences as in
+@sec-rot-gpa (it is discarded in the random-start competition of
+@sec-rot-rstarts, and an error is raised if all starts fail).
+
+### Random starts and local minima {#sec-rot-rstarts}
+
+Rotation criteria, geomin in particular, often have several local
+minima, and both algorithms only converge to a stationary point near
+their starting value. lavaan therefore restarts the algorithm from a
+number of random rotation matrices (rotation option `rstarts`, default
+30) and keeps the solution with the lowest criterion value. The random orthogonal
+start matrices are generated from the QR
+decomposition of a standard normal matrix, following @Stewart1980, with
+the sign convention that makes the distribution uniform (Haar) over the
+orthogonal group. This mirrors the `rstarts` strategy for the estimation
+stage discussed in @sec-random-starts, but note the two are unrelated
+options: here only the (fast) rotation step is restarted, so the default
+of 30 restarts adds little computing time. For a criterion with a
+pronounced local-minimum problem, increasing `rstarts` is the first remedy
+when a rotated solution appears unstable. The `"rotation_starts"`
+keyword of `lavInspect()` returns the criterion value, the number of
+iterations, the convergence flag and the rotation matrix of every start;
+tabulating the values shows how many starts ended in each local minimum:
+
+```{r}
+starts <- lavInspect(fit3, "rotation_starts")$efa
+table(round(starts$value, 4))
+```
+
+The local minima of geomin are visible here: a substantial share of the
+starts end in a second local minimum with a slightly higher criterion value. The
+start with the smallest value provided the solution. The default of 30
+random starts is not a guarantee: for geomin with many factors, raising
+`rstarts` and comparing the solutions across seeds is an inexpensive
+safeguard. The random starts make the rotation stochastic,
+so reproducibility across runs requires setting the random seed.
+
+### Row weights and standardization {#sec-rot-weights}
+
+Two preprocessing options modify the matrix that enters the rotation
+criterion; both are undone after the rotation, so they influence which
+solution is found but not the model fit.
+
+The first, standardization (rotation option `std_ov`, default `TRUE`),
+divides the rows of $\mathbf{A}$ by the model-implied standard deviations of the
+indicators, so the criterion operates on the loadings of the
+standardized observed variables. Rotation criteria are not invariant to
+the scaling of the indicators; standardizing first makes the result
+independent of arbitrary units of measurement, and matches what
+traditional EFA software does (which analyzes a correlation matrix to
+begin with). The `summary()` header line `Standardized metric TRUE`
+refers to this option.
+
+The second, row weighting (rotation option `row_weights`), applies after
+standardization: each row can additionally be weighted:
+
+*   `"none"`: no weighting (the default for all methods except varimax
+    and promax);
+
+*   `"kaiser"`: Kaiser normalization; row $p$ is divided by the square
+    root of its communality, $\left(\sum_m a_{pm}^2\right)^{1/2}$, so
+    that all rows have unit length on the criterion scale. This
+    prevents high-communality indicators from dominating the rotation
+    and is classically combined with varimax [@Kaiser1958];
+
+*   `"cureton.mulaik"`: the weights of @CuretonMulaik1975 (multiplied by
+    the Kaiser weights, as in Browne's CEFA program), which downweight indicators whose loading
+    pattern resembles the first principal component and are designed to
+    help when some indicators have near-zero complexity weights.
+
+The default value `"default"` resolves to `"kaiser"` for varimax and
+promax, and to `"none"` otherwise. After the optimal $\mathbf{T}$ has
+been found on the weighted matrix, the weights are divided out of
+$\lavMMLambda$ again (and the standardization is undone), so the reported
+loadings are always in the original metric of the model.
+
+### Reflection and ordering of the factors {#sec-rot-order}
+
+Even after rotation, two trivial indeterminacies remain: each column of
+$\lavMMLambda$ can be multiplied by $-1$, and the columns can be permuted.
+lavaan resolves both with deterministic conventions, applied at the end
+of the rotation (and mirrored in the rotation matrix, so that
+@eq-rot-param remains internally consistent):
+
+*   Reflection (rotation option `reflect`, default `TRUE`): any column
+    with a negative column sum is sign-flipped, so each factor is
+    positively oriented towards its indicators.
+
+*   Ordering (rotation option `order_lv_by`): the columns are permuted
+    according to one of three rules:
+
+    *   `"index"` (the default): the ordering rule of
+        @AsparouhovMuthen2009 [Appendix D]. For each factor, find the
+        indicators whose absolute loading is at least 80% of the
+        factor's largest absolute loading, and compute the mean of their
+        row indices; factors are ordered by this average. In effect,
+        factors are ordered by where in the indicator list their
+        salient loadings occur, which tends to reproduce the order in
+        which a user would have written the factors down.
+
+    *   `"sumofsquares"`: decreasing column sums of squared loadings
+        (the "explained variance" order familiar from classic EFA
+        output).
+
+    *   `"none"`: keep the order produced by the algorithm (forced for
+        target and PST rotations). For the bifactor rotations, the
+        chosen rule is applied to the group factors only, while the
+        general factor stays in the first column (@sec-rot-bifactor).
+
+The permutation that was applied is returned by the `"lv_order"`
+keyword of `lavInspect()`: element $k$ is the column of the rotated
+solution that was placed in position $k$.
+
+```{r}
+lavInspect(fit3, "lv_order")
+```
+
+These conventions matter for more than presentation: the standard errors of
+@sec-rot-se and the bootstrap alignment of @sec-rot-se-boot both assume a
+deterministic, reproducible orientation of the factors.
+
+### The rotation options {#sec-rot-args}
+
+All options of the rotation step are passed through the `rotation`
+argument of `efa()`, `sem()`, `cfa()` and `lavaan()`. Instead of a single
+method name, `rotation` then takes a list whose first element is the
+method name and whose remaining, named elements are the rotation options,
+as in
+
+```{r}
+#| eval: false
+rotation = list("geomin", geomin_epsilon = 0.01, rstarts = 100)
+```
+
+Options that are not given keep their built-in defaults, and the names
+are matched with dots and underscores interchangeable. This works the
+same way for an EFA fitted with `efa()` and for an ESEM fitted with
+`sem()` or `cfa()`. @tbl-rot-args lists the complete set of options
+with the built-in defaults.
+
+| Option | Default | Meaning |
+|:-------|:--------|:--------|
+| `orthogonal` | `FALSE` | orthogonal (`TRUE`) or oblique (`FALSE`) rotation; forced `TRUE` for varimax, entropy, mccammon, tandem1/2 |
+| `row_weights` | `"default"` | `"none"`, `"kaiser"` or `"cureton.mulaik"`; default resolves per method (@sec-rot-weights) |
+| `std_ov` | `TRUE` | rotate loadings of standardized observed variables |
+| `geomin_epsilon` | `0.001` | smoothing constant $\epsilon$ in @eq-rot-geomin |
+| `orthomax_gamma` | `1` | $\gamma$ in @eq-rot-orthomax |
+| `cf_gamma` | `0` | $\gamma$ in @eq-rot-cf |
+| `oblimin_gamma` | `0` | $\gamma$ in @eq-rot-oblimin |
+| `promax_kappa` | `4` | power $\kappa$ of the promax target |
+| `simplimax_k` | `0` | number $k$ of loadings driven to zero by simplimax (@eq-rot-simplimax); `0` means $P(M-1)$ |
+| `target`, `target_mask` | empty | target and weight matrices for (partially specified) target rotation; matrix or (named/unnamed) list |
+| `rstarts` | `30` | number of random starts (@sec-rot-rstarts) |
+| `algorithm` | `"gpa"` | `"gpa"` (@sec-rot-gpa) or `"pairwise"` (@sec-rot-pairwise) |
+| `pairwise_accelerate` | `TRUE` | sweep-level extrapolation of the pairwise algorithm (@eq-rot-plane-aitken) |
+| `reflect` | `TRUE` | sign-flip columns with negative sums |
+| `order_lv_by` | `"index"` | `"index"`, `"sumofsquares"` or `"none"` |
+| `gpa_tol` | `1e-5` | convergence tolerance on the projected gradient, for both algorithms |
+| `gpa_algorithm` | `"bb"` | step-size strategy of GPA (@sec-rot-gpa): `"bb"` (Barzilai--Borwein, current default), `"cayley"` (orthogonal rotation only), or `"legacy"` (the earlier step doubling/halving) |
+| `gpa_fwindow` | `0` | window width of the non-monotone line search of GPA; `0` = automatic (10 for `"bb"`/`"cayley"`, 1 for `"legacy"`) |
+| `tol` | `1e-8` | convergence tolerance on the change of the criterion, for the derivative-free plane search of the pairwise algorithm only |
+| `max_iter` | `10000` | maximum number of iterations |
+| `warn`, `verbose` | `FALSE` | warnings / iteration trace of the rotation step only |
+| `jac_init_rot` | `TRUE` | use the fitted rotation matrix as starting value inside the delta-method Jacobian (@sec-rot-se-delta) |
+| `mg_agreement`, `mg_agreement_*` | `FALSE` | the multiple-group agreement rotation and its settings; see @tbl-rot-mg-args in @sec-rot-mg-agreement |
+
+: The rotation options and their defaults. {#tbl-rot-args
+tbl-colwidths="[34,15,51]"}
+
+Related, but not rotation options in this sense, are the method name
+itself (the first element of the `rotation` list) and the top-level
+argument `rotation_se` (`"bordered"` or `"delta"`, see @sec-rot-se).
+
+The options in @tbl-rot-args are also the checklist for comparing
+rotated solutions across software. Agreement with Mplus, GPArotation or
+psych requires matching every convention: the criterion constant (for
+example `geomin_epsilon`), `std_ov`, the row weights, the
+orthogonal/oblique switch, and the reflection and ordering rules. A
+difference in any of them produces loadings that look wrong but are
+merely differently normalized rotations of the same subspace.
+
+### Rotating a fitted model {#sec-rot-model}
+
+Inside a fitted lavaan model, the rotation is orchestrated by a driver
+that loops over all
+blocks (groups and levels) and, within each block, over all EFA sets.
+For every set with at least two factors, it extracts the unrotated
+$\mathbf{A}$ from the block's $\lavMMLambda$ matrix, runs the rotation
+routine, and embeds the resulting $\mathbf{T}$ into a
+block-level rotation matrix $\mathbf{H}$ that equals the identity for
+all non-EFA factors. (Sets with a single factor are only sign-reflected
+if needed.) The matrix $\mathbf{H}$ is then applied to all
+factor-related model matrices:
+
+$$
+\lavMMLambda \rightarrow \lavMMLambda (\mathbf{H}^{\prime})^{-1},
+\qquad
+\lavMMPsi \rightarrow \mathbf{H}^{\prime} \lavMMPsi \mathbf{H},
+\qquad
+\lavMMBeta \rightarrow \mathbf{H}^{\prime} \lavMMBeta
+   (\mathbf{H}^{\prime})^{-1},
+\qquad
+\lavMMalpha \rightarrow \mathbf{H}^{\prime} \lavMMalpha,
+$$ {#eq-rot-transform}
+
+which are the ESEM transformation formulas of @AsparouhovMuthen2009 (the
+$\lavMMnu$ and $\lavMMTheta$ matrices are unaffected). ESEM rests on
+these formulas: when EFA factors appear in regressions
+($\lavMMBeta$) or have intercepts ($\lavMMalpha$), those parameters are
+rotated together with the loadings, and the model-implied moments are
+exactly preserved. The per-block matrix $\mathbf{H}$ is returned by the
+`"rotation_matrix"` keyword (alias `"rot"`) of `lavInspect()`, with the
+sign reflections and the column permutation of @sec-rot-order folded in,
+and the `"est_unrotated"` keyword returns the model matrices before
+rotation, so that @eq-rot-transform can be verified directly. For an
+oblique EFA block, $\mathbf{H}$ coincides with $\mathbf{T}$, so
+$\mathbf{H}^{\prime}\mathbf{H}$ reproduces the factor correlations:
+
+```{r}
+H <- lavInspect(fit3, "rotation_matrix")
+A <- lavInspect(fit3, "est_unrotated")$lambda
+max(abs(A %*% solve(t(H)) - lavInspect(fit3, "est")$lambda))
+round(crossprod(H), 3)
+```
+
+## Standard errors for the rotated solution {#sec-rot-se}
+
+Point estimates for the rotated parameters follow directly from the
+transformation in @eq-rot-transform. Standard errors are more difficult:
+the rotated loadings are
+complicated implicit functions of the unrotated parameters, and their
+sampling variability includes the variability of the rotation matrix
+itself. Applying the rotation to the unrotated standard errors would be
+incorrect. The problem has a long history [@ArcherJennrich1973;
+@Jennrich1973], and lavaan implements two general solutions, selected by
+the `rotation_se` option: the bordered approach (`"bordered"`, the
+default) and the delta approach (`"delta"`). Both are post-estimation
+computations: the rotation, and the standard errors of the rotated
+parameters, are only computed after the unrotated model has been
+estimated and its usual variance--covariance matrix (of the requested `se`
+type) has been assembled. The rotation step is then carried out.
+
+It first stores some information that is visible in the fitted
+object. The unrotated estimates and standard errors are preserved in the
+parameter table as the columns `est.unrotated` and `se.unrotated` (and
+the unrotated free-parameter numbering as `free.unrotated`); the `est`
+and `se` columns are then overwritten with their rotated counterparts.
+The `user = 7` identification parameters of @sec-rot-echelon (echelon
+zeros and, for oblique rotation, the factor covariances) become free
+parameters of the rotated model: a new internal model object is built in which they
+are estimated quantities with standard errors of their own. The complete
+unrotated solution remains accessible:
+
+```{r}
+round(lavInspect(fit3, "est_unrotated")$lambda, 3)
+```
+
+### The bordered information approach {#sec-rot-se-bordered}
+
+The default approach treats the rotated solution as a constrained
+estimator. After rotation, the model has more free parameters than the
+data can identify: the freed `user = 7` parameters add $M(M-1)/2$
+loadings (plus, for oblique rotation, $M(M-1)/2$ factor covariances) per
+EFA set per block. But the rotated solution is not an arbitrary point in
+this larger space. It satisfies, by construction, the stationarity
+conditions of the rotation criterion. Recall from @sec-rot-gpa that at
+convergence the projected gradient vanishes. Translated from
+$\mathbf{T}$-space to the parameter matrices, and writing
+
+$$
+\mathbf{Z} = \lavMMLambda^{\prime} \, \mathbf{G}_q, \qquad
+\mathbf{G}_q = \frac{\partial Q}{\partial \lavMMLambda}
+\Bigg|_{\lavMMLambda = \hat{\lavMMLambda}},
+$$
+
+(with the row weights and standardization of @sec-rot-weights applied to
+$\lavMMLambda$ before $Q$ is evaluated), the conditions are:
+
+$$
+\text{orthogonal:}\;\;
+\mathbf{Z} = \mathbf{Z}^{\prime}
+\qquad\qquad
+\text{oblique:}\;\;
+\mathbf{Z} = \mathrm{diag}(\mathbf{Z}) \, \lavMMPsi .
+$$ {#eq-rot-stationarity}
+
+The off-diagonal elements of these matrix equations provide exactly
+$M(M-1)/2$ (orthogonal) or $M(M-1)$ (oblique) equality constraints per
+rotated set, precisely the number of parameters that were freed. The
+rotated solution is therefore an ordinary equality-constrained estimator,
+and its variance--covariance matrix follows from the standard theory of
+@sec-constraints: the constraint functions are evaluated at the
+solution, their Jacobian is obtained numerically (central differences
+with Richardson extrapolation) and appended to whatever other
+constraints the model already has, and the variance--covariance matrix
+is computed from the information matrix augmented ("bordered") with
+these constraint rows, hence the name.
+If $\mathbf{A}(\lavParHat)$ denotes the information matrix of the rotated
+model (with the freed parameters included) and $\mathbf{J}_c$ the
+constraint Jacobian, the bordered matrix
+
+$$
+\begin{pmatrix}
+\mathbf{A}(\lavParHat) & \mathbf{J}_c^{\prime} \\
+\mathbf{J}_c & \mathbf{0}
+\end{pmatrix}
+$$ {#eq-rot-bordered}
+
+is inverted, and the upper-left block (divided by $N$) is the vcov of
+the rotated parameters. The information matrix of the unconstrained
+rotated model is rank-deficient (again a consequence of the rotational
+indeterminacy), but the border restores full rank.
+
+This formulation is compatible with all the inference methods of
+chapter -@sec-setest: `se = "robust.sem"`, `se = "robust.huber.white"`,
+sandwich estimators for categorical data, and scaled test statistics
+all work unchanged, because they only require the (bordered)
+information matrices that the variance--covariance computation already
+assembles (see @sec-se and @sec-se-robust). This is how, for example, an
+EFA of ordered indicators obtains proper WLSMV-style robust standard
+errors for its rotated loadings. The delta method of the next section
+shares this property, since it transforms whatever variance--covariance
+matrix was computed for the unrotated parameters. What sets the
+bordered approach apart is that the fitted object is left in a complete
+state: the rotation constraints are stored with the model, so that every
+later computation that derives an information matrix from the fitted
+object, such as the modification indices of @sec-modindices, works
+with a properly constrained, nonsingular problem.
+
+One visible consequence: in the `summary()` header of a rotated model,
+the line `Row rank of the constraints matrix` reports the row rank of
+the complete constraint Jacobian, that is, the rotation constraints (six
+for three oblique factors) plus any other constraints the model carries;
+for an `efa()` fit these include the variance bounds implied by its
+default `bounds = "pos.var"`, which is why the line reads 15 rather than
+6 for the running example. The degrees of freedom are unaffected, since
+the freed parameters and the added rotation constraints cancel exactly.
+
+### The delta method {#sec-rot-se-delta}
+
+The second approach (`rotation_se = "delta"`) follows
+@AsparouhovMuthen2009 and treats the entire rotated solution as a
+function of the unrotated free parameters,
+
+$$
+\lavParTilde = r(\lavParHat),
+$$
+
+where $r(\cdot)$ comprises setting the model matrices, rotating each EFA
+set, and reading off the rotated (user-level) parameters. The delta
+rule then
+gives
+
+$$
+\widehat{\text{Var}}(\lavParTilde) =
+\mathbf{J}\,\widehat{\text{Var}}(\lavParHat)\,\mathbf{J}^{\prime},
+\qquad
+\mathbf{J} = \frac{\partial r(\lavPar)}{\partial \lavPar^{\prime}}
+\Bigg|_{\lavPar = \lavParHat},
+$$ {#eq-rot-delta}
+
+with $\widehat{\text{Var}}(\lavParHat)$ the vcov of the unrotated
+parameters computed before the rotation step (of the requested `se` type). The
+Jacobian $\mathbf{J}$ is computed numerically, and the step size is a
+delicate matter. On the one hand, the map $r(\cdot)$ is only piecewise
+smooth (random starts, reflections and reorderings can make it jump), and
+a too-small step is dominated by the convergence noise of the inner
+rotation. On the other hand, criteria like geomin are smooth only on the
+scale of their smoothing constant ($\epsilon = 0.001$ by default), and a
+too-coarse step biases the standard errors of near-zero loadings. The
+current implementation uses central differences (with Richardson
+extrapolation) and a modest step size ($10^{-3}$), while temporarily
+tightening the convergence tolerances of the inner rotation (to
+$10^{-10}$) so that the convergence noise stays well below the step. (In
+earlier versions, one-sided differences with a coarse step of 0.005 were
+used.) To keep all perturbed
+evaluations on the same "branch" of the rotation, the option
+`jac_init_rot = TRUE` (the default) starts each inner rotation from the
+fitted rotation matrix $\mathbf{H}$ and disables the random starts
+inside the Jacobian computation.
+
+The two approaches are mathematically equivalent, and should agree up to
+the numerical accuracy of the Jacobians involved. For the
+three-factor Holzinger--Swineford EFA:
+
+```{r}
+fit3_delta <- efa(data = HS9, nfactors = 3, output = "lavaan",
+                  rotation_se = "delta")
+max(abs(parameterEstimates(fit3_delta)$se -
+        parameterEstimates(fit3)$se), na.rm = TRUE)
+```
+
+Both approaches work with every type of `se`, robust and sandwich
+variants included, and both yield a variance--covariance matrix that
+`lavTestWald()` and the score tests can use. The bordered approach is
+the default for two reasons. Its numerical Jacobian is that of a
+smooth constraint function, not of the piecewise-smooth rotation map.
+And it leaves a fitted object whose information matrices are consistent
+with the rotated parameters, whereas the delta method only transforms
+the variance--covariance matrix: a function that needs the information
+matrix of the rotated model itself, such as `modindices()`, finds it
+rank-deficient under the delta method and stops with an error.
+
+### Bootstrap standard errors {#sec-rot-se-boot}
+
+When `se = "bootstrap"` is combined with a rotated model, neither
+analytic route applies; instead, the rotation step uses a dedicated bootstrap
+procedure for EFA models. Each bootstrap sample is refitted from the
+unrotated model and rotated from scratch. This creates an alignment
+problem: the rotated factors of a bootstrap replication may appear in
+a different order or with different signs than in the original sample,
+and naively computing the variance across replications would be
+meaningless. lavaan therefore finds, for each replication, the signed
+permutation matrix that best matches the replication's rotated loadings
+to the original rotated loadings (in the least-squares sense; for a
+bifactor rotation the general factor keeps its position and is only
+sign-aligned), and
+applies it (via @eq-rot-transform, since a signed permutation is itself
+an orthogonal rotation) before the replication enters the
+bootstrap vcov. Failed replications are dropped and non-admissible ones
+are kept but counted, each with a warning, as in @sec-se-bootstrap.
+
+Standard errors of any type for rotated loadings should be
+interpreted with the local-minima problem in mind. All three methods
+quantify the sampling variability of the solution defined by the
+rotation criterion, assuming the same local optimum would be found in
+every (bootstrap or population) sample. When the criterion has several
+local minima whose ordering changes across samples, the reported
+standard errors can be a poor summary of the actual instability; the
+aligned bootstrap is then the most informative of the three, but even it
+cannot repair a fundamentally ill-determined rotation.
+
+## The efa() function {#sec-rot-efa-function}
+
+While EFA models can be specified directly in `sem()` (as we do for ESEM
+in @sec-rot-esem), the dedicated `efa()` function
+offers an interface that mimics classic EFA software such as the factor
+analysis functions of base R and the psych package. Its main arguments
+are the data (`data`, or `sample_cov` with `sample_nobs`), the number of
+factors (`nfactors`), the rotation method and its options (`rotation`),
+the variable names (`ov_names`), the bounds (`bounds`, default
+`"pos.var"`) and the type of output (`output`); see `?efa` for the full
+signature. The function performs three tasks. First, it determines the variable
+names (from `ov_names`, or all columns of `data`, or the row/column names
+of `sample_cov`; group, cluster and sampling-weight variables are
+excluded automatically) and the block structure (groups $\times$ levels).
+Second, for each requested number of factors, it generates model syntax;
+for a single block with two factors and three indicators this is
+
+```lavaan
+efa("efa")*f1 =~ x1 + x2 + x3
+efa("efa")*f2 =~ x1 + x2 + x3
+```
+
+i.e., every factor loads on every indicator, and all factors belong to
+one EFA block labeled `"efa"`. Third, it calls `sem()` with this syntax
+and the user's remaining arguments (`...` is passed through, so
+`estimator`, `group`, `cluster`, `ordered`, `missing`, `se`, and so on
+all work).
+
+Some practical notes on the arguments:
+
+*   `nfactors` may be a single number, a vector (e.g., `nfactors = 1:4`),
+    or a list with one element per
+    candidate model, each element giving a per-block vector of factor
+    counts, so that a two-level or multigroup EFA can extract a
+    different number of factors in each block (e.g.,
+    `nfactors = list(c(2, 1))` for two within-level and one
+    between-level factor).
+
+*   `sample_cov` may be a covariance or a correlation matrix. Unlike
+    `sem()` and `cfa()`, `efa()` recognizes a correlation matrix (all
+    variances equal to one) and, unless a `correlation` argument is
+    given, analyzes it as a correlation structure
+    (`correlation = TRUE`, @sec-correlation-structures), which yields the
+    standard errors appropriate for a correlation matrix; the loadings
+    and the fit measures are the same as for a covariance matrix. Set
+    `correlation = FALSE` to analyze it as a covariance matrix instead.
+    `sample_nobs` supplies the sample size.
+
+*   `rotation` accepts either a method name or a list whose first
+    element is the method name and whose remaining (named) elements are
+    rotation options (@sec-rot-args), e.g.
+    `rotation = list("geomin", geomin_epsilon = 0.01, rstarts = 100)`.
+
+*   `output = "efa"` (default) returns an object of class `efaList`;
+    `output = "lavaan"` returns the underlying lavaan object (only
+    possible for a single `nfactors` value); we used this repeatedly
+    above.
+
+An `efaList` is a plain list of lavaan objects (named `nf1`, `nf2`, ...),
+with one extra element, `loadings`, holding the standardized loading
+matrices so that the `loadings()` function of base R works on it. The methods
+`print()`, `summary()` and `fitMeasures()` are provided. `fitMeasures()`
+returns one column per candidate model, which is the quickest way to
+compare factor counts:
+
+```{r}
+fit_all <- efa(data = HS9, nfactors = 1:3)
+fitMeasures(fit_all, c("chisq", "df", "pvalue", "cfi", "rmsea", "aic",
+                       "bic"))
+```
+
+### The summary output {#sec-rot-efa-summary}
+
+The `summary()` method assembles, per candidate model, a display in the style
+of traditional EFA programs:
+
+```{r}
+summary(fit_all, nd = 3L, cutoff = 0.3, dot_cutoff = 0.1)
+```
+
+All quantities in this output come from the standardized solution
+(`lavTech(fit, "std")`; see @sec-standardized). Reading it from the top:
+
+*   The header reports the estimator, the rotation method and its key
+    settings (criterion constant, algorithm, number of random starts,
+    `std_ov`, row weights).
+
+*   The model overview table shows, for each number of factors, the
+    information criteria, the chi-square test, CFI and RMSEA (their
+    scaled/robust versions when available; see @sec-fit-measures). Here
+    the three-factor model is the only one with an acceptable fit.
+
+*   The eigenvalues are those of the unrestricted ($\lavHone$) sample
+    correlation matrix (covariance matrix if `std_ov = FALSE`), the
+    input for classic heuristics such as the Kaiser--Guttman
+    "eigenvalues greater than one" rule [@Guttman1954] or the scree
+    plot.
+
+*   The standardized loadings table suppresses loadings below
+    `cutoff` (default 0.3) and prints loadings between `dot_cutoff`
+    (default 0.1) and the cutoff as a dot, so the simple structure is
+    immediately visible; significance stars (`alpha_level`, default
+    0.01) are based on the standard errors of @sec-rot-se. The last two
+    columns give the unique variances and communalities.
+
+*   The sum-of-squares table generalizes the "variance explained"
+    table of orthogonal EFA to the oblique case: the sums of squares
+    are the diagonal elements of $\lavMMPsi \lavMMLambda^{\prime}
+    \lavMMLambda$, which reduce to column sums of squared loadings when
+    $\lavMMPsi = \mathbf{I}$, and always add up to the total
+    communality. Factors are shown in decreasing order.
+
+*   The factor correlations are the $\lavMMPsi$ matrix of the oblique
+    solution (omitted for orthogonal rotation and single-factor
+    models).
+
+Additional switches include `se`, `zstat` and `pvalue` (add tables of
+standard errors and test statistics for the standardized loadings),
+`lambda_structure` (the factor structure matrix
+$\lavMMLambda\lavMMPsi$, i.e. the correlations between indicators and
+factors), and `fs_determinacy` (the determinacy of regression factor
+scores; see @sec-fs-indeterminacy).
+
+Since each element of the `efaList` is a full lavaan object, everything
+from chapter -@sec-lavobject applies: `fit_all$nf3` can be
+passed to `parameterEstimates()`, `lavInspect()`, `lavResiduals()`,
+`modindices()`, and so on.
+
+### Choosing the rotation: geomin versus varimax {#sec-rot-example}
+
+To make the role of the criterion concrete, we compare the default
+oblique geomin solution with the classic orthogonal varimax solution for
+the three-factor model:
+
+```{r}
+fit_geomin  <- fit3   # from above
+fit_varimax <- efa(data = HS9, nfactors = 3, rotation = "varimax",
+                   output = "lavaan")
+round(lavInspect(fit_geomin,  "std")$lambda, 3)
+round(lavInspect(fit_varimax, "std")$lambda, 3)
+```
+
+Both rotations recover the expected visual/textual/speed structure, but
+the geomin cross-loadings are visibly closer to zero: when the factors
+are forced to be uncorrelated, the (substantial) factor correlations can
+only be represented through the loadings, which inflates the
+cross-loadings. The
+factor correlations of the oblique solution quantify what varimax
+suppresses:
+
+```{r}
+round(lavInspect(fit_geomin, "std")$psi, 3)
+```
+
+Both models fit identically (same $\lavMomentsHat$, same chi-square);
+the choice between them is a choice about the representation, not
+about fit. This holds for every pair of rotations: since all rotated
+solutions fit identically, fit measures can never validate a rotation.
+The choice of criterion is a substantive commitment, and reporting it
+together with its settings is part of a reproducible EFA or ESEM
+analysis. As noted in @sec-rot-model, these correlations equal
+$\mathbf{H}^{\prime}\mathbf{H}$, with $\mathbf{H}$ the rotation matrix
+of the block, as returned by `lavInspect(fit_geomin, "rotation_matrix")`.
+
+## Exploratory SEM {#sec-rot-esem}
+
+All of the above also applies when the EFA block is only part of a
+model. This is the essence of exploratory structural equation modeling
+[@AsparouhovMuthen2009; @MarshMorinParkerKaur2014]: measurement blocks
+without a hypothesized loading pattern are specified as EFA sets, while
+the rest of the model (confirmatory factors, regressions among
+factors, covariates, mean structures) is specified as usual.
+
+### Syntax {#sec-rot-esem-syntax}
+
+An EFA set is declared with the `efa("label")*` modifier on the
+left-hand side of the `=~` operator (the only left-hand-side modifier
+in the lavaan syntax; see @sec-syntax-lhs-modifiers). All factors
+sharing the same label form one set, are identified with one echelon
+pattern, and are rotated together; factors with different labels are
+rotated separately (a "set-ESEM"); factors without the modifier are
+confirmatory and are not rotated at all. For example:
+
+```{r}
+#| eval: false
+model <- '
+    # exploratory block
+    efa("blk")*f1 =~ y1 + y2 + y3 + y4 + y5 + y6
+    efa("blk")*f2 =~ y1 + y2 + y3 + y4 + y5 + y6
+    # confirmatory factor
+    g =~ y7 + y8 + y9
+    # structural part
+    g ~ f1 + f2 + x1
+'
+fit <- sem(model, data = mydata, rotation = "geomin")
+```
+
+Internally, the parser stores the label in the `efa` column of
+the parameter table; the identification restrictions are added per set
+(@sec-rot-echelon); the model matrices track which observed and latent
+variables belong to which set; and after estimation, the rotation step
+rotates each set and transforms all affected parameters via
+@eq-rot-transform. Regression coefficients pointing to or from EFA
+factors are part of $\lavMMBeta$ and are rotated along; covariances
+between EFA factors and other (confirmatory) factors are part of
+$\lavMMPsi$ and are rotated as well. Regressions among the factors of one
+EFA block are the exception: the relations among the factors of a block
+are determined by the rotation, not by the data, so a coefficient such
+as `f2 ~ f1` with both factors in the same block is not identified and
+has no meaning, and lavaan warns when it finds one. Regressions between
+an EFA factor and a factor outside the block, or an observed variable,
+are allowed. The `rotation` argument works exactly as in `efa()`: a method name from @sec-rot-criteria, or a list with the
+method name followed by the rotation options of @sec-rot-args, as in
+`rotation = list("geomin", rstarts = 100)`. The standard error methods of
+@sec-rot-se apply unchanged as well.
+
+### An ESEM version of the Holzinger--Swineford model {#sec-rot-esem-example}
+
+The natural ESEM counterpart of the classic three-factor CFA frees all
+cross-loadings:
+
+```{r}
+model_esem <- '
+    efa("blk")*visual  =~ x1 + x2 + x3 + x4 + x5 + x6 + x7 + x8 + x9
+    efa("blk")*textual =~ x1 + x2 + x3 + x4 + x5 + x6 + x7 + x8 + x9
+    efa("blk")*speed   =~ x1 + x2 + x3 + x4 + x5 + x6 + x7 + x8 + x9
+'
+fit_esem <- sem(model_esem, data = HolzingerSwineford1939)
+
+model_cfa <- '
+    visual  =~ x1 + x2 + x3
+    textual =~ x4 + x5 + x6
+    speed   =~ x7 + x8 + x9
+'
+fit_cfa <- cfa(model_cfa, data = HolzingerSwineford1939)
+```
+
+This ESEM model is identical to the three-factor `efa()` model of
+@sec-rot-efa-function; only the factor names differ. The CFA is
+nested in it: fixing the twelve freed cross-loadings (net of the
+rotational indeterminacy) to zero recovers the confirmatory model, so a
+likelihood ratio test (see @sec-htest-lrt) is available:
+
+```{r}
+lavTestLRT(fit_esem, fit_cfa)
+```
+
+The zero cross-loading hypothesis is clearly rejected for these data.
+The practical consequence of forcing the cross-loadings to zero is the
+same as for varimax: inflated factor correlations. Compare
+
+```{r}
+round(lavInspect(fit_esem, "est")$psi, 3)
+round(lavInspect(fit_cfa, "std")$psi, 3)
+```
+
+The CFA overestimates the visual--textual correlation (0.459 versus
+0.373) because the suppressed cross-loadings can only be accommodated
+by the factor correlation. This is the pattern that motivated ESEM
+[@AsparouhovMuthen2009].
+
+A more elaborate ESEM combines an EFA block with a confirmatory factor
+and a structural regression, including an observed covariate:
+
+```{r}
+model_esem2 <- '
+    # exploratory measurement block
+    efa("blk")*f1 =~ x1 + x2 + x3 + x4 + x5 + x6
+    efa("blk")*f2 =~ x1 + x2 + x3 + x4 + x5 + x6
+    # confirmatory measurement block
+    speed =~ x7 + x8 + x9
+    # structural part
+    speed ~ f1 + f2 + ageyr
+'
+fit_esem2 <- sem(model_esem2, data = HolzingerSwineford1939)
+```
+
+```{r}
+#| echo: false
+tmp <- parameterEstimates(fit_esem2)
+beta <- tmp[tmp$op == "~" & tmp$rhs %in% c("f1", "f2"), ]
+```
+
+The summary output (not shown) labels the exploratory factors with
+their block label (`f1 =~ blk`); the regression slopes of `speed` on the two
+exploratory factors are estimated as
+`r round(beta$est[1], 3)` (SE `r round(beta$se[1], 3)`) and
+`r round(beta$est[2], 3)` (SE `r round(beta$se[2], 3)`), with their
+standard errors correctly reflecting the rotation, since $\lavMMBeta$
+was transformed by @eq-rot-transform and the bordered vcov covers all
+parameters jointly.
+
+## Rotation in multiple groups {#sec-rot-mg}
+
+Rotation becomes a more delicate matter as soon as the same exploratory
+model is fitted in several groups. The unrotated solution of each group
+is identified by its own echelon pattern, and the rotation of each
+group is a separate choice, so the question arises how the rotated
+solutions of the groups should relate to each other. Three perspectives
+can be taken, and lavaan supports all three.
+
+1.  Every group is rotated independently. The rotation criterion is
+    minimized in each group separately, so that every group's loading
+    matrix is as simple as the criterion allows, with no regard for the
+    other groups.
+
+2.  Every group is rotated the same way. The loadings are constrained
+    to be equal across groups (`group_equal = "loadings"`), a single
+    rotation applies to all groups, and the agreement between the
+    groups is maximal: the loading matrices are identical.
+
+3.  A compromise between the two. All groups are rotated jointly to
+    minimize a weighted sum of the simplicity criteria of the groups
+    and a measure of the disagreement between their loading matrices,
+    with a weight that moves the solution from the first perspective
+    towards the second (`mg_agreement = TRUE`).
+
+The first perspective is the default. The second is the metric
+invariance model of the confirmatory tradition, and the third is a
+recent development that lies between them: a framework that contains
+the multigroup factor rotation of @DeRooverVermunt2019 and the
+alignment method of @AsparouhovMuthen2014 as special cases, the latter
+also for confirmatory models. The three perspectives are discussed in
+turn, followed by these two special cases and by the invariance
+analysis of the aligned parameters. Throughout, the running example is the
+three-factor ESEM of the Holzinger--Swineford data, fitted in the two
+schools:
+
+```{r}
+model_mg <- '
+    efa("blk")*f1 =~ x1 + x2 + x3 + x4 + x5 + x6 + x7 + x8 + x9
+    efa("blk")*f2 =~ x1 + x2 + x3 + x4 + x5 + x6 + x7 + x8 + x9
+    efa("blk")*f3 =~ x1 + x2 + x3 + x4 + x5 + x6 + x7 + x8 + x9
+'
+```
+
+Multiple levels are treated like multiple groups for the first
+perspective only: each level of a two-level EFA is a block with its own
+echelon pattern and its own rotation. The second and third perspectives
+are about groups.
+
+### Independent rotation {#sec-rot-mg-independent}
+
+By default, every block is rotated independently: each group has its
+own rotation matrix $\mathbf{H}_g$, chosen to minimize the criterion for
+that group's unrotated loadings, with its own random starts, its own
+sign reflections and its own column ordering (@sec-rot-order). This is
+the ESEM analog of a configural model: the loading patterns are free to
+differ across groups, and nothing ties the rotations together.
+
+```{r}
+fit_config <- sem(model_mg, data = HolzingerSwineford1939,
+                  group = "school")
+est_c <- lavInspect(fit_config, "est")
+lavInspect(fit_config, "rotation_criterion")
+max(abs(est_c[[1]]$lambda - est_c[[2]]$lambda))
+```
+
+Each group reaches the lowest criterion value it can, and the loading
+matrices differ noticeably between the two schools. Two points should
+be kept in mind when the group solutions are compared. First, even with
+identical population loadings, the group-specific rotations need not
+coincide in finite samples: sampling variability in the unrotated
+loadings propagates to the rotation, and the differences between the
+rotated loading matrices then exaggerate the differences in the
+populations. Second, since the reflection and ordering conventions are
+applied per group, nothing guarantees that column $m$ of one group is
+the same factor as column $m$ of another group. For a clean three-factor
+structure the ordering rule will usually agree across groups (as it
+does here; see `lavInspect(fit_config, "lv_order")`), but for a less
+clear-cut structure the columns of one group may be permuted or
+reflected relative to another, and the user has to check and, if
+needed, reorder the factors by hand before comparing them (the
+side-by-side tables of `lavCompareGroups()`, introduced in
+@sec-rot-mg-agreement, are the natural tool for this check). The
+independent rotation is the right choice when the groups are analyzed
+in their own right, or as a first look at whether the same structure
+emerges in every group.
+
+### Equal rotation under loading invariance {#sec-rot-mg-equal}
+
+The opposite perspective constrains the loadings to be equal across
+groups, with `group_equal = "loadings"` as in the confirmatory case
+(see @sec-partable-group-equal). For EFA sets this has two effects.
+First, lavaan detects that the loadings are constrained equal across
+groups and skips the echelon restrictions in all but the first group
+(marking those entries `user = 77` instead of `7`; see
+@sec-partable-user-codes): the cross-group equality constraints
+themselves remove the extra rotational indeterminacy, so that only one
+set of $M(M-1)/2$ identification restrictions is needed for the whole
+model. Second, the rotation step computes a single rotation matrix from
+the first group's loading matrix and applies it to every group, so the
+(equal) loadings remain equal after rotation, while each group keeps its
+own rotated factor covariance matrix $\lavMMPsi_g$ (with the factor
+variances fixed to one in the first group only, as in a confirmatory
+metric invariance model). Because the single rotation is determined by
+the first group, the model is only rotation invariant if the factor
+covariance matrices of the other groups are completely free: lavaan
+therefore frees them even when an orthogonal rotation is requested
+(`orthogonal = TRUE` then applies to the first group only). To impose the
+same factor covariance matrix in all groups, add both `"lv.variances"`
+and `"lv.covariances"` to `group_equal`; a warning is given if only one
+of the two is present. Agreement between the groups is maximal by
+construction, and the comparison with the independent rotation is the
+usual test of metric invariance:
+
+```{r}
+fit_metric <- sem(model_mg, data = HolzingerSwineford1939,
+                  group = "school", group_equal = "loadings")
+est_m <- lavInspect(fit_metric, "est")
+c(configural = max(abs(est_c[[1]]$lambda - est_c[[2]]$lambda)),
+  metric     = max(abs(est_m[[1]]$lambda - est_m[[2]]$lambda)))
+lavTestLRT(fit_config, fit_metric)
+```
+
+Metric invariance is not rejected for these data. Higher levels of
+invariance (intercepts, residuals) are requested exactly as in the
+confirmatory case, via `group_equal = c("loadings", "intercepts")` and
+so on. Note that the likelihood ratio test compares the unrotated
+models, and does not depend on the rotation at all; what the rotation
+adds is a common, interpretable loading matrix for all groups. Partial
+loading invariance, with some loadings of an EFA set free in some
+groups, is not possible within this framework: the echelon logic needs
+either all or none of the loadings of a set to be constrained
+(@sec-rot-echelon).
+
+### Rotation with agreement: the compromise {#sec-rot-mg-agreement}
+
+The third perspective, multigroup rotation with agreement, is enabled
+by the rotation option `mg_agreement = TRUE`. It was inspired by the
+multigroup factor rotation of @DeRooverVermunt2019, and it has since
+grown into a general framework in which all groups are rotated jointly,
+so that the loading matrices are both simple and similar across groups,
+with a weight that sets the balance between the two goals. Two
+well-known methods are special cases of this framework: the multigroup
+factor rotation itself (@sec-rot-mg-mgfr) and the alignment method of
+@AsparouhovMuthen2014 (@sec-rot-mg-alignment). This section describes
+the framework; its options are collected in @tbl-rot-mg-args. The
+procedure has three stages.
+
+First, every group is rotated on its own, with the rotation criterion,
+the random starts and the standardization (`std_ov`) of the
+single-group case (`rstarts` acts here and, in the scales-only mode
+described below, on the minimization over the scales; the joint rotation
+itself starts from a single point), and the columns of groups
+$2, \ldots, G$ are permuted to match the reference group (the first
+group by default) as closely as possible, by the permutation that
+minimizes the root mean squared difference with its loadings (the
+general factor of a bifactor rotation stays in place). The joint
+rotation thus starts from a point where every group is already at a
+minimum of its own criterion, and only the agreement term moves the
+solution.
+
+Second, the joint objective is minimized. Differences in the scale of
+a factor across groups must not count as disagreement, so the objective
+is evaluated on column-rescaled loading matrices
+$\tilde{\lavMMLambda}_g = \lavMMLambda_g \mathbf{D}_g$, with
+$\mathbf{D}_g$ a diagonal matrix of scale factors, one per factor and
+group, chosen such that the factors have unit variance on average over
+the groups. How these scale factors are determined is the subject of the
+`mg_agreement_scales` option, discussed below. The objective is
+
+$$
+F = (1 - w) \sum_{g=1}^{G} \omega_g \, Q(\tilde{\lavMMLambda}_g)
+  \; + \;
+  w \sum_{g < h} \omega_g \, \omega_h \,
+  A\bigl(\tilde{\lavMMLambda}_g, \tilde{\lavMMLambda}_h\bigr) ,
+$$ {#eq-rot-mg-agreement}
+
+where $Q$ is the usual simplicity criterion, $A$ is a measure of the
+disagreement between the loading matrices of two groups, the weight $w$
+(`mg_agreement_weight`, default 0.5) balances within-group simple
+structure against between-group similarity, and the $\omega_g$ are
+group weights. Three disagreement measures are available
+(`mg_agreement_method`):
+
+*   `"procrustes"` (the default): the sum of squared differences,
+    $A = \| \tilde{\lavMMLambda}_g - \tilde{\lavMMLambda}_h \|^2$ with
+    $\| \cdot \|$ the Frobenius norm, a generalized procrustes measure.
+    Every difference counts in proportion to its square.
+
+*   `"loading.alignment"`: the component loss of the alignment method
+    [@AsparouhovMuthen2014],
+
+    $$
+    A = \sum_{p,m} f\bigl(\tilde{\lambda}_{g,pm} - \tilde{\lambda}_{h,pm}\bigr),
+    \qquad
+    f(x) = \left( x^2 + \epsilon \right)^{1/4},
+    $$ {#eq-rot-mg-loss}
+
+    with $\epsilon$ the option `mg_agreement_epsilon` (default 0.01).
+    Compared with the square, this loss penalizes small differences more
+    than proportionally and large differences less, so that the
+    solution has many (nearly) invariant loadings and a few large
+    differences, rather than many small ones.
+
+*   `"relative.alignment"`: the same loss applied to relative
+    differences. A loading enters as $\tfrac{1}{2}\log(\lambda^2 +
+    \epsilon)$, so that the difference between two groups is the log
+    ratio of their loadings (damped to zero for loadings near zero),
+    and an intercept difference is divided by the scale of its
+    indicator. This loss is (nearly) invariant to the scale of the
+    indicators, and it is the loss that reproduces the alignment
+    results of Mplus.
+
+The group weights $\omega_g$ are all one by default
+(`mg_agreement_group_weights = "equal"`). With `"nobs"` they are the
+group sample sizes scaled to average one, so that a large group counts
+more in both terms; with `"sqrt.nobs"` they are the square roots of
+those, $\omega_g = (n_g / \bar{n})^{1/2}$ with $\bar{n}$ the average
+sample size, so that a pair of groups is weighted by $\sqrt{n_g n_h}$
+(divided by $\bar{n}$), the pair weight of the alignment method.
+
+The scale factors in $\mathbf{D}_g$ are determined in one of two ways
+(`mg_agreement_scales`). With `"equal"` (the default), every column of
+every group is rescaled to the group-average sum of squares: the scale
+factor for factor $m$ in group $g$ is $(\bar{s}_m / s_{gm})^{1/2}$, with
+$s_{gm} = \sum_p \lambda_{g,pm}^2$ and $\bar{s}_m$ its average over the
+groups. The rule fixes the split of the scale of each factor over the
+groups by a quantity the criterion cannot manipulate: a group's factor
+variance then measures how much larger its column was with a
+unit-variance factor, and the loadings are compared across groups up
+to scale, through their congruence. With `"free"`, the split is part of
+the objective: the scale factors are additional unknowns, subject only
+to the identification constraint on the overall scale of each factor
+(a mean factor variance of one across groups by default; see below),
+and the criterion chooses how the variance of a factor is distributed
+over the groups.
+This is the choice of the multigroup factor rotation (@sec-rot-mg-mgfr).
+The free split is only well defined for criteria that stay bounded when
+the loadings of a factor are scaled up (quartimin, oblimin with
+$\gamma = 0$, geomin, the Crawford--Ferguson family, the target
+criteria, simplimax and the bifactor criteria); for the orthomax
+family, only the agreement term keeps the scales
+finite, and lavaan does not accept the combination. How the overall scale of a
+factor is identified is a separate choice
+(`mg_agreement_identification`): the factor variances average to one
+across groups (`"mean"`, the default), have a product of one
+(`"product"`), or equal one in the reference group (`"reference"`, the
+convention of the alignment method; with free scales this is the
+product solution re-expressed in the metric of the reference group).
+
+The intercepts can be aligned along with the loadings
+(`mg_agreement_intercepts`). With `"fixed"` or `"free"`, the factor
+means $\mathbf{a}_g$ of the EFA factors become additional unknowns of
+the objective (zero in the reference group under `"fixed"`; free in
+every group under `"free"`, which needs more than two groups and some
+non-invariance to be identified), and the aligned intercepts of the
+indicators, $\tilde{\lavMMnu}_g = \lavMMnu_g - \tilde{\lavMMLambda}_g
+\mathbf{a}_g$, enter the agreement term with the same loss and the same
+pair weights as the loadings. This requires a mean structure. For
+ordered indicators, the thresholds take the place of the intercepts.
+
+Finally, the joint rotation itself can be switched off
+(`mg_agreement_rotate = FALSE`): the per-group rotated patterns of the
+first stage are then kept as they are, and only the split of the
+scales (and the means, if the intercepts are aligned) is optimized.
+This scales-only mode is what the alignment method does; it is only
+useful with free scales (with equal scales nothing moves), and since the
+alignment loss has local optima in the scales, the minimization is
+restarted from `rstarts` random points. Two
+algorithms minimize the objective (`mg_agreement_algorithm`). The
+default, `"gpa"`, is the gradient projection algorithm of @sec-rot-gpa
+applied to the rotation matrices (and the scales and means) of all
+groups jointly: the Barzilai--Borwein step, the non-monotone line search
+and the convergence test use the stacked projected gradients of all
+groups, and a singular step or a collapse in any group counts for the
+whole problem. The alternative, `"pairwise"`, runs the plane sweeps of
+@sec-rot-pairwise over the planes of all groups, alternating with a
+minimization over the scales and means; this is also the automatic
+choice for simplimax, which has no usable gradient. The gradients of
+$F$ with respect to the loadings, the scales and the means are all
+available analytically, including the chain rule through the column
+rescaling, which couples all groups.
+
+Third, after the joint rotation, the rotation matrices are re-expressed
+relative to the original unrotated matrices, the rescaling of the
+factors is folded into them, and they are applied to all model matrices
+of each group as in @eq-rot-transform; if the intercepts were aligned,
+the factors are also translated by their aligned means, which changes
+$\lavMMalpha$ and $\lavMMnu$ but not the model-implied moments. Factor
+variances different from one in the output are therefore intended:
+the common metric is carried by the loadings, and the group differences
+in scale by the factor variances. The standard errors of the rotated
+parameters, the group-specific factor variances and means included,
+are obtained by the delta method of @sec-rot-se-delta: the constraints
+of the bordered approach are those of the per-group rotations, which
+the joint solution does not satisfy, so lavaan sets `rotation_se =
+"delta"` whenever the agreement rotation applies.
+
+The weight $w$ moves the solution between the first two perspectives. At
+$w = 0$ the agreement term vanishes and every group minimizes its own
+criterion, which reproduces the independent rotation up to the column
+rescaling and the alignment of the factors. At $w = 1$ only the
+agreement counts and the groups are rotated to be as similar as
+possible, which is the closest one can get to the second perspective
+without constraining the loadings themselves: the unrotated loadings of
+the groups differ, so a rotation alone cannot make the rotated loadings
+equal. For the running example, the largest difference between the two
+loading matrices decreases steadily as $w$ increases:
+
+```{r}
+sapply(c(0.1, 0.5, 0.9), function(w) {
+  fit <- sem(model_mg, data = HolzingerSwineford1939, group = "school",
+             rotation = list("geomin", mg_agreement = TRUE,
+                             mg_agreement_weight = w))
+  est <- lavInspect(fit, "est")
+  max(abs(est[[1]]$lambda - est[[2]]$lambda))
+})
+```
+
+With the default settings, the agreement rotation brings the two
+loading matrices visibly closer together than the independent rotation
+without imposing equality:
+
+```{r}
+fit_agree <- sem(model_mg, data = HolzingerSwineford1939, group = "school",
+                 rotation = list("geomin", mg_agreement = TRUE))
+est_a <- lavInspect(fit_agree, "est")
+c(configural = max(abs(est_c[[1]]$lambda - est_c[[2]]$lambda)),
+  agreement  = max(abs(est_a[[1]]$lambda - est_a[[2]]$lambda)))
+round(est_a[[1]]$psi, 3)
+```
+
+Comparisons of this kind are made easier by `lavCompareGroups()`,
+which puts the measurement parameters of a multiple-group model side
+by side: one table per factor with the loadings of all groups
+(indicators in the rows, groups in the columns), or, with
+`what = "intercepts"`, one table with the intercepts and thresholds of
+the indicators. The range of every parameter over the groups is added,
+and `sort = TRUE` orders the rows by decreasing range, so that the
+items that still differ after the agreement rotation stand out. For
+the first factor:
+
+```{r}
+lavCompareGroups(fit_agree, sort = TRUE)$f1
+```
+
+For an agreement rotation, the `"rotation"` keyword of `lavInspect()`
+reports both the value of the joint objective and the criterion value of
+the per-group rotation that provided the starting point (here for the
+first group; the rotation matrix returned by `"rotation_matrix"`
+includes the final rescaling of the factors):
+
+```{r}
+rot_a <- lavInspect(fit_agree, "rotation")[[1]]$blk
+data.frame(rot_a[c("algorithm", "criterion", "group_criterion")])
+```
+
+The `summary()` header of such a model shows what was done to the
+factors, in a few lines below the rotation method: the agreement
+measure and weight, the treatment of the scales and the intercepts, the
+scale identification with the reference group, the group weights, and
+the preset (if any) of the next two sections. The fit is that of the
+configural model, since every group is still only rotated. The agreement
+rotation produces group solutions that are maximally comparable without
+imposing exact equality, and solves the alignment problem of the
+independent rotation at the same time, since the factors are matched
+across groups before the joint rotation starts. It is useful as an
+intermediate diagnostic between the configural and metric models when
+full loading invariance fails, and more generally whenever the groups
+are to be compared on a common set of factors.
+
+| Option | Default | Meaning |
+|:-------|:--------|:--------|
+| `mg_agreement` | `FALSE` | `TRUE` enables the agreement rotation; `"mgfr"` or `"alignment"` selects a preset that fills in the options below (@sec-rot-mg-mgfr, @sec-rot-mg-alignment) |
+| `mg_agreement_weight` | `0.5` | weight $w$ of the agreement term in @eq-rot-mg-agreement |
+| `mg_agreement_method` | `"procrustes"` | disagreement measure $A$: `"procrustes"`, `"loading.alignment"` or `"relative.alignment"` |
+| `mg_agreement_epsilon` | `0.01` | $\epsilon$ of the alignment losses (@eq-rot-mg-loss) |
+| `mg_agreement_group_weights` | `"equal"` | group weights $\omega_g$: `"equal"`, `"nobs"` or `"sqrt.nobs"` |
+| `mg_agreement_scales` | `"equal"` | split of the scale of a factor over the groups: `"equal"` (equal column sums of squares) or `"free"` (part of the objective) |
+| `mg_agreement_identification` | `"mean"` | overall scale of a factor: variances average to one (`"mean"`), have product one (`"product"`), or equal one in the reference group (`"reference"`) |
+| `mg_agreement_intercepts` | `"none"` | alignment of the intercepts (thresholds): `"none"`, `"fixed"` (means zero in the reference group) or `"free"` |
+| `mg_agreement_rotate` | `TRUE` | `FALSE` keeps the per-group patterns and optimizes the scales (and means) only |
+| `mg_agreement_reference_group` | `1` | the reference group (number or label): unit variance under `"reference"`, zero means under `"fixed"`, and the target of the factor matching |
+| `mg_agreement_std_ov` | `FALSE` | evaluate the objective on the loadings of the indicators standardized over the pooled sample |
+| `mg_agreement_algorithm` | `"gpa"` | `"gpa"` (joint gradient projection) or `"pairwise"` (plane sweeps over all groups) |
+| `mg_agreement_preset` | `"none"` | records the preset that was used (`"mgfr"`, `"alignment"`); set through `mg_agreement` |
+
+: The options of the multiple-group agreement rotation, all passed as
+rotation options (@sec-rot-args). {#tbl-rot-mg-args
+tbl-colwidths="[37,12,51]"}
+
+### Multigroup factor rotation {#sec-rot-mg-mgfr}
+
+The multigroup factor rotation (MGFR) of @DeRooverVermunt2019, available
+in Latent GOLD, is the agreement rotation with the oblimin (quartimin)
+criterion, the procrustes disagreement measure, and the scales of the
+factors chosen by the criterion: the factor variances are free, subject
+to a mean of one across groups. In the terms of @tbl-rot-mg-args this is
+`mg_agreement_scales = "free"` with `mg_agreement_identification =
+"mean"`. The default agreement rotation of lavaan differs from MGFR in
+exactly one respect, the equal-column-sums-of-squares rule for the
+scales, and the two coincide when the MGFR optimum happens to have equal
+column sums of squares. A second point to keep in mind when comparing
+with the paper is the weight: lavaan's oblimin criterion
+(@eq-rot-oblimin) is half the one used by De Roover and Vermunt, so
+their weight $w$ on the agreement term corresponds to
+`mg_agreement_weight` $= w / (2 - w)$. Their recommended equal weighting
+of the two criteria is therefore `mg_agreement_weight = 1/3`, and
+lavaan's default of 0.5 corresponds to a weight of two thirds on
+agreement in their convention.
+
+The preset `mg_agreement = "mgfr"` fills all of this in: oblimin, the
+procrustes measure, a joint rotation, free scales with the mean
+identification, equal group weights, and a weight of one third. Options
+given explicitly take precedence over the preset, so the weight or the
+criterion can still be changed, and a rotation list that names no
+criterion at all (`rotation = list(mg_agreement = "mgfr")`) takes the
+criterion of the preset. For the two schools:
+
+```{r}
+fit_mgfr <- sem(model_mg, data = HolzingerSwineford1939, group = "school",
+                rotation = list("oblimin", mg_agreement = "mgfr"))
+est_f <- lavInspect(fit_mgfr, "est")
+round(rbind(Pasteur = diag(est_f[[1]]$psi),
+            `Grant-White` = diag(est_f[[2]]$psi)), 3)
+```
+
+The factor variances of the two groups now average to one for every
+factor; their split is the one that minimizes the objective. Compared
+with the equal-scales rotation at the same weight, the rotated patterns
+are practically the same, and the objective is slightly lower, as it
+must be, since the free split is less restricted:
+
+```{r}
+fit_eq <- sem(model_mg, data = HolzingerSwineford1939, group = "school",
+              rotation = list("oblimin", mg_agreement = TRUE,
+                              mg_agreement_weight = 1/3))
+est_e <- lavInspect(fit_eq, "est")
+max(abs(est_f[[1]]$lambda - est_e[[1]]$lambda),
+    abs(est_f[[2]]$lambda - est_e[[2]]$lambda))
+c(free  = lavInspect(fit_mgfr, "rotation")[[1]]$blk$criterion,
+  equal = lavInspect(fit_eq,   "rotation")[[1]]$blk$criterion)
+```
+
+The choice between free and equal scales is conceptual rather than
+numerical. The free split is the true minimizer of the stated
+objective and reproduces published MGFR analyses, but the extra
+unknowns, one per factor and group, carry no information from the data
+(the likelihood is flat in them) and are chosen by a heuristic
+criterion, so that between-group differences in factor variances become
+partly an artefact of the rotation criterion; under invariant loadings
+with unequal factor variances in the population, the free split drifts
+further from invariance than the equal split, by moving variance
+between groups in exchange for simpler loadings. The equal split fixes
+the scale by a rule the criterion cannot manipulate, works for every
+criterion, and has a direct interpretation: the loadings of a factor are
+compared across groups up to scale, through their congruence. lavaan keeps the equal
+split as its default and offers the free split for replicating MGFR, or
+whenever the exact minimizer of the objective is wanted with a bounded
+criterion.
+
+### Alignment {#sec-rot-mg-alignment}
+
+The alignment method of @AsparouhovMuthen2014 was developed for
+confirmatory models, as an alternative to the measurement invariance
+models of the confirmatory tradition. It starts from the configural
+model with unit factor variances and zero factor means in every group,
+and asks which group-specific factor variances $\psi_g$ and means
+$\alpha_g$ make the loadings and intercepts as invariant as possible,
+in the sense of the loss
+
+$$
+\sum_{g < h} \sqrt{n_g n_h} \left[
+  \sum_p f\!\left( \frac{\lambda_{g,p}}{\sqrt{\psi_g}} -
+                   \frac{\lambda_{h,p}}{\sqrt{\psi_h}} \right) +
+  \sum_p f\!\left( \nu_{g,p} - \frac{\lambda_{g,p}}{\sqrt{\psi_g}}\,\alpha_g -
+                   \nu_{h,p} + \frac{\lambda_{h,p}}{\sqrt{\psi_h}}\,\alpha_h \right)
+\right],
+$$ {#eq-rot-align-loss}
+
+with $f$ as in @eq-rot-mg-loss, for each factor separately. The aligned
+model has the same fit as the configural model (it is a reparameterization),
+but it comes with comparable factor variances and means, and with
+loadings and intercepts that can be inspected for non-invariance
+(@sec-rot-mg-invariance). In the "fixed" version the means of the
+reference group are fixed to zero; in the "free" version all means are
+aligned, which requires more than two groups and some non-invariance to
+be identified.
+
+In the language of the previous section, alignment is the agreement
+rotation with the alignment loss, $w = 1$, free scales, the `sqrt.nobs`
+pair weights, and no joint rotation, since in a confirmatory model with
+one factor per indicator a rescaling of the factors is the only
+transformation that preserves the zero pattern. lavaan offers it in two
+forms: for exploratory blocks, where it is the alignment for ESEM of
+@AsparouhovMuthen2023, and for confirmatory models.
+
+For an ESEM, the preset `mg_agreement = "alignment"` applies the
+settings of Mplus: a per-group geomin rotation with `geomin_epsilon =
+0.01` on the standardized indicators, no joint rotation, the
+relative-difference loss with $\epsilon = 0.01$ (the default of the
+`TOLERANCE` option of Mplus) and weight one, free scales, fixed
+intercepts with the reference identification, the `sqrt.nobs` group
+weights, and a mean structure.
+For the two schools:
+
+```{r}
+fit_align <- sem(model_mg, data = HolzingerSwineford1939, group = "school",
+                 rotation = list("geomin", mg_agreement = "alignment"))
+est_al <- lavInspect(fit_align, "est")
+round(rbind(variances = diag(est_al[[2]]$psi),
+            means = drop(est_al[[2]]$alpha)), 3)
+```
+
+The first school is the reference group, with unit variances and zero
+means; the factor variances and means of the second school are the
+aligned values, estimated parameters with standard errors of their own.
+The loading patterns are those of the per-group geomin rotations, and
+the fit is that of the configural ESEM.
+
+For a confirmatory model, alignment is requested with the top-level
+option `alignment = "fixed"` or `"free"`. Its settings follow the
+pattern of the `rotation` argument: `alignment` can be a list whose
+first element is the type of alignment, followed by named settings
+(@tbl-rot-align-args), as in `alignment = list("fixed", method =
+"relative.alignment", reference_group = 2)`; a list without the type
+requests a fixed alignment. The model must be the configural model: `std_lv = TRUE`, a mean structure, free loadings and
+intercepts in every group, and no equality constraints. For the
+three-factor CFA of the two schools:
+
+```{r}
+fit_cfa_align <- cfa(model_cfa, data = HolzingerSwineford1939,
+                     group = "school", std_lv = TRUE, meanstructure = TRUE,
+                     alignment = "fixed")
+pe <- parameterEstimates(fit_cfa_align)
+pe[pe$group == 2 & pe$lhs %in% c("visual", "textual", "speed") &
+   ((pe$op == "~~" & pe$lhs == pe$rhs) | pe$op == "~1"),
+   c("lhs", "op", "est", "se", "z", "pvalue")]
+```
+
+The aligned loadings are the configural loadings divided by the square
+roots of the aligned factor variances, and the aligned intercepts are
+the configural intercepts minus the aligned loadings times the aligned
+means; the factor covariances, the regressions among the factors and
+the factor intercepts are transformed so that the model-implied moments
+do not change. The aligned variances and means are parameters of the
+aligned model, with delta-method standard errors, or bootstrap standard
+errors with `se = "bootstrap"`, in which case every bootstrap sample is
+refitted and aligned with the same settings. The `summary()` header
+gains a block that reports the alignment, the loss and its $\epsilon$,
+the group weights, the identification with the reference group, the
+number of random starts and the standardization. The `"rotation"`
+keyword of `lavInspect()` returns the alignment information per group
+(the aligned variances and means, the loss value, the convergence flag
+and the loss values of the random starts), and `"rotation_matrix"` the
+diagonal rescaling.
+
+| Option | Default | Meaning |
+|:-------|:--------|:--------|
+| `method` | `"loading.alignment"` | the loss: `"loading.alignment"`, `"relative.alignment"` (the loss that reproduces Mplus) or `"procrustes"` |
+| `epsilon` | `0.01` | $\epsilon$ in @eq-rot-mg-loss |
+| `group_weights` | `"sqrt.nobs"` | pair weights: `"sqrt.nobs"`, `"nobs"` or `"equal"` |
+| `identification` | `"reference"` | overall scale of a factor: unit variance in the reference group (`"reference"`), product one (`"product"`) or mean one (`"mean"`) |
+| `std_ov` | `FALSE` | evaluate the loss on the loadings and intercepts of the indicators standardized over the pooled sample |
+| `rstarts` | `30` | random starts of the loss minimization, in addition to the start at equal column sums of squares |
+| `reference_group` | `1` | the reference group (number or label), or `"auto"`: the fixed alignment with the smallest loss over all candidate reference groups |
+
+: The settings of the confirmatory alignment, given after the type of
+alignment in the `alignment` list. {#tbl-rot-align-args
+tbl-colwidths="[25,22,53]"}
+
+A few practical remarks. Ordered indicators are handled by letting the
+thresholds take the place of the intercepts: every threshold enters the
+loss as a component attached to its indicator, and the aligned
+thresholds are the configural thresholds plus the aligned loadings times
+the aligned means; continuous and ordered indicators can be mixed, and
+since the loss is not invariant to the scale of the indicators, the
+solution depends on the parameterization of the configural model
+(@sec-cat-parameterization). Exogenous covariates are allowed, with
+either `conditional_x` setting; the aligned factor means are then the
+intercepts of the factors given the covariates, so centering the
+covariates keeps them interpretable as means. A model may contain both
+EFA blocks and confirmatory factors: the blocks are rotated (and
+aligned, with the agreement rotation) first, and the confirmatory
+factors are aligned on the rotated model. Two diagnostics are issued as
+warnings. The alignment loss has local optima, and a warning is given
+when the best solution was reached by a single random start, in which
+case `rstarts` should be increased and the solutions compared. And a
+free alignment of the means may be poorly identified, since the overall
+level of the means of a factor is identified by the loss only: lavaan
+warns when the standard error of the average of the group means exceeds
+the largest standard error of a difference between two group means,
+which is the situation with few groups or little non-invariance; the
+fixed alignment is the remedy. Since the fixed solution depends on the
+reference group, `reference_group = "auto"` tries every group as the
+reference and keeps the most invariant aligned model. Multilevel models,
+and models in which an indicator of an aligned factor is itself a
+predictor or an outcome in a regression, are not supported.
+
+### Invariance analysis of the aligned parameters {#sec-rot-mg-invariance}
+
+The purpose of alignment is to find out which loadings and intercepts
+are invariant across groups once the factor variances and means have
+been accounted for. The `lavTestAlignment()` function implements the
+post-estimation invariance analysis of @AsparouhovMuthen2014 for every
+aligned loading and, if the intercepts were aligned, every aligned
+intercept or threshold; it works for an agreement rotation of EFA
+blocks, for an aligned confirmatory model, and for a model with both.
+For every parameter, the procedure runs in three steps. First, the
+equality of the parameter is tested for every pair of groups with a
+$z$ test, using the delta-method covariance matrix of the aligned
+estimates (the cross-group covariances are not zero after alignment,
+since the scales and means are shared); two groups are connected when
+the $p$-value exceeds `p_connect` (default 0.01), and the largest
+connected set of groups is the starting invariant set. Second, every
+group is tested against the average of the parameter over the invariant
+set, and the groups with a $p$-value above `p_set` (default 0.001) form
+the new set; this is repeated until the set no longer changes. Third,
+the average over the final invariant set, the non-invariant groups, the
+contribution of the parameter to the loss function, and an $R^2$ are
+reported. The $R^2$ is the proportion of the across-group variance of
+the unaligned parameter that is explained by the group differences in
+factor variances and means; it needs three or more groups. For the
+aligned CFA of the previous section:
+
+```{r}
+lavTestAlignment(fit_cfa_align)
+```
+
+All loadings are found to be invariant across the two schools, and two
+intercepts are flagged in the second school. The side-by-side table of
+the aligned intercepts shows the same two items as the ones with the
+largest range over the groups:
+
+```{r}
+lavCompareGroups(fit_cfa_align, what = "intercepts")
+```
+
+The result of `lavTestAlignment()` is a data frame
+with one row per parameter; the matrices of $p$-values and of
+set membership (parameters by groups) are attached as attributes. Two
+differences from the Mplus implementation are worth knowing: for an
+ESEM, lavaan tests all loadings of the block, cross-loadings included,
+and the undocumented rules by which Mplus stabilizes the iterations are
+replaced by a simple one (a cycle keeps the current set).
+
+## Implementation notes {#sec-rot-impl}
+
+This section collects details that are tied to the current implementation
+of lavaan (the R package, version `r lav_version`) rather than to the
+concepts of the main text. Internal file and function names may change or
+move at any release, while everything reachable through the user interface
+stays put. @tbl-rot-files maps the EFA/ESEM pipeline of this chapter to its
+source files.
+
+::: {.tbl-hang}
+| Topic | File(s) |
+|:---|:---|
+| EFA constraints in the parameter table (echelon pattern): `lav_pt_efa_con()`, triggered by `auto_efa = TRUE`; also skips the echelon zeros in all but the first group under `group_equal = "loadings"` (and frees the factor variances and covariances of those groups), and stops with an error when a factor lacks indicators for its zeros | `lav_partable_efa.R`<br>`lav_partable_flat.R` |
+| unrotated solution: concentrated likelihood (`lav_efa_extraction()`, with `corner = TRUE` for the echelon pattern), PACE (`lav_efa_pace()`, `theta_only = FALSE` for a full loading matrix) | `lav_efa_extraction.R`<br>`lav_efa_pace.R` |
+| rotation criteria: one function `lav_mat_rotate_<name>()` per criterion, returning $Q$ and (on request) its gradient; the `simplimax_k` option and its default $P(M-1)$ date from November 2026 (earlier versions of the 0.7-3 series fixed $k = P$) | `lav_matrix_rotate_methods.R` |
+| rotation driver `lav_mat_rotate()` (row weights, random starts, reflection and ordering; `keep_rep = TRUE` keeps the value, the iterations, the convergence flag and the rotation matrix of every random start, which is what the `"rotation_starts"` keyword returns); GPA `lav_mat_rotate_gpa()` (after the code of Bernaards and Jennrich); pairwise algorithm `lav_mat_rotate_pairwise()` on the shared plane-sweep engine `lav_mat_rotate_pairwise_core()` (closed-form planes, secant search, derivative-free fallback with `optimize()`, sweep extrapolation; returns the number of evaluations and extrapolations) | `lav_matrix_rotate.R` |
+| random start matrices `lav_mat_rotate_gen()`; Cureton--Mulaik weights `lav_mat_rotate_cm_weights()`; registries `lav_mat_rotate_is_smooth()` (FALSE for simplimax) and `lav_mat_rotate_is_plane_quartic()` (criteria with the closed-form plane of @eq-rot-plane-quartic); promax: varimax step `stats::varimax()`, procrustes step `lav_mat_rotate_promax()` (a trimmed copy of `stats::promax()`) | `lav_matrix_rotate_utils.R` |
+| factor ordering rules `lav_efa_order_idx()` (`general_first = TRUE` pins the first column for the bifactor rotations); signed-permutation alignment of bootstrap replications `lav_efa_align_signed_perm()`; syntax generation for `efa()` (`lav_syntax_efa()`) | `lav_efa_utils.R` |
+| rotating all groups/blocks of a fitted model: driver `lav_model_efa_rotate()`, application of $\mathbf{H}$ to the model matrices `lav_model_efa_apply_hg()`, the rotation as a function of the parameter vector `lav_model_efa_rotate_x()`, and the border constraints `lav_model_efa_rotate_border_x()` | `lav_model_efa.R` |
+| rotated standard errors (post-estimation); both the border Jacobian and the delta-method Jacobian are computed with `numDeriv::jacobian()` (Richardson extrapolation; `method.args = list(d = 1e-3, r = 2)` for the delta method); the vcov from the bordered information matrix is assembled by `lav_model_vcov()` | `lav_lavaan_step16_rotation.R`<br>`lav_model_vcov.R` |
+| multiple-group agreement rotation: `lav_mat_rotate_mg()` (per-group initialization, matching, dispatch), joint GPA `lav_mat_rotate_gpa_mg()`, plane sweeps `lav_mat_rotate_pairwise_mg()`, scales-only mode `lav_mat_rotate_scales_mg()`; the objective and its gradients `lav_mat_rotate_mg_agreement()` (procrustes term in closed form; alignment losses; intercept terms); the presets are resolved in `lav_options.R`. All of this dates from November 2026 (the 0.7-3 series): the plane sweeps were rewritten and the joint GPA became the default (earlier versions used a derivative-free search per plane, started the oblique agreement sweep from an identity factor correlation matrix, and had no group weights), and the loss functions, free scales, intercept alignment, identification and preset options, and the delta-method standard errors for the agreement rotation were added in the days that followed | `lav_matrix_rotate_mg.R`<br>`lav_matrix_rotate_methods.R`<br>`lav_options.R` |
+| confirmatory alignment (`alignment`; its settings are stored in the `alignment.args` sublist of the options, which is also still accepted as an argument): the aligned latent variables and checks, the alignment map used for the estimates and the delta-method Jacobian, and the translation of the factors by their aligned means `lav_model_efa_apply_translation()`; the invariance analysis `lavTestAlignment()` and the side-by-side tables of `lavCompareGroups()` (all new in November 2026) | `lav_model_align.R`<br>`lav_model_efa.R`<br>`lav_test_alignment.R`<br>`lav_compare_groups.R` |
+| bootstrap for rotated solutions | `lav_efa_bootstrap.R` |
+| the `efa()` function (interface modeled on `factanal()` and `psych::fa()`); summary and print methods | `xxx_efa.R`<br>`lav_efa_summary.R`<br>`lav_efa_print.R` |
+| option handling: the rotation options are stored in the `rotation.args` sublist of the options (visible in `lavInspect(fit, "options")`), where defaults are filled in and checks are applied; the older `rotation_args` argument, a separate list of options, is still accepted and merged into this sublist (`efa()` issues a deprecation warning; `sem()` and `lavaan()` accept it silently) | `lav_options.R`<br>`lav_options_default.R`<br>`xxx_efa.R` |
+
+: Source files for the rotation and EFA/ESEM procedures. {#tbl-rot-files tbl-colwidths="[65,35]"}
+:::
+
+The per-block rotation matrices $\mathbf{H}$ of @sec-rot-model are stored
+in the `H` slot of the internal model object (`fit@Model@H`, one matrix per
+block), and the accompanying column permutations in `fit@Model@lv.order`;
+the per-set information served by the `"rotation"` keyword of
+`lavInspect()` is collected during the rotation and stored in the
+`internal` slot of the fitted object. The model object also records which observed and latent variables belong to which EFA set
+(`@Model@ov.efa.idx`, `@Model@lv.efa.idx`), and the numerical Jacobian of
+the rotation border constraints of @sec-rot-se is stored in
+`@Model@ceq.efa.JAC`, appended to the other constraint rows in
+`@Model@con.jac`.
+
+One computation of the main text can be reproduced with an internal
+routine. The concentrated ML extraction of @sec-rot-extraction, applied
+to the sample covariance matrix of the nine Holzinger and Swineford
+indicators, gives (almost to three decimals) the fitted unrotated
+$\lavMMLambda$ of @sec-rot-echelon:
+
+```{r}
+out <- lavaan:::lav_efa_extraction(s = cov(HS9), nfactors = 3,
+                                   method = "ML", corner = TRUE)
+round(out$LAMBDA, 3)
+```

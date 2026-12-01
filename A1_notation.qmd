@@ -1,0 +1,153 @@
+# Notation {#sec-notation}
+
+::: {.content-hidden when-format="pdf"}
+
+```{r}
+#| results: asis
+#| echo: false
+if (knitr::is_html_output()) {
+  defs <- readLines("SEM_notation.inp") |> paste(collapse = "\n")
+  cat("::: {style='display:none'}\n$$\n", defs, "\n$$\n:::\n", sep = "")
+}
+```
+
+:::
+
+This appendix summarizes the mathematical notation used throughout this book.
+Vectors are typeset in **bold lowercase** (e.g., $\lavY$, $\lavMu$) and
+matrices in **bold uppercase** (e.g., $\lavSigma$, $\lavMMLambda$). Scalars are
+written in italic (e.g., $N$, $p$). The transpose of a matrix $\mathbf{A}$ is
+written $\mathbf{A}^{\prime}$. An estimated quantity carries a hat
+(e.g., $\lavSigmaHat$, $\lavParHat$); a quantity evaluated under a restricted
+model carries a tilde (e.g., $\lavSigmaTilde$, $\lavParTilde$).
+
+## Dimensions and cardinalities
+
+| Symbol | Description |
+|:------:|:------------|
+| $\lavSampleNobs$ | sample size (total number of observations) |
+| $\lavNY$ | number of observed variables |
+| $\lavNX$ | number of exogenous covariates |
+| $\lavNEta$ | number of latent variables |
+| $\lavNPar$ | number of free model parameters |
+| $\lavNGroups$ | number of groups |
+
+## Observed and latent variables
+
+| Symbol | Description |
+|:------:|:------------|
+| $\lavY$ | $\lavNY \times 1$ vector of observed variables |
+| $y_p$ | $p$-th observed variable ($p = 1, \ldots, \lavNY$) |
+| $\lavX$ | $\lavNX \times 1$ vector of exogenous covariates |
+| $x_q$ | $q$-th exogenous covariate ($q = 1, \ldots, \lavNX$) |
+| $\lavEta$ | $\lavNEta \times 1$ vector of latent variables |
+| $\eta_m$ | $m$-th latent variable ($m = 1, \ldots, \lavNEta$) |
+| $p'$, $m'$ | a second observed or latent variable when pairs are needed ($\theta_{pp'}$, $\psi_{mm'}$) |
+| $\lavEtaEndo$ | sub-vector of endogenous latent variables |
+| $\lavEtaExo$ | sub-vector of exogenous latent variables |
+| $\lavRESepsilon$ | $\lavNY \times 1$ vector of measurement residuals |
+| $\lavRESzeta$ | $\lavNEta \times 1$ vector of latent structural disturbances |
+
+
+## Sample and model-implied summary statistics
+
+| Symbol | Description |
+|:------:|:------------|
+| $\lavSampleMean$ | sample mean vector ($\lavNY \times 1$) |
+| $\lavSampleCov$ | sample covariance matrix ($\lavNY \times \lavNY$) |
+| $\lavSampleStats$ | vector of sample-based summary statistics |
+| $\lavMu$ | model-implied mean vector ($\lavNY \times 1$) |
+| $\lavSigma$ | model-implied covariance matrix ($\lavNY \times \lavNY$) |
+| $\lavMoments$ | vector of model-implied summary statistics |
+| $\lavMeanStructure$ | mean structure as a function of $\lavPar$ ($\lavNY \times 1$)|
+| $\lavCovStructure$ | covariance structure as a function of $\lavPar$ ($\lavNY \times \lavNY$)|
+| $\lavMomentStructure$ | vector of model-implied summary statistics as a function of $\lavPar$ |
+| $\lavDelta$ | Jacobian matrix of $\lavMomentStructure$ with respect to $\lavPar^{\prime}$ |
+
+## Model parameters
+
+| Symbol | Description |
+|:------:|:------------|
+| $\lavPar$ | $\lavNPar \times 1$ vector of free model parameters |
+| $\lavParNought$ | true (population) parameter vector |
+| $\lavParSpace$ | parameter space |
+| $\lavParNACOV$ | asymptotic covariance matrix of $\lavParHat$ |
+| $\lavNCon$ | number of constraints (restrictions) on $\lavPar$; $\lavNConEq$ for equality constraints, $\lavNConAct$ for the active constraints at the solution |
+| $\lavCeqFunc$, $\lavCinFunc$ | equality and inequality constraint functions |
+| $\lavCeqJac$, $\lavCinJac$, $\lavCactJac$ | their Jacobians with respect to $\lavPar^{\prime}$ (equality, inequality, active set); $\mathbf{R}$, $\mathbf{R}_D$ for the restrictions that turn $\lavMone$ into $\lavMzero$ |
+| $\lavCeqK$ | null-space basis of $\lavCeqJac$ (reduced parameterization) |
+| $\lavHzero$, $\lavHone$ | user-specified (restricted) model and unrestricted model |
+| $\lavMzero$, $\lavMone$, $\lavMaux$ | restricted and unrestricted model of a nested pair; $\lavMone$ evaluated at the estimates of $\lavMzero$ |
+
+## Model matrices
+
+The following matrices appear in the LISREL representation of a structural
+equation model (see @sec-lisrel-notation).
+
+| Symbol | Description |
+|:------:|:------------|
+| $\lavMMLambda$ | factor loading matrix ($\lavNY \times \lavNEta$) |
+| $\lavMMBeta$ | regression matrix among latent variables ($\lavNEta \times \lavNEta$) |
+| $\lavMMGamma$ | regression of the latent variables on the exogenous covariates ($\lavNEta \times \lavNX$) |
+| $\lavMMPsi$ | covariance matrix of latent variable disturbances ($\lavNEta \times \lavNEta$) |
+| $\lavMMTheta$ | residual covariance matrix of observed variables ($\lavNY \times \lavNY$) |
+| $\lavMMPhi$ | covariance matrix of exogenous latent variables |
+| $\lavMMnu$ | vector of measurement intercepts ($\lavNY \times 1$) |
+| $\lavMMalpha$ | vector of structural intercepts ($\lavNEta \times 1$) |
+| $\lavMMtau$ | vector of thresholds for ordered categorical variables |
+
+## Asymptotic quantities
+
+Note that $\boldsymbol{\Gamma}$ is used for two distinct purposes in this book,
+depending on context: as the LISREL regression matrix (see above) and as the
+asymptotic covariance matrix of the sample statistics (see below). The intended
+meaning is always clear from the context.
+
+| Symbol | Description |
+|:------:|:------------|
+| $\lavE(\cdot)$, $\lavVar(\cdot)$, $\lavCov(\cdot, \cdot)$ | expectation, variance-covariance matrix of a random vector, and cross-covariance matrix of two random vectors; a hat marks the estimated version |
+| $\lavGamma$ | asymptotic covariance matrix: $\lavSampleNobs \cdot \text{ACOV}(\lavSampleStats)$ |
+| $\lavV$ | weight matrix used in (weighted) least squares estimation |
+| $\lavInformationExpected$ | expected (Fisher) information matrix |
+| $\lavInformationObserved$ | observed information matrix |
+| $\lavInformationFirstOrder$ | first-order (outer-product) information matrix |
+| $\lavGamma^{\mathrm{NT}}$ | normal-theory form of $\lavGamma$ (the inverse of the expected information at the unrestricted model) |
+| $\hat{\lavGamma}$ | sample-based (distribution-free) estimate of $\lavGamma$ |
+| $\lavGamma^{\mathrm{MOD}}$ | model-based estimate of $\lavGamma$, evaluated at the model-implied moments |
+| $\boldsymbol{\Omega}_{SW}$ | sandwich covariance matrix of the unrestricted estimates with incomplete data |
+
+## Conditional approach
+
+| Symbol | Description |
+|:------:|:------------|
+| $\mathbf{X}_1$ | augmented design matrix $(\mathbf{1}, \mathbf{X})$ of the covariates ($\lavSampleNobs \times (\lavNX + 1)$) |
+| $\mathbf{x}_{1,i}$ | $(1, \lavX_i^{\prime})^{\prime}$, the augmented covariate vector of case $i$ |
+| $\lavCondgamma$, $\lavCondPi$ | conditional intercepts ($\lavNY \times 1$) and slopes ($\lavNY \times \lavNX$) |
+| $\mathbf{B}$ | $(\lavNX + 1) \times \lavNY$ coefficient matrix with rows $\lavCondgamma^{\prime}$ and $\lavCondPi^{\prime}$ |
+| $\boldsymbol{\Sigma}_{y\mid x}$ | residual covariance matrix of $\lavY$ given $\lavX$ |
+| $\hat{\mathbf{B}}$, $\lavSampleCovYRes$ | their unrestricted (OLS / ML) sample counterparts |
+
+## Incomplete data
+
+| Symbol | Description |
+|:------:|:------------|
+| $\mathcal{O}_r$ | set of observed variables in missing-data pattern $r$ ($r = 1, \ldots, R$) |
+| $\lavNY_r$, $n_r$ | number of observed variables and number of cases in pattern $r$ |
+| $\mathbf{T}_r$ | selection matrix extracting the observed entries of pattern $r$ |
+| $\lavY_i^{(r)}$, $\lavMu^{(r)}$, $\lavSigma^{(r)}$ | observed subvector of case $i$ and the corresponding subvector and submatrix of the moments |
+| $\mathbf{W}^{xx}_r$, $\mathbf{W}^{xy}_r$, $\mathbf{W}^{yy}_r$ | crossproduct matrices of pattern $r$ in the conditional approach |
+| $\mathbf{B}_r$, $\widetilde{\mathbf{W}}_r$, $\mathbf{C}_r$ | columns of $\mathbf{B}$, residual crossproduct, and gradient kernel of pattern $r$ |
+
+## Two-level data
+
+| Symbol | Description |
+|:------:|:------------|
+| $N_J$ | number of clusters |
+| $n_j$ | number of units in cluster $j$ (with $\lavSampleNobs = \sum_j n_j$) |
+| $\lavY_{ji}$ | level-1 variables of unit $i$ in cluster $j$ |
+| $\lavZ_j$ | between-only variables of cluster $j$ |
+| $\boldsymbol{\nu}_j$ | between component (random intercept) of cluster $j$; $\boldsymbol{\beta}_j = \boldsymbol{\nu}_j - \lavMu_B$ its centered version |
+| $\lavMu_W$, $\lavSigma_W$ | within-level mean vector and covariance matrix |
+| $\lavMu_B$, $\lavSigma_B$ | between-level mean vector and covariance matrix |
+| $\lavSigma_j$ | $\lavSigma_W + n_j \lavSigma_B$, $n_j$ times the covariance matrix of the cluster mean |
+| $\mathbf{S}_{PW}$ | pooled within-cluster sample covariance matrix |

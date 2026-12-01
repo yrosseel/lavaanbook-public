@@ -1,0 +1,2556 @@
+# Parameter estimation {#sec-estimation}
+
+::: {.content-hidden when-format="pdf"}
+
+```{r}
+#| results: asis
+#| echo: false
+if (knitr::is_html_output()) {
+  paste("", "{{< include SEM_notation.inp >}}", "") |> cat(sep = "\n")
+}
+```
+
+:::
+
+```{r}
+#| echo: false
+#| warning: false
+#| message: false
+source("_common.R")
+```
+
+## What does it mean to estimate a model? {#sec-estim-what}
+
+Once the model has been specified and the starting values have been set,
+lavaan proceeds to estimate the free model parameters. The goal of
+estimation is to find the values of the free parameters, collected in the
+parameter vector $\lavPar$, for which the model fits the data as well as
+possible according to some statistical criterion.
+
+The word "data" requires some clarification, because SEM differs here
+from familiar regression methods. In ordinary least squares regression,
+the observations are the individual cases, and the residuals that are
+minimized are computed case by case. In SEM, the model is (most often) 
+a statement
+about the population moments of the observed variables: typically a covariance
+structure, possibly with a mean structure. Estimation therefore compares
+the model with a summary of the data rather than with the individual
+cases. In the simplest and most common setting, all observed variables
+are continuous and jointly modeled, and the data are summarized by the
+sample covariance matrix $\lavSampleCov$: for $\lavNY$ observed
+variables, $\lavNY(\lavNY + 1)/2$ nonredundant numbers. The model, on its
+side, implies a covariance matrix $\lavSigma$ of the same dimensions. Its
+elements are not free numbers but functions of the model parameters:
+fixing the values of the loadings, the factor (co)variances, and the
+residual variances of a factor model determines every entry of
+$\lavSigma$. To make this dependence explicit, the model-implied
+covariance matrix is written as $\lavCovStructure$, a matrix-valued
+function of the parameter vector $\lavPar$; chapter -@sec-matrix gave the explicit
+form of this function for the LISREL and RAM representations.
+Estimation then means: find the $\lavPar$ for which $\lavCovStructure$
+resembles $\lavSampleCov$ as closely as possible, in a sense that is made
+precise by the estimator. When a mean structure is included, the sample
+mean vector $\lavSampleMean$ joins the data side, and the model-implied
+mean vector $\lavMeanStructure$ the model side.
+
+Not every analysis fits this simple picture. For ordered categorical
+indicators, the summary of the data consists of thresholds and polychoric
+correlations (chapter -@sec-categorical); with `conditional_x = TRUE`, the moments are
+taken conditionally on the exogenous covariates
+(@sec-samplestats-conditional-x); and for two-level data, there are
+within-level and between-level moments (chapter -@sec-mlsem). Some analyses cannot
+be reduced to summary statistics at all: with missing data under full
+information maximum likelihood, the likelihood is evaluated per missing
+data pattern (@sec-fiml); with random slopes in a two-level model, the
+model-implied covariance matrix differs from cluster to cluster
+(@sec-mlsem-rv); and pairwise maximum likelihood works from the
+bivariate frequency tables of the ordinal indicators (@sec-pml). What
+remains in all these cases is the two-sided picture: on one side the
+data, in whatever form the estimator needs them, on the other side
+the model as a function of $\lavPar$.
+
+To illustrate, consider this one-factor model with four indicators:
+```{r}
+model <- 'f =~ y1 + y2 + y3 + y4'
+fit <- sem(model, data = Demo.twolevel, do_fit = FALSE)
+parTable(fit)[c("lhs", "op", "rhs", "free", "ustart", "start")]
+```
+Because of the `do_fit = FALSE` argument, no estimation has taken place.
+lavaan completed all the preparatory steps, including the computation of
+starting values for all the (eight) free parameters in the model, and
+then stopped. The data side, the sample covariance matrix
+$\lavSampleCov$, can be obtained as:
+```{r}
+lavInspect(fit, "samplestats")
+```
+The model side, the model-implied covariance matrix $\lavCovStructure$
+evaluated at the starting values, can be obtained as:
+```{r}
+lavInspect(fit, "implied")
+```
+The two matrices are very different. This is to be expected, because
+the starting values only provide a starting point. If we estimate the
+model, the model-implied covariance matrix comes much closer to the
+sample covariance matrix:
+```{r}
+fit <- sem(model, data = Demo.twolevel)
+lavInspect(fit, "implied")
+```
+The final point estimates are stored in the `est` column of the parameter
+table:
+```{r}
+parTable(fit)[c("lhs", "op", "rhs", "free", "ustart", "start", "est")]
+```
+Note that the first row in the parameter table is not a free parameter.
+This parameter, which corresponds to the first factor loading, has been
+fixed to unity in order to set the scale of the latent variable. The
+`coef()` function can be used to extract the free model parameters only:
+```{r}
+coef(fit)
+```
+
+To explain how these estimates are obtained, and the range of approaches
+that is available, two conceptually distinct ingredients are needed:
+
+1.  an estimator, which defines the criterion by which the model-implied
+    moments are compared with the data, and hence how $\lavPar$ is
+    recovered from the data;
+
+2.  an optimization algorithm, which, for criterion-based estimators,
+    searches for the minimum of that criterion with respect to $\lavPar$.
+
+The most common class of estimators minimizes a scalar discrepancy
+function that measures the gap between the data and the model-implied
+moments; different choices of the discrepancy function yield different
+estimators (ML, GLS, WLS, and their variants) with different statistical
+properties [@BrowneArminger1995]. The precise notation for these
+functions, with the sample moments and the model-implied moments
+collected in vectors, is introduced in @sec-wls-framework. Some
+estimators, however, do not involve a global fitting criterion; instead
+they use multi-stage estimation, obtaining different classes of
+parameters in separate stages. In instrumental-variable methods such as
+MIIV [@Bollen1996], the directed effects (factor loadings and regression
+coefficients) are estimated equation by equation in a first stage, while
+the undirected effects (variances and covariances) follow in a second
+stage. Other multi-stage approaches apply a closed-form solution at every
+stage: examples include Bentler's 1982 method [@Bentler1982], Guttman's
+multiple-group method [@Guttman1952], and the James-Stein estimators
+[@BurghgraeveDeNeveRosseel2021]. These estimators are the subject of
+chapter -@sec-ms; @sec-multistage gives an overview.
+
+For criterion-based estimators, lavaan uses an iterative optimization
+algorithm, by default a quasi-Newton method, with the Gauss-Newton and
+the Expectation-Maximization (EM) algorithms as alternatives. These
+algorithms start from the initial parameter values described in the
+preceding chapter (@sec-start) and repeatedly update $\lavPar$ until the changes
+between successive iterations fall below a convergence threshold.
+Non-iterative estimators bypass this step entirely. The algorithm is
+selected automatically; it can be overridden via the `optim_method`
+argument.
+
+The optimizer is a replaceable component. Throughout this book,
+statements such as "the default optimizer is a quasi-Newton method"
+describe the current configuration, not a fixed property of the
+estimators. The discrepancy functions and their gradients
+on the one hand, and the algorithm that minimizes them on the other, are
+separate components: any optimizer that can minimize a smooth function
+under bounds can drive lavaan's fit functions, and the `optim_method`
+argument selects among the available choices. The current default is a
+bounded quasi-Newton method, and it will remain available; but the
+default may change at a major version boundary, for instance in favor
+of a Gauss-Newton/Fisher-scoring routine that exploits the structure of
+SEM objectives. For well-behaved problems, different optimizers agree to
+within the convergence tolerance; parameter estimates are defined by the
+discrepancy function, not by the algorithm that happens to minimize it.
+The algorithms themselves are described in @sec-optim; the routines
+behind the current defaults are named in the implementation notes at the
+end of this chapter.
+
+Beyond the basic case, complications may arise when data are incomplete
+(missing values), when the observed variables are non-normally distributed,
+or when parameters are subject to equality or inequality constraints.
+Specialized procedures for each situation are described in the sections below.
+
+## Overview of estimators {#sec-estimators-overview}
+
+If all variables are continuous, maximum likelihood (ML) is the most widely
+used estimator. But lavaan also offers alternative estimators, such as GLS, WLS,
+and IV. @tbl-estimators-basic lists the estimators available in lavaan.
+
+| Estimator | Description | Notes |
+|:-------------|:-----------------|:------|
+| `"ML"` | Maximum Likelihood | Normal theory based; default for continuous data |
+| `"GLS"` | Generalized Least Squares | Normal theory based |
+| `"WLS"` | Weighted Least Squares | Asymptotically Distribution Free (ADF) |
+| `"DWLS"` | Diagonally Weighted Least Squares | Default for categorical data |
+| `"DLS"` | Distributionally-weighted LS | Uses Gauss-Newton optimizer by default |
+| `"ULS"` | Unweighted LS | Weight matrix is identity |
+| `"PML"` | Pairwise ML | Mostly used for categorical data |
+| `"RBM"` | Reduced-Bias M-estimation | Penalized ML; continuous data only |
+| `"IV"` | Instrumental Variables | Multi-stage; (mostly) non-iterative |
+| `"fabin2"` | Instrumental Variables (OLS) | Non-iterative; CFA only |
+| `"fabin3"` | Instrumental Variables (2SLS) | Non-iterative; CFA only |
+| `"bentler1982"` | Bentler's 1982 method | Non-iterative; CFA only |
+| `"MGM"` | Multiple-group method | Non-iterative; CFA only |
+| `"JS"` | James-Stein (scaling indicators) | Non-iterative; recursive SEM |
+| `"JSA"` | James-Stein (aggregated indicators) | Non-iterative; recursive SEM |
+: Estimators in lavaan. These estimators determine the point estimates $\hat{\lavPar}$. {#tbl-estimators-basic tbl-colwidths="[15,40,45]"}
+
+Four estimators support ordered categorical (ordinal) observed variables:
+`WLS`, `DWLS`, `ULS`, and `PML`. To declare variables as ordinal, use the
+`ordered` argument of the fitting function:
+
+```{r}
+#| eval: false
+fit <- cfa(model, data = dat, ordered = TRUE)              # all variables ordered
+fit <- cfa(model, data = dat, ordered = c("y1", "y2"))     # specific variables
+```
+
+When ordered variables are present, lavaan automatically switches the default
+estimator from `ML` to `DWLS`.
+
+The `WLS`, `DWLS`, and `ULS` estimators (and their robust variants, such
+as `WLSMV`) can also be used for two-level data
+(see the `cluster` argument), with continuous, ordinal, or mixed endogenous
+variables, and optionally exogenous covariates at either level. For
+categorical two-level data, the estimator must be requested explicitly
+(e.g., `estimator = "WLSMV"`). The summary statistics of the unrestricted
+two-level model are estimated first, stage-wise (variable by variable,
+then pair by pair) in the categorical setting, in the spirit of the
+two-level WLSMV approach of Mplus [@AsparouhovMuthen2007]. The
+structured model is then fitted by (D)WLS to these statistics. The details
+are discussed in the chapter on multilevel SEM (@sec-mlsem-wls and
+@sec-mlsem-cat).
+
+Most estimators can also be fitted from a sample covariance matrix and,
+optionally, a mean vector and sample size, rather than from raw data. The
+exceptions are `ML` with `missing = "ml"` (FIML) and `PML`: both require
+case-level observations to form their respective casewise or pairwise
+likelihoods. How to supply sample statistics to lavaan is described in
+@sec-providing-sample-stats.
+
+The SEM literature sometimes refers to 'estimators' with the name `MLR`
+or `WLSMV`. These 'estimators' originate from the Mplus software and are
+variants of the original estimators. However, these variants do not 
+change the estimator itself (i.e., the point estimates of `estimator = "ML"`
+and `estimator = "MLR"` are identical). They merely replace the default 
+standard errors and test statistic with robust
+alternatives. @tbl-estimators-variants lists these variants available
+in lavaan. Standard errors and test statistics are discussed in detail
+in the next chapter (@sec-se and @sec-test).
+
+| Estimator | Base | Standard errors | Test statistic |
+|:----------|:-----|:----------------|:---------------|
+| `"MLM"`    | ML | `"robust.sem"` | `"satorra.bentler"` |
+| `"MLMV"`   | ML | `"robust.sem"` | `"scaled.shifted"` |
+| `"MLMVS"`  | ML | `"robust.sem"` | `"mean.var.adjusted"` |
+| `"MLR"`    | ML | `"robust.huber.white"` | `"yuan.bentler.mplus"` |
+| `"WLSM"`   | DWLS | `"robust.sem"` | `"satorra.bentler"` |
+| `"WLSMV"`  | DWLS | `"robust.sem"` | `"scaled.shifted"` |
+| `"WLSMVS"` | DWLS | `"robust.sem"` | `"mean.var.adjusted"` |
+| `"ULSM"`   | ULS | `"robust.sem"` | `"satorra.bentler"` |
+| `"ULSMV"`  | ULS | `"robust.sem"` | `"scaled.shifted"` |
+| `"ULSMVS"` | ULS | `"robust.sem"` | `"mean.var.adjusted"` |
+: Mplus-style variant estimators in lavaan. These variants share the point estimates of their base estimator; they differ only in the computation of standard errors and the test statistic. {#tbl-estimators-variants tbl-colwidths="[12,10,28,30]"}
+
+The default estimator for continuous data is `ML`. The default
+estimator in the categorical setting is `DWLS`. Switching to another
+estimator can be done by using the `estimator` argument when calling
+the fitting function. For example:
+```{r}
+#| eval: false
+fit <- cfa(model, data = dat, estimator = "GLS")
+summary(fit, est = FALSE)
+```
+The estimator used is always shown at the top of the summary output.
+
+## Maximum likelihood estimation {#sec-ml}
+
+### The loglikelihood function {#sec-ml-loglik}
+
+Maximum likelihood (ML) is the default estimator in lavaan for models with
+continuous observed variables. It rests on the assumption that the observed
+data $\lavY_1, \ldots, \lavY_N$ are independent draws from a multivariate
+normal distribution, $\lavY \sim \mathcal{N}(\lavMeanStructure,
+\lavCovStructure)$, where $\lavMeanStructure$ and $\lavCovStructure$ are
+the model-implied mean vector and covariance matrix as functions of the
+parameter vector $\lavPar$. When data are complete, the log-likelihood is:
+
+$$
+\lavLogLik(\lavPar) =
+  -\frac{\lavSampleNobs\lavNY}{2}\ln(2\pi)
+  -\frac{\lavSampleNobs}{2}\ln|\lavCovStructure|
+  - \frac{\lavSampleNobs}{2}\,\mathrm{tr}\!\left\{
+      \lavCovStructure^{-1}
+      \Bigl(
+        \lavSampleCov
+        + [\lavSampleMean - \lavMeanStructure]
+          [\lavSampleMean - \lavMeanStructure]^{\prime}
+      \Bigr)
+    \right\},
+$$ {#eq-logl-ml}
+
+where $\lavSampleMean$ is the observed sample mean vector and $\lavSampleCov$
+is the sample covariance matrix (with divisor $\lavSampleNobs$). The 
+maximum likelihood estimator (MLE) $\lavParHat$ 
+maximizes $\lavLogLik(\lavPar)$ over $\lavPar$.
+
+### The unrestricted model {#sec-ml-unrestricted}
+
+In the unrestricted (or $\lavHone$) model, all elements of $\lavMu$ and $\lavSigma$
+are free parameters. When data are complete, their MLEs are $\lavMuHat =
+\lavSampleMean$ and $\lavSigmaHat = \lavSampleCov$. Substituting into
+@eq-logl-ml and using $\mathrm{tr}[\lavSampleCov\,\lavSampleCov^{-1}] = 
+\lavNY$, the loglikelihood of the unrestricted model simplifies to:
+
+$$
+\lavLogLik(\lavSampleMean, \lavSampleCov) =
+  -\frac{\lavSampleNobs\lavNY}{2}\ln(2\pi)
+  -\frac{\lavSampleNobs}{2}\ln|\lavSampleCov|
+  - \frac{\lavSampleNobs}{2}\,\lavNY.
+$$ {#eq-logl-sat}
+
+Because the unrestricted model places no restrictions on $\lavMu$ and
+$\lavSigma$, it fits the data exactly. Its loglikelihood therefore
+serves as an upper bound against which any restricted model ($\lavHzero$) can be 
+compared.
+
+### The ML discrepancy function {#sec-ml-discrepancy}
+
+The standard likelihood ratio test (LRT) comparing the restricted model ($\lavHzero$)
+against the unrestricted model ($\lavHone$) is:
+
+$$
+\mathrm{LRT} =
+  -2\bigl[\lavLogLik(\lavPar) - \lavLogLik(\lavSampleMean,\lavSampleCov)\bigr]
+  = \lavSampleNobs\, F_{\mathrm{ML}}(\lavPar),
+$$
+
+where $F_{\mathrm{ML}}(\lavPar)$ is known as the normal-theory ML discrepancy
+function. The constant $-\frac{\lavSampleNobs\lavNY}{2}\ln(2\pi)$ appears in
+both loglikelihoods and cancels in the difference. Working out the remaining
+algebra using @eq-logl-ml and @eq-logl-sat, and using
+$\mathrm{tr}\!\left[\lavCovStructure^{-1}(\lavSampleMean-\lavMeanStructure)
+(\lavSampleMean-\lavMeanStructure)'\right] =
+(\lavSampleMean-\lavMeanStructure)'\lavCovStructure^{-1}
+(\lavSampleMean-\lavMeanStructure)$, gives:
+
+$$
+F_{\mathrm{ML}}(\lavPar) =
+  (\lavSampleMean - \lavMeanStructure)^{\prime}\,
+  \lavCovStructure^{-1}\,
+  (\lavSampleMean - \lavMeanStructure)
+  + \mathrm{tr}\!\left[\lavSampleCov\,\lavCovStructure^{-1}\right]
+  + \ln|\lavCovStructure| - \ln|\lavSampleCov| - \lavNY.
+$$ {#eq-fml-mean}
+
+When the mean structure is saturated (no restrictions on $\lavMu$), the
+quadratic term vanishes because $\lavMeanStructure = \lavSampleMean$ at the
+optimum, and the discrepancy function reduces to:
+
+$$
+F_{\mathrm{ML}}(\lavPar) =
+  \mathrm{tr}\!\left[\lavSampleCov\,\lavCovStructure^{-1}\right]
+  + \ln|\lavCovStructure| - \ln|\lavSampleCov| - \lavNY.
+$$ {#eq-fml}
+
+Both forms are non-negative and equal zero if and only if the model fits
+the data perfectly. Because $\lavLogLik(\lavSampleMean, \lavSampleCov)$ is a
+constant with respect to $\lavPar$, maximizing the loglikelihood is
+equivalent to minimizing $F_{\mathrm{ML}}$.
+
+To illustrate ML estimation, consider the classic Holzinger & Swineford
+example:
+
+```{r}
+model <- '
+  visual  =~ x1 + x2 + x3
+  textual =~ x4 + x5 + x6
+  speed   =~ x7 + x8 + x9
+'
+fit_ml <- cfa(model, data = HolzingerSwineford1939)
+```
+
+The value of the discrepancy function at the solution can be retrieved as:
+
+```{r}
+fitMeasures(fit_ml, "fmin")
+```
+
+For historical reasons[^footnote_fmin_ml], the `fmin` value computed by lavaan is half the
+value of $F_{\mathrm{ML}}(\lavParHat)$. Therefore, to obtain the
+conventional chi-square test statistic $T_{ML} = \lavSampleNobs\cdot
+F_{\mathrm{ML}}(\lavParHat)$, multiplication by two is needed:
+
+```{r}
+N <- nobs(fit_ml) # N = 301
+fmin <- fitMeasures(fit_ml, "fmin")
+T_ml <- 2 * N * fmin
+round(unname(T_ml), 3)
+```
+
+[^footnote_fmin_ml]: The first reason is that lavaan originally framed
+ML estimation as a special case of weighted least squares (called
+reweighted least squares). The second reason is that when computing the
+derivative of the ML discrepancy function, many terms gain a `2*`
+multiplier, which can be avoided if the value of
+the ML discrepancy function is divided by two.
+
+The loglikelihood value at the solution can be retrieved from a fitted
+lavaan object:
+
+```{r}
+logLik(fit_ml)
+```
+
+or equivalently:
+
+```{r}
+fitMeasures(fit_ml, "logl")
+```
+
+The loglikelihood value for the unrestricted ($\lavHone$) model can be obtained
+as follows:
+```{r}
+fitMeasures(fit_ml, "unrestricted_logl")
+```
+The LRT corresponds to the familiar chi-square test statistic:
+```{r}
+logl_h0 <- fitMeasures(fit_ml, "logl")
+logl_h1 <- fitMeasures(fit_ml, "unrestricted_logl")
+lrt <- -2 * (logl_h0 - logl_h1)
+round(unname(lrt), 3)
+```
+
+When the model also includes explicit mean or intercept parameters, the mean
+structure is estimated simultaneously:
+
+```{r}
+fit_ml_mean <- cfa(model, data = HolzingerSwineford1939, meanstructure = TRUE)
+```
+
+Because the mean structure is unrestricted in this model, the model-implied
+mean vector matches the sample mean vector, and the value of the discrepancy
+function is unchanged:
+
+```{r}
+fitMeasures(fit_ml_mean, "fmin")
+```
+
+A more detailed description of how ML estimation works for this example
+(including full R code) can be found in @RosseelVidal2025.
+
+### Full Information ML for missing data {#sec-fiml}
+
+When data are incomplete, a popular approach is Full Information Maximum
+Likelihood (FIML) [@EndersBook2022]. 
+Rather than discarding incomplete cases (listwise
+deletion) or imputing missing values, FIML constructs a casewise likelihood
+that uses all available information for each observation. For the $i$-th
+case with observed variable set $o_i$, the casewise log-likelihood
+contribution is:
+
+$$
+\text{logl}_i(\lavPar) = -\frac{|o_i|}{2} \ln(2\pi)
+  - \frac{1}{2} \ln|\lavCovStructure_{o_i}|
+  - \frac{1}{2} (\lavY_{i,o_i} - \lavMeanStructure_{o_i})^{\prime}\,
+    \lavCovStructure_{o_i}^{-1}\,
+    (\lavY_{i,o_i} - \lavMeanStructure_{o_i}),
+$$
+
+where the subscript $o_i$ selects the rows and columns corresponding to the
+observed variables for case $i$, and $|o_i|$ denotes their count. The full
+FIML log-likelihood is
+$\sum_i \text{logl}_i(\lavPar)$, and this is maximized over $\lavPar$.
+
+FIML is requested in lavaan via the `missing` argument:
+
+```{r}
+#| eval: false
+fit <- sem(model, data = dat, missing = "ml") # or missing = "fiml"
+```
+
+FIML requires a mean structure; lavaan adds one automatically when
+`missing = "ml"` is set. Under the assumption that data are missing at random
+(MAR), FIML is asymptotically unbiased and efficient, and more powerful than
+listwise deletion.
+
+FIML can also be combined with `conditional_x = TRUE` (single-level
+models with continuous data). The exogenous covariates must
+then be complete: cases with missing $x$-values are removed listwise, and
+`missing = "ml.x"` is not available in this combination. Internally, the
+casewise likelihood is expressed in conditional form, $f(y_i \mid x_i)$,
+using only the observed $y$-values of each case (the corresponding
+internal kernels are mapped in @sec-estim-impl). The same holds for the two-stage
+estimators (`missing = "two.stage"` and `"robust.two.stage"`), albeit only
+for `estimator = "ML"`.
+
+### Auxiliary variables: the `aux=` argument {#sec-fiml-aux}
+
+The validity of FIML depends on its MAR assumption, and MAR is a statement
+about the variables in the analysis: the missingness must be
+explainable by the variables that are part of the model. In practice, the best
+predictors of missingness (or of the incomplete variables themselves),
+such as background characteristics, earlier waves, or administrative
+variables, are often of no substantive interest, and putting them in the
+structural model would change the very model one wants to fit. The
+solution is to include them as *auxiliary variables* in the
+saturated-correlates style of @Graham2003: each auxiliary variable is
+added as one more observed variable that is freely correlated with
+every model variable (and with the other auxiliaries), with a free mean.
+Such a variable is structurally inert, but informative for the casewise
+likelihood.
+Writing out this block by hand (a full set of `~~` lines plus means) is
+tedious and error-prone; the `aux=` argument of the fitting functions
+does it automatically:
+
+```{r}
+set.seed(123)
+HSm <- HolzingerSwineford1939
+p_miss <- plogis(-3 + 0.25 * (HSm$ageyr - mean(HSm$ageyr))^2)
+for (v in paste0("x", 4:9)) {          # MAR: driven by (observed) ageyr
+  HSm[[v]][runif(nrow(HSm)) < p_miss] <- NA
+}
+mod_hs3 <- '
+  visual  =~ x1 + x2 + x3
+  textual =~ x4 + x5 + x6
+  speed   =~ x7 + x8 + x9
+'
+fit_aux <- sem(mod_hs3, data = HSm, missing = "ml", aux = "ageyr")
+```
+
+The printed note documents what happened: `ageyr` was added as a
+saturated correlate, the model was estimated with casewise FIML over
+the enlarged variable set, and the auxiliary parameters (here eleven
+of them: a mean, a variance, and nine covariances) are hidden from
+`summary()` and `parameterEstimates()`. They do exist (compare
+`length(coef(fit_aux))` with the number of rows in the parameter
+estimates output), and the degrees of freedom are unaffected, because
+the auxiliary block is saturated by construction. Estimates and
+standard errors of the model parameters change to the extent that the
+auxiliaries are informative; with a weakly correlated auxiliary such as
+`ageyr` the shift is modest, and auxiliaries are most useful when they
+correlate substantially with the incomplete variables or predict the
+missingness. Some practical notes: `aux=` is available for continuous,
+single-level data; with `missing = "ml"` it requires an ML-family
+estimator, and it implies `meanstructure = TRUE` and `fixed_x = FALSE`
+(the auxiliaries must be allowed to correlate with all other variables,
+covariates included). With `missing = "two.stage"` or
+`"robust.two.stage"`, the same `aux=` argument uses a different
+mechanism [after @SavaleiBentler2009]: the auxiliaries enter the
+first-stage EM estimation of the saturated moments, and the second
+stage then fits the model to the model-variable block of those moments,
+with the stage-1 uncertainty propagated into the standard errors.
+
+### Wishart ML {#sec-wml}
+
+The normal ML approach uses the maximum likelihood estimator of $\lavSigma$,
+which is the sample covariance matrix with divisor $\lavSampleNobs$. An
+alternative, often used in older SEM software, is to
+base estimation on the unbiased estimator
+
+$$
+\lavSampleCov_{N-1} = \frac{1}{\lavSampleNobs - 1}
+  \sum_{i=1}^{\lavSampleNobs}
+  (\lavY_i - \lavSampleMean)(\lavY_i - \lavSampleMean)^{\prime},
+$$ {#eq-swml}
+
+which, under normality, follows a Wishart distribution with
+$\lavSampleNobs - 1$ degrees of freedom. This approach applies to covariance
+structure analysis only (not to models with a restricted mean structure) and
+requires complete data.
+
+Replacing $\lavSampleCov$ by $\lavSampleCov_{N-1}$ in @eq-fml gives the
+Wishart ML (WML) discrepancy function:
+
+$$
+F_{\mathrm{WML}}(\lavPar) =
+  \mathrm{tr}\!\left[\lavSampleCov_{N-1}\,\lavCovStructure^{-1}\right]
+  + \ln|\lavCovStructure| - \ln|\lavSampleCov_{N-1}| - \lavNY.
+$$ {#eq-fwml}
+
+The LRT derived from the Wishart distribution of $\lavSampleCov_{N-1}$ uses
+$\lavSampleNobs - 1$ as the multiplier:
+
+$$
+T_{\mathrm{WML}} = (\lavSampleNobs - 1)\,F_{\mathrm{WML}}(\lavParHat).
+$$
+
+The model-implied covariance $\lavCovStructure$ is said to be invariant
+with respect to a constant scaling factor (ICSF) if, for any $\lavPar$ and
+any positive constant $\alpha$, there exists a $\lavParStar$ such that
+$\lavSigma(\lavParStar) = \alpha\,\lavCovStructure$. Most structural
+models in use satisfy this condition. Under ICSF, given the normal ML estimate
+$\lavParHat_N$, there exists a Wishart ML estimate $\lavParHat_W$ with
+$\lavSigma(\lavParHat_W) =
+\frac{\lavSampleNobs}{\lavSampleNobs-1}\lavSigma(\lavParHat_N)$,
+and the two discrepancy functions achieve the same minimum:
+
+$$
+F_{\mathrm{ML}}(\lavParHat_N) = F_{\mathrm{WML}}(\lavParHat_W).
+$$
+
+As a consequence, the `fmin` value reported by lavaan is the same for both
+approaches. The chi-square test statistics differ, however, because the
+multipliers are $\lavSampleNobs$ for normal ML and $\lavSampleNobs - 1$ for
+Wishart ML.
+
+In lavaan, Wishart-based ML is requested via the `likelihood` argument:
+
+```{r}
+fit_wml <- cfa(model, data = HolzingerSwineford1939, likelihood = "Wishart")
+```
+
+The value for the discrepancy function at the solution is the same as for normal ML:
+
+```{r}
+fitMeasures(fit_wml, "fmin")
+```
+
+The chi-square test statistic uses $\lavSampleNobs - 1$ instead of
+$\lavSampleNobs$:
+
+```{r}
+fmin_wml <- fitMeasures(fit_wml, "fmin")
+T_wml <- 2 * (N - 1) * fmin_wml
+round(unname(T_wml), 3)
+```
+
+Compare this with the normal ML value obtained earlier
+(`r round(unname(T_ml), 3)`). The two statistics differ only by the factor
+$(\lavSampleNobs - 1)/\lavSampleNobs = `r round((N-1)/N, 4)`$.
+
+### The multiple group setting {#sec-ml-multigroup}
+
+In a multiple group analysis, a discrepancy function is defined for each
+group, and the total discrepancy function is a weighted sum of the
+group-specific values, with weights proportional to the relative group sizes:
+
+$$
+F_{\mathrm{ML}}(\lavPar) = \sum_{g=1}^{\lavNGroups}
+  \frac{N_g}{\lavSampleNobs}\, F_{\mathrm{ML}}^{(g)}(\lavPar),
+$$ {#eq-fml-mg}
+
+where $\lavNGroups$ is the number of groups, $N_g$ is the sample size of
+group $g$, $\lavSampleNobs = \sum_g N_g$ is the total sample size, and
+
+$$
+\begin{aligned}
+F_{\mathrm{ML}}^{(g)}(\lavPar) ={}&
+  (\lavSampleMeanGroup - \lavMeanStructureGroup)^{\prime}\,
+  \lavCovStructureInvGroup\,
+  (\lavSampleMeanGroup - \lavMeanStructureGroup) \\
+  &+ \mathrm{tr}\!\left[\lavSampleCovGroup\,\lavCovStructureInvGroup\right]
+  + \ln|\lavCovStructureGroup| - \ln|\lavSampleCovGroup| - \lavNYGroup
+\end{aligned}
+$$ {#eq-fml-g}
+
+is the discrepancy function for group $g$. Different groups may involve
+different sets of observed variables, so $\lavNYGroup$ can vary across
+groups.
+
+The same $N_g/\lavSampleNobs$ weighting applies to the FIML and Wishart ML
+variants. For the total LRT statistic, the group-level multiplier is $N_g$
+for normal ML (and FIML) and $N_g - 1$ for Wishart ML, giving respectively:
+
+$$
+T_{\mathrm{ML}} = \sum_{g=1}^{\lavNGroups} N_g\, F_{\mathrm{ML}}^{(g)}(\lavParHat),
+\qquad
+T_{\mathrm{WML}} = \sum_{g=1}^{\lavNGroups} (N_g - 1)\, F_{\mathrm{WML}}^{(g)}(\lavParHat).
+$$
+
+To illustrate, the Holzinger & Swineford example is refitted with two
+groups and equal factor loadings across groups:
+```{r}
+fit <- sem(model, data = HolzingerSwineford1939, 
+           group = "school", group_equal = "loadings")
+```
+The per-group discrepancy values are part of the optimization results
+returned by `lavInspect(fit, "optim")` (each value is half of
+$F_{\mathrm{ML}}^{(g)}$, consistent with lavaan's convention of halving the
+ML criterion throughout):
+```{r}
+fmin_g <- lavInspect(fit, "optim")$fx.group
+fmin_g
+```
+We can use `lavInspect()` to obtain the total and group-specific sample sizes:
+```{r}
+N_total <- lavInspect(fit, "ntotal")
+N_total
+N_g <- lavInspect(fit, "nobs")
+N_g
+```
+The total value for the discrepancy function is the weighted sum of the
+group-specific values:
+```{r}
+w_g <- N_g / N_total
+fmin_total <- sum(w_g * fmin_g)
+round(fmin_total, 3)
+```
+This corresponds to the `fmin` value reported by `fitMeasures()`:
+```{r}
+fitMeasures(fit, "fmin")
+```
+The LRT (or chi-square test statistic) can be obtained as follows:
+```{r}
+lrt <- 2 * sum(N_g * fmin_g)
+round(lrt, 3)
+```
+which matches the value reported by `fitMeasures()`:
+```{r}
+fitMeasures(fit, "chisq")
+```
+
+## The weighted least squares family {#sec-wls}
+
+### The general framework {#sec-wls-framework}
+
+A broad family of estimators can be defined as follows. Let $\lavSampleStats$
+denote a vector of sample statistics. If we only consider a covariance
+structure, $\lavSampleStats$ corresponds to the half-vectorization of
+the sample covariance matrix, $\lavSampleStats = \mathrm{vech}(\lavSampleCov)$.
+If we add a mean structure, $\lavSampleStats$ also contains the elements
+of the sample mean vector $\lavSampleMean$. In the categorical setting
+with ordinal indicators, $\lavSampleStats$ contains the thresholds
+and the polychoric correlations. In short, $\lavSampleStats$ contains
+all the necessary summary statistics. Similarly, let $\lavMomentStructure$
+be the corresponding vector of model-implied moments.
+
+The Weighted Least Squares (WLS) discrepancy function is:
+
+$$
+F_{\mathrm{WLS}}(\lavPar) =
+  [\lavSampleStats - \lavMomentStructure]^{\prime}\,
+  \lavV\,
+  [\lavSampleStats - \lavMomentStructure],
+$$ {#eq-fwls}
+
+where $\lavV$ is some positive definite weight matrix with rows and columns
+that correspond to the elements of $\lavSampleStats$ and $\lavMomentStructure$.
+The general idea is that summary statistics that exhibit large variability
+(variance) across samples are weighted less when computing the value of the
+discrepancy function. In addition, some members of the WLS family take the
+covariances among the summary statistics into account.
+Different choices of $\lavV$ give rise to different members of the WLS family.
+Five cases are available in lavaan:
+
+1.  `WLS`: Weighted Least Squares (also called Asymptotically 
+     Distribution-Free, or ADF) where $\lavV$ is a full matrix;
+
+2.  `DWLS`: Diagonally Weighted Least Squares, where $\lavV$ is a diagonal
+     matrix;
+
+3.  `GLS`: Generalized Least Squares, where $\lavV$ is constructed
+    assuming normality;
+
+4.  `ULS`: Unweighted Least Squares, where $\lavV = \mathbf{I}$;
+
+5.  `DLS`: Distributionally-weighted Least Squares, where $\lavV$ is a
+    weighted sum of the WLS and GLS weight matrices.
+
+The `GLS` and `DLS` estimators are only available for continuous data, while
+the other three are available for both continuous and categorical data.  The
+five WLS-type estimators are discussed in more detail in the following
+subsections.
+
+One limitation of the WLS family of estimators is that they offer
+little support for missing values. Unlike ML, where missing values can be conveniently
+handled using FIML (`missing = "ml"`) under the MAR assumption, the 
+least squares estimators usually fall back on listwise deletion.
+
+One exception is the categorical setting in combination with
+the WLS, DWLS, or ULS estimators. When the (polychoric or tetrachoric)
+correlation matrix is computed, pairwise deletion (`missing = "pairwise"`)
+can be used. In that case, instead of dropping all cases as soon as one variable
+is missing, lavaan computes the correlation matrix by using all available data
+pairs for each pair of variables.
+
+A second exception is two-stage estimation for the
+continuous-data least squares estimators (WLS, DWLS, ULS, GLS, and DLS).
+When `missing = "two.stage"` (or `"robust.two.stage"`) is requested, the
+unrestricted ($\lavHone$) model is first estimated with the EM algorithm under the MAR
+assumption (the algorithm is derived in appendix -@sec-mvn-fiml-em), and the
+resulting moments replace the sample statistics $\lavSampleStats$ in the
+discrepancy function. The standard errors and the test statistic are
+corrected to reflect the uncertainty of this first stage: the asymptotic
+covariance matrix of the EM moments (appendix -@sec-mvn-fiml-sandwich; see also the
+overview in @sec-gamma) takes the place of $\lavGamma$, and the resulting
+two-stage standard errors are described in @sec-se-twostage.
+Note that listwise deletion remains the default in the presence of missing
+values; the two-stage approach must be requested explicitly.
+
+Finally, a generic alternative that works with every estimator,
+least squares and categorical data included, is multiple
+imputation, as implemented in the dedicated `lavaan.mi` package (the
+successor of the `runMI()` function formerly provided by semTools).
+The missing values are imputed $m$ times (by any imputation engine,
+e.g. the mice package), the same lavaan model is fitted to each
+completed dataset, and the results are pooled: parameter estimates and
+standard errors by Rubin's rules, and test statistics by dedicated
+pooling methods. Under MAR and a reasonable imputation model, this
+makes the least squares estimators comparable to FIML in their handling
+of missing data, at the cost of the extra imputation step, which is
+also one more component that can be misspecified. For ML-family
+estimation with continuous data, FIML (with auxiliaries via `aux=`,
+@sec-fiml-aux) remains the simpler option.
+
+### The WLS estimator {#sec-wls-estimator}
+
+When normality cannot be assumed, the weight matrix should be estimated from
+the data without imposing distributional assumptions. @Browne1984 proposed
+the Asymptotically Distribution-Free (ADF) estimator, which uses a consistent
+non-parametric estimator $\lavGamma$ of ($\lavSampleNobs$ times) the asymptotic
+covariance matrix of the sample statistics. The weight matrix is $\lavV =
+\lavGamma^{-1}$, and the resulting estimator is called `WLS` in lavaan
+(`estimator = "WLS"`):
+
+```{r}
+#| eval: false
+fit_wls <- cfa(model, data = dat, estimator = "WLS")
+```
+
+The ADF estimator is asymptotically efficient under arbitrary continuous
+distributions, but requires the estimation of $\lavGamma$. Further
+information about this $\lavGamma$ matrix when data are continuous can
+be found in section @sec-gamma. Several options affect the computation
+of $\lavGamma$ as it is used by the `WLS` estimator:
+
+*   `gamma_unbiased`: when set to `TRUE`, an unbiased estimate of
+    the Gamma matrix is computed (currently, the default is `FALSE`
+    in line with tradition);
+
+*   `gamma_n_minus_one`: when set to `TRUE`, the final matrix is divided
+    by $\lavSampleNobs - 1$ instead of $\lavSampleNobs$; the default
+    is `FALSE`;
+
+*   `gamma_wls_mplus`: when set to `TRUE`, the computation of the 
+    Gamma matrix as used in WLS estimation is slightly adjusted, 
+    to mimic the results of Mplus.
+
+The last option is triggered automatically if the option
+`mimic = "Mplus"` is used.
+
+Despite its theoretically attractive properties, the WLS estimator is
+seldom used in practice. The reason is that the
+$\lavGamma$ matrix can become very large and its inversion may become
+numerically unstable, particularly in smaller samples.
+Rules of thumb suggest $N \geq 200 \cdot \lavNY$, requiring
+sample sizes that are often not met in practice.
+
+
+### The DWLS estimator {#sec-dwls}
+
+An alternative to WLS that is more stable in smaller sample sizes is
+the Diagonally Weighted Least Squares (DWLS) estimator (`estimator = "DWLS"`):
+
+```{r}
+#| eval: false
+fit_dwls <- cfa(model, data = dat, estimator = "DWLS")
+```
+
+The $\lavV_{\mathrm{dwls}}$ matrix is constructed using
+the following steps:
+
+1.  The full $\lavGamma$ matrix is computed;
+
+2.  The diagonal elements $g_{ii}$ of $\lavGamma$ are extracted;
+
+3.  The nonzero elements $g_{ii}$ are inverted to obtain the weights 
+    $w_{ii} = 1/g_{ii}$;
+   
+4.  The diagonal matrix $\lavV_{\mathrm{dwls}}$ is constructed by placing the
+    $w_{ii}$ elements on the main diagonal.
+
+The steps are made explicit to avoid the common misunderstanding that 
+$\lavV_{\mathrm{dwls}}$ is constructed by setting the off-diagonal
+elements of $\lavGamma^{-1}$ to zero, as is sometimes suggested in the 
+SEM literature. In fact, a major advantage of DWLS is that the
+inverse of $\lavGamma$ is not needed [@Muthen1993].
+
+The discrepancy function for DWLS can be written as:
+
+$$
+F_{\mathrm{DWLS}}(\lavPar) =
+  [\lavSampleStats - \lavMomentStructure]^{\prime}\,
+  \lavV_{\mathrm{dwls}}\,
+  [\lavSampleStats - \lavMomentStructure].
+$$
+
+For point estimation, DWLS often performs better than full WLS in 
+smaller samples [@Rhemtulla2012].
+The cost of using a sub-optimal weight matrix, however, is
+that the standard errors and test statistic must be corrected. The details
+are discussed in the next chapter (@sec-se-robust and @sec-test-robust).
+
+In the SEM literature, the DWLS estimator has been used almost exclusively in
+the categorical setting. Nevertheless, it works equally well
+with continuous variables. Some care is needed, however, to interpret the
+resulting fit measures (such as CFI, RMSEA, and SRMR), as the familiar cut-off values (which are
+based on ML) no longer apply.
+
+
+### The GLS estimator {#sec-gls}
+
+The GLS estimator is only suitable when all the variables are
+continuous, and the data are single-level (by default, incomplete cases
+are removed listwise; but see the two-stage approach described in
+@sec-wls-framework). If, in addition, we assume
+multivariate normality, the $\lavGamma$ matrix simplifies to:
+
+$$
+\lavGamma^{\mathrm{NT}} = \left( 
+      \begin{array}{cc} \lavSampleCov_{N-1} & \mathbf{0}\\
+                        \mathbf{0} & 2 \, \mathbf{D}^{+} 
+      (\lavSampleCov_{N-1} \otimes \lavSampleCov_{N-1}) \mathbf{D}^{+{\prime}} 
+      \end{array} \right),
+$$
+
+as discussed in section @sec-gamma. The inverse of this block diagonal
+matrix gives the weight matrix that is used by GLS:
+
+$$
+\lavV_{\mathrm{gls}} = [\lavGamma^{\mathrm{NT}}]^{-1} = \left( 
+    \begin{array}{cc}
+     \lavSampleCovInv_{N-1} & 
+     \mathbf{0}\\
+     \mathbf{0} & 
+     \frac{1}{2} \mathbf{D}^{\prime} 
+     (\lavSampleCovInv_{N-1} \otimes \lavSampleCovInv_{N-1}) \mathbf{D}
+     \end{array}
+\right).
+$$
+
+This yields the Normal-theory Generalized Least Squares (NT-GLS) estimator
+[@Browne1974]:
+
+$$
+F_{\mathrm{NTGLS}}(\lavPar) =
+  [\lavSampleStats - \lavMomentStructure]^{\prime}\,
+  \lavV_{\mathrm{gls}}\,
+  [\lavSampleStats - \lavMomentStructure],
+$$ {#eq-fgls1}
+
+which is called `GLS` in lavaan:
+
+```{r}
+#| eval: false
+fit_gls <- cfa(model, data = dat, estimator = "GLS")
+```
+
+The GLS estimator is asymptotically equivalent to ML under normality, 
+but is rarely preferred in practice.
+
+If we let $\lavSampleStats = [\lavY^{\prime},
+\text{vech}(\lavSampleCov_{N-1})]^{\prime}$ and take the (block diagonal)
+structure of $\lavV_{\mathrm{gls}}$ into account, the discrepancy function can be
+rewritten as follows:
+
+$$
+F_{\mathrm{NTGLS}}(\lavPar) 
+= \left[\lavSampleMean - \lavMeanStructure \right]^{\prime}
+         \lavSampleCovInv_{N-1}
+                  \left[\lavSampleMean - \lavMeanStructure \right] +
+          \frac{1}{2} \text{tr} \left[ \left\{
+      (\lavSampleCov_{N-1} - \lavCovStructure)\lavSampleCov^{-1}_{N-1} \right\}^2 \right].
+$$
+
+If only a covariance structure is fitted (i.e., no mean structure), the NT-GLS
+discrepancy function further simplifies to:
+
+$$
+F_{\mathrm{NTGLS}}(\lavPar)
+= \frac{1}{2} \text{tr} \left[ \left\{
+  (\lavSampleCov_{N-1} - \lavCovStructure)\lavSampleCov^{-1}_{N-1} \right\}^2 \right].
+$$
+
+When a correlation structure is fitted (`correlation = TRUE`), the
+default estimator is maximum likelihood, but the GLS and WLS estimators
+of this section remain available for it; the correlation-structure
+analysis is discussed together with the standardized solution in
+@sec-correlation-structures.
+
+### The ULS estimator {#sec-uls}
+
+At the extreme end of the WLS family, Unweighted Least Squares (ULS) sets
+$\lavV = \mathbf{I}$ (the identity matrix). The discrepancy function reduces to
+a simple sum of squared discrepancies:
+
+$$
+F_{\mathrm{ULS}}(\lavPar) =
+  [\lavSampleStats - \lavMomentStructure]^{\prime}
+  [\lavSampleStats - \lavMomentStructure]
+  = \mathrm{tr}\!\left[(\lavSampleCov_{N-1} - \lavCovStructure)^2\right].
+$$
+
+It is called the `ULS` estimator in lavaan:
+
+
+```{r}
+#| eval: false
+fit_uls <- cfa(model, data = dat, estimator = "ULS")
+```
+
+ULS is often recommended as an alternative to DWLS when data are categorical
+[@Forero2009]. ULS can also be used for (non-normal) continuous data, although
+(unlike the other members of the WLS family) the parameter estimates depend on
+the scale of measurement. In addition, just like for the DWLS estimator, the
+conventional standard errors and test statistic are not valid (but lavaan will
+apply the necessary corrections automatically), and the same care is needed
+when interpreting the resulting fit measures (such as CFI, RMSEA, and SRMR):
+the familiar cut-off values are based on ML and no longer apply. Finally,
+because the identity weight matrix ignores the sampling variability of the
+sample statistics altogether, ULS is somewhat less efficient than the other
+members of the WLS family: its estimates tend to have a larger sampling
+variability than those of DWLS, and in particular of WLS, when the latter
+are well behaved.
+
+
+### The DLS estimator {#sec-dls}
+
+The most recent member of the WLS family is the Distributionally-weighted
+Least Squares (DLS) estimator, proposed by @DuBentler2022. It is
+positioned between the two extremes of the family: ADF (which makes no
+distributional assumption but is unstable in finite samples, because the
+fourth-order moments needed for $\lavGamma$ are estimated with high
+variability) and NT-GLS (which is stable in finite samples, but uses
+a misspecified weight matrix when the data are non-normal). DLS interpolates
+between the two by constructing the weight matrix from a convex combination
+of the ADF and the normal-theory estimates of $\lavGamma$:
+
+$$
+\lavV_{\mathrm{dls}} = \left[
+  (1 - a)\,\lavGamma + a\,\lavGamma^{\mathrm{NT}}
+\right]^{-1},
+$$ {#eq-vdls}
+
+where $a \in [0, 1]$ is a tuning parameter. The corresponding discrepancy
+function takes the standard WLS form:
+
+$$
+F_{\mathrm{DLS}}(\lavPar) =
+  [\lavSampleStats - \lavMomentStructure]^{\prime}\,
+  \lavV_{\mathrm{dls}}\,
+  [\lavSampleStats - \lavMomentStructure].
+$$
+
+Two values of $a$ recover known estimators: when $a = 0$,
+$\lavV_{\mathrm{dls}}$ reduces to $\lavGamma^{-1}$ and DLS coincides with
+WLS; when $a = 1$, $\lavV_{\mathrm{dls}}$ reduces to
+$(\lavGamma^{\mathrm{NT}})^{-1}$ and DLS coincides with NT-GLS. Intermediate
+values combine the finite-sample stability of the normal-theory
+contribution with a degree of robustness to non-normality from the
+ADF contribution.
+
+The normal-theory ingredient $\lavGamma^{\mathrm{NT}}$ can be evaluated in
+two ways. If it is computed from the sample covariance matrix
+$\lavSampleCov$, the resulting estimator is denoted $\mathrm{DLS}_S$; if
+it is computed from the model-implied covariance matrix
+$\lavCovStructure$ (and therefore re-evaluated at every iteration of
+the optimizer), it is denoted $\mathrm{DLS}_M$. @DuBentler2022
+report that $\mathrm{DLS}_M$ generally yields more accurate parameter
+estimates than $\mathrm{DLS}_S$.
+
+In lavaan, DLS estimation is requested by setting `estimator = "DLS"`:
+
+```{r}
+#| eval: false
+fit_dls <- cfa(model, data = dat, estimator = "DLS")
+```
+
+Three options govern the behavior of DLS, and are passed via the
+`estimator_args` argument:
+
+*   `dls_a`: the value of the tuning parameter $a$; the current default
+    is `1`, which corresponds to NT-GLS;
+
+*   `dls_gamma_nt`: how $\lavGamma^{\mathrm{NT}}$ is evaluated. The default
+    is `"model"` ($\mathrm{DLS}_M$); setting it to `"sample"` selects
+    $\mathrm{DLS}_S$;
+
+*   `dls_ftimes_nminus1`: when set to `TRUE`, the discrepancy function is
+    multiplied by $\lavSampleNobs - 1$ instead of $\lavSampleNobs$;
+    the default is `FALSE`.
+
+For example, to obtain $\mathrm{DLS}_M$ with $a = 0.5$:
+
+```{r}
+#| eval: false
+fit_dls <- cfa(model, data = dat, 
+               estimator = list(estimator = "DLS", dls_a = 0.5))
+```
+
+In this case, the `estimator` argument is a list, where the first element defines the
+estimator, and the remaining elements contain options that change
+the behavior of this estimator.
+
+Because $\lavGamma^{\mathrm{NT}}$ depends on $\lavPar$ when
+`dls_gamma_nt = "model"`, the gradient of $F_{\mathrm{DLS}}$ contains
+terms that are absent in standard WLS or GLS. To exploit the
+least-squares structure of the discrepancy function, lavaan solves DLS by
+default with a damped Gauss-Newton optimizer (`optim_method = "gn"`, see
+@sec-optim-gn) rather than with the quasi-Newton optimizer used for the
+other WLS-family estimators. Choosing an
+appropriate value of $a$ is itself a research question: 
+@DuBentler2022 propose a bootstrap procedure that selects the value of $a$
+minimizing the root mean square error of the parameter estimates.
+
+
+## Pairwise maximum likelihood {#sec-pml}
+
+When a model includes endogenous ordered categorical variables, the default
+estimator in lavaan is DWLS (see @sec-dwls). By contrast, in the Item Response
+Theory (IRT) literature, marginal maximum likelihood is the prevailing
+choice. This approach is a full-information estimator with several theoretical
+advantages, notably its natural handling of missing data under the MAR
+assumption. However, marginal ML becomes computationally demanding as the
+number of latent variables grows, since evaluating the (log)likelihood requires
+integrating over all latent dimensions.
+
+Pairwise maximum likelihood (PML), introduced for SEM with ordinal indicators
+by @Katsikatsou2012, adopts a different strategy. It replaces the full
+multivariate likelihood with a composite pseudo-likelihood constructed from
+bivariate likelihoods. This avoids the high-dimensional integration
+problem (only two-dimensional integrals are needed) while preserving many
+desirable properties of full ML, such as consistency, asymptotic normality, and
+likelihood ratio–type tests for overall model fit and nested model comparisons.
+The [tutorials section](https://lavaan.ugent.be/resources/tutorial.html) of the
+lavaan website contains a comprehensive tutorial on PML and its implementation
+in lavaan (authored by Myrsini Katsikatsou), including worked examples. 
+
+### The pairwise log-likelihood {#sec-pml-loglik}
+
+Let $\lavY = (y_1, \ldots, y_{\lavNY})^{\prime}$ be a vector of $\lavNY$
+ordinal indicators, and assume the standard underlying-response-variable
+formulation: each $y_p$ is the discretization of an underlying continuous
+variable $y_p^{\star}$, with $\lavY^{\star} \sim
+\mathcal{N}_{\lavNY}(\mathbf{0}, \mathbf{P})$ where $\mathbf{P}$
+is a polychoric correlation matrix, and $y_p = a$ if and only if
+$\tau_{p,a-1} < y_p^{\star} \le \tau_{p,a}$ for thresholds
+$-\infty = \tau_{p,0} < \tau_{p,1} < \ldots < \tau_{p,c_p} = +\infty$. The
+parameter vector $\lavPar$ collects the model parameters that determine
+$\mathbf{P}$ together with the thresholds.
+
+The pairwise log-likelihood is the sum over all pairs of indicators of
+their bivariate log-likelihood contributions:
+
+$$
+pl(\lavPar) = \sum_{i=1}^{\lavSampleNobs}
+              \sum_{p=1}^{\lavNY-1} \sum_{p'=p+1}^{\lavNY}
+                \log f(y_{ip}, y_{ip'}; \lavPar),
+$$ {#eq-pml-loglik}
+
+where, for ordinal indicators,
+
+$$
+\log f(y_{ip}, y_{ip'}; \lavPar) =
+  \sum_{a=1}^{c_p} \sum_{b=1}^{c_{p'}}
+    I(y_{ip} = a, y_{ip'} = b)\,
+    \ln \pi_{pp'}(a, b; \lavPar),
+$$
+
+and the bivariate response probability is computed from the bivariate
+normal CDF $\Phi_2$ as
+
+$$
+\begin{aligned}
+\pi_{pp'}(a, b; \lavPar) =&
+  \Phi_2(\tau_{p,a},   \tau_{p',b};   \rho_{pp'})
+- \Phi_2(\tau_{p,a-1}, \tau_{p',b};   \rho_{pp'})\\
+&
+- \Phi_2(\tau_{p,a},   \tau_{p',b-1}; \rho_{pp'})
++ \Phi_2(\tau_{p,a-1}, \tau_{p',b-1}; \rho_{pp'}),
+\end{aligned}
+$$ {#eq-pml-prob}
+
+with $\rho_{pp'}$ the model-implied polychoric correlation between
+$y_p^{\star}$ and $y_{p'}^{\star}$. The PML estimator $\lavParHat$ is the
+value of $\lavPar$ that maximizes $pl(\lavPar)$.
+
+Two features of @eq-pml-loglik are worth highlighting. First, all
+probabilities involve only the bivariate normal CDF $\Phi_2$, regardless
+of the dimension $\lavNY$ of the indicator vector. Second, unlike `DWLS`
+or `WLSMV`, which estimate thresholds and polychoric correlations in
+two preliminary stages and then fit the structural model in a third stage,
+PML estimates all model parameters (including the thresholds)
+simultaneously by maximizing $pl(\lavPar)$ in a single optimization.
+
+### Usage in lavaan {#sec-pml-usage}
+
+PML estimation is requested by setting `estimator = "PML"`:
+
+```{r}
+#| eval: false
+fit_pml <- sem(model, data = dat, estimator = "PML")
+```
+
+The standard `summary()` output displays the value of the pairwise
+log-likelihood together with the adjusted pairwise LRT (PLRT) for 
+overall fit, its
+(non-integer) degrees of freedom, the corresponding p-value, and the
+Satterthwaite scaling factor. For comparing two nested models,
+`lavTestLRT()` returns the adjusted PLRT along with the PL-AIC and
+PL-BIC of each model.
+
+### Missing data: complete-pairs and available-cases PL {#sec-pml-missing}
+
+PML lends itself naturally to handling item nonresponse,
+because each pair of variables can be processed independently. Two
+adaptations of PML are available in lavaan [@Katsikatsou2022]:
+
+- *Complete-pairs PL (CP).* (`missing = "pairwise"`)
+  Each pair $(p, p')$ contributes only those
+  observations for which both $y_{ip}$ and $y_{ip'}$ are observed; the
+  pair's contribution to the pairwise log-likelihood is computed
+  using only those observations. Cases with
+  missingness on one variable of a pair are omitted for that
+  pair, but contribute to other pairs.
+
+- *Available-cases PL (AC).* (`missing = "available.cases"`)
+  In addition to the bivariate
+  contributions of CP, AC includes univariate likelihood contributions
+  for cases in which only one of the two variables in a pair is
+  observed. This recovers all the marginal information in the data.
+
+By default, the lavaan fit functions fall back to listwise deletion when
+the data contain missing values. The CP and AC adaptations are requested
+via the `missing` argument:
+
+```{r} 
+#| eval: false
+fit_cp <- sem(model, data = dat, estimator = "PML", missing = "pairwise")
+fit_ac <- sem(model, data = dat, estimator = "PML", 
+              missing = "available.cases") 
+```
+
+Under the standard missing-at-random (MAR) assumption, CP and AC are not, in
+general, unbiased; however, simulations for SEM with ordinal indicators
+[@Katsikatsou2022] report close-to-zero standardized bias for loadings and
+factor correlations, with the two methods performing nearly identically except
+on the threshold estimates (where AC tends to be less biased but with slightly
+underestimated standard errors). For loadings and factor correlations, CP and
+AC can therefore be used interchangeably, and either is preferable to listwise
+deletion when the data are not strictly MCAR.
+
+## Estimating models with composites {#sec-composites-estimation}
+
+Models that combine common factors and composites (the `<~` operator;
+@sec-composites-matrix) require no new estimation procedures: the
+composites enter the model exclusively through the model-implied moments
+of @eq-lavSigma-composites, and any discrepancy function that operates on
+those moments applies unchanged. In particular, the ML discrepancy
+function of @sec-ml, including its robust companions (`MLM`, `MLMV`,
+`MLR`), as well as the least-squares family (`GLS`, `WLS`, `ULS`)
+and the bootstrap all work for models with composites; this ability to
+apply the full set of SEM methods to composite models is the main point
+of the factor- and composite-based framework of
+@SchambergerSchuberthHenselerRosseel2025. The categorical-data methods
+of the categorical-data chapter are available as well (under the default
+`"Delta"` parameterization): a composite model can contain ordinal
+indicators elsewhere in the model, and a composite may even be formed
+from the latent responses of ordinal indicators, with `WLSMV`-style
+robust standard errors and test statistics. What
+does change is the handling of derived parameters around the objective
+function, described below. (Not supported in combination with
+composites, at the time of writing: `conditional_x = TRUE`,
+`parameterization = "Theta"`, the RAM representation, and the `sam()`
+function; each of these stops with an informative error message.)
+
+### Derived parameters {#sec-composites-derived}
+
+As explained in @sec-composites-matrix, the definition
+$c = \mathbf{w}^{\prime}\mathbf{y}_c$ fixes both the variance and the
+mean of a composite as functions of other parameters: the total variance
+of $c$ must equal $\mathbf{w}^{\prime}\lavMMTheta_c\mathbf{w}$, and its
+intercept must equal $\mathbf{w}^{\prime}\boldsymbol{\nu}_c$.
+Consequently, the $\lavMMPsi$ and $\lavMMalpha$ entries of a composite
+are not free parameters; they are derived quantities, recomputed every
+time a new parameter vector is turned into model matrices, that is, at
+every evaluation of the objective function during optimization.
+
+For an exogenous composite this is trivial: its $\lavMMPsi$ diagonal
+entry is set directly to
+$\mathbf{w}^{\prime}\lavMMTheta_c\mathbf{w}$. For an endogenous
+composite (one that appears on the left-hand side of a regression),
+the requirement concerns the total variance
+$[\lavMMIBinv \lavMMPsi \lavMMIBinvt]_{cc}$, so the residual variance
+must be solved for. When the structural part is acyclic (no feedback
+loops), lavaan back-solves analytically: visiting each endogenous
+composite in turn, it computes the model-based variance contributed by
+its ancestors and sets the residual to the difference. This value
+may be negative, which is acceptable here because it is a derived
+quantity, not a variance parameter with a boundary. For
+cyclic (non-recursive) models, the same target is reached numerically
+with a small internal quasi-Newton optimization.
+
+### Scaling and identification {#sec-composites-scaling}
+
+Weights are only identified up to a scale factor, so each composite
+needs a scaling convention: the same issue, and the same solution, as
+for common factors. By default, the first weight is fixed to 1 (the
+analogue of the marker-indicator convention); with `std_lv = TRUE`, all
+weights are free and the composite is instead given unit variance
+(internally, by rescaling such that
+$\mathbf{w}^{\prime}\lavMMTheta_c\mathbf{w} = 1$).
+
+### The `composites_cov` option {#sec-composites-cov}
+
+The covariance block of the composite indicators, $\lavMMTheta_c$, can
+be handled in two ways, controlled by the `composites_cov` option:
+
+- `"fixed"` (the default for single-level models): the entries are fixed
+  to their sample counterparts. Since the model does not restrict these
+  moments in any way, fixing them at the values that would maximize the
+  fit in any case is a computational shortcut, not a substantive restriction:
+  it removes the corresponding parameters and the
+  corresponding sample statistics from the problem. The degrees-of-freedom
+  count accounts for this (@sec-composites-matrix).
+
+- `"free"`: the same entries are estimated as free parameters. The
+  parameter count and the moment count both increase by the same amount,
+  and the chi-square statistic, the degrees of freedom, and the
+  estimates of all remaining parameters are identical to the `"fixed"`
+  variant. This route is the default for multilevel models, where the
+  same indicators may serve as composite indicators at more than one
+  level: their within- and between-level covariance blocks are then both
+  part of the model, and fixing each of them at "the" sample values
+  would over-constrain the decomposition.
+
+## Handling equality and inequality constraints {#sec-constraints}
+
+Up to this point we have assumed that the optimizer is free to search the
+entire parameter space when looking for $\lavParHat$. In practice, users
+often impose restrictions on $\lavPar$: *equality constraints* (two
+factor loadings forced to be equal, a sum of regression coefficients
+required to equal one, a product of two parameters fixed to a constant)
+or *inequality constraints* (a residual variance bounded below by zero,
+one loading required to exceed another). This section explains how
+lavaan classifies these constraints internally, and which optimization
+strategy is used in each case.
+
+### Where constraints come from {#sec-constraints-sources}
+
+Constraints can be specified in three ways. The first is *implicit* equality,
+expressed in the model syntax by labeling (at least) two parameters with
+the same name:
+
+```{r}
+#| eval: false
+model <- 'f =~ x1 + a*x2 + a*x3'   # the two loadings must be equal
+```
+
+In a multiple-group analysis, similar constraints are generated
+automatically when arguments such as `group_equal = "loadings"` are used.
+
+The second way is *explicit* equality, using the `==` operator. The
+constraint may be linear in the parameters,
+
+```{r}
+#| eval: false
+model <- '
+  visual =~ NA*x1 + a1*x1 + a2*x2 + a3*x3
+  a1 + a2 + a3 == 3
+'
+```
+
+or nonlinear,
+
+```{r}
+#| eval: false
+model <- '
+  y ~ a*x1 + b*x2
+  a*b == 1
+'
+```
+
+The third way is inequality, either via the `>` and `<` operators in
+the model syntax, or through finite lower/upper bounds attached to
+individual parameters in the parameter table (the latter were discussed
+in the previous chapter, @sec-bounds):
+
+```{r}
+#| eval: false
+model <- '
+  y ~ a*x1 + b*x2
+  a > 0
+  b < a
+'
+```
+
+Internally, every constraint is recorded in two places: as extra rows in
+the parameter table (with `op` equal to `==`, `>` or `<`), and, once
+the model is built, as dedicated slots on the internal model object (the
+functions involved are listed in the implementation notes,
+@sec-estim-impl-constraints). The following code illustrates the added
+rows in the parameter table:
+
+```{r}
+model <- '
+  f =~ x1 + a*x2 + b*x3 + c*x4
+  a == 3*b
+  a * b == c^2
+'
+fit <- sem(model, data = HolzingerSwineford1939)
+parTable(fit)[, c("lhs", "op", "rhs", "free", "start", "est")]
+```
+The `summary()` function will (by default) not show the constraints, but
+this can be overridden by the `remove_eq` (or `remove_ineq`) arguments:
+```{r}
+summary(fit, header = FALSE, remove_eq = FALSE)
+```
+
+
+### Constraint functions and slack values {#sec-constraint-functions}
+
+Conceptually, each constraint can be written as a scalar-valued function
+of $\lavPar$. lavaan stacks these functions into two vector-valued
+*constraint functions*:
+
+- An equality constraint function $\lavCeqFunc(\lavPar)$ that returns a
+  vector of *slack values* whose
+  $i$-th element is zero exactly when the $i$-th equality constraint is
+  satisfied. For a constraint of the form $g_i(\lavPar) = c_i$, the slack
+  is simply $g_i(\lavPar) - c_i$.
+
+- An inequality constraint function $\lavCinFunc(\lavPar)$ that returns
+  a vector of slack values whose $i$-th
+  element is non-negative exactly when the $i$-th inequality is
+  satisfied. Bounds on individual parameters are folded into the same
+  function: a lower bound $\vartheta_j \ge L$ contributes the slack
+  $\vartheta_j - L$, and an upper bound $\vartheta_j \le U$ contributes
+  $U - \vartheta_j$.
+
+The bodies of these functions are constructed at model-build time by
+direct substitution of parameter labels for the corresponding entries of
+the parameter vector. To illustrate, consider the syntax
+
+```{r}
+#| eval: false
+HS_model <- '
+  visual  =~ x1 + a1*x2 + a2*x3
+  textual =~ x4 + b1*x5 + b2*x6
+  a1 == a2
+  b1 == b2
+'
+```
+
+The equality-constraint function built from this syntax then reduces,
+in essence, to
+
+```r
+function(x) {
+  out    <- numeric(2)
+  a1 <- x[1]; a2 <- x[2]
+  out[1] <- a1 - a2          # slack for "a1 == a2"
+  b1 <- x[3]; b2 <- x[4]
+  out[2] <- b1 - b2          # slack for "b1 == b2"
+  out
+}
+```
+
+so that $\lavCeqFunc(\lavPar)$ returns a length-two vector of zeros at
+any $\lavPar$ that satisfies both constraints, and a non-zero vector
+elsewhere.
+
+Two derived quantities are computed from each constraint function and
+play a central role in the remainder of this section. The *constraint Jacobian*
+
+$$
+\lavCeqJac \;=\; \frac{\partial\, \lavCeqFunc(\lavPar)}{\partial\, \lavPar^{\prime}}
+$$ {#eq-ceq-jacobian}
+
+(with an analogous $\lavCinJac$ for the inequality constraints) is
+the linearization of the constraint surface at $\lavPar$. When all
+constraints are linear in $\lavPar$, this Jacobian is a constant
+matrix and the constraint can be written as
+$\lavCeqJac \, \lavPar = \lavCeqRhs$ for some constant right-hand-side
+vector $\lavCeqRhs$. When at least one constraint is nonlinear,
+$\lavCeqJac$ depends on $\lavPar$ and must be recomputed at every
+iteration of the optimizer. lavaan distinguishes the two cases
+empirically, by evaluating the Jacobian at two random parameter vectors
+and checking whether it changes.
+
+If equality constraints are present in the model, the row rank of
+$\lavCeqJac$ is used to adjust the degrees of freedom. In many
+settings, the row rank simply corresponds to the number of rows of
+$\lavCeqJac$ (and therefore the number of equality constraints), but
+if some equality constraints turn out to be redundant, the row rank
+will be less than the number of rows.
+
+### Equality constraints: simple, linear, nonlinear {#sec-ceq-types}
+
+Internally, lavaan classifies the equality constraints of a fitted model
+into one of four mutually exclusive categories:
+
+- None: no equality constraints of any kind;
+
+- Simple: the only equality constraints are implicit,
+  produced by shared labels or by `group_equal`. Such constraints are
+  easy to enforce: lavaan could in principle estimate just one value
+  per group of equality-constrained parameters. This special case is
+  the subject of @sec-ceq-simple;
+
+- Linear: one or more `==` constraints are present and all of
+  them are linear in $\lavPar$. Their Jacobian $\lavCeqJac$ is therefore
+  a constant matrix and the constrained problem can be reduced to an
+  unconstrained one (@sec-ceq-linear-reduction);
+
+- Nonlinear: at least one `==` constraint is nonlinear in
+  $\lavPar$. The Jacobian must be recomputed at every iteration, and a
+  proper constrained optimizer is required.
+
+The classification is recorded in the internal model object alongside
+the constraint functions, Jacobians and right-hand sides (the flag names
+are listed in @sec-estim-impl-constraints).
+
+### Inequality constraints: simple vs general {#sec-cin-types}
+
+For inequalities, the classification has only three categories:
+
+- None: no inequality constraints, no parameter bounds;
+
+- Simple: all inequalities are *box constraints*, that is, finite lower
+  and/or upper bounds on individual parameters, with no `>` or `<`
+  constraint that involves more than one parameter. Box constraints
+  do not require constrained optimization; they are passed directly to
+  the (bounded) default optimizer as lower and upper limits on the
+  parameters;
+
+- General: at least one inequality involves a combination of
+  parameters. A constrained optimizer is required.
+
+### Unconstrained vs constrained optimization {#sec-constraints-routing}
+
+Optimization algorithms split into two broad families. *Unconstrained*
+optimizers, of which lavaan's default quasi-Newton optimizer is a
+representative example, search the parameter space without any
+restriction beyond optional box bounds on individual parameters. They
+are fast, robust, and relatively insensitive to imperfect starting
+values. *Constrained* optimizers can additionally enforce equality
+constraints and general inequality constraints directly, but they are
+typically slower, and considerably more sensitive to the quality of
+the starting values. For this reason, lavaan avoids a constrained
+optimizer whenever the problem can instead be reformulated into an
+unconstrained one.
+
+The combination of the equality category and the inequality category
+determines which of the two routes is taken. A schematic overview
+summarizes the routing in @tbl-constraints-routing.
+
+|                   | ineq: none    | ineq: simple  | ineq: general |
+|:------------------|:--------------|:--------------|:--------------|
+| eq: none          | unconstrained | unconstrained | constrained   |
+| eq: simple        | unconstrained | unconstrained | constrained   |
+| eq: linear        | unconstrained | constrained   | constrained   |
+| eq: nonlinear     | constrained   | constrained   | constrained   |
+: Routing of constrained problems in lavaan. Rows correspond to the equality-constraint category (@sec-ceq-types), columns to the inequality-constraint category (@sec-cin-types). The "unconstrained" route uses the default quasi-Newton optimizer on a reduced parameter vector from which all (linear) equality constraints have been eliminated. The "constrained" route uses an augmented-Lagrangian method that calls the unconstrained optimizer for its inner loop (see the implementation notes at the end of this chapter). {#tbl-constraints-routing tbl-colwidths="[25,25,25,25]"}
+
+The pattern in the table reflects two simple facts. First, any
+nonlinear equality constraint forces the constrained route, because
+the constraint surface cannot be parameterized in closed form. Second,
+any general inequality also forces the constrained route, because
+the active set (the subset of inequalities that hold with equality
+at the optimum) is not known ahead of time. Conversely, when the
+only equality constraints are linear (or simple), and the only
+inequality constraints are box constraints, the constrained problem
+can always be transformed into an unconstrained one and the default
+unconstrained optimizer can be used. The two transformations that make
+this possible are
+described in the next two subsections.
+
+Two post-fit details deserve a brief mention here. First, after
+convergence along the
+constrained route, lavaan classifies each inequality constraint as *active*
+(binding at the solution) or *inactive* using strict complementarity: a
+constraint is treated as binding only when its slack value is (near) zero
+and its Lagrange multiplier makes a non-negligible contribution to the
+gradient. This classification does not
+affect the point estimates, but it determines how the constraint is treated
+when standard errors and degrees of freedom are computed (see the next
+chapter). Second, when equality constraints coexist with bounds or general
+inequalities (the "constrained" cells of @tbl-constraints-routing), the
+null-space reduction of the next subsection is not used during
+optimization; a null-space basis of the equality Jacobian is then
+constructed after fitting whenever downstream computations need to
+restrict a matrix to the directions that satisfy the equality
+constraints.
+
+### Reducing linear equality constraints to an unconstrained problem {#sec-ceq-linear-reduction}
+
+The setting of this subsection is the row "eq: linear" and the
+column "ineq: none" of @tbl-constraints-routing: $\lavNConEq$ linear equality
+constraints in $\lavNPar$ free parameters, with no inequalities and no
+nonlinear constraints. The constraint
+set can then be written as
+
+$$
+\lavCeqJac \, \lavPar \;=\; \lavCeqRhs,
+$$ {#eq-linear-eq}
+
+where $\lavCeqJac$ is the constant $\lavNConEq \times \lavNPar$ Jacobian and
+$\lavCeqRhs$ collects the right-hand-side constants. Following 
+@Nocedal2006 [Section 15.3], let
+
+$$
+\lavCeqJac^{\prime} \;=\; \mathbf{Q}\,\mathbf{U}
+\;=\; \begin{bmatrix} \mathbf{Q}_1 & \mathbf{Q}_2 \end{bmatrix}
+      \begin{bmatrix} \mathbf{U}_1 \\ \mathbf{0} \end{bmatrix}
+$$ {#eq-qr-decomp}
+
+be the QR decomposition of $\lavCeqJac^{\prime}$ (with $\mathbf{U}$ the
+upper-triangular factor, written so to avoid a clash with the Jacobian
+$\lavCeqJac$). The columns of $\mathbf{Q}_1$ ($\lavNPar \times \lavNConEq$)
+span the range of $\lavCeqJac^{\prime}$, and the columns of
+$\mathbf{Q}_2$ ($\lavNPar \times (\lavNPar-\lavNConEq)$) span its null
+space. Any $\lavPar$ that satisfies @eq-linear-eq can therefore be
+written in the form
+
+$$
+\lavPar \;=\; \lavParRedZero \;+\; \lavCeqK\, \lavParRed,
+$$ {#eq-par-reduction}
+
+where $\lavCeqK = \mathbf{Q}_2$ is the null-space basis,
+$\lavParRedZero$ is a particular solution of @eq-linear-eq, and
+$\lavParRed \in \mathbb{R}^{\lavNPar-\lavNConEq}$ is a *reduced parameter vector* of
+dimension $\lavNPar-\lavNConEq$. The crucial observation is that, by construction,
+every value of $\lavParRed$ produces a $\lavPar$ that automatically
+satisfies all linear equality constraints. The optimizer can therefore
+run unconstrained over $\lavParRed$, and lavaan benefits from the
+speed and stability of unconstrained optimization.
+
+This transformation is computed once when the model is built, and the
+matrices $\lavCeqK$ and $\lavParRedZero$ are stored with the model (the
+implementation notes show the code, @sec-estim-impl-constraints). Each
+time the discrepancy function or its gradient
+must be evaluated during estimation, $\lavPar$ is recovered from
+$\lavParRed$ via @eq-par-reduction, and gradients with respect to
+$\lavParRed$ are obtained from gradients with respect to $\lavPar$ by
+left-multiplication with $\lavCeqK^{\prime}$. After convergence, the
+standard errors of $\lavParHat$ are obtained from an augmented (or
+bordered) information matrix, in which $\lavCeqJac$ acts as a Lagrangian
+border; that procedure is documented in the next chapter
+(@sec-information-constrained).
+
+### The `ceq_simple` option {#sec-ceq-simple}
+
+lavaan has two code paths for simple equality constraints (those
+produced implicitly by shared labels or by `group_equal`), and the
+option `ceq_simple`, currently `FALSE` by default, selects between them
+in the special case where only simple equality constraints are present.
+
+The older path handles simple equality constraints separately from
+explicit `==` constraints. It relies on a 0/1 indicator matrix of
+dimension $\lavNPar \times \lavNPar^{\star}$ (where $\lavNPar^{\star} <
+\lavNPar$ is the number of unique free parameters, after collapsing the
+duplicates) that maps the duplicated free parameter vector to its
+unique-parameter representation. The current path unifies the two: simple equality
+constraints are reformulated as `==` constraints in the parameter
+table, and the linear-constraint reduction of @sec-ceq-linear-reduction
+is applied uniformly. The implementation notes at the end of this
+chapter record when the switch was made.
+
+- With `ceq_simple = FALSE` (the default), simple equality constraints
+  are treated as ordinary linear `==` constraints. The QR/null-space
+  reduction of @sec-ceq-linear-reduction is used, and the optimizer
+  searches over the reduced parameter vector $\lavParRed$. The Jacobian
+  $\lavCeqJac$, the constraint function $\lavCeqFunc$, and all related
+  quantities are populated as for any other linear constraint.
+
+- With `ceq_simple = TRUE`, simple equality constraints are not
+  reformulated as `==` rows in the parameter table. Instead, lavaan
+  builds the legacy
+  $\lavNPar \times \lavNPar^{\star}$ indicator matrix $\mathbf{L}$ and uses it
+  directly as a projection from the
+  duplicated to the unique-parameter space. The optimizer's view of the
+  problem (the parameter vector and its gradient) is then expressed in
+  the reduced unique-parameter space: the gradient in the duplicated
+  space is collapsed by left-multiplication with
+  $\mathbf{L}^{\prime}$. (The model Jacobian $\lavDelta$ and the
+  information matrix used for the standard errors, by contrast, are
+  kept in the duplicated space; see @sec-information-constrained.)
+  No QR factorization is performed and no explicit $\lavCeqFunc$ has to
+  be evaluated. This path is somewhat faster on very large models with
+  many such equality constraints, but it is more difficult to combine with
+  later computations that involve both simple equality constraints and
+  explicit `==` or `>` constraints. This is the historical reason it
+  is no longer the default.
+
+To illustrate, consider the following example where we first use
+`ceq_simple = FALSE` (the default) and then `ceq_simple = TRUE`:
+
+```{r}
+model <- 'f =~ x1 + a*x2 + a*x3 + a*x4'
+fit <- sem(model, data = HolzingerSwineford1939) # ceq_simple = FALSE
+parTable(fit)[, c("lhs", "op", "rhs", "free", "label", "plabel", "est")]
+```
+
+If `ceq_simple = FALSE`, the implicit equality constraints are translated
+to explicit equality constraints, as can be seen in the parameter table.
+Treating these simple equality constraints as linear equality constraints,
+the vector of 8 free parameters will be transformed to a reduced 
+vector that is passed to the (unconstrained) optimizer.
+
+```{r}
+model <- 'f =~ x1 + a*x2 + a*x3 + a*x4'
+fit_simple <- sem(model, data = HolzingerSwineford1939, ceq_simple = TRUE)
+parTable(fit_simple)[, c("lhs", "op", "rhs", "free", "label", "plabel", "est")]
+```
+
+If `ceq_simple = TRUE`, the `free` column in the parameter table contains
+only 6 unique free parameters, although the first free parameter occurs 
+three times. Only the 6 unique parameters are passed to the (unconstrained)
+optimizer.
+
+Both approaches should lead to identical results. If a model
+contains a large number of simple equality constraints (e.g., when
+`group_equal` is used with a large number of groups), it is more
+efficient to use `ceq_simple = TRUE`. If only a few simple
+equality constraints are needed, the default (`ceq_simple = FALSE`)
+is adequate.
+
+
+
+## Multi-stage estimators {#sec-multistage}
+
+As noted at the start of this chapter, not every estimator in lavaan
+minimizes a single global discrepancy function. Multi-stage estimators
+obtain one class of parameters at a time: the directed effects (factor
+loadings and regression coefficients) in a first stage, the undirected
+effects (variances and covariances) in a second stage, and the
+mean-structure parameters in a third. Each stage has a closed-form
+solution, so that the estimator is non-iterative, or nearly so. It
+always returns a solution, needs no starting values or bounds, is fast,
+and confines a misspecification to the equations in which it occurs, at
+the cost of some efficiency under a correctly specified model. These
+estimators are the subject of chapter -@sec-ms; this section only
+gives an overview.
+
+Three such estimators are available, and they share most of their
+machinery:
+
+*   the instrumental-variable estimator (`estimator = "IV"`, described
+    in @sec-ms-iv): Bollen's model-implied instrumental variables with
+    two-stage least squares, or its k-class relatives LIML and Fuller, in
+    the first stage. It is the most general of the three, covering any
+    model that can be written as an errors-in-variables system, including
+    higher-order factors and ordered categorical indicators;
+
+*   the James-Stein estimators (`estimator = "JS"` and `"JSA"`, described
+    in @sec-ms-js), which replace the latent variables in each equation
+    by their conditional expectation given the marker indicator, or given
+    a reliability-weighted aggregate of the indicators; continuous data
+    and recursive models only;
+
+*   the multiple-group method (`estimator = "MGM"`, described in the
+    section @sec-ms-mgm): Guttman's sum-score method for CFA models,
+    extended with measurement-invariance constraints, residual
+    covariances, cross-loadings, and factors without a marker.
+
+Common to the three are the second stage for the variances and
+covariances (unweighted, generalized, or reweighted least squares on the
+residual moments), a joint generalized least squares solve of the mean
+structure, support for multiple groups with cross-group equality
+constraints, the two-stage treatment of missing data, analytic
+delta-method standard errors, and Browne's residual-based test statistic
+as the default test; see @sec-ms-architecture. Two older non-iterative
+CFA estimators, the FABIN family (`"fabin2"`, `"fabin3"`) and Bentler's
+1982 method (`"bentler1982"`), are kept for reference and for the
+starting values of chapter -@sec-startbounds; see @sec-ms-legacy.
+
+The constraint syntax of @sec-constraints does not carry over unchanged
+to estimators without a global criterion. Simple and general linear
+equality constraints within a stage are supported by the IV and
+James-Stein estimators, and simple constraints (including the
+cross-group constraints of measurement invariance) by the multiple-group
+method. Constraints that span the two stages, nonlinear constraints,
+inequality constraints, and parameter bounds are not supported; see
+@sec-ms-constraints. A comparison of the three estimators is given in
+@sec-ms-choosing.
+
+## Which analyses need the raw data? {#sec-summary-stats-only}
+
+Historically, SEM was a technique for summary statistics: the classic
+programs only needed a covariance matrix and a sample size, and journal
+articles routinely printed the correlation table precisely so that
+others could reproduce (or re-analyze) the results. lavaan still
+supports this fully (@sec-providing-sample-stats), and the question of
+which results can and cannot be recovered from summary statistics
+alone is worth answering systematically: for reproducibility,
+for privacy-restricted data sharing, and for package developers who
+build on moments-only workflows.
+
+The principle is simple. With two exceptions, every estimator in this
+chapter is a function of the sample moments alone: the criterion-based
+estimators minimize a discrepancy between the observed statistics and
+their model-implied counterparts, and the multi-stage estimators of
+@sec-multistage map the same statistics to the estimates in closed
+form. The estimates are then reproducible from summary statistics,
+provided the ingredients of the estimator (the weight matrix, for the
+WLS family) are supplied as well. The two exceptions are the estimators
+whose objective function is a sum over cases: direct FIML for
+incomplete data and pairwise maximum likelihood. For all others, the
+distinction concerns the standard errors and test statistics: some are
+functions of the summary statistics (possibly augmented with
+$\lavGamma$), while others are computed from the individual cases and
+cannot be recovered once only the summary statistics are available.
+
+A raw-data fit is reproduced from the summary statistics
+exactly (estimates, standard errors, and test statistics) when
+everything it computes is a function of the moments:
+
+*   `ML` and `GLS`, with their standard (normal-theory) inference:
+    nothing beyond $(\bar{\mathbf{y}}, \lavSampleCov, N)$ is needed;
+*   the robustified ML variants `MLM`, `MLMV`, `MLMVS` and, more
+    generally, any Satorra--Bentler-style scaled or adjusted test:
+    these additionally require the ADF estimate of
+    $\lavGamma$ (@sec-gamma), supplied via the `nacov=` argument;
+*   the least squares estimators for ordered data (`WLSMV`, `WLSM`,
+    `ULSMV`, `DWLS`, ...): these require the sample thresholds and
+    (polychoric) correlations plus the `WLS.V` and `NACOV` matrices;
+*   continuous `WLS` and the `ULS` family: the weight matrix is
+    estimator-specific, so the same estimator must be used when the
+    moments are computed and when the model is refitted (for `ULS`,
+    lavaan then reverts to normal-theory robust standard errors and the
+    `browne.residual.nt` test, which are moment-based);
+*   two-stage estimation for incomplete continuous data
+    (`missing = "two.stage"` and `"robust.two.stage"`): the stage-1 EM
+    moments and their asymptotic covariance matrix are themselves
+    summary statistics, so the complete two-stage inference can be
+    reproduced from them;
+*   the multi-stage estimators (`IV`, `JS`, `JSA` and `MGM`, chapter -@sec-ms):
+    their closed-form stages, their delta-method standard errors and
+    their residual-based test statistic are all functions of the
+    moments (@sec-ms-moments), so a fit from `sample_cov` and
+    `sample_nobs` is identical to a fit from the raw data.
+
+In contrast, whatever depends on the individual rows of the data
+matrix cannot be recovered from moments:
+
+*   the Huber--White sandwich of `MLR`
+    (`se = "robust.huber.white"`), whose middle matrix is built from
+    casewise scores;
+*   the first-order (outer-product-of-gradients) information of `MLF`;
+*   cluster-robust standard errors (`cluster=` without `level:`);
+*   the bootstrap (`se = "bootstrap"`, `test = "bootstrap"`), which
+    resamples cases;
+*   pairwise maximum likelihood (`PML`, @sec-pml), whose likelihood is
+    a sum over cases;
+*   direct FIML for incomplete data (`missing = "ml"`): the casewise
+    likelihood needs the cases (the two-stage approach above is the
+    alternative that works with summary statistics);
+*   and every casewise post-estimation tool: `lavScores()`,
+    `lavPredict()`, casewise residuals, Mahalanobis distances, ...
+
+The export side of this workflow is automated by `lavH1()`
+(@sec-lavh1): with `output = "lavMoments"`, it returns the
+summary statistics together with the `WLS.V`/`NACOV` matrices and the
+matching options, as one object that can be passed directly as the
+`data=` argument of the fitting functions. An example with `MLM`, in
+which the moments are exported and the model is refitted from them
+(`MLM` needs the ADF $\lavGamma$, hence `gamma = TRUE`):
+
+```{r}
+mod_hs <- ' visual  =~ x1 + x2 + x3
+            textual =~ x4 + x5 + x6
+            speed   =~ x7 + x8 + x9 '
+fit_raw <- cfa(mod_hs, data = HolzingerSwineford1939, estimator = "MLM")
+moments <- lavH1(mod_hs, data = HolzingerSwineford1939,
+                 output = "lavMoments", gamma = TRUE)
+fit_mom <- cfa(mod_hs, data = moments, estimator = "MLM")
+c(raw = fitMeasures(fit_raw, "chisq_scaled"),
+  mom = fitMeasures(fit_mom, "chisq_scaled"))
+```
+
+The scaled test statistics (and every estimate and standard error)
+agree to machine precision. Attempting the same with `estimator =
+"MLR"` fails with an informative error (`se = "robust.huber.white"
+requires full data`). This is not a limitation of the software but
+of the information content of the moments themselves.
+
+## Optimization algorithms {#sec-optim}
+
+Every criterion-based estimator of this chapter ends in the same task:
+find the parameter vector $\lavParHat$ that minimizes a discrepancy
+function $F(\lavPar)$. Except in special cases (a saturated model, or the
+non-iterative estimators of @sec-multistage), no closed-form solution
+exists, and the minimum has to be located iteratively. All iterative
+methods have the same basic structure. Starting from initial values
+$\lavPar^{(0)}$ (the starting values of the preceding chapter,
+@sec-start), they
+generate a sequence
+
+$$
+\lavPar^{(k+1)} = \lavPar^{(k)} + \alpha_k\, \mathbf{d}_k,
+$$ {#eq-optim-iteration}
+
+where $\mathbf{d}_k$ is a *search direction* and $\alpha_k > 0$ a *step
+length*, and they stop when the changes become negligible and the
+gradient $\mathbf{g}(\lavPar) = \partial F(\lavPar)/\partial \lavPar$ is
+(close to) zero (the convergence criteria of @sec-convergence-criteria).
+What distinguishes the methods is how the direction is chosen, and in
+particular how much information about the *curvature* of $F$ they use to
+choose it. This section gives a conceptual overview of the families that
+matter for SEM. The textbook by @Nocedal2006 covers the general theory,
+@DennisSchnabel1996 is the classic reference for the Newton-type methods,
+and @LeeJennrich1979 compare the main methods specifically for
+covariance structure analysis.
+
+### Steepest descent and Newton's method {#sec-optim-newton}
+
+The most elementary choice is the direction in which $F$ decreases
+fastest, $\mathbf{d}_k = -\mathbf{g}(\lavPar^{(k)})$ (*steepest descent*).
+A small enough step in this direction always lowers $F$, but the method
+is notoriously slow: it uses no information about the curvature of the
+surface, so it zigzags in long narrow valleys, its progress depends on
+the scaling of the parameters, and its convergence is only linear (each
+iteration reduces the remaining distance to the optimum by a roughly
+constant factor).
+
+*Newton's method* uses the curvature explicitly. Approximating $F$ around
+the current point by its second-order Taylor expansion,
+
+$$
+F(\lavPar^{(k)} + \mathbf{d}) \;\approx\;
+  F(\lavPar^{(k)}) + \mathbf{g}_k^{\prime}\mathbf{d}
+  + \tfrac{1}{2}\, \mathbf{d}^{\prime} \mathbf{H}_k \mathbf{d},
+$$
+
+with $\mathbf{H}_k$ the Hessian (the matrix of second derivatives) of $F$
+at $\lavPar^{(k)}$, and minimizing the approximation over $\mathbf{d}$
+gives the Newton direction
+
+$$
+\mathbf{H}_k\, \mathbf{d}_k = -\mathbf{g}_k
+\qquad\Longleftrightarrow\qquad
+\mathbf{d}_k = -\mathbf{H}_k^{-1}\mathbf{g}_k .
+$$ {#eq-optim-newton}
+
+Close to the solution, where the quadratic approximation is accurate,
+Newton's method converges quadratically: the number of correct digits
+roughly doubles at every iteration, and a few iterations suffice.
+Two drawbacks explain why it is rarely used as such. First, the Hessian
+is expensive: it has $\lavNPar(\lavNPar+1)/2$ distinct elements, each a
+second derivative of the discrepancy function (analytic expressions exist
+for the normal-theory discrepancy functions, see appendix -@sec-mvn-hessian, but
+evaluating them at every iteration is costly). Second, far from the
+solution the Hessian need not be positive definite, in which case the
+Newton direction may point uphill; a practical implementation must
+safeguard the step by a line search or a trust region, and must modify
+$\mathbf{H}_k$ when it is indefinite. The Hessian does play a role after
+the optimization has finished: evaluated at $\lavParHat$ it is the
+observed information matrix (@sec-information-observed), the basis of one
+family of standard errors.
+
+### Quasi-Newton methods {#sec-optim-quasi-newton}
+
+*Quasi-Newton* methods keep the Newton direction of @eq-optim-newton but
+replace the Hessian by an approximation $\mathbf{B}_k$ that is built up
+from the gradients alone. The idea is that the change in the gradient
+between two successive points carries information about the curvature:
+for a quadratic function, $\mathbf{H}(\lavPar^{(k+1)} - \lavPar^{(k)}) =
+\mathbf{g}_{k+1} - \mathbf{g}_k$. Requiring the approximation to satisfy
+this *secant condition* for the latest step, and to change as little as
+possible otherwise, leads to a rank-two update formula for
+$\mathbf{B}_{k+1}$ in terms of $\mathbf{B}_k$, the step $\lavPar^{(k+1)} -
+\lavPar^{(k)}$ and the gradient change $\mathbf{g}_{k+1} - \mathbf{g}_k$.
+The best known of these formulas is the BFGS update (after Broyden,
+Fletcher, Goldfarb and Shanno); the older DFP update (Davidon, Fletcher,
+Powell), which was used in the first ML factor analysis and LISREL
+programs [@Joreskog1967], is based on the same principle. The update preserves
+positive definiteness as long as the step satisfies a mild condition that
+a line search guarantees, so every search direction is a descent
+direction, and the method converges superlinearly: slower than Newton's
+method in the final iterations, but without ever forming a Hessian.
+
+The attractions for SEM are evident. Only the gradient of the discrepancy
+function is needed, and lavaan has analytic gradients for all its
+discrepancy functions; the cost per iteration is of the order of
+$\lavNPar^2$ operations; the method is robust against imperfect starting
+values; and bounded variants exist that keep individual parameters within
+lower and upper limits (@sec-bounds), either by projecting the step onto
+the feasible box or by maintaining an active set of parameters that lie
+on a bound. For large numbers of parameters, limited-memory variants
+(L-BFGS) store only a few recent steps and gradient changes instead of the
+full matrix $\mathbf{B}_k$. This is the family of lavaan's default
+optimizer (@sec-estim-what): `optim_method = "BFGS"` and `"L.BFGS.B"`
+select other implementations of the same idea.
+
+### Gauss-Newton and Fisher scoring {#sec-optim-gn}
+
+The least-squares discrepancy functions of @sec-wls have a structure that
+a general-purpose method ignores. Write the residual vector as
+$\mathbf{r}(\lavPar) = \lavSampleStats - \lavMomentStructure$ and the
+model Jacobian as $\lavDelta = \partial \lavMomentStructure / \partial
+\lavPar^{\prime}$. For $F(\lavPar) = \mathbf{r}^{\prime}\lavV\mathbf{r}$,
+the gradient is $\mathbf{g} = -2\lavDelta^{\prime}\lavV\mathbf{r}$, and
+the Hessian is
+
+$$
+\mathbf{H} = 2\lavDelta^{\prime}\lavV\lavDelta
+  \;-\; 2\sum_{i} [\lavV\mathbf{r}]_i\,
+  \frac{\partial^2 \sigma_i(\lavPar)}{\partial\lavPar\,\partial\lavPar^{\prime}} .
+$$
+
+The second term involves second derivatives of the moment structure, but
+it is weighted by the residuals, which are small near the solution of a
+well-fitting model and exactly zero when the model is linear in
+$\lavPar$. The *Gauss-Newton* method omits this term, which gives the
+direction
+
+$$
+\mathbf{d}_k = \bigl(\lavDelta_k^{\prime}\lavV\lavDelta_k\bigr)^{-1}
+  \lavDelta_k^{\prime}\lavV\,\mathbf{r}_k .
+$$ {#eq-optim-gn}
+
+Only the Jacobian is needed, the matrix
+$\lavDelta^{\prime}\lavV\lavDelta$ is positive semi-definite by
+construction (so the direction is always a descent direction), and the
+iteration amounts to solving a sequence of *linear* least-squares
+problems, each obtained by linearizing $\lavMomentStructure$ around the
+current point. Convergence is quadratic when the residuals vanish at the
+solution and linear otherwise, with a rate that depends on how much
+curvature the neglected term carries. The weakness of the method is a nearly singular
+$\lavDelta^{\prime}\lavV\lavDelta$, as happens when some parameters are
+poorly identified by the data; the step then becomes very large and
+unreliable. The *Levenberg-Marquardt* modification [@Levenberg1944;
+@Marquardt1963] adds a damping term, solving
+$(\lavDelta^{\prime}\lavV\lavDelta + \mu\mathbf{D})\,\mathbf{d} =
+\lavDelta^{\prime}\lavV\mathbf{r}$ with $\mathbf{D}$ the diagonal of
+$\lavDelta^{\prime}\lavV\lavDelta$ (or the identity). When $\mu$ is large
+the direction approaches a scaled steepest-descent step, which is safe;
+when $\mu \rightarrow 0$ it approaches the Gauss-Newton step, which is
+fast. The damping parameter is adapted at every iteration from the ratio
+of the actual to the predicted decrease of $F$, so the method
+automatically becomes cautious far from the solution and aggressive
+close to it.
+
+*Fisher scoring* is the maximum likelihood counterpart. In Newton's
+method applied to a negative log-likelihood, the Hessian is replaced by
+its expected value, the expected information matrix $\lavInformationExpected(\lavPar)$
+(@sec-information-expected), which is positive definite wherever the
+model is identified, so that $\mathbf{d}_k =
+\lavInformationExpected(\lavPar^{(k)})^{-1}\,(-\mathbf{g}_k)$. For the
+normal-theory ML discrepancy function, the expected information is of the
+form $\lavDelta^{\prime}\mathbf{W}(\lavPar)\lavDelta$, with
+$\mathbf{W}(\lavPar)$ the normal-theory weight matrix evaluated at the
+current model-implied moments. Fisher scoring for ML is therefore a
+Gauss-Newton iteration in which the weight matrix is updated at every
+step, and this is why ML estimation is often described as *iteratively
+reweighted least squares* [@LeeJennrich1979]. The same matrices appear
+once more after convergence: $(\lavDelta^{\prime}\lavV\lavDelta)^{-1}$
+and $\lavInformationExpected(\lavParHat)^{-1}$ are the "bread" of the
+standard errors in the next chapter (@sec-se), so a Gauss-Newton or scoring
+optimizer has the ingredients of the asymptotic covariance matrix at hand
+when it stops.
+
+In lavaan, `optim_method = "gn"` selects a damped Gauss-Newton/Fisher
+scoring routine of this kind. It is the current default for the DLS
+estimator (@sec-dls) and for some WLS settings, but it can be requested
+for any criterion-based estimator. It handles linear equality
+constraints by optimizing in
+the reduced parameter space of @sec-ceq-linear-reduction, and simple
+bounds by projected steps combined with an active set.
+
+### The EM algorithm {#sec-optim-em}
+
+The *EM algorithm* [@DempsterLairdRubin1977] is built on a different
+principle. It does not approximate $F$ by a quadratic; it exploits the
+fact that many likelihoods would be easy to maximize if certain
+unobserved quantities were known: the missing values in an incomplete
+data set, the factor scores in a factor model, the cluster means in a
+two-level model. Each iteration has two steps. The E-step computes the
+expected value of the complete-data log-likelihood, given the observed
+data and the current parameter values; the M-step maximizes this
+expected complete-data log-likelihood, which is a complete-data problem
+and often has a closed-form solution. The appeal is threefold. Every
+cycle increases the observed-data likelihood (it never goes uphill in
+$F$), no Hessian, no Jacobian and no line search are needed, and the
+iterates stay in the admissible region (variances remain positive,
+covariance matrices positive definite) without any special provisions.
+The price is speed. EM converges only linearly, and the rate is governed
+by the *fraction of missing information*: when the unobserved quantities
+carry much of the information about a parameter (many missing values, a
+between-level variance close to zero), hundreds or thousands of
+iterations may be needed, with the log-likelihood flattening out long
+before the parameters have settled. Two remedies are common: acceleration
+schemes that extrapolate from the EM path, such as SQUAREM
+[@VaradhanRoland2008] or quasi-Newton acceleration
+[@JamshidianJennrich1997], and a hand-off to a quasi-Newton method once
+EM has brought the parameters into the neighborhood of the solution. The
+monograph by @McLachlanKrishnan2008 covers the theory and its many
+extensions; @RubinThayer1982 is the classical application to factor
+analysis.
+
+lavaan uses EM in three places: for the saturated model with missing
+data, where the M-step is in closed form (appendix -@sec-mvn-fiml-em; see also
+@sec-h1-model), for the unrestricted two-level model
+(@sec-mlsem-h1-em), and, with `optim_method = "em"`, for the two-level
+structural model itself, where the M-step is a complete-data SEM fit
+(@sec-mlsem-h0-em). The last of these is the current default optimizer
+for two-level models with `missing = "ml"`, where its robustness
+outweighs its slower convergence; a quasi-Newton hand-off completes the
+optimization by default.
+
+### Which method, when? {#sec-optim-choice}
+
+@tbl-optim-methods summarizes the trade-offs. For a well-specified model
+with reasonable starting values, all of these methods converge to the
+same minimum of $F$, and the estimates do not depend on which one found
+it (@sec-estim-what). The differences appear in the difficult cases: poor
+starting values, parameters at a boundary, nearly unidentified parameters,
+or a flat likelihood surface. The quasi-Newton family is the best
+general-purpose choice, which is why it is the default. Gauss-Newton methods
+are attractive when the discrepancy function has least-squares structure
+and the Jacobian is cheap, which is the case in lavaan. EM is the method
+of choice when the complete-data problem is simple and robustness matters
+more than speed. When the default optimizer fails to converge,
+@sec-convergence discusses what to do, and switching the algorithm is one
+of the options.
+
+| Method | Curvature information | Needs per iteration | Convergence | In lavaan |
+|:---|:---|:---|:---|:---|
+| Steepest descent | none | gradient | linear, slow | only as the safe limit of damped methods |
+| Newton | exact Hessian | gradient and Hessian | quadratic | not used for estimation; Hessian at $\lavParHat$ for the observed information |
+| Quasi-Newton (BFGS family) | secant approximation from gradient changes | gradient | superlinear | the default; `"BFGS"`, `"L.BFGS.B"` |
+| Gauss-Newton / Fisher scoring | $\lavDelta^{\prime}\lavV\lavDelta$ or the expected information | Jacobian | quadratic for zero-residual problems, linear otherwise | `"gn"` (default for DLS) |
+| EM | none | one E-step and one M-step | linear, slow but monotone | `"em"` (two-level models); the $\lavHone$ model with missing data |
+
+: Optimization methods used in SEM and their trade-offs. The last column gives the corresponding `optim_method` values. {#tbl-optim-methods tbl-colwidths="[18,22,16,18,26]"}
+
+## Convergence failures and non-admissible solutions {#sec-convergence}
+
+Most estimators in lavaan rely on iterative optimization procedures, which can
+fail in two fundamentally different ways: the algorithm may fail to converge to
+any solution, or it may converge to a solution that is statistically
+inadmissible. In both cases, the issue should be carefully examined before
+interpreting or reporting results.
+
+### Convergence criteria {#sec-convergence-criteria}
+
+To determine whether a model has converged, lavaan applies two criteria:
+
+1.  The optimizer must indicate that a (local) solution has been
+    successfully identified.
+
+2.  The absolute values of the elements in the (unscaled) gradient vector must
+    fall below a specified tolerance (defined by the `optim_dx_tol` option, 
+    currently 0.001), except for parameters estimated at boundary values.
+
+A model is considered converged only if both conditions are satisfied. If the
+first condition fails, lavaan issues the warning:
+
+```{r}
+#| eval: false
+the optimizer warns that a solution has NOT been found!
+```
+
+If the optimizer reports convergence but the gradient criterion is not met, a different warning is produced:
+
+```{r}
+#| eval: false
+the optimizer claimed the model converged,
+but not all elements of the gradient are (near) zero;
+the optimizer may not have found a local solution;
+use check_gradient = FALSE to skip this check.
+```
+
+A third warning covers a solution that satisfies both criteria but is not
+a minimum at all. An over-parameterized model (an over-factored EFA block,
+for instance) may have no minimum: a factor collapses onto a single
+indicator, its loading grows without bound and the residual variance of
+that indicator drifts towards minus infinity, while the objective function
+slowly approaches an infimum. At some point the optimizer reports convergence
+at an arbitrary point along that path. lavaan flags such a solution as
+having run away when a free residual variance of a continuous observed
+variable is more negative than the observed variance of that variable:
+
+```
+the optimizer claimed the model converged,
+but the solution seems to have run away:
+the estimated residual variance of y1 is [value], while its
+observed variance is only [value];
+the objective function may not have a minimum (an over-factored or
+otherwise unidentified model?); consider adding bounds (e.g.,
+bounds = "pos.var").
+```
+
+The automatic retries (`optim_attempts`, see @sec-random-starts) treat a
+runaway attempt like a non-converged one. A point at which the objective
+function had to be replaced by its cap (the stand-in for a non-finite
+value) is never accepted as a converged solution either, even when the
+optimizer reports convergence there. When no attempt is usable, the
+non-converged attempt with the smallest finite objective is returned,
+with this warning.
+
+Earlier versions of lavaan relied solely on the optimizer's assessment
+(criterion 1); the gradient-based criterion was added later. Ideally, the scaled gradient would be preferable, but its computation
+requires the Hessian matrix, which may itself be unreliable. While stricter
+checks could be implemented, such as lowering the gradient tolerance or
+incorporating second-order conditions based on the Hessian, the default
+settings aim to balance sensitivity to genuine convergence failures against the
+risk of falsely flagging converged models.
+
+Users can modify this behavior in several ways:
+
+*  Adjust the tolerance via the `optim_dx_tol` option;
+
+*  Disable the gradient check with `check_gradient = FALSE`;
+
+*  Override both checks using `optim_force_converged = TRUE` (the model
+   is then always treated as converged).
+
+If convergence is not achieved, the summary() function clearly reports this at
+the top of the output:
+
+```
+lavaan [version number] did NOT end normally after 192 iterations
+** WARNING ** Estimates below are most likely unreliable
+```
+
+In such cases, the reported parameter estimates correspond to the final
+iteration and are provided solely for diagnostic purposes. They should not be
+considered reliable and must not be reported.
+
+### What to do if a model fails to converge? {#sec-convergence-remedies}
+
+Model nonconvergence can arise for a variety of reasons. Clear issues with the
+model specification or the data, such as perfectly collinear variables or a
+singular covariance matrix, are typically identified early, with corresponding
+warning messages provided.
+
+In many cases, however, diagnosing the underlying cause of nonconvergence is
+not straightforward. The following strategies can help:
+
+*  Simplify the model. Excessively complex models relative to the available
+   data often fail to converge. Begin with a more parsimonious specification and
+   incrementally reintroduce complexity. Although this approach does not 
+   directly resolve the original issue, it can help isolate the problematic 
+   part of the model
+
+*  Use bounded estimation when appropriate. With small sample sizes, 
+   parameter estimates may become implausible (e.g., a variance estimate of 
+   $−4000$). In such cases, bounded estimation (`bounds = TRUE`) can help 
+   stabilize the solution (see @sec-automatic-bounds). Bounds are also the
+   remedy for a solution that has run away (@sec-convergence-criteria):
+   `bounds = "pos.var"` keeps the residual variances nonnegative, and the
+   optimizer can no longer follow the path towards minus infinity.
+
+*  Check the scale of the variables. Very different variances across
+   observed variables (say, one variable measured in the thousands and
+   another in the hundredths) can slow the optimizer considerably or
+   prevent convergence altogether. lavaan detects this situation
+   automatically: with the current default
+   `rescale_data = "auto"`, poorly scaled
+   variables are internally rescaled (each divided by a power of two close
+   to its standard deviation, a lossless operation), the model is fitted
+   in the well-scaled metric, and the full solution (estimates,
+   standard errors, and test statistics) is mapped back to the
+   original units exactly. `rescale_data = TRUE` forces the rescaling;
+   `rescale_data = "none"` disables it. In the settings where the
+   automatic rescaling does not apply (summary-statistics input,
+   multilevel, categorical, and a few others), the classical advice still
+   holds: rescale those variables manually before fitting. A milder
+   alternative leaves the data unchanged and rescales the parameters inside
+   the optimizer: with `optim_parscale = "standardized"`, each free
+   parameter is multiplied by the factor that would map it to its
+   standardized metric (a latent variable takes the scale of its marker
+   indicator), and the constraints are still imposed on the original
+   parameters, so the setting is safe with any type of constraint. The
+   automatic retries (`optim_attempts`) use it when the first attempt
+   fails.
+
+*  Modify starting values. Alternative initial values may improve convergence.
+   These can be specified manually or generated via a brute-force approach
+   using random starting values (see @sec-random-starts).
+
+*  Switch the optimization algorithm. The current default optimizer can
+   be replaced with alternatives (see @sec-estim-what). For example:
+
+   ```{r}
+   #| eval: false
+   fit <- cfa(model, data = dat, optim_method = "BFGS")
+   ```
+
+   Other available options include `gn` (Levenberg-Marquardt damped
+   Fisher scoring; see @sec-dls), `L.BFGS.B`, and (for two-level models
+   only) `em`. Note that the EM algorithm is the current default
+   optimizer for two-level models with
+   `missing = "ml"`, as it tends to be more robust in that setting.
+
+
+### Non-admissible solutions {#sec-inadmissible}
+
+Even if the optimizer reports convergence, the resulting solution may still be
+improper or statistically inadmissible. This occurs when one or more parameter
+estimates are not plausible from a statistical standpoint, for example
+negative variances or correlations with absolute values greater than one.
+
+
+If `check_post = TRUE` (the default), lavaan performs a series of
+post-estimation checks:
+
+1.  Negative variances for observed variables. If any residual variance 
+    associated with an observed variable is negative, the following warning 
+    is issued:
+
+    ```{r}
+    #| eval: false
+    some estimated ov variances are negative
+    ```
+
+2.  Negative variances for latent variables. If any residual variance 
+    associated with a latent variable is negative, the following warning is 
+    issued:
+
+    ```{r}
+    #| eval: false
+    some estimated lv variances are negative
+    ```
+
+3.  The covariance matrix implied for the latent variables must be positive 
+    definite. If this condition is violated, the following warning is produced:
+
+    ```{r}
+    #| eval: false
+    covariance matrix of latent variables is not positive definite;
+    use lavInspect(fit, "cov_lv") to investigate.
+    ```
+
+4.  The covariance matrix of residual measurement errors ($\lavMMTheta$) 
+    must be positive definite. If not, lavaan reports:
+
+    ```{r}
+    #| eval: false
+    the covariance matrix of the residuals of the observed variables
+    (theta) is not positive definite; use lavInspect(fit, "theta")
+    to investigate.
+    ```
+
+5.  The covariance matrix of the residuals in the structural part of the
+    model ($\lavMMPsi$) must be positive definite. This matrix also holds
+    the residual (co)variances of the observed endogenous variables, which
+    are represented internally as dummy latent variables (@sec-ov-structural).
+    For numeric endogenous variables, that block is covered by the fourth
+    check, but the residual (co)variances among ordered endogenous
+    variables appear in neither the third nor the fourth check. If
+    $\lavMMPsi$ is not positive definite, lavaan reports:
+
+    ```{r}
+    #| eval: false
+    the covariance matrix of the residuals in the structural part of
+    the model (psi) is not positive definite; use
+    lavInspect(fit, "est")$psi to investigate.
+    ```
+
+The third check is only performed if no negative latent variances are detected,
+the fourth check is only carried out if all observed variances are
+non-negative, and the fifth check only for the blocks that passed the third
+and fourth checks (a matrix that fails one of those cannot be positive
+definite either, and the warning is not repeated). In multiple-group and
+multilevel models, the checks are carried out per group or per block, and
+the warnings say which one failed.
+
+To assess positive definiteness, lavaan evaluates the eigenvalues of the
+relevant matrix. For these post-estimation checks, a matrix is flagged as
+non–positive definite if any eigenvalue is smaller than `-1 *
+.Machine$double.eps^(3 / 4)`, scaled by the largest eigenvalue (or by one,
+for a matrix with small entries), so that the tolerance follows the scale
+of the matrix. This relatively lenient threshold is chosen to
+balance sensitivity to genuine problems against minor numerical imprecision
+near zero.
+
+These post-estimation checks can be skipped. For example:
+
+```{r}
+#| eval: false
+fit <- cfa(model, data = dat, check_post = FALSE)
+```
+
+As with convergence failures, identifying the root cause of inadmissible
+solutions is often challenging. Such issues may arise from model
+misspecification, overparameterization, or an insufficient sample size relative
+to model complexity.
+
+From a technical standpoint, it is possible to constrain variances to be
+nonnegative during estimation by setting the option `bounds = "pos.var"`.
+However, this approach suppresses the diagnostic value of negative variance
+estimates, which can serve as indicators of deeper problems in the model. For
+this reason, lavaan allows negative variances by default, leaving it to the
+user to determine whether they are negligible artifacts or substantive signs of
+model misspecification.
+
+### Keeping the latent covariance matrix positive definite {#sec-pd-lv}
+
+Bounds act on single parameters, and cannot express the requirement that
+a covariance matrix as a whole is positive definite: with two or more
+correlated latent variables, all the variances can be positive while a
+correlation exceeds one. Consider a model in which the three visual
+indicators of the Holzinger--Swineford data (and a fourth variable) are
+spread over two factors:
+
+```{r}
+model_split <- ' v1 =~ x1 + x2
+                 v2 =~ x3 + x9 '
+fit_split <- cfa(model_split, data = HolzingerSwineford1939)
+lavInspect(fit_split, "cor_lv")
+```
+
+The estimated correlation between the two factors is larger than one, and
+lavaan issues the third warning of the list above. With `pd_lv = TRUE`,
+the model is estimated in such a way that the covariance matrix of the
+latent variables cannot leave the admissible region. The free (residual)
+variances and covariances of the latent variables (the free elements of
+$\lavMMPsi$) are replaced, during the optimization only, by the elements
+of the Cholesky factor of this matrix; whatever values the optimizer
+tries, the implied matrix is positive (semi)definite. Covariances that are
+fixed to zero stay exactly zero, and the results are reported in the usual
+parameterization.
+
+```{r}
+fit_pd <- cfa(model_split, data = HolzingerSwineford1939, pd_lv = TRUE)
+lavInspect(fit_pd, "cor_lv")
+rbind(default = fitMeasures(fit_split, c("chisq", "df")),
+      pd_lv   = fitMeasures(fit_pd,    c("chisq", "df")))
+```
+
+If the solution lies in the interior of the admissible region, the
+results are identical to those of the default setting. Here it does not:
+the solution ends on the boundary (a correlation of exactly one), which
+the warning reports. The boundary is then treated as an active inequality
+constraint. The standard errors are computed as if the model was
+restricted to this boundary, as for a parameter that lies on a bound
+(@sec-se-constraints), and some of them may be zero; the `summary()`
+header reports the corresponding row rank of the constraints matrix. The
+degrees of freedom are not adjusted, and the test statistic need not
+follow a chi-square distribution: in the example, the statistic increases
+(the admissible solution fits slightly worse than the inadmissible one),
+while the degrees of freedom stay the same.
+
+In version `r lav_version`, the option requires that the variances of the
+latent variables are either free or fixed to a positive value (as with
+`std_lv = TRUE`), that the covariances among them are either free or fixed
+to zero, and that these variances and covariances are not involved in
+equality or inequality constraints and carry no user-specified bounds;
+otherwise an error is raised. Automatic bounds (@sec-automatic-bounds) are
+ignored for these parameters. The option works with the quasi-Newton
+optimizers and with the EM algorithm for two-level models (where the
+M-step becomes a constrained M-step), and in two-level models the random
+slopes are treated as latent variables, so that the covariance matrix of
+the random effects is kept positive definite as well.
+
+A third value, `pd_lv = "auto"`, applies the device wherever this is
+possible: a set of correlated latent variables that cannot be handled
+(because `group_equal` includes `"lv.variances"`, for example) is
+silently left unchanged instead of raising an error, and nothing is done if
+the optimizer does not support the option. The price is that two models
+that are compared may not have been estimated in the same way. The current
+default is `pd_lv = FALSE`, except for models with random slopes, where it
+is `"auto"` (@sec-mlsem-rv). The reservation made for `bounds = "pos.var"`
+applies here too: a correlation larger than one is a diagnostic signal
+(in the example, that the two factors are not distinct), and forcing the
+solution to be admissible does not repair the model.
+
+## Implementation notes {#sec-estim-impl}
+
+This section collects details that are tied to the current implementation
+of lavaan (the R package, version `r lav_version`) rather than to the
+concepts of the main text. Internal file and function names may change or
+move at any release, while everything reachable through the user interface
+stays put. @tbl-estim-files maps the estimation procedures of this chapter
+to their source files.
+
+::: {.tbl-hang}
+| Topic | File(s) |
+|:---|:---|
+| FIML with `conditional_x = TRUE` (casewise kernels) | `lav_mvreg_missing.R` |
+| auxiliary variables (`aux=`, FIML and two-stage routes) | `lav_aux.R` |
+| optimizer dispatch (`optim_method`) | `lav_model_estimate.R` |
+| positive definite latent covariance matrix (`pd_lv`): Cholesky reparameterization and boundary handling | `lav_model_pd.R` |
+| constrained optimization (augmented Lagrangian) | `lav_optim_nlminb_constr.R` |
+| Gauss--Newton / Fisher-scoring optimizer for DLS | `lav_optim_gn.R` |
+| non-iterative estimators | `lav_optim_noniter.R` |
+| analytic gradients (assembled from the model Jacobian) | `lav_model_gradient.R` |
+| equality and inequality constraint handling | `lav_constraints.R` |
+
+: Source files behind the estimation procedures. {#tbl-estim-files tbl-colwidths="[58,42]"}
+:::
+
+### The default optimizer {#sec-estim-impl-optimizer}
+
+The "default quasi-Newton optimizer" of the main text
+(@sec-estim-what) is `nlminb()` from R's stats package, an interface to
+the PORT optimization library. It has been lavaan's default since the
+very first release, and it is what `optim_method = "nlminb"` (the current
+default value) selects. lavaan supplies the analytic gradient of the
+discrepancy function and lets `nlminb()` approximate the curvature. Box
+constraints (simple bounds on individual parameters, @sec-cin-types) are
+handed to `nlminb()` through its `lower` and `upper` arguments, which is
+why they do not require the constrained route. The alternative values
+`"BFGS"` and `"L.BFGS.B"` are routed to R's `optim()`, `"gn"` to the
+internal Levenberg-Marquardt/Fisher-scoring routine, `"em"` to the
+multilevel EM algorithm, and `"noniter"` to the non-iterative
+estimators; the `control` argument of `lavaan()` is passed through to
+`nlminb()` or `optim()` unchanged. The constrained route of
+@sec-constraints-routing is the internal function `nlminb_constr()`, an
+augmented-Lagrangian method that calls `nlminb()` for each unconstrained
+inner problem. A few other places in the package run small, local
+`nlminb()` problems of their own, for instance the residual-variance
+solve for cyclic composite models.
+
+### Constraints {#sec-estim-impl-constraints}
+
+The constraint machinery of @sec-constraints is implemented in
+`lav_constraints.R`. When the model is built, `lav_con_parse()` turns
+the `==`, `<` and `>` rows of the parameter table into the constraint
+functions ($\lavCeqFunc$ in `@ceq.function`, $\lavCinFunc$ in
+`@cin.function`), their Jacobians (`@ceq.JAC`, `@cin.JAC`) and right-hand
+sides, and stores them as slots of the internal model object, together
+with the classification flags
+(`ceq.simple.only`, `ceq.linear.only.flag`, `ceq.nonlinear.flag`,
+`cin.simple.only`) that drive the routing of @sec-constraints-routing.
+With `ceq_simple = TRUE` (@sec-ceq-simple), the legacy indicator matrix
+is stored as `@ceq.simple.K` instead. That indicator-matrix path was the
+only treatment of simple equality constraints up to lavaan 0.5-17; the
+unified `==` path became the default in 0.5-18.
+Linearity is detected by `lav_con_linear_idx()`, which evaluates the
+Jacobian at two random parameter vectors. After fitting,
+`lav_con_cin_inactive_idx()` classifies the inequality constraints as
+active or inactive, and `lav_con_eq_basis()` constructs a null-space
+basis of the equality Jacobian when the reduction below was not used
+during optimization.
+
+The reduction of @sec-ceq-linear-reduction is computed by the following
+block, which stores $\lavCeqK$ as `@eq.constraints.K` and
+$\lavParRedZero$ as `@eq.constraints.k0` on the internal model object:
+
+```r
+qr_1  <- qr(t(ceq_jac))
+ran_k <- qr_1$rank
+q_1   <- qr.Q(qr_1, complete = TRUE)
+ceq_jac_null <- q_1[, -seq_len(ran_k), drop = FALSE]   # Q_2
+if (all(ceq_rhs == 0)) {
+  ceq_rhs_null <- numeric(npar)
+} else {
+  ceq_rhs_null <- as.numeric(ceq_rhs %*% qr.coef(qr_1, diag(npar)))
+}
+```
+
+### Composites {#sec-estim-impl-composites}
+
+The derived variance and intercept of a composite
+(@sec-composites-estimation) are recomputed by
+`lav_lisrel_comp_set_intresvar()` whenever a parameter vector is turned
+into model matrices. The model Jacobian $\lavDelta$ is produced by
+`lav_model_delta()` (file `lav_model_gradient.R`). Up to version 0.6-21,
+the analytic gradient did not cover the composite chain of
+@eq-lavSigma-composites, and composite models required the workaround
+`optim_gradient = "numerical"`; since version 0.7-2, `lav_model_delta()`
+handles composites analytically and the workaround is no longer needed.
+
+A historical note: the `<~` operator predates the composite framework.
+Up to version 0.6-19, it was interpreted as a *formative factor*, a
+latent variable with freely correlated indicator "causes" and a residual
+variance fixed to zero. This restricts the indicator covariances in a
+way a composite does not, and does not enforce
+$c = \mathbf{w}^{\prime}\mathbf{y}_c$. The current interpretation
+(introduced in 0.6-20 and refined since) is governed by the
+`composites` option, which is `TRUE` by default.

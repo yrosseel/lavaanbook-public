@@ -1,0 +1,45 @@
+% Figure fig-lavaan-pipeline (Chapter 1): the main lavaan pipeline.
+% Pre-rendered so that book rendering needs no diagram tooling (no chromium).
+% Regenerate after editing with:
+%   pdflatex lavaan-pipeline.tex
+%   dvisvgm --pdf --no-fonts -o lavaan-pipeline.svg lavaan-pipeline.pdf
+% (--no-fonts outlines the glyphs as paths; embedded fonts break the
+%  fi ligature in some browsers, showing "ft function" instead of "fit")
+\documentclass[tikz,border=6pt]{standalone}
+\usetikzlibrary{positioning,arrows.meta,calc}
+\begin{document}
+\begin{tikzpicture}[
+  box/.style={draw=black!70, rounded corners=2pt, fill=black!5, align=center,
+              inner sep=4pt, font=\small, minimum height=11mm, text width=36mm},
+  arr/.style={-{Stealth[length=2.6mm]}, semithick, draw=black!70}
+]
+\def\dx{4.6}
+\def\dy{2.1}
+% row 1: model side
+\node[box] (A) at (0,0)        {model syntax\\ (character string)};
+\node[box] (B) at (\dx,0)      {parameter table\\ (internal representation)};
+\node[box] (C) at (2*\dx,0)    {matrix representation\\ (LISREL / RAM)};
+% row 2: data side, feeding the merge
+\node[box] (D) at (0,-\dy)     {data};
+\node[box] (E) at (\dx,-\dy)   {sample statistics\\ + unrestricted (h1) model};
+\node[box] (F) at (2*\dx,-\dy) {starting values\\ + parameter bounds};
+% row 3: estimation, snaking right-to-left
+\node[box] (G) at (2*\dx,-2*\dy) {estimation:\\ fit function + optimizer};
+\node[box] (H) at (\dx,-2*\dy)   {point estimates};
+\node[box] (I) at (0,-2*\dy)     {standard errors\\ + test statistics};
+% row 4: results
+\node[box] (J) at (0,-3*\dy)   {lavaan object};
+\node[box] (K) at (\dx,-3*\dy) {post-estimation:\\ fit measures, residuals,\\ tests, factor scores, \ldots};
+% arrows
+\draw[arr] (A) -- (B);
+\draw[arr] (B) -- (C);
+\draw[arr] (D) -- (E);
+\draw[arr] (C) -- (F);
+\draw[arr] (E) -- (F);
+\draw[arr] (F) -- (G);
+\draw[arr] (G) -- (H);
+\draw[arr] (H) -- (I);
+\draw[arr] (I) -- (J);
+\draw[arr] (J) -- (K);
+\end{tikzpicture}
+\end{document}

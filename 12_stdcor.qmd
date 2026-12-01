@@ -1,0 +1,1230 @@
+# Standardized solutions and correlation structures {#sec-stdcor}
+
+::: {.content-hidden when-format="pdf"}
+
+```{r}
+#| results: asis
+#| echo: false
+if (knitr::is_html_output()) {
+  paste("", "{{< include SEM_notation.inp >}}", "") |> cat(sep = "\n")
+}
+```
+
+:::
+
+```{r}
+#| echo: false
+#| warning: false
+#| message: false
+source("_common.R")
+```
+
+The estimation chapter produced parameter estimates in the metric of the data,
+and the chapter on standard errors and test statistics quantified their
+uncertainty. This chapter is about the correlation metric: the metric in which
+loadings are correlations between indicators and factors, regression
+coefficients are expressed in standard-deviation (SD) units, and the variances
+of the variables are fixed to unity. This metric can be reached in two ways. The first
+is to standardize after estimation: the model is fitted in the covariance
+metric and the estimates are rescaled afterwards (@sec-standardized), with
+standard errors obtained by the delta method (@sec-se-standardized). Whether
+the units of the observed variables matter at all is the question of scale
+invariance, and @sec-scale-invariance fixes the vocabulary that the rest of the
+chapter relies on. The second is to fit a correlation structure from the start,
+treating the unit variances as constraints of the model rather than as data
+(@sec-correlation-structures). The two routes are closely related, and
+@sec-std-vs-cor explains when they agree and why analyzing a correlation matrix
+as if it were a covariance matrix is neither of them.
+
+## Standardized parameter estimates {#sec-standardized}
+
+In SEM, the units of the observed and latent variables often have no
+intrinsic meaning (for example, a sum score of Likert items, or a factor whose
+metric has been fixed by a freed marker indicator). It is then customary to
+report standardized parameter estimates alongside the unstandardized
+estimates, so that loadings and regression coefficients are expressed in
+standardized units of their predictor and outcome. lavaan provides three
+standardization schemes, requested through the `type` argument of
+`standardizedSolution()`:
+
+*   `"std_lv"`: only the latent variables are rescaled to unit (model-implied)
+    variance; observed variables are left in their original metric;
+*   `"std_all"`: both latent and observed variables are rescaled to unit
+    variance;
+*   `"std_nox"`: like `"std_all"`, except that exogenous observed
+    covariates are kept in their original metric. This is the recommended
+    choice when the exogenous predictors are dummy-coded or have no
+    natural standardized interpretation.
+
+The standardization is applied after estimation: the unstandardized
+estimates are left unchanged, and the standardized values appear next to
+them, as the `Std.lv` and `Std.all` columns of the `summary()` output
+(or a `Std.nox` column on request) or as the `est.std` column of
+`standardizedSolution()`. Standard
+errors and confidence intervals for the standardized estimates are
+obtained via the delta method (see @sec-se-defined).
+
+### Notation {#sec-stdlv-notation}
+
+Let $\lavParHat$ be the parameter estimates, $\lavCovStructureHat$ the
+model-implied covariance matrix of the observed variables, and let
+$\widehat{\mathrm{Var}}(\lavEta)$ be the model-implied covariance matrix of
+the latent variables (taken from the reduced form $(\mathbf{I} -
+\lavMMBeta)^{-1}\lavMMPsi(\mathbf{I} - \lavMMBeta^{\prime})^{-1}$, plus the
+$\lavMMGamma$ contribution when `conditional_x = TRUE`). Define:
+
+*   $\hat\sigma_{y_p} = \sqrt{[\lavCovStructureHat]_{pp}}$: the
+    model-implied SD of observed variable $y_p$.
+*   $\hat\sigma_{\eta_m} = \sqrt{[\widehat{\mathrm{Var}}(\lavEta)]_{mm}}$:
+    the model-implied SD of latent variable $\eta_m$.
+*   $\hat\sigma_{x_q} = \sqrt{[\lavSampleCovX]_{qq}}$: the (sample-based) SD
+    of exogenous observed covariate $x_q$. This appears only when an
+    exogenous observed covariate is used as a predictor (i.e. when
+    `conditional_x = TRUE`).
+
+Parameter labels follow the LISREL representation of
+@sec-lisrel-notation: $\lambda_{pm}$ for the loading of
+indicator $y_p$ on factor $\eta_m$, $\beta_{mm'}$ and $\gamma_{mq}$ for
+regression coefficients, $\psi_{mm'}$ for residual (co)variances of latent
+variables, $\theta_{pp'}$ for residual (co)variances of observed variables,
+$\alpha_m$ and $\nu_p$ for intercepts of latent and observed variables,
+respectively.
+
+The rescaling rules below are stated in terms of a predictor and an
+outcome. Every parameter that represents a directed effect has both: a
+loading $\lambda_{pm}$ has the factor $\eta_m$ as predictor and the
+indicator $y_p$ as outcome; a regression coefficient $\beta_{mm'}$ has
+$\eta_{m'}$ as predictor and $\eta_m$ as outcome; a coefficient
+$\gamma_{mq}$ has the covariate $x_q$ as predictor. (In the regression
+literature the predictor is also called the regressor and the outcome the
+regressand; we use the plainer terms.) Standardizing such a parameter
+always follows the same recipe: multiply by the SD of the predictor and
+divide by the SD of the outcome, each only insofar as that variable is
+being standardized. The three schemes differ only in which variables
+that is.
+
+### `std.lv` {#sec-stdlv-stdlv}
+
+In the `std.lv` solution, every latent variable is rescaled so that its
+total (model-implied) variance equals one. Parameters that involve only
+observed variables are left unchanged.
+
+A loading $\lambda_{pm}$ from $\eta_m$ to a manifest
+indicator $y_p$ is rescaled by the SD of the latent predictor:
+
+$$
+\lambda_{pm}^{(\text{lv})} = \lambda_{pm}\,\hat\sigma_{\eta_m}.
+$$ {#eq-stdlv-load}
+
+For higher-order loadings (a higher-order factor $\eta_m$ predicting a
+lower-order factor $\eta_{m'}$), the rescaling involves both factor SDs:
+
+$$
+\lambda_{m'm}^{(\text{lv})}
+  = \lambda_{m'm}\,\hat\sigma_{\eta_m}/\hat\sigma_{\eta_{m'}}.
+$$
+
+A regression $\eta_m \sim \eta_{m'}$ is rescaled by both the
+SD of the predictor and the inverse SD of the outcome:
+
+$$
+\beta_{mm'}^{(\text{lv})}
+  = \beta_{mm'}\,\hat\sigma_{\eta_{m'}}/\hat\sigma_{\eta_m}.
+$$ {#eq-stdlv-reg}
+
+For mixed regressions (only one of LHS/RHS is latent), only the
+corresponding factor SD enters the rescaling.
+
+A residual variance $\psi_{mm}$ becomes a proportion
+of unexplained variance:
+
+$$
+\psi_{mm}^{(\text{lv})} = \psi_{mm}/\hat\sigma_{\eta_m}^2.
+$$ {#eq-stdlv-var}
+
+For an off-diagonal residual covariance
+$\psi_{mm'}$ ($m \ne m'$), two conventions are available; see
+@sec-stdlv-covstd below.
+
+A latent intercept becomes $\alpha_m^{(\text{lv})} = \alpha_m/\hat\sigma_{\eta_m}$.
+
+### `std.all` {#sec-stdlv-stdall}
+
+The `std.all` solution starts from `std.lv` and additionally rescales every
+observed variable to unit (model-implied) variance. Parameters that
+already received the latent rescaling get rescaled once more by the
+appropriate observed-variable SD; parameters that do not involve a latent
+variable are rescaled only at this step.
+
+For the indicator loadings, combining @eq-stdlv-load with the observed
+rescaling,
+
+$$
+\lambda_{pm}^{(\text{all})}
+  = \lambda_{pm}^{(\text{lv})}/\hat\sigma_{y_p}
+  = \lambda_{pm}\,\hat\sigma_{\eta_m}/\hat\sigma_{y_p}.
+$$ {#eq-stdall-load}
+
+This is the familiar standardized factor loading, interpretable as the
+correlation between $y_p$ and $\eta_m$ in a single-factor model.
+
+A regression of an observed
+endogenous $y_p$ on an observed predictor $z$ (where $z$ may be either
+endogenous or exogenous) is rescaled as
+
+$$
+\beta_{pz}^{(\text{all})}
+  = \beta_{pz}\,\hat\sigma_{z}/\hat\sigma_{y_p}.
+$$ {#eq-stdall-reg}
+
+When the predictor is latent, the multiplication by $\hat\sigma_{\eta_m}$
+already took place at the `std.lv` step, so
+$\beta_{pm}^{(\text{all})} = \beta_{pm}\,\hat\sigma_{\eta_m}/\hat\sigma_{y_p}$.
+
+A residual variance $\theta_{pp}$ becomes
+a proportion of unexplained variance of $y_p$:
+
+$$
+\theta_{pp}^{(\text{all})} = \theta_{pp}/\hat\sigma_{y_p}^2.
+$$ {#eq-stdall-var}
+
+For an off-diagonal $\theta_{pp'}$ ($p \ne p'$), the same two conventions apply as for $\psi_{mm'}$; see
+@sec-stdlv-covstd.
+
+An observed intercept becomes $\nu_p^{(\text{all})} = \nu_p/\hat\sigma_{y_p}$.
+
+For an ordinal indicator $y_p$ with
+thresholds $\tau_{p,c}$ on the underlying continuous $y_p^{\star}$, the
+thresholds are rescaled by the SD of $y_p^{\star}$:
+$\tau_{p,c}^{(\text{all})} = \tau_{p,c}/\hat\sigma_{y_p^{\star}}$.
+The scaling parameters (the `~*~` operator), which under the Theta
+parameterization carry the reciprocal of the SD of $y_p^{\star}$ in the
+unstandardized solution, are set to one.
+
+### `std.nox` {#sec-stdlv-stdnox}
+
+The `std.nox` solution is identical to `std.all` except that exogenous
+observed covariates ($x$-variables) are kept in their original metric. In
+the regression rescaling, the multiplication by the SD of the predictor is
+skipped whenever the predictor is an exogenous observed covariate:
+
+$$
+\beta_{p x_q}^{(\text{nox})} = \beta_{p x_q}/\hat\sigma_{y_p}.
+$$ {#eq-stdnox-reg}
+
+Variances, covariances and intercepts of $x$-variables are likewise left
+unchanged. Standardized loadings, latent regressions, and residual
+(co)variances of endogenous variables are computed exactly as in `std.all`.
+The exogenous covariates are recognized as such only under
+`fixed_x = TRUE` (the current default when covariates are present); with
+`fixed_x = FALSE` they are ordinary observed variables, `std.nox`
+coincides with `std.all`, and lavaan gives a warning to that effect.
+
+This option is convenient when some of the predictors are dummy variables,
+binary indicators, or experimental conditions, for which a "raw-unit"
+interpretation of the slope is more meaningful than a standardized one.
+
+The `std.nox` scheme is a special case of a more general facility: the
+`type` argument also accepts a character vector of observed variable
+names, as in `standardizedSolution(fit, type = c("x1", "x2"))`. The latent
+variables and the listed observed variables are then standardized, and
+every other observed variable keeps its original metric. In these terms,
+`"std_nox"` is the choice where the list contains all observed variables
+except the exogenous covariates. The general form covers, for example, a
+model whose exogenous covariates mix dummy-coded and continuous variables,
+or an endogenous count variable with a scale of its own. The same vector
+can be passed to the `standardized` argument of `parameterEstimates()`,
+which then adds a `std.user` column.
+
+### The `cov_std` option {#sec-stdlv-covstd}
+
+For off-diagonal (co)variance entries, that is, residual covariances
+between latent variables ($\psi_{mm'}$) or between observed variables
+($\theta_{pp'}$), lavaan offers two conventions, controlled by the
+`cov_std` argument of `standardizedSolution()` (default `TRUE`).
+
+Total-SD rescaling (`cov_std = FALSE`) divides by the total model-implied
+SDs of the two variables:
+
+$$
+\psi_{mm'}^{(\text{lv})}
+  = \psi_{mm'}/(\hat\sigma_{\eta_m}\hat\sigma_{\eta_{m'}}),
+\qquad
+\theta_{pp'}^{(\text{all})}
+  = \theta_{pp'}/(\hat\sigma_{y_p}\hat\sigma_{y_{p'}}).
+$$
+
+The result is the model-implied correlation between $\eta_m$ and $\eta_{m'}$
+(or between $y_p$ and $y_{p'}$).
+
+Residual-SD rescaling (`cov_std = TRUE`, the default) divides by the SDs
+of the residual parts only, that is, by the square roots of the diagonal
+entries of $\lavMMPsi$ (resp. $\lavMMTheta$):
+
+$$
+\psi_{mm'}^{(\text{lv})}
+  = \psi_{mm'}/\sqrt{\psi_{mm}\psi_{m'm'}},
+\qquad
+\theta_{pp'}^{(\text{all})}
+  = \theta_{pp'}/\sqrt{\theta_{pp}\theta_{p'p'}}.
+$$
+
+The result is a partial correlation between the disturbances ($\zeta_m,
+\zeta_{m'}$ or $\epsilon_p, \epsilon_{p'}$), conditional on every other variable
+that enters their structural equation. The default agrees with the
+convention used in Mplus 6.1, AMOS, and EQS; older versions of Mplus
+(4.1 and earlier) used the `cov_std = FALSE` convention.
+
+The `cov_std` argument has no effect on diagonal (variance) entries or on
+parameters that do not involve a covariance.
+
+### Product terms {#sec-stdlv-products}
+
+Standardization is easily misinterpreted when the model contains
+product terms (interaction or quadratic terms, written with a colon in
+the syntax; @sec-latent-interactions), because the naive procedure does
+not produce what the textbook "standardized interaction" means. The
+naive procedure treats a product term such as `x2:x3` as a variable in
+its own right: the interaction coefficient is divided by the standard
+deviation *of the product itself*, and the main-effect coefficients are
+left unchanged. Both steps are wrong. First, $SD(x_2 x_3) \neq
+SD(x_2)\,SD(x_3)$ in general (equality holds for independent,
+zero-mean components, not otherwise), and "one standard deviation of $x_2 x_3$,
+holding $x_2$ and $x_3$ fixed" is not a meaningful change; the
+conventional standardized coefficient rescales the *components*:
+$b \cdot SD(x_2)\,SD(x_3)/SD(y)$ [@Friedrich1982]. Second, with
+uncentered components, the raw main effect of $x_2$ is the slope at
+$x_3 = 0$, an arbitrary point, possibly far outside the data, and the
+naive procedure inherits that reference point.
+
+lavaan therefore applies a component-based treatment to every product
+term, whether its components are latent, observed, or one of each.
+Three corrections are made relative to the naive procedure. First, a
+product term $a{:}b$ is scaled by $SD(a)\,SD(b)$, not by the standard
+deviation of the product. Second, the main effects are reported as
+simple slopes at the component means: for
+$y \sim b_1 x + b_2 z + b_3\, x{:}z + b_4\, x{:}x$, the standardized
+solution standardizes $\partial y/\partial x = b_1 + b_3 z + 2 b_4 x$
+evaluated at $E(x)$ and $E(z)$, rather than the raw $b_1$ (the slope
+at zero). Third, the (co)variances and means involving the product
+terms are mean-centered before standardization, so that the result
+does not depend on how the mean structure happens to be parameterized.
+A component that is not standardized (an exogenous covariate under
+`std.nox`) keeps its metric and is not centered. The Holzinger--Swineford
+data, where the variables are far from zero-mean, illustrate the
+observed case:
+
+```{r}
+fit_prod <- sem('x1 ~ x2 + x3 + x2:x3', data = HolzingerSwineford1939)
+standardizedSolution(fit_prod)[1:3, c("lhs", "op", "rhs", "est.std")]
+b <- coef(fit_prod)[["x1~x2:x3"]]
+b * sd(HolzingerSwineford1939$x2) * sd(HolzingerSwineford1939$x3) /
+    sd(HolzingerSwineford1939$x1)
+```
+
+The interaction row reproduces the component-based value computed by
+hand (to three decimals: lavaan's model-implied SDs use the $N$
+denominator, the sample `sd()` the $N-1$ one), and the main effects
+are the simple slopes at the means of the other component. The same
+numbers are obtained by standardizing the three variables in the data
+and refitting: since $(x_2/s_2)(x_3/s_3) = x_2 x_3/(s_2 s_3)$, the raw
+coefficients of the refitted model *are* the component-based
+standardized ones, and the main effects are automatically slopes at
+the (now zero) means.
+
+```{r}
+HS_z <- data.frame(scale(HolzingerSwineford1939[c("x1", "x2", "x3")]))
+coef(sem('x1 ~ x2 + x3 + x2:x3', data = HS_z, correlation = FALSE))[1:3]
+```
+
+The explicit `correlation = FALSE` tells lavaan that the standardized
+variables are to be analyzed as ordinary data; without it, a warning
+asks whether a correlation structure was intended (@sec-std-vs-cor).
+
+The standardized columns of a product row can thus be read directly,
+for observed and latent product terms alike; they are the quantities
+the applied literature intends. Under `std.nox`, a product of exogenous
+covariates is treated differently by design: the covariates are neither
+rescaled nor centered, so the interaction coefficient is divided by
+$SD(y)$ alone, and the main effects remain slopes at zero, as in the
+unstandardized solution.
+
+For product terms with at least one observed component (`x2:x3`, but
+also a mixed term `f1:x2`, which like a latent product term is only
+available through `sam()`), the treatment is governed by the
+`std_ov_interaction` option. The current default, `"component"`, is
+the treatment just described. The alternative, `"product"`, treats such
+a product term as a variable in its own right (the naive procedure
+above) and reproduces the output of earlier releases; see the
+implementation notes at the end of this chapter. The option is set
+when the model is fitted (`sem(..., std_ov_interaction = "product")`);
+`standardizedSolution()` reads it from the fitted object. Product terms
+with only latent components (available through `sam()`, see
+@sec-sam-interactions) always receive the component-based treatment.
+
+### Defined parameters and constraints {#sec-stdlv-defined}
+
+User-defined parameters (`:=`) are recomputed by applying their defining
+function to the standardized free parameters; equality (`==`) and
+inequality (`<`, `>`) constraint expressions are evaluated likewise
+(`standardizedSolution()` drops these rows by default; `remove_eq =
+FALSE` and `remove_ineq = FALSE` keep them). A constraint that holds for
+the unstandardized estimates therefore does not generally hold for the
+standardized estimates.
+
+### Usage in lavaan {#sec-stdlv-usage}
+
+Most users meet the standardized solution through `summary()`, called
+with `standardized = TRUE`. We use a one-factor model with three
+indicators, and suppress the header of the output to save space:
+
+```{r}
+model <- ' visual =~ x1 + x2 + x3 '
+fit <- cfa(model, data = HolzingerSwineford1939)
+summary(fit, standardized = TRUE, header = FALSE)
+```
+
+Two columns are added to the estimates: `Std.lv` and `Std.all`.
+The standard errors, $z$-statistics and $p$-values remain those of the
+unstandardized estimates; the standardized values are printed alongside
+for interpretation only. A single type can be requested by name
+(`standardized = "std_nox"`), which prints one column.
+
+When the standardized estimates themselves are the quantities of
+interest, for instance to report them with confidence intervals,
+`standardizedSolution()` returns them as a data frame, one row per
+parameter, with the `est.std` column followed by standard errors,
+$z$-statistics, $p$-values and confidence intervals computed for the
+standardized estimates:
+
+```{r}
+standardizedSolution(fit)
+```
+
+The `type` argument selects the variant (`"std_all"`, the default,
+`"std_lv"` or `"std_nox"`). The standard errors use the delta method,
+with the Jacobian of the standardization mapping evaluated at
+$\lavParHat$ (see @sec-se-defined and the next section). Note that the
+standard error of a loading in this table differs from the one in the
+`summary()` output: the former belongs to the standardized loading, the
+latter to the unstandardized one. The fixed variance of the latent
+variable has a standard error of zero and no $z$-statistic.
+
+When the model contains product terms (interaction or quadratic
+terms), both functions apply the component-based corrections of
+@sec-stdlv-products automatically: the product term is scaled by the
+product of the component standard deviations, the main effects are
+reported as simple slopes at the component means, and the moments
+involving the product term are centered first. No extra argument is
+needed; for product terms with an observed component this is the
+current default of the `std_ov_interaction` option.
+
+## Standard errors for standardized estimates {#sec-se-standardized}
+
+Standardized parameter estimates are themselves
+smooth functions of the free parameters $\lavPar$: each `std.lv`, `std.all`,
+or `std.nox` value is obtained by rescaling the corresponding raw estimate
+with model-implied standard deviations of the latent and observed
+variables. Their standard errors therefore arise from the same delta-method
+construction as for user-defined parameters (@sec-se-defined). Writing
+$\mathbf{s}_{\text{type}}(\lavPar)$ for the standardization mapping
+associated with the requested `type` (`"std_lv"`, `"std_all"` or
+`"std_nox"`),
+
+$$
+\widehat{\mathrm{Var}}(\lavParHat^{(z)})
+  = \mathbf{J}_{\text{type}}(\lavParHat)\,
+    \widehat{\mathrm{Var}}(\lavParHat)\,
+    \mathbf{J}_{\text{type}}(\lavParHat)^{\prime},
+\qquad
+\mathbf{J}_{\text{type}}(\lavPar)
+  = \frac{\partial \mathbf{s}_{\text{type}}(\lavPar)}{\partial \lavPar^{\prime}}.
+$$ {#eq-delta-method-std}
+
+The resulting standard errors for the standardized model parameters are
+shown in the `se` column of the `standardizedSolution()` output:
+
+```{r}
+model <- '
+  visual  =~ x1 + x2 + x3
+  textual =~ x4 + x5 + x6
+  speed   =~ x7 + x8 + x9
+'
+fit_ml <- cfa(model, data = HolzingerSwineford1939)
+standardizedSolution(fit_ml)[1:5, ]
+```
+
+Two practical remarks are in order. First, the sampling distribution of standardized
+parameters is not the same as the sampling distribution of unstandardized
+parameters. Therefore, the corresponding standard errors (and $p$-values) may
+differ and lead to conflicting conclusions (e.g., the unstandardized regression
+coefficient is significantly different from zero, while the standardized
+coefficient is not).
+Second, the resulting Wald-type SEs and symmetric confidence intervals are only
+appropriate when $\hat{\mathbf{s}}_{\text{type}}$ is well-approximated by a
+normal distribution. For standardized estimates that lie near a natural
+boundary (e.g., a standardized loading close to $1$ or a standardized variance
+close to $0$), this approximation can be poor; in such cases bootstrap-based
+confidence intervals are preferred. When the model was fitted with
+`se = "bootstrap"`, `standardizedSolution()` reports them automatically,
+by standardizing every bootstrap draw.
+
+As for defined parameters, the delta method used in @eq-delta-method-std is
+by default the first-order delta method. Because the standardization mapping
+$\mathbf{s}_{\text{type}}$ is a nonlinear function of $\lavPar$, the option
+`se_delta_second_order = TRUE` (see @sec-se-defined) also applies here: it
+adds the second-order curvature term of @eq-delta-method-second-order to the
+variance approximation used by `standardizedSolution()`.
+
+## Scale invariance and scale equivariance {#sec-scale-invariance}
+
+The units of the observed variables in SEM are often arbitrary: a sum
+score or an average of the same items, a response time in seconds or in
+milliseconds, a test score on its raw scale or divided by its standard
+deviation. It is natural to ask what happens to the results of an
+analysis when the units change. Suppose every observed variable $y_p$ is
+multiplied by a positive constant $c_p$, so that the rescaled vector is
+$\mathbf{y}^{\star} = \mathbf{C}\mathbf{y}$ with $\mathbf{C} =
+\mathrm{diag}(c_1, \ldots, c_{\lavNY})$. The sample covariance matrix of
+the rescaled variables is $\lavSampleCov^{\star} =
+\mathbf{C}\lavSampleCov\mathbf{C}$, and their population covariance
+matrix is $\lavSigma^{\star} = \mathbf{C}\lavSigma\mathbf{C}$. The
+literature that studies this question uses the terms scale-free,
+scale-invariant and scale-equivariant, but not consistently: the same
+word has been used for different properties, and different words for the
+same property. This section fixes the vocabulary, following
+@YuanLingZhang2024 and @YuanZhang2025, and illustrates it in lavaan. The terms return in the remainder of the chapter, because whether
+standardizing after estimation and fitting a correlation structure give the
+same results depends on them.
+
+### Scale-invariant models {#sec-scale-invariant-models}
+
+The first property belongs to the model, not to the data or to the
+estimator. A covariance structure $\lavSigma(\lavPar)$ is scale-invariant
+(with respect to the observed variables) if, for every positive diagonal
+$\mathbf{C}$ and every admissible parameter vector $\lavPar$, there is
+another admissible parameter vector $\lavPar^{\star}$ such that
+
+$$
+\lavSigma(\lavPar^{\star}) = \mathbf{C}\,\lavSigma(\lavPar)\,\mathbf{C}.
+$$ {#eq-scale-invariant-model}
+
+In words: the set of covariance matrices the model can produce is closed
+under a change of units. The definition is due to @Browne1982; the
+property had been studied for factor models by @KraneMcDonald1978 and
+was established for the full LISREL model by @Dijkstra1990. Its
+consequences are immediate. If the model holds for $\mathbf{y}$, it
+holds for $\mathbf{y}^{\star}$, with the parameter values adjusted. If
+the model is misspecified for $\mathbf{y}$, it is misspecified for
+$\mathbf{y}^{\star}$, and by the same amount: the minimum of the ML
+discrepancy function does not depend on $\mathbf{C}$, so neither do the
+noncentrality parameter and everything that is computed from it.
+
+A model is scale-invariant when its only fixed values and
+constraints are those needed to identify the scales of the latent
+variables (a marker loading or a latent variance fixed per factor), with
+free loadings, free residual (co)variances, and free (co)variances and
+regression coefficients among the latent variables. @YuanLingZhang2024
+call such a model a standard model. Rescaling $y_p$ then only changes the
+values of the parameters in which $y_p$ is involved, by rules given in
+the next subsection. Scale invariance is lost as soon as the model
+contains constraints that tie together parameters of variables with
+different units, or fixed values beyond those needed for identification:
+equality constraints on loadings or residual variances across indicators
+(the tau-equivalent and parallel measurement models), loadings fixed at
+nonzero values other than the marker (the growth curve model, whose fixed
+loading pattern $0, 1, 2, 3$ presumes that every occasion is measured in
+the same unit), or a residual variance fixed at a given value (a single
+indicator with a fixed reliability). For such a model, rescaling one
+variable changes what the constraint says, and in general changes the
+fit. The constraint is not wrong; it is a statement about the variables
+in their original units and a different statement in other units, and
+the two statements cannot both hold unless the variables involved are
+rescaled by the same factor [@YuanZhang2025].
+
+### Invariant, equivariant and dependent quantities {#sec-scale-equivariant}
+
+The second set of properties belongs to the quantities computed from a
+fit: parameter estimates, standard errors, test statistics and fit
+measures. A quantity is scale-invariant if its value does not change
+when the observed variables are rescaled. It is scale-equivariant if it
+changes in the same way as the variables do: the new value is the old
+value times a known product or ratio of the $c_p$. A standard error is
+parallel-scale-equivariant if it changes in the same way as the estimate
+it belongs to, so that their ratio, the $z$ statistic, is
+scale-invariant. A quantity that is neither invariant nor equivariant is
+scale-dependent.
+
+For a scale-invariant model fitted by ML, @YuanLingZhang2024 establish
+the following.
+
+*   The chi-square statistic, and every fit measure derived from it, is
+    scale-invariant, because the ML discrepancy function satisfies
+    $F_{\mathrm{ML}}(\mathbf{C}\lavSampleCov\mathbf{C},
+    \mathbf{C}\lavSigma\mathbf{C}) = F_{\mathrm{ML}}(\lavSampleCov,
+    \lavSigma)$. The loglikelihood is not invariant: it shifts by the
+    constant $-\lavSampleNobs \sum_p \log c_p$, and so do AIC and BIC.
+    Differences in loglikelihood, AIC or BIC between models fitted to the
+    same rescaled data are invariant, so model comparisons are not
+    affected.
+*   The parameter estimates are scale-equivariant. The rules are the
+    ones the standardized solution of @sec-standardized applies with the
+    inverse standard deviations in the role of the $c_p$: a residual
+    (co)variance $\theta_{pp'}$ becomes $c_p c_{p'} \theta_{pp'}$; a loading
+    $\lambda_{pm}$ becomes $c_p \lambda_{pm} / c^{(\eta)}_m$, where
+    $c^{(\eta)}_m$ is the factor by which the latent variable $\eta_m$ is
+    rescaled; a latent (co)variance $\psi_{mm'}$ becomes
+    $c^{(\eta)}_m c^{(\eta)}_{m'} \psi_{mm'}$, and a regression coefficient
+    $\beta_{mm'}$ becomes $c^{(\eta)}_m \beta_{mm'} / c^{(\eta)}_{m'}$. A
+    latent variable has no unit of its own, so $c^{(\eta)}_m$ is dictated
+    by the way its scale is identified. With a marker indicator (the
+    default), the latent variable inherits the rescaling of its marker:
+    $c^{(\eta)}_m$ equals the $c_p$ of the marker, and rescaling an
+    indicator that is not a marker leaves the latent part of the model
+    untouched. With `std_lv = TRUE`, the (residual) variances of the
+    latent variables are fixed at one, which does not change when the
+    indicators are rescaled, so $c^{(\eta)}_m = 1$ for every factor: the
+    latent (co)variances and the regression coefficients among latent
+    variables are then scale-invariant, and only the loadings and
+    residual variances of the rescaled indicators change.
+*   The standard errors are parallel-scale-equivariant. All $z$
+    statistics and $p$-values are therefore scale-invariant, and
+    confidence intervals rescale together with their estimates.
+*   The `std.all` solution, with its standard errors, is scale-invariant:
+    it depends on the data only through the sample correlations. The
+    `std.lv` solution keeps the observed variables in their own units, so
+    its loadings and residual variances are equivariant, and only its
+    latent part is invariant.
+
+The same vocabulary applies to a change of scale of the latent variables
+themselves: fixing the marker loading at a value other than one, fixing
+the latent variance instead of a loading, or choosing a different
+indicator as the marker. The estimates are again equivariant and the
+chi-square statistic is invariant. The standard errors, however, are
+parallel-scale-equivariant only as long as the set of anchors stays the
+same. When a different indicator is chosen as the marker, the $z$
+statistics of the parameters directly connected to that latent variable
+(its loadings, its variance, its covariances, and the regression
+coefficients to and from it) change, while the parameters that are not directly connected to
+it keep their $z$ statistics [@GonzalezGriffin2001; @YuanLingZhang2024].
+This is the lack of invariance of the Wald test under reparameterization
+discussed in @sec-htest-wald-z, seen from a different angle; the
+likelihood ratio test does not suffer from it.
+
+### The role of the estimator {#sec-scale-estimator}
+
+Scale invariance of the model does not by itself make the estimates
+equivariant. That also requires the discrepancy function to be
+unaffected by the change of units,
+$F(\mathbf{C}\lavSampleCov\mathbf{C}, \mathbf{C}\lavSigma\mathbf{C}) =
+F(\lavSampleCov, \lavSigma)$, a property @Browne1982 called a scale-free
+estimation process. The ML discrepancy function has it, and so do GLS,
+WLS and DWLS: their weight matrices are built from the sample moments
+(or from $\lavGamma$) and transform along with the residuals. The robust
+corrections of the MLM and MLR families inherit the property as well.
+The exception is ULS, which minimizes the unweighted sum of squared
+residuals $\sum_{p \le p'} (s_{pp'} - \sigma_{pp'})^2$: after rescaling,
+the residuals of the variables with the largest $c_p$ dominate the sum,
+and the minimizer moves. ULS estimates are therefore scale-dependent
+even for a scale-invariant model, and the standardized solution of a ULS
+fit changes with the units of the data. For ULS, standardizing the data
+beforehand (or fitting the correlation structure, @sec-correlation-structures)
+is not a cosmetic choice but part of the model specification.
+
+### The term scale-free {#sec-scale-free}
+
+The older term scale-free has been used for several of the properties
+above, which is why this book avoids it. @KraneMcDonald1978 called an
+estimation method scale-free when a change of units merely rescales the
+estimates (scale-equivariant estimates in the vocabulary above), and
+called an estimator scale-invariant when its value is unaltered.
+@SwaminathanAlgina1978 used scale freeness for the loadings and unique
+variances of a factor model that rescale together with the variables
+(again equivariance), and noted that the property depends on the
+identification constraints, not just on the estimation method.
+@Browne1982 used it for the discrepancy function, as above. @Cudeck1989,
+the reference for the hybrid analysis discussed in the next section,
+used scale-free for parameters whose values do not change under
+rescaling (scale-invariant parameters, such as the factor correlations
+of a model with unit-variance factors), and scale-dependent for all
+others. His statement that the standard errors of the scale-free
+parameters stay correct when a correlation matrix is analyzed as if it
+were a covariance matrix, while those of the scale-dependent parameters
+do not, must be read with that meaning. In short: scale-invariant is a
+property of a model, or of a quantity whose value does not change;
+scale-equivariant is a property of a quantity that changes in step with
+the units; and scale-free is best avoided, or defined when used.
+
+### An example {#sec-scale-example}
+
+We rescale two variables of the Holzinger and Swineford data: `x1` is
+multiplied by ten and `x4` is divided by two. Both are markers in the
+three-factor model of @sec-se-standardized, so the factors `visual` and
+`textual` inherit the factors ten and one half. The test statistic and
+the fit measures derived from it do not change; the loglikelihood does:
+
+```{r}
+HS_star  <- transform(HolzingerSwineford1939, x1 = 10 * x1, x4 = x4 / 2)
+fit_star <- cfa(model, data = HS_star)
+fm <- c("chisq", "df", "pvalue", "cfi", "rmsea", "logl")
+rbind(original = fitMeasures(fit_ml, fm), rescaled = fitMeasures(fit_star, fm))
+```
+
+The estimates change by the factors predicted by the rules above, and
+the $z$ statistics do not change at all:
+
+```{r}
+pe      <- parameterEstimates(fit_ml)
+pe_star <- parameterEstimates(fit_star)
+cmp <- data.frame(pe[, 1:3], est = pe$est, est_star = pe_star$est,
+                  ratio = pe_star$est / pe$est, z = pe$z, z_star = pe_star$z)
+print(subset(cmp, lhs %in% c("visual", "textual") | rhs %in% c("x1", "x2")),
+      digits = 3)
+```
+
+The loading of `x2` on `visual` is divided by ten, because `visual`
+itself is now measured in the units of the rescaled `x1`; the loading of
+`x5` is doubled; the residual variance of `x1` and the variance of
+`visual` are multiplied by a hundred, the variance of `textual` by a
+quarter, and their covariance by five. The residual variance of `x2`,
+which was not rescaled, is unchanged. The `std.all` solution is the same
+for both fits:
+
+```{r}
+max(abs(standardizedSolution(fit_ml)$est.std -
+        standardizedSolution(fit_star)$est.std))
+```
+
+Now consider a model that is not scale-invariant: the loadings of `x2`
+and `x3` are constrained to be equal. Rescaling `x2` alone changes the
+meaning of the constraint, and with it the fit:
+
+```{r}
+model_eq <- '
+  visual  =~ x1 + a*x2 + a*x3
+  textual =~ x4 + x5 + x6
+  speed   =~ x7 + x8 + x9
+'
+HS_x2 <- transform(HolzingerSwineford1939, x2 = 10 * x2)
+fit_eq      <- cfa(model_eq, data = HolzingerSwineford1939)
+fit_eq_star <- cfa(model_eq, data = HS_x2)
+c(original = fitMeasures(fit_eq, "chisq")[[1]],
+  rescaled = fitMeasures(fit_eq_star, "chisq")[[1]])
+```
+
+Finally, the estimator matters. We return to the scale-invariant
+three-factor model, but fit it by ULS, and merely double `x1`. The
+minimum of the discrepancy function moves, and so does the standardized
+solution:
+
+```{r}
+HS_two       <- transform(HolzingerSwineford1939, x1 = 2 * x1)
+fit_uls      <- cfa(model, data = HolzingerSwineford1939, estimator = "ULS")
+fit_uls_star <- cfa(model, data = HS_two, estimator = "ULS")
+c(fmin      = fitMeasures(fit_uls, "fmin")[[1]],
+  fmin_star = fitMeasures(fit_uls_star, "fmin")[[1]])
+cbind(standardizedSolution(fit_uls)[1:3, 1:4],
+      est.std_star = standardizedSolution(fit_uls_star)$est.std[1:3])
+```
+
+With ML, GLS or WLS, the same change of units leaves the standardized
+loadings untouched.
+
+## Standardizing versus fitting a correlation structure {#sec-std-vs-cor}
+
+Sometimes the object of interest is a correlation structure: the
+variances of the observed variables carry no information about the
+model (or no meaning at all, as with standardized test scores), and
+the model is meant to reproduce the correlation matrix. A widespread
+practice used to be to analyze the sample correlation matrix with a
+covariance-structure program as if it were a covariance matrix. The
+consequences of this practice were documented by @Cudeck1989: for
+scale-invariant models the parameter estimates and the test statistic
+are correct, but the standard errors are not, and for models that are
+not scale-invariant even the estimates and the test are distorted. The
+reason is straightforward. A covariance-structure analysis assumes
+that every sample moment, diagonal included, varies from sample
+to sample, whereas the diagonal of a correlation matrix is fixed at one
+by construction; and each off-diagonal $r_{pp'}$ reflects the sampling
+variability of the three moments it is computed from
+($s_{pp'}$, $s_{pp}$, $s_{p'p'}$), not just one. Both facts change the
+sampling variability of the input, and standard errors that ignore them
+are wrong, in either direction.
+
+A correlation-structure analysis is related to, but not the same as, the
+standardized solution of the previous sections. The `std.all` solution
+rescales the estimates of a covariance-structure fit after estimation, and
+its standard errors (@sec-se-standardized) are delta-method
+transformations of the covariance-metric standard errors. A
+correlation-structure analysis fits the model to the correlations
+directly, treating the unit diagonal as a constraint rather than as data.
+For scale-invariant models (@sec-scale-invariant-models), the two routes
+agree: the
+correlation-metric maximum likelihood estimates coincide with the
+`std.all` solution of the covariance-metric fit, and so do their standard
+errors and the test statistic. A two-factor model for the Holzinger and
+Swineford data illustrates this. We fit it once in the covariance
+metric, and once as a correlation structure (`correlation = TRUE`, with
+`std_lv = TRUE` so that the factors are standardized as well), and put
+the `std.all` solution of the first fit next to the estimates of the
+second, for the loadings and the factor correlation:
+
+```{r}
+model <- ' visual  =~ x1 + x2 + x3
+           textual =~ x4 + x5 + x6 '
+fit_cov <- cfa(model, data = HolzingerSwineford1939)
+fit_cor <- cfa(model, data = HolzingerSwineford1939,
+               correlation = TRUE, std_lv = TRUE)
+std <- standardizedSolution(fit_cov)
+pe  <- parameterEstimates(fit_cor)
+idx <- which(std$op == "=~" | (std$op == "~~" & std$lhs != std$rhs))
+num <- round(cbind(cov = std[idx, c("est.std", "se")],
+                   cor = pe[idx, c("est", "se")]), 3)
+cbind(std[idx, c("lhs", "op", "rhs")], num)
+round(c(cov = fitMeasures(fit_cov, "chisq"),
+        cor = fitMeasures(fit_cor, "chisq")), 3)
+```
+
+Estimates, standard errors and the chi-square statistic agree (to six
+decimals; the remaining difference is optimizer precision). The residual
+variances of the correlation-structure fit are derived quantities, one
+minus the explained variance, and are reported without standard errors.
+The two routes differ in two situations. When the model is not
+scale-invariant, for instance when loadings or residual variances are
+constrained to be equal across variables with different variances, the
+constraints mean different things in the two metrics, and only the
+correlation-structure analysis imposes them in the metric the user
+intends. And when the only available input is a correlation matrix, there
+is no covariance-structure fit to standardize, and the question is how to
+analyze the correlations properly. In both situations the answer is to
+fit the correlation structure, which is what `correlation = TRUE` does.
+What is never correct is the hybrid that @Cudeck1989 warns against, in
+which a correlation matrix is submitted to a covariance-structure analysis
+as if it were a covariance matrix. lavaan guards against the accidental
+version of this mistake: when every variance in `sample_cov` equals one
+and the `correlation` argument was not given, a warning suggests
+`correlation = TRUE`, or an explicit `correlation = FALSE` for those who
+do want the covariance-structure analysis. The same warning is given for
+raw data in which all the continuous variables of the model were
+standardized to unit variance beforehand (product terms are not
+counted).
+
+A small simulation illustrates the consequences. We generate data
+from a standardized one-factor model, and compare, over 200
+replications, the actual sampling variability of the first
+(standardized) loading with the standard errors reported by (a) the
+proper correlation-structure analysis and (b) the analysis that treats
+the correlation matrix as if it were a covariance matrix:
+
+```{r}
+#| cache: true
+pop <- '
+  f =~ 0.8*y1 + 0.7*y2 + 0.6*y3
+  y1 ~~ 0.36*y1
+  y2 ~~ 0.51*y2
+  y3 ~~ 0.64*y3
+'
+mod <- ' f =~ y1 + y2 + y3 '
+set.seed(1)
+res <- t(sapply(1:200, function(r) {
+  D  <- lavSimulateData(pop, sample_nobs = 300)
+  fr <- sem(mod, data = D, correlation = TRUE,             # proper
+            std_lv = TRUE)
+  fw <- sem(mod, sample_cov = cov2cor(cov(D)),             # as-if
+            sample_nobs = 300, std_lv = TRUE, estimator = "ML",
+            sample_cov_rescale = FALSE, correlation = FALSE)
+  pr <- parameterEstimates(fr); pw <- parameterEstimates(fw)
+  c(est = pr$est[1], se_proper = pr$se[1], se_asif = pw$se[1])
+}))
+c(empirical_SD = sd(res[, "est"]),
+  mean_SE_proper = mean(res[, "se_proper"]),
+  mean_SE_asif   = mean(res[, "se_asif"]))
+```
+
+The model is scale-invariant, so both analyses return the same
+estimate of the loading in every replication. The standard error from
+the correlation-structure analysis stays close to the true sampling
+variability of that estimate; the standard error from the naive
+analysis is about a third too large here. The direction of the error
+is not predictable: depending on the model and the parameter, the
+naive standard errors can be too large or too small [@Cudeck1989].
+
+## Correlation structures {#sec-correlation-structures}
+
+Setting `correlation = TRUE` makes lavaan fit the correlation structure
+properly. This changes more than the input matrix. The model gains a
+constraint and loses parameters, the set of summary statistics that
+counts as data shrinks, the sampling variability of those statistics
+is no longer that of covariances, and the discrepancy functions, the
+standard errors, the test statistic and the standardized solution all
+follow. This section discusses these changes one by one, with the
+two-factor model of the previous section as the running example:
+`fit_cov` is the covariance-metric fit, and `fit_cor` the
+correlation-structure fit with `std_lv = TRUE`. The header of the
+`summary()` output reports `Correlation structure TRUE` (or `Partial`,
+see @sec-cor-partial) for such a fit, so that the metric of the estimates
+is visible at a glance. The estimators and the features that combine with
+a correlation structure are discussed at the end.
+
+### The model {#sec-cor-model}
+
+A correlation structure is a covariance structure with one extra
+requirement: the model-implied variances of the standardized observed
+variables must equal one. The specification side is described in
+@sec-partable-correlation; the effect of the requirement on the
+parameter table of the running example is shown below:
+
+```{r}
+parTable(fit_cor)[, c("lhs", "op", "rhs", "user", "free", "est")]
+```
+
+The table differs from the covariance-metric table in three respects. The residual
+variances of the observed variables are no longer free parameters
+(their `free` entry is zero): each is a derived quantity, one minus
+the variance explained by the model, filled in after estimation so
+that the implied variance equals one. A scaling row (`~*~`) is added
+for every standardized variable; under the default ML estimator these
+rows are free parameters (the reason is given in @sec-cor-estimation),
+under the least-squares estimators they are fixed to one. The latent
+part of the model is untouched: with `std_lv = TRUE` the factor
+variances are fixed to one and the factor covariance is a correlation;
+with the marker method the factor variances would be free parameters
+instead, expressed in the metric of the standardized marker. The
+model-implied correlation matrix is available through
+`lavInspect(fit_cor, "cor_ov")`, and has a unit diagonal whatever the
+estimator.
+
+### What counts as data {#sec-cor-data}
+
+In a covariance-structure analysis the data are the $P(P+1)/2$
+nonduplicated elements of the sample covariance matrix. In a
+correlation structure the diagonal carries no information, since every
+sample correlation matrix has ones there, and the data are the
+$P(P-1)/2$ sample correlations. The count of summary statistics of
+@sec-df drops by $P$, and so does the count of free parameters, which
+loses the $P$ residual variances; the degrees of freedom are unchanged.
+The ML route reaches the same degrees of freedom by a different
+bookkeeping: it keeps the full set of $P(P+1)/2$ moments and adds the
+$P$ scaling parameters to the free parameters instead. The two
+bookkeepings are visible in the fitted objects:
+
+```{r}
+fit_gls <- cfa(model, data = HolzingerSwineford1939,
+               correlation = TRUE, std_lv = TRUE, estimator = "GLS")
+sapply(list(cov = fit_cov, cor_ml = fit_cor, cor_gls = fit_gls),
+       fitMeasures, c("npar", "df"))
+```
+
+The covariance fit has thirteen parameters (six loadings, one factor
+correlation, six residual variances) for twenty-one statistics. The ML
+correlation fit also reports thirteen (the six residual variances are
+replaced by six scaling parameters) for the same twenty-one statistics.
+The GLS correlation fit reports seven parameters for the fifteen
+correlations. All three have eight degrees of freedom.
+
+### Sampling variability {#sec-cor-gamma}
+
+Since the statistics have changed, so has their sampling variability.
+A sample correlation $r_{pp'}$ is a function of three sample moments,
+the covariance $s_{pp'}$ and the two variances $s_{pp}$ and
+$s_{p'p'}$, and it does not vary from sample to sample like a rescaled
+covariance would; this is the source of the wrong standard errors of
+@sec-std-vs-cor. The asymptotic covariance matrix of the correlations
+follows from the raw $\lavGamma$ by the delta method,
+$\lavGamma_R = \mathbf{J} \lavGamma \mathbf{J}'$ (@eq-gamma-cor), with
+the Jacobian of @sec-gamma-cor. Applied to the normal-theory
+$\lavGamma$, the transformation gives the normal-theory covariance
+matrix of the correlations [@NeudeckerWesselman1990], whose inverse
+is the GLS weight matrix and on which the normal-theory standard
+errors are based; applied to the distribution-free estimate of @sec-gamma-est,
+it gives the weight matrix of WLS and the sandwich ingredient of the
+robust standard errors and tests. In the running example,
+`lavTech(fit_gls, "gamma")` is the distribution-free $15 \times 15$
+estimate for the correlations. The ML route does not form $\lavGamma_R$ at all: it
+works with the raw moments and, for its robust variants, with the raw
+$21 \times 21$ $\lavGamma$, and lets the free scaling parameters absorb
+the variances.
+
+### Estimation {#sec-cor-estimation}
+
+The default estimator for a correlation structure is maximum
+likelihood, implemented by what we call
+Delta-augmentation: internally, lavaan fits the covariance structure
+$\lavSigma = \lavDelta \, \mathbf{P}(\lavPar) \, \lavDelta$,
+where the scaling factors on the diagonal of $\lavDelta$ (the
+`~*~` rows of the parameter table) are treated as free parameters and
+$\mathbf{P}(\lavPar)$ is the model-implied correlation matrix with unit
+diagonal, and maximizes the ordinary likelihood in the full moment
+space. The augmented model is scale-invariant by construction (the
+scaling factors absorb any change of units), so the correlation-metric
+estimates, standard errors, and test statistic are scale-invariant
+themselves: identical whether the input is raw data, a covariance matrix,
+or a correlation matrix. For scale-invariant models they coincide
+with the `std.all` solution of a plain covariance-metric ML fit, as
+@sec-std-vs-cor showed. All
+likelihood-based quantities then carry over: the loglikelihood (and
+with it AIC and BIC), the likelihood-ratio test, and the robust `"MLM"`
+and `"MLR"` variants.
+
+The least-squares estimators of the estimation chapter (@sec-wls)
+remain available on request, and work directly in the correlation
+metric: the observed variables are standardized first, the statistics
+are the sample correlations, and the discrepancy function is the
+quadratic form of @sec-wls-framework in the vector of correlation
+residuals, $[\mathbf{r} - \boldsymbol{\rho}(\lavPar)]' \lavV
+[\mathbf{r} - \boldsymbol{\rho}(\lavPar)]$. The weight matrix $\lavV$
+is the inverse of the normal-theory $\lavGamma_R$ for `"GLS"` (so that
+the standard errors and the test are correct under normality), the
+inverse of the distribution-free $\lavGamma_R$ for `"WLS"` (correct
+under nonnormality), and the identity for `"ULS"`. The estimates of
+the different estimators differ slightly, as they do for a covariance
+structure, since they minimize different discrepancy functions:
+
+```{r}
+fit_wls <- cfa(model, data = HolzingerSwineford1939,
+               correlation = TRUE, std_lv = TRUE, estimator = "WLS")
+pe  <- function(fit) parameterEstimates(fit)[c(1:6, 15), c("est", "se")]
+num <- round(cbind(ml = pe(fit_cor), gls = pe(fit_gls), wls = pe(fit_wls)), 3)
+cbind(parTable(fit_cor)[c(1:6, 15), c("lhs", "op", "rhs")], num)
+```
+
+In the few settings the ML approach does not cover in version
+`r lav_version`, a defaulted estimator falls back to GLS without a
+message; an explicitly requested ML-family estimator that must fall
+back issues a warning (with the robust variants mapped to their GLS
+analogues).
+
+### Standard errors and the model test {#sec-cor-setest}
+
+Under ML, the standard errors come from the information matrix of the
+augmented model (expected or observed, @sec-information-expected),
+inverted as usual. The scaling parameters are estimated jointly with
+the correlation-metric parameters, and the `summary()` output reports
+them in a block of their own; for the parameters of interest, the
+relevant rows and columns of the inverse are read off. For
+scale-invariant models these standard errors equal the delta-method
+standard errors of the `std.all` solution. The robust variants apply
+the sandwich of @sec-se-robust with the raw $\lavGamma$. Under GLS and
+WLS, the standard errors are the usual
+$(\boldsymbol{\Delta}' \lavV \boldsymbol{\Delta})^{-1}$ of
+@sec-se-standard, with $\boldsymbol{\Delta}$ the Jacobian of the
+model-implied correlations, and the robust versions use
+$\lavGamma_R$ in the sandwich. The derived residual variances have no
+standard error in the parameter table under any estimator; the
+standardized solution supplies one (@sec-cor-after).
+
+The model test follows the same split. Under ML it is the
+likelihood-ratio test of the augmented model against the saturated
+model in the full moment space, and it equals the covariance-metric
+test for scale-invariant models. Under GLS and WLS it is $N$ times the
+minimum of the discrepancy function (@sec-test-standard); the scaled
+test statistics of the `WLSM`, `WLSMV`, `ULSM` and `ULSMV` variants
+(@sec-test-robust) and the distribution-free residual-based test of
+@sec-test-residual use $\lavGamma_R$:
+
+```{r}
+round(sapply(list(cov = fit_cov, cor_ml = fit_cor,
+                  cor_gls = fit_gls, cor_wls = fit_wls),
+             fitMeasures, c("chisq", "df", "pvalue")), 3)
+```
+
+### Standardization, fit measures and residuals {#sec-cor-after}
+
+The estimates of a correlation structure are already in the `std.all`
+metric, and `standardizedSolution()` applied to `fit_cor` returns them
+unchanged in its `est.std` column (the scaling parameters are set to
+one). It is still useful, because it
+attaches a delta-method standard error to the derived residual
+variances, which the parameter table reports without one:
+
+```{r}
+standardizedSolution(fit_cor)[7:9, ]
+```
+
+These are the same values as in the `std.all` solution of the
+covariance fit. The `std.lv` solution standardizes the latent variables
+only, which changes nothing here since the factors already have unit
+variance; with the marker method it would rescale the loadings and the
+factor covariance to the unit-variance metric of the factors.
+
+Fit measures are computed from the test statistic and the degrees of
+freedom in the usual way. The likelihood-based ones (loglikelihood,
+AIC, BIC) exist only under ML, where they belong to the augmented
+model. The incremental indices (@sec-fit-baseline) compare against the
+independence model fitted in the same metric and with the same
+estimator, so that CFI and TLI of the GLS fit are not comparable to
+those of the ML fit. The SRMR is based on the correlation residuals
+(@sec-fit-srmr), as always. The residuals of @sec-residuals are
+correlation residuals by construction: `lavResiduals(fit_cor)` reports
+the difference between the sample correlations and the model-implied
+correlations, with the `cor_bentler` type selected by default, and
+can be standardized (`zstat = TRUE`) with the correlation-metric
+standard errors.
+
+### Partial correlation structures {#sec-cor-partial}
+
+The `correlation` argument also accepts a character vector of
+variable names: a partial correlation structure, in which only the listed
+variables are standardized while the others keep their original metric
+(useful when some variables, such as dummy indicators or count
+variables, have a meaningful scale of their own). The delta-method
+transformation of @sec-gamma-cor covers this case with the same Jacobian.
+
+### Combining with other features {#sec-cor-combinations}
+
+The ML approach can be combined with most other features: a mean
+structure (the intercepts are then expressed in the standardized metric,
+as the sample means divided by the scaling parameters, while the implied
+means in the original metric still reproduce the sample means; under the
+least-squares estimators, which standardize the data beforehand, the
+intercepts are zero; the correlation structure is unaffected either
+way), incomplete data by full-information ML (`missing = "ml"`, which
+requires `conditional_x = FALSE`; combine with `estimator = "MLR"` for
+sandwich standard errors), `conditional_x = TRUE` (the exogenous
+covariates are standardized internally, and the unit-variance
+constraint then applies to the marginal outcome variances, so the
+result matches the joint `fixed_x = TRUE` fit), and composite (`<~`)
+models. It remains limited to single-level, continuous analyses, and a
+few combinations stop early with an informative error message: two-stage
+missing data, the estimators that use their own moment computations
+(IV, JS, MGM, DLS, ...), models that mix ordered and continuous
+endogenous variables, and `sam()`. For ordinal variables, the
+polychoric correlation matrix is a correlation structure by
+construction, and the procedures of the categorical-data
+chapter (which the `estimator = "catML"` alias combines with
+`correlation = TRUE` internally) are used instead.
+
+If the model contains observed product terms (`x1:y1`,
+@sec-latent-interactions) under `correlation = TRUE`, the product
+terms are automatically excluded from the correlation set (the
+product of two standardized variables does not have unit variance)
+and, since product moments are typically strongly nonnormal, the
+normal-theory standard errors for their rows can be too small;
+consider `se = "robust.sem"` in that case.
+
+### Cudeck's school-subjects example {#sec-cor-cudeck}
+
+To close the section, we reproduce the example with which @Cudeck1989
+demonstrated the effect of the input matrix on the standard errors
+(his Table 4). The data are the correlations among six school
+subjects for 220 pupils, taken from @Everitt1984 and listed as the
+third data set of Cudeck's Table 1. The model has a verbal factor
+(French, English, History) and a mathematics factor (Arithmetic,
+Algebra, Geometry),
+with unit factor variances and a free factor correlation. Cudeck
+fitted it with LISREL, which uses the Wishart likelihood (the test
+statistic is $N-1$ times the minimum of the discrepancy function,
+@sec-wml), and reported the maximum likelihood estimates, the standard
+errors that LISREL printed when the correlation matrix was treated as a
+covariance matrix, and the corrected standard errors for a correlation
+structure, computed from the formulas in
+@LawleyMaxwell1971 [section 7.7]. We fit the model twice, once as if
+the correlations were covariances and once as a correlation structure,
+with
+`likelihood = "wishart"` in both cases to match the test statistic:
+
+```{r}
+lower <- '
+ 1.00
+  .44 1.00
+  .41  .35 1.00
+  .29  .35  .16 1.00
+  .33  .32  .19  .59 1.00
+  .25  .33  .18  .47  .46 1.00 '
+R <- lav_getcov(lower, names = c("French", "English", "History",
+                                 "Arithmetic", "Algebra", "Geometry"))
+model <- ' verbal =~ French + English + History
+           math   =~ Arithmetic + Algebra + Geometry '
+fit_asif <- cfa(model, sample_cov = R, sample_nobs = 220, std_lv = TRUE,
+                correlation = FALSE, likelihood = "wishart")
+fit_cor  <- cfa(model, sample_cov = R, sample_nobs = 220, std_lv = TRUE,
+                correlation = TRUE, likelihood = "wishart")
+round(c(asif = fitMeasures(fit_asif, "chisq"),
+        cor  = fitMeasures(fit_cor, "chisq")), 3)
+```
+
+Both fits give the chi-square statistic of 7.92 on 8 degrees of freedom
+reported in the paper: the model is scale-invariant, and the test does
+not depend on the route. The standard errors do. We collect the
+estimates with the standard errors of both fits, taking the
+correlation-structure values from `standardizedSolution()` so that the
+derived residual variances get a standard error as well:
+
+```{r}
+idx  <- c(1:6, 15, 7:12)
+asif <- parameterEstimates(fit_asif)[idx, ]
+std  <- standardizedSolution(fit_cor)[idx, ]
+data.frame(asif[, c("lhs", "op", "rhs")], est = round(asif$est, 3),
+           se_asif = round(asif$se, 3), se_cor = round(std$se, 3))
+```
+
+The three numeric columns reproduce the estimate, uncorrected and
+corrected columns of Cudeck's Table 4 to the three decimals printed
+there, with a single exception: for the residual variance of History
+the table prints a corrected standard error of .080, where lavaan gives
+.068 (the other five residual variances agree, which suggests a
+misprint). The pattern is the one Cudeck describes. The factor
+correlation is the only scale-invariant parameter of the model (the
+only "scale-free" one in Cudeck's terminology, @sec-scale-free), and
+its standard error is the same in both columns. The standard errors of
+the loadings are too large when the correlations are treated as
+covariances, by up to 48% (on the printed values) for the two largest
+loadings of the mathematics factor, and the residual-variance standard errors deviate
+by smaller amounts in either direction.
+
+## Implementation notes {#sec-stdcor-impl}
+
+This section collects details that are tied to the current implementation
+of lavaan (the R package, version `r lav_version`) rather than to the
+concepts of the main text. Internal file and function names may change or
+move at any release, while everything reachable through the user interface
+stays put. @tbl-stdcor-files maps the procedures of this chapter to their
+source files.
+
+Product terms with an observed component were standardized differently
+before version 0.7-3. A product term with at least one observed
+component (`x2:x3`, but also a mixed term `f1:x2`) was treated as a
+variable in its own right: the interaction coefficient was divided by
+the model-implied standard deviation of the product itself, the main
+effects of its components were not adjusted, and the (co)variances and
+means involving the product term were not centered. Only product terms
+with two latent components received the component-based corrections of
+@sec-stdlv-products. Setting `std_ov_interaction = "product"` when
+fitting the model reproduces that output; on the example of
+@sec-stdlv-products:
+
+```{r}
+fit_old <- sem('x1 ~ x2 + x3 + x2:x3', data = HolzingerSwineford1939,
+               std_ov_interaction = "product")
+standardizedSolution(fit_old)[1:3, c("lhs", "op", "rhs", "est.std")]
+```
+
+The "standardized" interaction is more than six times the
+component-based value, and the main effect of `x3` exceeds one: it is a
+simple slope at `x2 = 0`, a value far outside the range observed in the
+sample. Readers of output produced by older versions should keep this in
+mind. Under the old convention, the practical advice was to ignore the
+product row of the `std.all` column and to standardize (or at least
+mean-center) the component variables in the data before fitting; with
+the current default, this gives the same result as the standardized
+solution of the raw-data fit. Fitted objects saved by older versions
+carry no `std_ov_interaction` option; `standardizedSolution()` then
+falls back to `"product"`, so that their standardized solution does not
+change when it is recomputed under the current version.
+
+In the current R implementation, the three corrections are applied for
+all product terms by `lav_standardize_int_terms()`, and
+`lav_standardize_ov_int_mode()` reads the option from the fitted
+object; both are defined in `lav_standardize.R`.
+
+::: {.tbl-hang}
+| Topic | File(s) |
+|:---|:---|
+| standardized estimates (`Std.lv`, `Std.all`, `Std.nox`); product terms in `lav_standardize_int_terms()` | `lav_standardize.R` |
+| model-implied standard deviations used by the standardization (`lav_model_vy()`, `lav_model_veta()`) | `lav_model_compute.R` |
+| delta-method standard errors of the standardized solution (`standardizedSolution()`) | `lav_standardize.R` |
+| correlation structures: scaling-factor rows (`~*~`), the Delta-augmented model and its objective | `lav_partable_flat.R`<br>`lav_partable_unrestricted.R`<br>`lav_model.R`<br>`lav_model_objective.R` |
+| Gamma matrix of the correlations (delta-method Jacobian) | see the implementation notes of the chapter on data and sample statistics (@sec-data-impl) |
+
+: Source files behind the standardized solution and the correlation-structure analysis. {#tbl-stdcor-files tbl-colwidths="[62,38]"}
+:::

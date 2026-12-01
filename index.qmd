@@ -1,0 +1,62 @@
+# Preface {.unnumbered}
+
+One day, I decided to write an R package for structural equation modeling. That
+package became lavaan. A few years later, I decided that I would also write a
+book about it. In retrospect, I am not entirely sure which of these two
+decisions was the more foolish. What I certainly did not anticipate was that
+writing a book would be much harder than writing code.
+
+Writing code is pleasant. You write something, test it, see that it works, and
+feel happy. Writing prose, on the other hand, is a different story. There is
+always a good excuse for putting it off until tomorrow, and it offers little in
+the way of instant gratification. After all, it merely documents what I already
+know. Perhaps this explains why the book remained a plan for more than a
+decade: lavaan was fifteen years old before the first page was written.
+
+Eventually, however, I did get started. Here is how.
+
+In April and May 2025, I rented a chalet for three weeks in Mayrhofen, a
+village in the Austrian Alps. The previous summer, I had spent a holiday there
+with my family, so I already knew that the conditions were ideal for writing.
+It was quiet, the view over the mountains was magnificent, and there were
+hardly any tourists around: the winter season was over, and the summer season
+had yet to begin. Best of all, there were few distractions. During those three
+weeks, I wrote the first four chapters of the book, and I went home feeling
+that the book was almost finished.
+
+I completed Chapters -@sec-data and -@sec-startbounds soon afterwards. Then other things demanded my
+attention, and the book lay dormant for almost a year. Eventually, I had little
+choice but to repeat the exercise. In the spring of 2026, I returned to
+Mayrhofen for another writing retreat, again in April and May. This time, I
+wrote most of Chapters -@sec-estimation through -@sec-htest.
+
+Chapter -@sec-stdcor came about somewhat differently: it was assembled from sections that
+had originally been scattered across earlier chapters. Chapters -@sec-factorscores through -@sec-sam
+cover various special topics, for which I could draw on the personal notes I
+had accumulated over the years. In these cases, the main task was simply to
+turn bullet points into prose. The same holds for the appendices, which are,
+for the most part, cleaned-up versions of old notes. The remaining chapters
+were added in September, October, and November 2026.
+
+Looking back, I realize that lavaan itself has benefited from the book. To
+describe what the code does, I had to read it again, line by line, and compare
+it with the formulas. Several bugs came to light in this way, and they were
+fixed before the corresponding chapter was finished.
+
+I have many people to thank. But since I wanted to keep this preface short, I
+decided to thank them in person instead.
+
+Gent, December 2026.
+
+::: {.content-visible when-format="html"}
+
+## License {.unnumbered}
+
+The online version of this book is licensed under the
+[Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International
+License](https://creativecommons.org/licenses/by-nc-sa/4.0/) (CC BY-NC-SA
+4.0). The material may be copied, redistributed and adapted for
+non-commercial purposes, provided that appropriate credit is given and
+that adaptations are distributed under the same license.
+
+:::

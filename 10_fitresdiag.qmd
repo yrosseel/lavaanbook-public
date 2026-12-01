@@ -1,0 +1,2664 @@
+# Fit measures, residuals, and other diagnostics {#sec-fit}
+
+::: {.content-hidden when-format="pdf"}
+
+```{r}
+#| results: asis
+#| echo: false
+if (knitr::is_html_output()) {
+  paste("", "{{< include SEM_notation.inp >}}", "") |> cat(sep = "\n")
+}
+```
+
+:::
+
+```{r}
+#| echo: false
+#| warning: false
+#| message: false
+source("_common.R")
+```
+
+## Why model fit matters {#sec-fit-overview}
+
+Once a structural equation model has been estimated, the main question
+for the user is rarely what the parameter estimates are, but whether the
+model can be trusted at all. Parameter estimates,
+standard errors, confidence intervals, and Wald tests are all conditional
+on the chosen model: they describe relationships inside the model, not the
+extent to which the model itself is consistent with the data. A model can be
+badly misspecified and still produce parameter estimates with small standard
+errors and tight confidence intervals. For this reason, evaluating model
+fit is a separate step in the analysis, and it is one that should not be
+skipped.
+
+No single diagnostic answers this question. In practice, several
+complementary diagnostics can be used:
+
+1.  Global fit measures summarize, in a single number, the overall
+    discrepancy between the sample-based and the model-implied summary
+    statistics. The chi-square test statistic is the prototype, but many
+    descriptive indices (CFI, TLI, RMSEA, SRMR, and others) are typically
+    reported alongside it. They give a quick overview of how well the
+    model reproduces the sample summary statistics, but they give
+    little information about where the model fails.
+
+2.  Residual analysis compares each sample-based summary statistic
+    with its model-implied counterpart, element by element: every
+    (co)variance, mean, threshold (for categorical data), and regression
+    slope (when `conditional_x = TRUE`). It is the natural way to
+    localize the source of misfit.
+
+3.  Casewise outlier diagnostics look at the contribution of individual
+    observations to the discrepancy function. A small number of unusual
+    cases can sometimes be responsible for a substantial part of the
+    apparent misfit.
+
+4.  Modification indices approach the problem from the opposite direction:
+    they suggest, for each currently-fixed parameter, by how much the
+    model chi-square would decrease if that parameter were freed. They do
+    not repair a model, but they indicate where additional structure
+    might be warranted.
+
+This chapter discusses each of these diagnostics in turn. Throughout, the
+running example is the Holzinger--Swineford three-factor model, which we
+already encountered in @sec-test-standard:
+
+```{r}
+model <- '
+  visual  =~ x1 + x2 + x3
+  textual =~ x4 + x5 + x6
+  speed   =~ x7 + x8 + x9
+'
+fit <- cfa(model, data = HolzingerSwineford1939)
+```
+
+## Fit measures {#sec-fit-measures}
+
+A fit measure (or fit index) is a scalar summary of the discrepancy
+between the model-implied and the sample-based summary statistics. The
+chi-square test statistic, derived in @sec-test-standard, is the prototypical
+fit measure: under the null hypothesis that the model holds in the
+population, it follows a chi-square distribution with $\mathrm{df} =
+P^{\star} - \lavNPar$ degrees of freedom. A non-significant chi-square value
+is then interpreted as evidence that the model is consistent with the data.
+In practice, however, the chi-square test rejects the null hypothesis for
+even trivially-misspecified models when the sample size is large, and fails
+to reject it for severely-misspecified models when the sample size is small.
+This well-known sensitivity to $\lavSampleNobs$ has motivated the development
+of descriptive fit indices that try to summarize the magnitude of misfit
+in a way that is less dependent on sample size.
+
+Dozens of such indices have been proposed since the early 1980s. They differ
+in their reference distribution (chi-square, noncentral chi-square, none),
+in whether they reward or penalize parsimony, in the metric on which they
+are defined (probability, residual, noncentrality), and in whether they are
+absolute (a single model is compared to its saturated counterpart) or
+incremental (a single model is compared to a more restricted baseline
+model). lavaan implements all of the indices that have entered routine use
+in applied work; the complete list, with the exact formulas implemented in
+the source code, is the topic of this and the following sections. For more general discussions
+of fit measures and their behavior, see @Hoyle2012 (chapter 13 in particular)
+and @Kenny2020.
+
+### The baseline model {#sec-fit-baseline}
+
+A large family of fit indices, including the CFI, TLI/NNFI, NFI, RFI, IFI,
+RNI, and PNFI, compares the discrepancy of the user-specified model to
+the discrepancy of a much more restrictive baseline model. An incremental
+index expresses how much of the misfit of the baseline model is removed by
+the user's model, and its value therefore depends as much on the baseline
+as on the model under study. Choosing the baseline is a modeling decision
+in its own right, and the appropriate choice depends on the context.
+@WidamanThompson2003 spell out two requirements. The baseline model should
+be nested within the user's model, so that the user's model can be obtained
+from the baseline by freeing parameters; otherwise the difference between
+the two chi-square statistics does not correspond to a well-defined set of
+restrictions, and the index loses its interpretation as a proportion of
+misfit that is accounted for. And the baseline should be a sensible worst
+case for the setting at hand: a model that constrains everything the
+substantive question is about, but retains whatever no competing model
+would question.
+
+By default, and following a tradition that goes back to @BentlerBonett1980,
+lavaan uses the so-called independence model as the baseline. For a single
+group of continuous observed variables, this model declares that all
+observed variables are mutually uncorrelated. The parameters that remain
+free are the $\lavNY$ observed variances and (when a mean structure is
+included) the $\lavNY$ observed intercepts. There are $\lavNY(\lavNY-1)/2$
+off-diagonal elements of $\lavSigma$, all of which are constrained to zero,
+so the independence model has
+
+$$
+\mathrm{df}_{B} = \frac{\lavNY(\lavNY-1)}{2}
+$$ {#eq-baseline-df-cont}
+
+degrees of freedom in the covariance-only case, and
+$\mathrm{df}_{B} = \lavNY(\lavNY+1)/2$ when a mean structure is included
+(the $\lavNY$ intercepts now also count as fitted moments). When exogenous
+covariates are present and `conditional_x = TRUE`, those covariates are
+treated as fixed (just as in the user's model), and only the residual
+covariance matrix of the endogenous variables is constrained to be
+diagonal. For categorical observed variables, the independence model is
+structurally similar but adapted to the polychoric/polyserial setting. The
+latent-response variables $\lavYstar$ are declared to be mutually
+uncorrelated, and the thresholds are estimated freely. Since the latent
+metric of an ordinal variable is not identified, a scale must be imposed:
+under the (default) Delta parameterization the total variance of each
+$\lavYstar$ is fixed at one, under the Theta parameterization its residual
+variance is. In the independence model there are no common factors, so the
+residual variance is the total variance, and both parameterizations lead
+to the same baseline, with every residual variance and every scaling
+factor fixed at one.
+
+For most applied work (factor models, path models, and their
+combinations, in one or several groups, with or without a mean structure)
+the independence model meets both requirements. Fixing all factor loadings,
+regression coefficients and covariances to zero in the user's model
+reproduces it, and no competing model would claim that the observed
+variables are unrelated. But the two requirements can fail, and when they
+do, the default is not the right choice. If the user's model constrains
+the intercepts to be equal across groups (as in a test of scalar
+invariance), the independence model, which has a free intercept for every
+variable in every group, is no longer nested within it. In a latent growth
+curve model, the observed means follow from two factor means (intercept
+and slope), while the independence model has a free mean for every
+occasion; here too, the default is not nested, and it is also ill-suited to
+the substantive question, since the natural reference point
+for a growth model is the hypothesis of no change over time. Widaman and
+Thompson discuss these and other cases, and the literature on growth
+modeling has settled on a baseline with equal means across occasions, free
+variances and zero covariances.
+
+This is why the choice is left to the user. The `baseline_model` argument
+of `fitMeasures()` (and of `summary()`) accepts any fitted lavaan object,
+and all baseline-dependent fit indices are then computed from the test
+statistics of that object instead of the default. lavaan checks that the
+supplied model was fitted with the same estimator and the same test
+statistic(s) as the user's model, and refits it on the user's data with
+the user's options if not; it does not verify nesting, which remains the
+responsibility of the user. For the growth curve model, the equal-means
+baseline can be written in plain model syntax:
+
+```{r}
+growth_model <- ' i =~ 1*t1 + 1*t2 + 1*t3 + 1*t4
+           s =~ 0*t1 + 1*t2 + 2*t3 + 3*t4 '
+fit_growth <- growth(growth_model, data = Demo.growth)
+
+growth_baseline <- ' t1 ~ a*1; t2 ~ a*1; t3 ~ a*1; t4 ~ a*1 '
+fit_growth_b <- sem(growth_baseline, data = Demo.growth, meanstructure = TRUE)
+
+fm <- c("baseline_chisq", "baseline_df", "cfi", "tli")
+fitMeasures(fit_growth, fm)
+fitMeasures(fit_growth, fm, baseline_model = fit_growth_b)
+```
+
+The custom baseline has three more degrees of freedom (the four means are
+replaced by one), and a correspondingly larger chi-square statistic. With
+these data the user's model fits so well that the indices hardly change,
+but that is a property of the example, not of the procedure: with a
+poorly fitting user model, the two baselines can lead to different
+conclusions.
+
+The default baseline model is generated and fitted automatically, using
+the same estimator and the same options as the user's model, with one
+exception: standard errors are skipped (`se = "none"`), because only the
+test statistic of the baseline model is ever used. By default, this
+is done immediately after the user's model has been fitted; the `baseline =
+FALSE` option can be used to suppress it. The chi-square test statistic
+of the baseline model and its degrees of freedom are computed once and
+cached with the fitted object; the public route to them is
+`fitMeasures()`:
+
+```{r}
+fitMeasures(fit, c("baseline_chisq", "baseline_df", "baseline_pvalue"))
+```
+
+In what follows, we denote the chi-square test statistic of the user's
+model by $X^2$ (with $\mathrm{df}$ degrees of freedom), and the chi-square
+test statistic of the baseline model by $X^2_{B}$ (with $\mathrm{df}_{B}$
+degrees of freedom). Unless stated otherwise, the formulas apply to
+whichever baseline is in use.
+
+### A taxonomy of fit measures {#sec-fit-taxonomy}
+
+@tbl-fitmeasures lists the fit measures that lavaan can return through the
+`fitMeasures()` function, organized by family. The names in the second
+column are the strings that can be passed as the `fit_measures = ` argument;
+the third column lists the bibliographic origin of the index; the last
+column indicates the section where the formula is given. Requesting a name
+that is not in the catalog (a typo, say) produces a warning, and the name
+is dropped from the output. (A valid
+name whose value is not available for the fitted model still
+returns `NA`.) When all (default) fit measures are requested, the returned
+vector carries two attributes that record which test statistics the
+measures are based on: `standard.test` (for example `"standard"` or
+`"browne.residual.nt.model"`) and, when a scaled test was used,
+`scaled.test` (for example `"satorra.bentler"`). They are meant for
+packages that build on lavaan; the print method does not show them, and an
+explicit subset such as `fitMeasures(fit, "cfi")` is a plain named vector.
+
+| Family | Names in lavaan | Origin | Section |
+|:-------|:----------------|:-------|:--------|
+| Chi-square test | `chisq`, `df`, `pvalue`, `chisq_scaled`, `df_scaled`, `pvalue_scaled`, `chisq_scaling_factor`, `baseline_chisq`, `baseline_df`, `baseline_pvalue` (with `_scaled` variants) | see @sec-test-standard | @sec-test |
+| Baseline-comparison (incremental) | `cfi`, `tli`, `nnfi`, `rni`, `nfi`, `rfi`, `ifi`, `pnfi` (with `_scaled` and `_robust` variants) | @Bentler1990; @TuckerLewis1973; @BentlerBonett1980; @Bollen1986 [@Bollen1989]; @McDonaldMarsh1990; @JamesMulaikBrett1982 | @sec-fit-incremental |
+| Approximation (noncentrality-based) | `rmsea`, `rmsea_ci_lower`, `rmsea_ci_upper`, `rmsea_pvalue`, `rmsea_notclose_pvalue` (with `_scaled` and `_robust` variants); `mfi` | @SteigerLind1980; @BrowneCudeck1993; @McDonald1989 | @sec-fit-rmsea, @sec-fit-other |
+| Residual-based | `srmr`, `srmr_bentler`, `srmr_bentler_nomean`, `srmr_mplus`, `srmr_mplus_nomean`, `crmr`, `crmr_nomean`, `rmr`, `rmr_nomean`, `srmr_within`, `srmr_between`, `srmr_within_mplus`, `srmr_between_mplus`; `wrmr` | @JoreskogSorbom1981; @BentlerBonett1980; @Bollen1989; @AsparouhovMuthen2018srmr | @sec-fit-srmr |
+| Goodness-of-fit | `gfi`, `gfi_ci_lower`, `gfi_ci_upper` (with `_robust` variants); `gfi_lrt`, `gfi_rls`; `gfi_lisrel`, `agfi_lisrel`, `pgfi` | @MaydeuOlivaresXimenezRevuelta2024; @JoreskogSorbom1981; @TanakaHuba1985; @Mulaik1989 | @sec-fit-other |
+| Information criteria | `logl`, `unrestricted_logl`, `aic`, `bic`, `bic2` (a.k.a. SABIC), `ntotal`, `npar`; `scaling_factor_h0`, `scaling_factor_h1` (Yuan--Bentler test only) | @Akaike1974; @Schwarz1978; @Sclove1987 | @sec-fit-other |
+| Other | `cn_05`, `cn_01` (Hoelter critical $\lavSampleNobs$); `ecvi`; `fmin` (the minimized discrepancy function value) | @Hoelter1983; @BrowneCudeck1989 | @sec-fit-other |
+
+: Fit measures available in lavaan, grouped by family. {#tbl-fitmeasures tbl-colwidths="[20,39,26,15]"}
+
+The returned vector uses the dotted form of these names (`cfi.scaled`,
+`rmsea.robust`); the table shows the `snake_case` spelling used when
+requesting them. The names ending in `.scaled` are computed when a scaled
+chi-square test statistic (Satorra--Bentler, Yuan--Bentler, mean-and-variance adjusted, or
+scaled-shifted; see @sec-test-robust) is available; they are obtained by
+substituting the scaled statistic for the standard one in the formulas
+below. The names ending in `.robust` are computed when one of the following
+three settings applies:
+
+1.  the user has requested a scaled test statistic (continuous data,
+    nonnormal),
+2.  the data are categorical and a least-squares estimator (DWLS, ULS or
+    WLS) is used with a scaled test statistic, as in WLSMV, WLSM or
+    ULSMV, or
+3.  the data are continuous, but missing, and full-information maximum
+    likelihood (`missing = "ml"` or `missing = "ml.x"`) is used.
+
+In each of these three cases, both the standard and the scaled chi-square
+statistic deviate from their target chi-square distribution in a way that
+distorts the descriptive fit indices that depend on them. The `.robust`
+variants apply a noncentrality reformulation due to @BrosseauLiardSavalei2014
+(continuous nonnormal), @Savalei2018 (mean-and-variance corrected),
+@Savalei2021 (categorical), and @ZhangSavalei2022 (FIML missing data). The
+specific formulas are given in @sec-fit-cfi-tli and @sec-fit-rmsea below.
+
+A small notational convention applies to all fit measures below. The sample
+size $\lavSampleNobs$ is the one used in the chi-square multiplier of
+@eq-X2-standard: for ML estimation with the default
+`likelihood = "normal"` setting it is $\lavSampleNobs_{\mathrm{total}}$
+(the value returned by `lavInspect(object, "ntotal")`), whereas for ML
+estimation with `likelihood = "wishart"`, and for GLS, WLS, DWLS, or ULS
+estimation, it is $\lavSampleNobs_{\mathrm{total}} - \lavNGroups$.
+
+## Incremental fit indices {#sec-fit-incremental}
+
+Incremental (or baseline-comparison) fit indices express the fit of the
+target model relative to the baseline model of @sec-fit-baseline.
+
+### CFI and TLI {#sec-fit-cfi-tli}
+
+The Comparative Fit Index [CFI; @Bentler1990] and the Tucker--Lewis Index
+[TLI, also known as the Bentler--Bonett Non-Normed Fit Index, NNFI;
+@TuckerLewis1973] are by far the most widely-reported baseline-comparison
+indices. Both are based on the noncentrality reformulation of the
+chi-square statistic: under a misspecified model, $X^2$ is approximately
+noncentrally chi-square distributed with noncentrality parameter
+$\lambda \ge 0$, and a sample-based estimate of $\lambda$ is given by
+$\max(X^2 - \mathrm{df}, 0)$.
+
+The CFI is then defined as
+
+$$
+\widehat{\mathrm{CFI}}
+  = 1 \;-\;
+    \frac{\max(X^2 - \mathrm{df},\ 0)}
+         {\max(X^2 - \mathrm{df},\ X^2_{B} - \mathrm{df}_{B},\ 0)}.
+$$ {#eq-cfi}
+
+The two `max(., 0)` terms ensure that $\widehat{\mathrm{CFI}}$ lies in
+$[0, 1]$, with values close to 1 indicating good fit. When both numerator
+and denominator are zero, which happens when neither model has any
+residual misfit, the CFI is set to 1 by convention. When $\mathrm{df}=0$
+(the user's model is saturated), $\widehat{\mathrm{CFI}} = 1$ as well.
+
+The TLI replaces the noncentrality with a per-degree-of-freedom version,
+which gives a complexity penalty:
+
+$$
+\widehat{\mathrm{TLI}}
+  = 1 \;-\;
+    \frac{(X^2 - \mathrm{df})\, \mathrm{df}_{B}}
+         {(X^2_{B} - \mathrm{df}_{B})\, \mathrm{df}}.
+$$ {#eq-tli}
+
+Unlike the CFI, the TLI is not truncated, and can take values outside
+$[0, 1]$. The implementation in lavaan returns the formula in @eq-tli
+literally; this is algebraically equivalent to the more familiar
+$\widehat{\mathrm{TLI}} = (X^2_B/\mathrm{df}_B - X^2/\mathrm{df}) /
+(X^2_B/\mathrm{df}_B - 1)$, but the noncentrality form is what the
+current implementation computes. When
+$\mathrm{df}=0$, $\widehat{\mathrm{TLI}}$ is set to 1.
+
+The Relative Noncentrality Index [RNI; @McDonaldMarsh1990] is identical to
+the CFI but without the truncation:
+
+$$
+\widehat{\mathrm{RNI}}
+  = 1 \;-\;
+    \frac{X^2 - \mathrm{df}}
+         {X^2_{B} - \mathrm{df}_{B}}.
+$$ {#eq-rni}
+
+It can therefore exceed 1 (when $X^2 < \mathrm{df}$) or go below 0 (when
+the user's model fits worse than the baseline). lavaan also returns this
+index by request, but it is rarely reported on its own.
+
+### Scaled CFI and TLI
+
+When a scaled chi-square test statistic is available (for example,
+`test = "satorra.bentler"`, `test = "yuan.bentler"`, or
+`test = "scaled.shifted"`), the scaled CFI and TLI (`cfi.scaled`,
+`tli.scaled`) are obtained by substituting the scaled values into
+@eq-cfi--@eq-rni:
+
+$$
+\widehat{\mathrm{CFI}}_{\mathrm{scaled}}
+  = 1 \;-\;
+    \frac{\max(X^2_{\mathrm{scaled}} - \mathrm{df}_{\mathrm{scaled}},\ 0)}
+         {\max(X^2_{\mathrm{scaled}} - \mathrm{df}_{\mathrm{scaled}},
+               \ X^2_{B,\mathrm{scaled}} - \mathrm{df}_{B,\mathrm{scaled}},
+               \ 0)}.
+$$ {#eq-cfi-scaled}
+
+For Satorra--Bentler and Yuan--Bentler, $\mathrm{df}_{\mathrm{scaled}}
+= \mathrm{df}$; for the mean-and-variance adjusted test
+(`mean.var.adjusted`, as in MLMVS), $\mathrm{df}_{\mathrm{scaled}}$ is the
+Satterthwaite value $[\mathrm{tr}(\mathbf{U}\lavGamma)]^{2} /
+\mathrm{tr}[(\mathbf{U}\lavGamma)^{2}]$, with $\mathbf{U}\lavGamma$ as in
+@eq-U; for the scaled-shifted
+test, $\mathrm{df}_{\mathrm{scaled}} = \mathrm{df}$ but the scaled
+statistic itself has been shifted to match both the first and the second
+moment of the reference chi-square distribution.
+
+It is well documented that the scaled CFI and TLI tend to over-estimate
+the true population values when the data are nonnormal
+[@BrosseauLiardSavaleiLi2012; @BrosseauLiardSavalei2014]. The reason is
+that the scaling correction $\hat{c}$ is applied identically to the user's
+model and to the baseline model, but the baseline model is so badly
+misspecified that the scaling correction it receives is not informative.
+
+### Robust CFI and TLI
+
+The robust CFI and TLI (`cfi.robust`, `tli.robust`) implement the
+noncentrality reformulation proposed by @BrosseauLiardSavalei2014, which
+applies the scaling correction only to the noncentrality estimate:
+
+$$
+\widehat{\mathrm{CFI}}_{\mathrm{robust}}
+  = 1 \;-\;
+    \frac{\max(X^2 - \hat{c}\,\mathrm{df},\ 0)}
+         {\max(X^2 - \hat{c}\,\mathrm{df},
+               \ X^2_{B} - \hat{c}_{B}\,\mathrm{df}_{B},
+               \ 0)},
+$$ {#eq-cfi-robust}
+
+$$
+\widehat{\mathrm{TLI}}_{\mathrm{robust}}
+  = 1 \;-\;
+    \frac{(X^2 - \hat{c}\,\mathrm{df})\, \mathrm{df}_{B}}
+         {(X^2_{B} - \hat{c}_{B}\,\mathrm{df}_{B})\, \mathrm{df}}.
+$$ {#eq-tli-robust}
+
+In the absence of any scaling correction, $\hat{c} = \hat{c}_{B} = 1$ and
+both formulas reduce to @eq-cfi and @eq-tli. When a scaling correction is
+present, the value of $\hat{c}$ depends on the source of the correction:
+
+*   For the Satorra--Bentler and Yuan--Bentler tests, $\hat{c}$ equals the
+    average scaling correction returned by the test. For the corresponding
+    baseline-model test, $\hat{c}_{B}$ is the analogous scaling correction
+    of the baseline model.
+
+*   For the scaled-shifted test (`scaled.shifted`, as in MLMV and WLSMV),
+    the test has two scaling parameters $a$ and $b$, and lavaan uses
+    $\hat{c} = a\,(\mathrm{df} - b)/\mathrm{df}$ [@Savalei2018, eq. 9],
+    with the analogous $\hat{c}_{B}$ for the baseline. No robust variants
+    are computed for the mean-and-variance adjusted test
+    (`mean.var.adjusted`).
+
+*   For categorical data fitted with DWLS (`estimator = "DWLS"`,
+    `"WLSMV"`, etc.), no scaling correction is directly available from the
+    test; instead, lavaan evaluates the normal-theory ML discrepancy on
+    the polychoric correlation matrix at the DWLS estimates (the catML
+    estimator, without re-estimation), and uses the resulting
+    $X^2_{\mathrm{catML}}$ [@Savalei2021] in place of $X^2$ in
+    the formula of @eq-cfi-robust. This route is not available, and the robust variants
+    are `NA`, when ordinal and continuous endogenous variables are mixed,
+    when `conditional_x = TRUE`, or for multilevel models. The scaling
+    correction $\hat{c}_{3}$ is then derived
+    from a trace formula involving the polychoric ACOV matrix
+    $\lavGamma$, the DWLS weight matrix, the normal-theory ML weight
+    matrix, and the model Jacobian $\lavDelta$. This construction requires
+    the input polychoric/tetrachoric correlation matrices to be positive
+    definite; when they are not (which is not uncommon in small samples),
+    the robust values are reported as `NA` by default. The `cat_nonpd`
+    option of `fitMeasures()` controls this behavior: `"na"` (the
+    current default), `"refit"` (smooth the input matrix towards positive
+    definiteness and re-estimate the model parameters with catML), or
+    `"smooth"` (smooth the input matrix but keep the original DWLS
+    estimates; this was the behavior of earlier versions). In
+    addition, the trace-based correction for the baseline model is only
+    valid for the default independence model: when a user-supplied
+    baseline model is used (@sec-fit-baseline), the robust CFI and TLI
+    are returned as `NA`.
+
+*   For continuous data with FIML missing-data treatment, lavaan
+    evaluates the complete-data test statistics of the user's model and
+    of the baseline model, at their FIML estimates, against the EM
+    estimates of the saturated moments, and uses these statistics together with a
+    scaling correction $\hat{c}_{3}$ derived from the formulas
+    of @ZhangSavalei2022. If a user-specified $\lavHone$ model is supplied (the
+    `h1_model` argument of `fitMeasures()`, or an $\lavHone$ model stored under
+    `h1.model` in the object's `external` list; see @sec-htest-lrt), that
+    model is refitted to the same EM statistics, and the complete-data
+    statistics, degrees of freedom, and correction traces are differenced
+    between the two models, as for the Satorra--Bentler difference test;
+    the robust CFI, TLI, RMSEA, and GFI then measure the fit relative to
+    the $\lavHone$ model.
+
+The robust CFI and TLI are not the same as the scaled CFI and TLI: the
+scaled versions divide both the numerator and the denominator of the index
+by $\hat{c}$, which approximately cancels out, whereas the robust versions
+keep the chi-square value in its original (unscaled) metric and only
+subtract the corrected reference value $\hat{c}\,\mathrm{df}$. The robust
+versions are recommended whenever the data are nonnormal, categorical, or
+incomplete.
+
+For the running example, with `cfa()` defaults (and assuming continuous
+normal data), the standard CFI/TLI are reported:
+
+```{r}
+fitMeasures(fit, c("cfi", "tli"))
+```
+
+Refitting the same model with the Satorra--Bentler correction produces both
+the scaled and the robust variants:
+
+```{r}
+fit_mlm <- cfa(model, data = HolzingerSwineford1939, estimator = "MLM")
+fitMeasures(fit_mlm,
+            c("cfi", "cfi_scaled", "cfi_robust",
+              "tli", "tli_scaled", "tli_robust"))
+```
+
+### Other incremental fit indices
+
+Five additional baseline-comparison indices are available. Their formulas
+are summarized in @tbl-fit-incremental.
+
+| Index | lavaan name | Formula |
+|:------|:------------|:--------|
+| Bentler--Bonett Normed Fit Index | `nfi` | $\widehat{\mathrm{NFI}} = (X^2_{B} - X^2)/X^2_{B}$ |
+| Bollen's Relative Fit Index | `rfi` | $\widehat{\mathrm{RFI}} = \dfrac{X^2_{B}/\mathrm{df}_{B} - X^2/\mathrm{df}}{X^2_{B}/\mathrm{df}_{B}}$ |
+| Bollen's Incremental Fit Index | `ifi` | $\widehat{\mathrm{IFI}} = (X^2_{B} - X^2) / (X^2_{B} - \mathrm{df})$ |
+| Parsimony Normed Fit Index | `pnfi` | $\widehat{\mathrm{PNFI}} = (\mathrm{df}/\mathrm{df}_{B}) \cdot \widehat{\mathrm{NFI}}$ |
+| Relative Noncentrality Index | `rni` | @eq-rni |
+
+: Other incremental fit indices implemented in lavaan. All of them have
+`.scaled` variants; only the RNI (being the untruncated CFI) also has a
+`.robust` variant (`rni.robust`). {#tbl-fit-incremental tbl-colwidths="[40,15,45]"}
+
+The NFI [@BentlerBonett1980] suffers from a well-known downward bias in
+small samples. The RFI [@Bollen1986] adds a per-degree-of-freedom adjustment
+to NFI that mimics the TLI; the IFI [@Bollen1989] is a noncentrality-based
+modification that is less sample-size dependent than the NFI. The PNFI
+[@JamesMulaikBrett1982] multiplies the NFI by the parsimony ratio
+$\mathrm{df}/\mathrm{df}_{B}$, which rewards more constrained models. None
+of the five is a routine reporting requirement, but all of them are listed
+in the lavaan output when the user requests `fit_measures = "all"`.
+
+## RMSEA {#sec-fit-rmsea}
+
+The Root Mean Square Error of Approximation [RMSEA; @SteigerLind1980;
+@BrowneCudeck1993] is the standard badness-of-fit index for SEM. It is
+based on the population discrepancy function value
+$F_0 = \max(F - F_{\mathrm{population}}, 0)$, which can be estimated by
+$\hat{F}_0 = \max((X^2 - \mathrm{df})/\lavSampleNobs, 0)$. The RMSEA
+re-expresses this as a per-degree-of-freedom value and takes a square root:
+
+$$
+\widehat{\mathrm{RMSEA}}
+  = \sqrt{\max \Bigl(\frac{X^2 - \mathrm{df}}
+                          {\lavSampleNobs\,\mathrm{df}},\ 0\Bigr)}
+    \cdot \sqrt{\lavNGroups},
+$$ {#eq-rmsea}
+
+where the multiplicative correction $\sqrt{\lavNGroups}$ adjusts for
+multiple groups [@Steiger1998; @Dudgeon2004]. The RMSEA equals zero when
+the model is perfect (or saturated, $\mathrm{df}=0$), and grows without
+bound as misfit increases. Values close to 0.05 are conventionally
+described as "good fit"; values in excess of 0.10 indicate that the model
+fits poorly [@BrowneCudeck1993].
+
+### Confidence interval
+
+An important advantage of the RMSEA is that an asymptotic confidence
+interval is
+available, derived from the noncentral chi-square distribution
+[@BrowneCudeck1993]. Letting $F_{\chi^2_{\mathrm{df}}(\lambda)}(\cdot)$
+denote the cumulative distribution function of the noncentral chi-square
+random variable with $\mathrm{df}$ degrees of freedom and noncentrality
+parameter $\lambda$, the lower and upper bounds of a $(1-\alpha)$
+confidence interval for the noncentrality $\lambda$ are obtained by solving
+
+$$
+F_{\chi^2_{\mathrm{df}}(\hat{\lambda}_{L})}(X^2)
+  = 1 - \alpha/2,
+\qquad
+F_{\chi^2_{\mathrm{df}}(\hat{\lambda}_{U})}(X^2)
+  = \alpha/2.
+$$ {#eq-rmsea-ci-lambda}
+
+If the value of $X^2$ is too small to admit a positive solution for
+$\hat{\lambda}_{L}$ or $\hat{\lambda}_{U}$, the corresponding bound is set
+to zero. The bounds for the RMSEA are then
+
+$$
+\widehat{\mathrm{RMSEA}}_{L}
+  = \sqrt{\frac{\hat{\lambda}_{L}}{\lavSampleNobs\,\mathrm{df}}}
+    \cdot \sqrt{\lavNGroups},
+\qquad
+\widehat{\mathrm{RMSEA}}_{U}
+  = \sqrt{\frac{\hat{\lambda}_{U}}{\lavSampleNobs\,\mathrm{df}}}
+    \cdot \sqrt{\lavNGroups}.
+$$ {#eq-rmsea-ci}
+
+The default confidence level in lavaan is 90%, which can be changed via
+the `rmsea_ci_level` option of `fitMeasures()`. Such
+fit-measure options are supplied as extra named elements of a list
+passed to the first (`fit_measures`) argument; the element named
+`fit_measures` holds the requested measures; for example,
+`fitMeasures(fit, list(fit_measures = "rmsea_ci_upper", rmsea_ci_level =
+0.95))`. The older `fm_args = list(...)` argument is deprecated but still
+accepted.
+
+### Tests of close and not-close fit
+
+Two one-sided hypothesis tests on the population RMSEA are available
+[@MacCallumBrowneSugawara1996]. The test of close fit has
+
+$$
+H_{0}\!: \mathrm{RMSEA} \le \varepsilon_{0},
+\qquad \varepsilon_{0} = 0.05 \text{ by default},
+$$
+
+with $p$-value
+
+$$
+p_{\mathrm{close}}
+  = 1 - F_{\chi^2_{\mathrm{df}}(\lambda_{0})}(X^2),
+\qquad
+\lambda_{0} = \frac{\lavSampleNobs\,\mathrm{df}\,\varepsilon_{0}^{2}}
+                   {\lavNGroups}.
+$$ {#eq-rmsea-pclose}
+
+A non-significant $p_{\mathrm{close}}$ does not reject the hypothesis of
+close fit. The test of not-close fit reverses the inequality,
+
+$$
+H_{0}\!: \mathrm{RMSEA} \ge \varepsilon_{1},
+\qquad \varepsilon_{1} = 0.08 \text{ by default},
+\qquad
+p_{\mathrm{notclose}}
+  = F_{\chi^2_{\mathrm{df}}(\lambda_{1})}(X^2),
+$$ {#eq-rmsea-pnotclose}
+
+with $\lambda_{1}$ defined analogously to $\lambda_{0}$. A significant
+$p_{\mathrm{notclose}}$ rejects the hypothesis of poor fit, providing
+positive evidence that the population RMSEA is below $\varepsilon_{1}$. The
+two thresholds can be modified via the `rmsea_close_h0` and
+`rmsea_notclose_h0` options of `fitMeasures()` (passed in the same way as
+`rmsea_ci_level` above).
+
+### Scaled and robust RMSEA
+
+When a scaled chi-square is available, the scaled RMSEA (`rmsea.scaled`)
+substitutes scaled ingredients into @eq-rmsea. Two conventions are in use
+here, and they differ. In the lavaan convention (the default for the
+`satorra.bentler` and `mean.var.adjusted` families), the unscaled
+statistic $X^2$ is referred to a (noncentral) chi-square distribution with
+$\mathrm{tr}[\mathbf{U}\lavGamma]$ degrees of freedom, matching the
+mean of the asymptotic mixture distribution of $X^2$. In the Mplus
+convention, the scaled statistic $X^2_{\mathrm{scaled}}$ is referred to a
+chi-square distribution with the scaled test's own degrees of freedom.
+Because $\mathrm{tr}[\mathbf{U}\lavGamma] = \hat{c} \cdot \mathrm{df}$, the
+two conventions produce the same point estimate; but the reference
+distributions differ in variance, so the confidence intervals and $p$-values
+differ. For the `scaled.shifted` family, lavaan has always used the Mplus
+convention (once the statistic has been shifted, there is no meaningful
+trace-based route). This is why the scaled RMSEA of `WLSMV` and `MLMV`
+agrees with Mplus, while that of `MLM`, `MLMVS`, and `MLR` does not. The
+option `rmsea_scaled_mplus = TRUE` (set automatically
+when `mimic = "Mplus"`) applies the Mplus convention throughout. Otherwise,
+the behavior is exactly analogous to the scaled CFI/TLI of
+@sec-fit-cfi-tli.
+
+The robust RMSEA (`rmsea.robust`), in contrast, applies the noncentrality
+reformulation [@BrosseauLiardSavalei2014]:
+
+$$
+\widehat{\mathrm{RMSEA}}_{\mathrm{robust}}
+  = \sqrt{\max \Bigl(
+      \frac{X^2 - \hat{c}\,\mathrm{df}}{\lavSampleNobs\,\mathrm{df}},\ 0
+    \Bigr)}
+    \cdot \sqrt{\lavNGroups}.
+$$ {#eq-rmsea-robust}
+
+The scaling factor $\hat{c}$ takes the same value as in @eq-cfi-robust:
+the test-based scaling correction in the continuous nonnormal case, the
+$a\,(\mathrm{df}-b)/\mathrm{df}$ value in the scaled-shifted case, the
+catML-based correction in the categorical case, and the
+EM-saturated correction in the FIML case. One detail for the categorical
+case: because the robust quantities are ML-based (the catML chi-square
+equals $\lavSampleNobs_{\mathrm{total}}$ times the discrepancy function
+value), the sample size used in @eq-rmsea-robust (and in the robust
+confidence interval and $p$-values) is $\lavSampleNobs_{\mathrm{total}}$,
+and not the $\lavSampleNobs_{\mathrm{total}} - \lavNGroups$ value used
+by the standard and scaled RMSEA for the least-squares estimators; this
+also matches the output of a direct `estimator = "catML"` run. An algebraic identity that is
+sometimes useful is
+$\widehat{\mathrm{RMSEA}}_{\mathrm{robust}}
+= \widehat{\mathrm{RMSEA}}_{\mathrm{scaled}} \cdot \sqrt{\hat{c}}$
+[@BrosseauLiardSavalei2014, p. 466]. The robust confidence interval and
+robust close-fit and not-close-fit $p$-values are obtained by performing
+the noncentral chi-square inversion on the scaled statistic and then
+multiplying the noncentrality by $\hat{c}$ inside the square root (for the
+scaled-shifted family, the multiplier is the scaling factor $a$ rather
+than $\hat{c}$).
+
+For the running example refitted with `estimator = "MLM"`:
+
+```{r}
+fitMeasures(fit_mlm,
+            c("rmsea", "rmsea_scaled", "rmsea_robust",
+              "rmsea_ci_lower_robust", "rmsea_ci_upper_robust",
+              "rmsea_pvalue_robust"))
+```
+
+## SRMR and related indices {#sec-fit-srmr}
+
+The Standardized Root Mean Square Residual (SRMR) is the most widely-used
+absolute fit index that does not depend on the chi-square statistic. It
+summarizes the size of the standardized residuals: the differences
+between the sample-based and the model-implied summary statistics
+((co)variances and, when a mean structure is present, means), expressed in
+correlation-like units. Several variants are in use, and lavaan computes
+all of them; the one returned under the bare name `srmr` is the
+Bentler/EQS variant, with the mean residuals included whenever the model
+has a mean structure (for categorical data, the threshold residuals are
+never included).
+
+### The kernel formula
+
+All variants share the same kernel: each is the root-mean-square of a
+vector of residuals, taken over a chosen index set. Let $\mathbf{r}$
+collect the relevant residuals and let $p^{\star}$ denote the number of
+elements summed; then
+
+$$
+\mathrm{rms}(\mathbf{r}) = \sqrt{\frac{\mathbf{r}^{\prime}\mathbf{r}}
+                                       {p^{\star}}}.
+$$ {#eq-rms-kernel}
+
+The variants differ in the definition of $\mathbf{r}$ and in the value
+of $p^{\star}$ (whether the diagonal elements are included or not, whether
+the mean-structure residuals are included or not, whether residuals are
+standardized using sample variances, model-implied variances, or both).
+The per-variant choices are summarized in @tbl-srmr-variants below.
+
+For multiple groups, every variant is computed per group and combined
+into a single value as a sample-size-weighted average,
+
+$$
+\widehat{\mathrm{SRMR}}
+  = \sum_{g=1}^{\lavNGroups}
+    \frac{\lavSampleNobs_{g}}{\lavSampleNobs_{\mathrm{total}}}\,
+    \widehat{\mathrm{SRMR}}_{g}.
+$$ {#eq-srmr-multigroup}
+
+### The Bentler/EQS variant (`srmr_bentler`, the lavaan default)
+
+The default is the variant proposed by Bentler in EQS, in which both
+sample and model-implied (co)variances are rescaled by the sample
+standard deviations $\sqrt{S_{pp}}$ before the residual is taken
+[@BentlerBonett1980; for a recent treatment see @MaydeuOlivares2017]. For a
+single group, no mean structure, and observed variables indexed by $p, p'
+\in \{1, \ldots, \lavNY\}$:
+
+$$
+\widehat{\mathrm{SRMR}}_{\mathrm{Bentler,nomean}}
+  = \sqrt{\frac{1}{\lavNY(\lavNY+1)/2}\,
+          \sum_{p \le p'}
+          \biggl(\frac{S_{pp'} - \hat{\Sigma}_{pp'}}
+                      {\sqrt{S_{pp}\,S_{p'p'}}}\biggr)^{\!2}}.
+$$ {#eq-srmr-bentler-nomean}
+
+The diagonal contribution is $(1 - \hat{\Sigma}_{pp}/S_{pp})^2$, which is
+nonzero whenever the model does not exactly reproduce the sample variances.
+When a mean structure is included (e.g.,\ in `growth()`-type models or
+`meanstructure = TRUE`), $\lavNY$ standardized mean residuals
+$(\bar{y}_{p} - \hat{\mu}_{p})/\sqrt{S_{pp}}$ are added to the residual
+vector, and $p^{\star}$ becomes $\lavNY(\lavNY+1)/2 + \lavNY$:
+
+$$
+\widehat{\mathrm{SRMR}}_{\mathrm{Bentler}}
+  = \sqrt{\frac{
+        \sum_{p \le p'}\bigl((S_{pp'}-\hat{\Sigma}_{pp'})/\sqrt{S_{pp}S_{p'p'}}\bigr)^{2}
+      + \sum_{p}\bigl((\bar{y}_{p}-\hat{\mu}_{p})/\sqrt{S_{pp}}\bigr)^{2}
+      }{\lavNY(\lavNY+1)/2 + \lavNY}}.
+$$ {#eq-srmr-bentler-mean}
+
+The lavaan name `srmr` returns @eq-srmr-bentler-mean when a mean structure
+is in the model, and @eq-srmr-bentler-nomean otherwise. Both forms are
+also exposed under the explicit names `srmr_bentler` and
+`srmr_bentler_nomean`.
+
+### Bollen's correlation residual (`crmr`)
+
+Bollen's CRMR uses true correlation residuals: the sample correlation
+matrix and the model-implied correlation matrix are differenced
+element-wise. By construction, the diagonal of this difference is zero, so
+only the $\lavNY(\lavNY-1)/2$ off-diagonal elements are summed:
+
+$$
+\widehat{\mathrm{CRMR}}_{\mathrm{nomean}}
+  = \sqrt{\frac{1}{\lavNY(\lavNY-1)/2}\,
+          \sum_{p < p'}
+          \biggl(\frac{S_{pp'}}{\sqrt{S_{pp}S_{p'p'}}}
+               - \frac{\hat{\Sigma}_{pp'}}{\sqrt{\hat{\Sigma}_{pp}\hat{\Sigma}_{p'p'}}}\biggr)^{\!2}}.
+$$ {#eq-crmr-nomean}
+
+The mean-structure version is analogous, with the same standardized mean
+residuals as in @eq-srmr-bentler-mean. CRMR differs from SRMR (Bentler) in
+that it is zero at the diagonal by construction, whereas SRMR (Bentler)
+is not: this is why the two indices can differ noticeably in practice.
+
+### The Mplus convention (`srmr_mplus`)
+
+Mplus uses a slightly different definition: the off-diagonal elements
+follow Bollen's correlation residual, but the diagonal contribution is the
+standardized variance residual $(S_{pp} - \hat{\Sigma}_{pp})/S_{pp}$
+[@AsparouhovMuthen2018srmr]. With a mean structure, the standardized mean
+residuals use the model-implied variances in the denominator,
+$(\bar{y}_{p} - \hat{\mu}_{p})/\sqrt{\hat{\Sigma}_{pp}}$, rather than the
+sample variances. Putting these together, with $e =
+\lavNY(\lavNY+1)/2 + \lavNY$:
+
+$$
+\widehat{\mathrm{SRMR}}_{\mathrm{Mplus}}
+  = \sqrt{\frac{1}{e}\!\left[
+      \sum_{p < p'}\!\biggl(\!\frac{S_{pp'}}{\sqrt{S_{pp}S_{p'p'}}}
+                     - \frac{\hat{\Sigma}_{pp'}}{\sqrt{\hat{\Sigma}_{pp}\hat{\Sigma}_{p'p'}}}\biggr)^{\!2}
+    \!+\! \sum_{p}\!\biggl(\!\frac{S_{pp}-\hat{\Sigma}_{pp}}{S_{pp}}\biggr)^{\!2}
+    \!+\! \sum_{p}\!\biggl(\!\frac{\bar{y}_{p}-\hat{\mu}_{p}}{\sqrt{\hat{\Sigma}_{pp}}}\biggr)^{\!2}
+    \right]}.
+$$ {#eq-srmr-mplus-mean}
+
+The `_nomean` version omits the third sum and uses $e =
+\lavNY(\lavNY+1)/2$ in the denominator. The default `mimic = "lavaan"`
+returns the Bentler variants; setting `mimic = "Mplus"` together with
+`information = "observed"` causes lavaan to use @eq-srmr-mplus-mean (or
+its nomean version) under the bare name `srmr`.
+
+### Raw residuals (`rmr`) and weighted residuals (`wrmr`)
+
+The Root Mean Square Residual (RMR) is identical to @eq-srmr-bentler-mean
+but with the raw (unstandardized) residuals $S_{pp'} - \hat{\Sigma}_{pp'}$
+in place of the standardized residuals. It depends on the metric of the
+observed variables, which limits its utility unless all variables have a
+common scale. The Weighted Root Mean Square Residual is computed only for
+categorical estimators and is
+
+$$
+\widehat{\mathrm{WRMR}}
+  = \sqrt{\frac{X^2}{K}},
+$$ {#eq-wrmr}
+
+where $K$ is the number of (unique) sample statistics in the first group's
+WLS-style sample-statistics vector.[^wrmr-note] The WRMR is essentially a
+re-expression of the chi-square statistic, and is included mostly for
+backward compatibility with Mplus output.
+
+[^wrmr-note]: For the multigroup case, the value of $K$ used in lavaan
+corresponds to the first group only. This is
+a known caveat of the current implementation.
+
+### Multilevel: `srmr_within` and `srmr_between`
+
+For two-level models (`lavaan(...)` with a `cluster=` argument), lavaan
+reports separate SRMR values for the within-level and between-level
+covariance matrices. Each of these is a root-mean-square of the
+correlation residuals of @eq-crmr-nomean at that level (the sample and
+model-implied covariance matrices of that level are both converted to
+correlations and differenced element-wise), with the $\lavNY(\lavNY+1)/2$
+elements of the half-vectorization, diagonal included, in the denominator
+and $\lavNY$ the number of variables at that level. The total `srmr` returned at
+the multilevel level is the sum (not the average) of the within- and
+between-level values.
+
+Two alternative versions, `srmr_within_mplus` and `srmr_between_mplus`,
+follow the definition used by recent versions of Mplus (8.1 and later;
+older versions agree with the values above). They differ in three
+respects. The diagonal elements are the relative variance residuals
+$(S_{pp}-\hat{\Sigma}_{pp})/S_{pp}$ of the `srmr_mplus` variant, instead
+of the zeros of a correlation residual. The mean residuals are included,
+divided by the standard deviations of the unrestricted model: the means of
+the variables that are split into a within and a between component are the
+total means and belong to the between level, so that only the means of the
+within-only variables are counted at the within level. And the elements
+that involve only fixed exogenous covariates, which cannot contribute any
+misfit, are not counted, neither in the sum nor in the number of elements.
+With `mimic = "Mplus"`, these are also the values reported under the names
+`srmr_within` and `srmr_between` (and their sum under `srmr`). Level-specific versions of the chi-square-based
+fit measures (CFI, TLI, RMSEA, ...) require auxiliary partially
+saturated models, and are discussed in @sec-fit-by-level.
+
+### Summary of the SRMR variants
+
+@tbl-srmr-variants summarizes the eight scalar residual-based fit indices
+that lavaan can return (four variants, each with and without the
+mean-structure residuals), in the most common (single-group,
+single-level, continuous-data) setting.
+
+| lavaan name | Off-diagonal | Diagonal | Mean | $p^{\star}$ |
+|:---|:---|:---|:---|:---|
+| `rmr` | $S_{pp'}-\hat{\Sigma}_{pp'}$ | $S_{pp}-\hat{\Sigma}_{pp}$ | $\bar{y}_{p}-\hat{\mu}_{p}$ | $\lavNY(\lavNY+1)/2 + \lavNY$ |
+| `rmr_nomean` | $S_{pp'}-\hat{\Sigma}_{pp'}$ | $S_{pp}-\hat{\Sigma}_{pp}$ | none | $\lavNY(\lavNY+1)/2$ |
+| `srmr_bentler` | $\dfrac{S_{pp'}-\hat{\Sigma}_{pp'}}{\sqrt{S_{pp}S_{p'p'}}}$ | $1-\dfrac{\hat{\Sigma}_{pp}}{S_{pp}}$ | $\dfrac{\bar{y}_{p}-\hat{\mu}_{p}}{\sqrt{S_{pp}}}$ | $\lavNY(\lavNY+1)/2 + \lavNY$ |
+| `srmr_bentler_nomean` | $\dfrac{S_{pp'}-\hat{\Sigma}_{pp'}}{\sqrt{S_{pp}S_{p'p'}}}$ | $1-\dfrac{\hat{\Sigma}_{pp}}{S_{pp}}$ | none | $\lavNY(\lavNY+1)/2$ |
+| `crmr` | $\dfrac{S_{pp'}}{\sqrt{S_{pp}S_{p'p'}}} - \dfrac{\hat{\Sigma}_{pp'}}{\sqrt{\hat{\Sigma}_{pp}\hat{\Sigma}_{p'p'}}}$ | $0$ | $\dfrac{\bar{y}_{p}-\hat{\mu}_{p}}{\sqrt{S_{pp}}}$ | $\lavNY(\lavNY-1)/2 + \lavNY$ |
+| `crmr_nomean` | as above | $0$ | none | $\lavNY(\lavNY-1)/2$ |
+| `srmr_mplus` | $\dfrac{S_{pp'}}{\sqrt{S_{pp}S_{p'p'}}} - \dfrac{\hat{\Sigma}_{pp'}}{\sqrt{\hat{\Sigma}_{pp}\hat{\Sigma}_{p'p'}}}$ | $\dfrac{S_{pp}-\hat{\Sigma}_{pp}}{S_{pp}}$ | $\dfrac{\bar{y}_{p}-\hat{\mu}_{p}}{\sqrt{\hat{\Sigma}_{pp}}}$ | $\lavNY(\lavNY+1)/2 + \lavNY$ |
+| `srmr_mplus_nomean` | as above | $\dfrac{S_{pp}-\hat{\Sigma}_{pp}}{S_{pp}}$ | none | $\lavNY(\lavNY+1)/2$ |
+
+: Definition of the residual-based fit indices in lavaan. Each is computed
+as $\sqrt{(\sum r_{i}^{2})/p^{\star}}$ where the index set sums over the
+listed residual types. The plain name `srmr` is an alias for
+`srmr_bentler` when a mean structure is present, and for
+`srmr_bentler_nomean` otherwise (always the latter for categorical
+data). {#tbl-srmr-variants tbl-colwidths="[19,25,18,18,20]"}
+
+For categorical observed variables, the same kernel is applied to polychoric
+and polyserial correlation residuals; the threshold residuals are summarized
+separately. The `srmr_mplus` and `srmr_mplus_nomean` values are reported as
+`NA` for categorical models: lavaan `r lav_version` does not implement
+the corresponding Mplus formula (the one Mplus uses since version 8.1).
+
+For the running example:
+
+```{r}
+fitMeasures(fit, c("srmr", "srmr_bentler", "crmr", "rmr"))
+```
+
+## Other fit measures {#sec-fit-other}
+
+The remaining fit indices that lavaan returns are descriptive measures
+that are mostly carried over from earlier generations of SEM software, or
+that are useful for model comparison rather than for absolute model
+evaluation.
+
+### Information criteria
+
+For ML estimation, lavaan reports the loglikelihood at the
+estimated parameter values $\ell(\lavParHat)$ (`logl`) and at the saturated
+unrestricted model $\ell(\lavParTilde)$ (`unrestricted.logl`). These
+loglikelihood values are used to construct three information criteria:
+
+$$
+\mathrm{AIC} = -2\,\ell(\lavParHat) + 2\,\lavNPar,
+$$ {#eq-aic}
+
+$$
+\mathrm{BIC} = -2\,\ell(\lavParHat) + \lavNPar\, \log(\lavSampleNobs),
+$$ {#eq-bic}
+
+$$
+\mathrm{SABIC} = -2\,\ell(\lavParHat)
+                + \lavNPar\, \log\!\left(\frac{\lavSampleNobs + 2}{24}\right),
+$$ {#eq-sabic}
+
+referred to as `aic` [@Akaike1974], `bic` [@Schwarz1978], and `bic2`
+[@Sclove1987]. In all three cases, $\lavNPar$ is the number of free model
+parameters as returned by `lavInspect(object, "npar")` (after equality
+constraints are applied), and $\lavSampleNobs$ is the unmodified total
+sample size $\lavSampleNobs_{\mathrm{total}}$ (note that this differs from
+the $\lavSampleNobs$ used in @eq-rmsea). When the Yuan--Bentler scaled
+test is used, two additional scaling factors `scaling.factor.h0` and
+`scaling.factor.h1` are stored, but they are not currently incorporated
+into AIC/BIC/SABIC.
+
+Information criteria are not on a meaningful absolute scale; they are
+useful only for comparing nested or non-nested models fitted on the
+same data. Smaller values indicate better fit. The BIC penalizes
+complexity more heavily than the AIC for any sample size with
+$\log(\lavSampleNobs) > 2$, i.e.,\ for $\lavSampleNobs > 7$.
+
+```{r}
+fitMeasures(fit, c("logl", "aic", "bic", "bic2"))
+```
+
+For models with a casewise likelihood (random slopes, @sec-mlsem-rv; and
+data-defined parameters estimated by an external backend,
+@sec-syntax-impl), no test statistic and no comparable unrestricted model
+exist, and the information criteria are all that `fitMeasures()` can
+offer: only `npar`, `ntotal`, `logl`, `aic`, `bic`, and `bic2` are
+returned (plus `scaling_factor_h0` for random slopes with robust standard
+errors); requesting any other measure is an error that names the measure.
+
+### Goodness-of-fit indices: GFI, AGFI, PGFI
+
+Since version 0.7-2, the name `gfi` refers to the "rediscovered"
+goodness-of-fit index of @MaydeuOlivaresXimenezRevuelta2024, who
+re-interpret the GFI as the proportion of the total (weighted, squared)
+sample moments that is accounted for by the model, the SEM analogue of
+$R^2$ in regression (without an intercept), with the saturated model as
+the reference. For a single group, the point estimate is
+
+$$
+\widehat{\mathrm{GFI}}
+  = \min\!\left(
+      \frac{\lavSampleNobs\,\lavNY}
+           {\lavSampleNobs\,\lavNY + 2\,(X^{2} - \hat{c}\,\mathrm{df})},
+      \ 1\right),
+$$ {#eq-gfi-new}
+
+where $\hat{c} = 1$ for the standard version, and $\hat{c}$ equals the
+robust scaling correction of @eq-rmsea-robust for the `.robust` variant.
+Following the recommendation of @MaydeuOlivaresXimenezRevuelta2024, the
+test statistic $X^{2}$ in @eq-gfi-new is by default the reweighted least
+squares (RLS) statistic (`test = "browne.residual.nt.model"` in lavaan)
+rather than the likelihood-ratio statistic; both versions can be requested
+explicitly under the names `gfi_rls` (identical to `gfi`) and `gfi_lrt`.
+(For categorical data and for FIML estimation, no separate RLS statistic
+is available, and the likelihood-ratio-based statistic is used throughout.)
+The likelihood-ratio version `gfi_lrt` is a simple transformation of
+the RMSEA: for a single group,
+$\widehat{\mathrm{GFI}} = \lavNY / (\lavNY + 2\,\mathrm{df}\,
+\widehat{\mathrm{RMSEA}}^{2})$ [@MaydeuOlivaresXimenezRevuelta2024, eq.
+26] (the RLS-based `gfi` differs slightly, since it starts from a
+different statistic), and a confidence interval (`gfi.ci.lower`, `gfi.ci.upper`; 90% by
+default, controlled by the `gfi_ci_level` option) is obtained from the
+same noncentral chi-square inversion as in @eq-rmsea-ci-lambda, with each
+noncentrality bound $\hat{\lambda}$ mapped to the GFI metric as
+$\lavSampleNobs\,\lavNY / (\lavSampleNobs\,\lavNY +
+2\,\hat{c}\,\hat{\lambda})$ (truncated at 1); note that the *lower*
+noncentrality bound yields the *upper* GFI bound, and vice versa. The new
+GFI (with its confidence interval) is part of the default fit-measure set,
+and is printed by `summary(fit, fit_measures = TRUE)`.
+
+The original LISREL-style goodness-of-fit index [@JoreskogSorbom1981;
+@TanakaHuba1985] was available up to version 0.6 under the name `gfi`,
+and was renamed `gfi_lisrel` in 0.7-2. It expresses the relative
+discrepancy between the model and the data in the metric of the
+discrepancy function. Let $\mathbf{s}$
+be the vector of sample summary statistics (`lavInspect(object,
+"wls_obs")`), $\lavMomentStructure$ the corresponding model-implied
+vector (`lavInspect(object, "wls_est")`), and $\mathbf{W}$ the weight
+matrix used in the discrepancy function (`lavInspect(object, "wls_v")`).
+Then, per group,
+
+$$
+\widehat{\mathrm{GFI}}_{g}
+  = 1 - \frac{(\mathbf{s} - \lavMomentStructure)^{\prime}\,
+              \mathbf{W}\,
+              (\mathbf{s} - \lavMomentStructure)}
+             {\mathbf{s}^{\prime}\,\mathbf{W}\,\mathbf{s}}.
+$$ {#eq-gfi-group}
+
+When $\mathbf{W}$ is diagonal (e.g., for ULS or DWLS), the matrix
+operations reduce to a sum of weighted squared residuals. In the
+multigroup case, the per-group GFIs are combined as
+$\widehat{\mathrm{GFI}} = \sum_{g} (\lavSampleNobs_{g}/
+\lavSampleNobs_{\mathrm{total}})\, \widehat{\mathrm{GFI}}_{g}$.
+
+The Adjusted GFI (`agfi_lisrel`; up to version 0.6: `agfi`) rescales the
+LISREL GFI to penalize complexity. With $K$ the
+number of fitted moments (the length of $\mathbf{s}$),
+
+$$
+\widehat{\mathrm{AGFI}}
+  = 1 - \frac{K}{\mathrm{df}}\,(1 - \widehat{\mathrm{GFI}}).
+$$ {#eq-agfi}
+
+The Parsimony GFI (`pgfi`, also based on the LISREL GFI) multiplies the
+GFI by the parsimony ratio [@Mulaik1989]:
+
+$$
+\widehat{\mathrm{PGFI}}
+  = \frac{\mathrm{df}}{K}\,\widehat{\mathrm{GFI}}.
+$$ {#eq-pgfi}
+
+The LISREL-style GFI, AGFI, and PGFI have gradually fallen out of use,
+because they tend to be sample-size dependent and are not
+well-behaved for misspecified models [@HuBentler1998]. lavaan still
+reports them on request (under their `_lisrel` names) for single-level
+models fitted with any estimator that produces the ingredients of
+@eq-gfi-group: the ML, GLS and least-squares estimators, including
+their categorical versions, and the multi-stage estimators of @sec-ms
+(IV, James--Stein, MGM). The exception is pairwise maximum-likelihood
+(PML) estimation, where the weight matrix is not defined; for multilevel
+models they are not reported. Whether
+the noncentrality-based reformulation of
+@MaydeuOlivaresXimenezRevuelta2024 will restore the GFI to routine
+reporting practice remains to be seen.
+
+### Hoelter's Critical $\lavSampleNobs$
+
+@Hoelter1983 proposed a simple inversion of the chi-square test: the
+critical sample size at significance level $\alpha$ is the largest
+$\lavSampleNobs^{\star}$ that would have produced a non-rejected
+chi-square test, given the observed value of $X^2/\lavSampleNobs$. The
+formula is
+
+$$
+\widehat{\mathrm{CN}}_{\alpha}
+  = \frac{\chi^{2}_{1-\alpha}(\mathrm{df})}{X^{2}/\lavSampleNobs} + 1,
+$$ {#eq-cn}
+
+where $\chi^{2}_{1-\alpha}(\mathrm{df})$ denotes the $1-\alpha$ quantile
+of the central chi-square distribution with $\mathrm{df}$ degrees of
+freedom. lavaan reports the values for $\alpha = 0.05$ (`cn_05`) and
+$\alpha = 0.01$ (`cn_01`). Values above 200 are conventionally interpreted
+as evidence of acceptable fit at the chosen significance level.
+
+### McDonald's Fit Index
+
+@McDonald1989 introduced an exponential transform of the noncentrality:
+
+$$
+\widehat{\mathrm{MFI}}
+  = \exp\!\Bigl[-\tfrac{1}{2}\,(X^{2} - \mathrm{df})/\lavSampleNobs\Bigr].
+$$ {#eq-mfi}
+
+It maps badness-of-fit (large noncentrality) to a number between 0 and 1
+(with values close to 1 indicating good fit) without truncation, and is
+sometimes preferred to the GFI for its more interpretable scale. There is
+no scaled or robust variant.
+
+### Expected cross-validation index
+
+@BrowneCudeck1989 proposed the ECVI as a single-sample estimator of the
+expected discrepancy between the fitted model and the population
+covariance matrix in a future sample of the same size:
+
+$$
+\widehat{\mathrm{ECVI}}
+  = \frac{X^{2}}{\lavSampleNobs} + \frac{2\,\lavNPar}{\lavSampleNobs}.
+$$ {#eq-ecvi}
+
+It is most useful as a model-comparison criterion within the same dataset.
+The ECVI is not currently defined for multigroup or mean-structured
+models, although lavaan reports a value for both cases (with the standard
+multigroup chi-square in the numerator).
+
+```{r}
+fitMeasures(fit, c("cn_05", "cn_01", "gfi", "gfi_ci_lower", "gfi_ci_upper",
+                   "gfi_lisrel", "agfi_lisrel", "pgfi", "mfi", "ecvi"))
+```
+
+## Level-specific fit measures for multilevel models {#sec-fit-by-level}
+
+For a two-level model, the chi-square test statistic, and every fit
+measure derived from it, summarizes the misfit of both levels at
+once. This global summary can be misleading: the within level is
+typically estimated from far more information (the total number of
+observations) than the between level (the number of clusters), so the
+pooled fit measures tend to be dominated by the within part of the
+model. A badly misspecified between-level model can go undetected
+when the within-level model fits well [@RyuWest2009]. Everything in
+this section presumes a two-level model with random intercepts only,
+the setting in which a saturated model, and hence a chi-square
+statistic, exists. For models with random slopes (the `rv()` modifier,
+@sec-mlsem-rv), lavaan `r lav_version` provides no chi-square statistic
+and no fit indices, so neither the global nor the level-specific fit
+measures of this section apply.
+
+The remedy proposed by @RyuWest2009 is the partially saturated model
+approach. To assess the fit of, say, the within part of the model, an
+auxiliary model is fitted in which the within part is copied from the
+user's model, while the between part is saturated. Since a saturated
+level cannot contribute any misfit, whatever misfit remains in this
+partially saturated model can be attributed to the within level alone.
+The same construction with the roles reversed isolates the between-level
+misfit. For the incremental fit indices (CFI, TLI, and the other
+baseline-comparison indices), a level-specific baseline model is needed
+as well: the independence model at the target level, again combined with
+a saturated model at the other level.
+
+lavaan automates this procedure. When a multilevel
+model is fitted, the partially saturated models (and their level-specific
+baseline models) are estimated automatically, and their essentials
+are stored inside the fitted object (see the `fit_by_level` option in
+`lavOptions()`, which is currently `TRUE` by default for multilevel
+models). The
+`fitMeasures()` function then accepts a `level =` argument: either a
+level number (`1` or `2`), one of `"within"` and `"between"`, or the
+level label used in the model syntax. Consider a two-level model for the
+`Demo.twolevel` dataset:
+
+```{r}
+model2l <- '
+  level: within
+    fw =~ y1 + y2 + y3
+    fw ~ x1 + x2 + x3
+  level: between
+    fb =~ y1 + y2 + y3
+    fb ~ w1 + w2
+'
+fit2l <- sem(model2l, data = Demo.twolevel, cluster = "cluster")
+fitMeasures(fit2l, c("chisq", "df", "pvalue", "cfi", "rmsea"))
+```
+
+The level-specific versions are obtained as follows:
+
+```{r}
+fitMeasures(fit2l, c("chisq", "df", "pvalue", "cfi", "rmsea"),
+            level = "within")
+fitMeasures(fit2l, c("chisq", "df", "pvalue", "cfi", "rmsea"),
+            level = "between")
+```
+
+Each call reports the fit measures of the partially saturated model for
+that level; because each partially saturated fit carries its own
+level-specific baseline model, the incremental
+indices are automatically computed with respect to the correct baseline.
+The RMSEA deserves a remark: its formula involves the sample size
+(@sec-fit-rmsea), and at the between level the independent units are the
+clusters. Following @RyuWest2009, the between-level RMSEA (and its
+confidence interval and $p$-values) is therefore based on the number of
+clusters $J$, rather than the total sample size $N$; the within-level RMSEA
+is still based on $N$.
+Note that the degrees of freedom of the two partially saturated models
+add up to the degrees of freedom of the original model (here, $6 + 4 =
+10$), as they must when no constraints link the two levels; the
+chi-square statistics themselves decompose only approximately (here,
+$1.352 + 6.656 = 8.008 \approx 8.092$). When a scaled test statistic is
+requested (e.g., `estimator = "MLR"`), the partially saturated fits
+inherit it, and the scaled and robust variants (e.g., `cfi.robust`,
+`rmsea.robust`) become available at each level as well. The same
+information is printed by `summary(fit2l, fit_measures = TRUE)`, as a
+compact measures-by-levels table under the heading "Level-specific Fit
+Measures (other level saturated)". The SRMR needs no auxiliary
+fits: the `srmr_within` and `srmr_between` values of @sec-fit-srmr are
+level-specific by construction, and they are reused in the summary
+table.
+
+A few restrictions apply. Level-specific fit is not defined when
+(equality) constraints involve parameters from different levels; in that
+case, no partially saturated fits are produced (silently), and an error
+message is given only when level-specific fit measures are requested
+explicitly (see @sec-mlsem-syntax-crosslevel).
+Level-specific fit is currently not available for models with random slopes,
+EFA blocks, categorical endogenous variables, `conditional_x = TRUE`,
+correlation structures, or free group weights. Finally, if the partially
+saturated fits were not stored (e.g., because the model was fitted with
+`fit_by_level = FALSE`), `fitMeasures(..., level = )` re-fits
+them when called.
+
+## Residuals {#sec-residuals}
+
+A fit measure is a summary: it collapses the entire pattern of
+discrepancy between the model-implied and the sample-based summary
+statistics into a single number. This is convenient, but much information
+is lost. Two models with the same value of the SRMR can have very
+different residual patterns, and only the latter tells the user
+where, among the summary statistics, the model fails to reproduce the
+data. Inspecting the residuals, element by element and with their signs
+and magnitudes, is therefore the natural complement to inspecting the
+overall fit measures.
+
+In SEM, two notions of "residual" coexist:
+
+1.  Summary-statistic residuals compare the sample (or unrestricted-h1)
+    summary statistics with their model-implied counterparts:
+    $\mathbf{e} = \lavSampleStats - \lavMomentStructureHat$. They are defined in
+    the same space as $\lavSampleStats$ and may include residuals on
+    (co)variances, means, thresholds, and slopes, depending on what the
+    model contains.
+2.  Casewise residuals compare each individual observation with its
+    model-implied prediction: $\hat{\mathbf{e}}_{i} = \lavY_{i} -
+    \hat{\lavY}_{i}$. They are defined in the data space and have the same
+    dimensionality as the raw data.
+
+The first kind is what the SEM tradition has historically focused on, and
+is by far the more informative for model diagnostics. The second kind is
+useful for case diagnostics, in the same spirit as residual plots in
+regression. Both are accessible in lavaan; we discuss them in turn.
+
+### Why standardize residuals? {#sec-residuals-why-standardize}
+
+The discussion below is framed in terms of (co)variance residuals, since
+that is the residual block that is most commonly inspected in practice;
+the same logic applies to mean residuals (when a mean structure is
+present), threshold residuals (for categorical data), and slope
+residuals (for `conditional_x = TRUE`), each of which is on its own
+metric and benefits from a comparable standardization.
+
+For a continuous-data CFA or path model, the raw covariance residuals
+$S_{pp'} - \hat{\Sigma}_{pp'}$ are immediately interpretable: a positive
+value means the model under-predicts the covariance, a negative value
+means it over-predicts. But raw residuals depend on the metric of the
+observed variables: a residual covariance of $0.05$ is a small misfit if
+the variables are on a 0--100 scale, and a large one if they are on a
+0--1 scale. When variables are measured on different scales, a single
+table of raw residuals is hard to read.
+
+The standard remedy is to bring the residuals to a common, unit-free
+metric. Three choices, each with a different rationale, are in routine
+use:
+
+1.  Rescale by sample standard deviations only. Both the sample and
+    the model-implied (co)variance are divided by $\sqrt{S_{pp}\,S_{p'p'}}$,
+    yielding a residual on a correlation-like scale. The diagonal is
+    not zero in general: it equals $1 - \hat{\Sigma}_{pp}/S_{pp}$, the
+    proportional misfit of the variance. This is the @BentlerBonett1980
+    /EQS convention, returned by `lavResiduals()` under the default
+    `type = "cor_bentler"` and used as the kernel of the SRMR fit
+    index (see @sec-fit-srmr).
+
+2.  Take a difference of correlations. The sample correlation matrix
+    $\mathbf{R}$ is differenced from the model-implied correlation matrix
+    $\hat{\mathbf{P}} = \text{cov2cor}(\hat{\boldsymbol{\Sigma}})$. The
+    diagonal is identically zero by construction. This is Bollen's
+    correlation residual (CRMR) [@Bollen1989; @MaydeuOlivares2017].
+
+3.  Divide by the asymptotic standard error of the residual itself.
+    Each $S_{pp'} - \hat{\Sigma}_{pp'}$ is divided by an estimate of its
+    sampling standard deviation, yielding a quantity that is approximately
+    standard-normal under the null hypothesis that the model is correct.
+    This is the most directly inferential form of standardization, and
+    is what most SEM software calls a "standardized residual".
+
+The first two transformations make the residuals scale-comparable but do
+not by themselves give a hypothesis test. The third does, but requires
+a non-trivial computation involving both the asymptotic covariance of
+$\lavSampleStats$ and the sensitivity of $\lavMomentStructureHat$ to the
+fitted parameters. As @MaydeuOlivares2017 emphasizes, the three
+strategies should be reported together: a global SRMR/CRMR for an overall
+effect size, and a table of standardized residuals (option 3) for
+localizing the misfit.
+
+### The `lavResiduals()` function {#sec-residuals-lavResiduals}
+
+The function `lavResiduals()` is the unified entry point for residual
+diagnostics in lavaan. By default, it returns the residuals on the
+correlation-like (Bentler) scale, together with their element-wise
+asymptotic z-statistics and a summary table containing the SRMR, the
+unbiased SRMR of @MaydeuOlivares2017, their standard errors, 90%
+confidence intervals, and tests of exact and close fit:
+
+```{r}
+res <- lavResiduals(fit)
+names(res)
+res$summary
+```
+
+The most important argument is `type`, which selects the metric of the
+residuals and is the topic of the next section. The remaining arguments
+switch the individual components of the output on or off (the
+z-statistics, the summary table, the unbiased estimator, the confidence
+level and the close-fit cutoff of the summary table, the output format)
+and are described in @sec-residuals-args. The `residuals()` method
+(@sec-residuals-resid) uses the same machinery with most of these
+components switched off.
+
+### The `type` argument {#sec-residuals-types}
+
+`type` controls how the element-by-element residuals are computed and
+returned. Eleven values are recognized, but several are aliases. The
+distinct cases are summarized in @tbl-residuals-types.
+
+| `type =` | Element formula | Notes |
+|:---|:---|:---|
+| `"raw"` (alias `"rmr"`) | $r_{pp'} = S_{pp'} - \hat{\Sigma}_{pp'}$ | residuals on the original (co)variance scale |
+| `"cor_bentler"` (alias `"srmr"`, `"cor_eqs"`) | $r_{pp'}^{B} = \dfrac{S_{pp'} - \hat{\Sigma}_{pp'}}{\sqrt{S_{pp}\,S_{p'p'}}}$ | both sides rescaled by sample SDs; diagonal nonzero |
+| `"cor_bollen"` (alias `"crmr"`) | $r_{pp'}^{C} = \dfrac{S_{pp'}}{\sqrt{S_{pp}\,S_{p'p'}}} - \dfrac{\hat{\Sigma}_{pp'}}{\sqrt{\hat{\Sigma}_{pp}\,\hat{\Sigma}_{p'p'}}}$ | residual of the correlation matrices; diagonal zero |
+| `"cor"` | as `"cor_bentler"` if `mimic = "EQS"`, else as `"cor_bollen"` | metric-free convenience alias |
+| `"normalized"` | $r_{pp'}^{N} = \dfrac{S_{pp'} - \hat{\Sigma}_{pp'}}{\sqrt{[\widehat{\lavVar}(\lavSampleStats)]_{(pp'),(pp')}}}$ | divides by asymptotic SE of $\lavSampleStats$ alone; conservative test |
+| `"standardized"` | $r_{pp'}^{S} = \dfrac{S_{pp'} - \hat{\Sigma}_{pp'}}{\sqrt{[\widehat{\lavVar}(\lavSampleStats - \lavMomentStructureHat)]_{(pp'),(pp')}}}$ | divides by SE that accounts for sampling of both sides |
+| `"standardized_mplus"` | as above, but with the projection-free Mplus variance formula | computationally simpler; can return `NA` if the variance estimate goes negative |
+
+: Residual types returned by `lavResiduals()` (and by `residuals()`,
+`resid()`). For each type, the per-element formula is given for the
+covariance residuals; mean residuals (when a mean structure is present)
+follow analogous rules. {#tbl-residuals-types tbl-colwidths="[25,45,30]"}
+
+The two purely descriptive types, `"cor_bentler"` and `"cor_bollen"`,
+provide the kernel for the SRMR and CRMR fit indices discussed in
+@sec-fit-srmr; the choice between them mirrors the choice of `srmr` vs
+`crmr`. The "normalized" residual divides only by the sampling standard
+deviation of $\lavSampleStats$:
+
+$$
+\text{Var}\bigl(\lavSampleStats\bigr)
+  \;\approx\; \lavGamma/\lavSampleNobs,
+$$
+
+obtained from the unrestricted ($\lavHone$) model's asymptotic information.
+This ignores the (negative)
+contribution of $\lavMomentStructureHat$'s own sampling variability to
+$\text{Var}(\lavSampleStats - \lavMomentStructureHat)$, which means that
+the resulting z-statistic is conservative: it under-estimates the
+absolute size of standardized residuals.
+
+The "standardized" residual remedies this. The asymptotic covariance of
+the residual vector $\mathbf{e} = \lavSampleStats - \lavMomentStructureHat$
+is computed as
+
+$$
+\widehat{\lavVar}(\mathbf{e})
+  \;=\; \mathbf{Q}\,\widehat{\lavVar}(\lavSampleStats)\,\mathbf{Q}^{\prime},
+\qquad
+\mathbf{Q} = \mathbf{I} - \widehat{\lavVar}(\lavMomentStructureHat)\,
+                          \mathbf{A}_{E}(\lavSampleStats),
+$$ {#eq-resid-acov-std}
+
+where $\widehat{\lavVar}(\lavMomentStructureHat) = \lavDelta(\lavParHat)\,
+[\lavDelta(\lavParHat)^{\prime} \mathbf{A}_{E}(\lavMoments)\, \lavDelta(\lavParHat)]^{-1}\,
+\lavDelta(\lavParHat)^{\prime}$ is the implied moments' delta-method
+covariance, $\mathbf{A}_{E}(\lavMoments)$ is the $\lavHone$ expected information
+(see @sec-information-expected), and $\mathbf{Q}$ is, by construction, an
+oblique projection. To make $\mathbf{Q}$ a true projection (and the
+covariance @eq-resid-acov-std non-negative-definite),
+`lavResiduals()` internally forces `observed_information = "h1"`,
+overriding the user's choice for this single computation. The element-wise
+standardized residuals are then $r_{pp'}^{S} = e_{pp'}/\sqrt{[\widehat{\lavVar}
+(\mathbf{e})]_{(pp'),(pp')}}$, which is asymptotically standard normal.
+
+The variant `"standardized_mplus"` follows the simpler subtractive
+formula used in older Mplus and LISREL versions:
+
+$$
+\widehat{\lavVar}(\mathbf{e})_{\text{Mplus}}
+  \;=\; \widehat{\lavVar}(\lavSampleStats)
+       - \lavDelta(\lavParHat)\,
+         \widehat{\lavVar}(\lavParHat)\,
+         \lavDelta(\lavParHat)^{\prime}.
+$$ {#eq-resid-acov-mplus}
+
+This expression can yield a negative diagonal element when the parameter
+covariance is large relative to the sample-stat covariance, in which case
+the corresponding standardized residual is returned as `NA`. The
+projection-based formula @eq-resid-acov-std avoids this and is the
+recommended choice; `"standardized_mplus"` is retained for consistency
+with results from those programs.
+
+For the running CFA model, the standardized residuals localize the misfit:
+
+```{r}
+lavResiduals(fit, type = "standardized", summary = FALSE, zstat = FALSE)$cov
+```
+
+The largest absolute values flag the cells where the model fails to
+reproduce the data. In this dataset, the largest values involve the
+speed indicators: `x7` and `x8` are more strongly related than the model
+allows (4.82), while `x9` is under-predicted by `x1` and `x3` (4.08 and
+3.52) and over-predicted by `x8` (-4.13), consistent with the well-known
+cross-loading of `x9` on the visual factor (see the modification indices
+in @sec-modindices).
+
+### The summary table
+
+When `summary = TRUE` (the default for `lavResiduals()`), the function
+returns a data.frame summarizing the size of the residuals, separately
+for the covariance block (`cov`), the mean block (`mean`, if any), and
+the total. For the default `type = "cor_bentler"`, this is a structured
+implementation of @MaydeuOlivares2017's framework. We describe the entries
+in detail because they appear together in the output and because their
+formulas connect the SRMR/CRMR to a formal inferential framework.
+
+Let $\mathbf{e}$ denote the vector of standardized residuals (in the
+chosen type's metric), $\boldsymbol{\Xi}$ its asymptotic covariance matrix
+(computed as in @eq-resid-acov-std but rescaled to the chosen metric via
+the appropriate covariance-to-correlation derivative matrices), and let
+$p^{\star}$ be the number of summed elements (as in
+@tbl-srmr-variants). Define
+
+$$
+T = \mathbf{e}^{\prime}\mathbf{e}, \qquad
+\tau_{1} = \mathrm{tr}(\boldsymbol{\Xi}), \qquad
+\tau_{2} = \mathrm{tr}(\boldsymbol{\Xi}^{2}), \qquad
+v = \mathbf{e}^{\prime}\boldsymbol{\Xi}\,\mathbf{e}.
+$$
+
+The sample SRMR (or CRMR, depending on the metric) is then
+
+$$
+\widehat{\mathrm{SRMR}} = \sqrt{T/p^{\star}},
+$$ {#eq-resid-srmr}
+
+reproducing @eq-srmr-bentler-mean. As @MaydeuOlivares2017 [eq. 22]
+shows, this estimator is positively biased: in finite samples it
+over-estimates the population SRMR, with the bias decreasing as
+$\lavSampleNobs$ grows and as the misfit grows. lavaan therefore reports,
+alongside the sample value, the unbiased estimator $\hat{\iota}$
+[@MaydeuOlivares2017, eq. 24]:
+
+$$
+\hat{k} = 1 - \frac{\tau_{2} + 2v}{4 T^{2}}, \qquad
+\hat{\iota} = \frac{1}{\hat{k}}\,
+              \sqrt{\frac{\max(T - \tau_{1},\ 0)}{p^{\star}}}.
+$$ {#eq-resid-srmr-unbiased}
+
+The factor $\hat{k}^{-1}$ is a small bias-correction; the more important
+correction is the subtraction of $\tau_{1} = \mathrm{tr}(\boldsymbol{\Xi})$
+inside the square root, which removes the contribution of sampling noise
+to the squared residuals (under the null hypothesis of exact fit, the
+expected value of $T$ is exactly $\tau_{1}$). The truncation
+$\max(\cdot, 0)$ keeps $\hat{\iota}$ real when $T < \tau_{1}$; in that
+case the unbiased SRMR is reported as zero. The corresponding columns in
+the lavaan output are `usrmr` (or `ucrmr`, `urmr`).
+
+The asymptotic standard error of $\hat{\iota}$ is
+[@MaydeuOlivares2017, eq. 26]
+
+$$
+\widehat{\mathrm{ASE}}(\hat{\iota})
+  \;=\; \sqrt{\frac{1}{\hat{k}^{2}}\,
+              \frac{\tau_{2} + 2v}{2\,p^{\star}\,T}},
+$$ {#eq-resid-ase}
+
+reported as `usrmr.se`. From @eq-resid-ase, lavaan derives a
+$(1-\alpha)$ confidence interval $\hat{\iota} \pm z_{\alpha/2}\,
+\widehat{\mathrm{ASE}}(\hat{\iota})$ (`usrmr.ci.lower`,
+`usrmr.ci.upper`), with $\alpha = 0.10$ (90% CI) by default to match the
+RMSEA convention (the level can be changed via the `usrmr_ci_level`
+argument). Two one-sided tests are also produced. The
+close-fit test, $H_{0}: \iota \le \iota_{0}$, with $\iota_{0} = 0.05$
+by default (reported as `usrmr.closefit.h0.value`, and settable via the
+`usrmr_close_h0` argument), has p-value $1 - \Phi(z)$ where
+
+$$
+z_{\text{close}} = \frac{\hat{\iota} - \iota_{0}}{\widehat{\mathrm{ASE}}(\hat{\iota})}
+$$ {#eq-resid-zclose}
+
+(`usrmr.closefit.z`, `usrmr.closefit.pvalue`). The exact-fit test,
+$H_{0}: \iota = 0$, uses the moments of the biased sample SRMR under
+exact fit [@MaydeuOlivares2017, eqs. 28--30]:
+
+$$
+\mu_{T^{\star}} = \sqrt{\tau_{1}/p^{\star}}\,
+                  \frac{4\tau_{1}^{2} - \tau_{2}}{4\tau_{1}^{2}},
+\qquad
+\sigma_{T^{\star}}^{2} = \frac{\tau_{2}}{2\,p^{\star}\,\tau_{1}},
+$$
+
+and computes $z_{\text{exact}} = \max(\widehat{\mathrm{SRMR}} - \mu_{T^{\star}},
+0)/\sigma_{T^{\star}}$, with p-value $1 - \Phi(z_{\text{exact}})$
+(`srmr.exactfit.z`, `srmr.exactfit.pvalue`). The truncation by zero is a
+lavaan convention to keep the resulting z non-negative.
+
+Both tests are one-sided: a small p-value rejects the null in favor of
+more misfit than the threshold permits. The close-fit test is the
+direct analog of @eq-rmsea-pclose for the RMSEA, and is the more useful
+of the two in routine practice.
+
+### The remaining arguments {#sec-residuals-args}
+
+The remaining arguments are described briefly below.
+
+*   `se` (default `FALSE`). When `TRUE`, the per-element asymptotic
+    standard errors of the chosen residual type are returned as `cov.se`
+    (and `mean.se`) elements of the output list. They share the same
+    metric as the residuals themselves. (The summary table computes
+    these standard errors internally in any case, but they are only
+    returned as list elements when `se = TRUE`.)
+
+*   `zstat` (default `TRUE`). When `TRUE`, per-element z-statistics
+    $r_{pp'}/\widehat{\mathrm{ASE}}(r_{pp'})$ are returned (`cov.z`,
+    `mean.z`). These can be compared informally against $\pm 1.96$ to
+    flag suspicious cells, but no overall multiple-testing correction is
+    applied.
+
+*   `summary` (default `TRUE`). When `FALSE`, the summary data.frame
+    is suppressed; only the residual matrices and (if requested) their
+    SEs and z-statistics are returned.
+
+*   `h1_acov` (default `"unstructured"`). Selects which estimate of
+    $\widehat{\lavVar}(\lavSampleStats)$ is used in @eq-resid-acov-std.
+    With `"unstructured"`, lavaan uses the standard unrestricted-model
+    estimate, evaluated at the sample (co)variances (e.g., for normal
+    continuous data, $2\,\lavDup^{+}(\lavSampleCov \otimes \lavSampleCov)
+    \,\lavDup^{+\prime}/\lavSampleNobs$). With `"structured"`, the same
+    formula is evaluated at the model-implied $\lavSigmaHat$. The
+    unstructured choice is the standard one and is what
+    @MaydeuOlivares2017 derives the formulas for; the structured option
+    is retained for compatibility with older Mplus output. If a
+    user-supplied asymptotic covariance matrix was passed via the `NACOV`
+    argument when fitting the model, that matrix is used regardless of
+    `h1_acov`.
+
+*   `h1` (default `NULL`). Allows the user to supply an
+    alternative unrestricted ($\lavHone$) model, either a fitted lavaan object or a
+    list of moments, whose implied statistics are then used as the
+    "observed" summary statistics in place of the default unrestricted
+    estimates.
+
+*   `combine` (default `FALSE`). When `TRUE` (and there are
+    multiple groups or levels), the per-block summary tables are replaced
+    by a single overall table that pools the residual elements across all
+    blocks; the pooled ACOV correctly accounts for the correlation between
+    blocks (across the levels of a multilevel model, and across groups
+    whenever cross-group equality constraints couple the parameter
+    estimates).
+
+*   `elementwise` (default `TRUE`). When `FALSE`, the
+    element-wise residual matrices are omitted and only the summary
+    information is returned.
+
+*   `usrmr_ci_level` (default `0.90`) and `usrmr_close_h0` (default
+    `0.05`). Set the confidence level of the reported
+    CI and the null-hypothesis value of the close-fit test for the
+    unbiased uRMR/uSRMR/uCRMR summaries, mirroring the `rmsea_ci_level`
+    and `rmsea_close_h0` options of `fitMeasures()`.
+
+*   `output` (default `"list"`). When `"table"`, the function returns a
+    sorted data.frame in which each row is one residual element, sorted
+    by absolute magnitude, with optional `se`/`z` columns. The rows
+    cover not only the (co)variances, but also the
+    means/intercepts, thresholds, and (for `conditional_x = TRUE`) the
+    regression slopes. The
+    `maximum_number` argument caps the number of rows shown (0 = all).
+    The value `"text"` (alias `"pretty"`) prints, for each
+    element group and block, a small table with the `n_largest` largest
+    residuals, followed by the residual summary tables in the style of
+    the fit-measures output. The same text output can be appended to the
+    regular `summary()` output via `summary(fit, residuals = TRUE)`.
+
+*   `add_type`, `add_labels`, `add_class`, `drop_list_single_group` are
+    cosmetic options controlling the structure and printing of the
+    returned object.
+
+The more complex data types are covered as well.
+The per-element SEs, z-statistics, and the (u)RMR/(u)SRMR/(u)CRMR summary
+tables are available for categorical models (on the
+polychoric/polyserial correlation and threshold scale, including mixed
+continuous/ordinal data), for `conditional_x = TRUE` (both continuous
+and categorical; the regression slopes are standardized and reported in
+a separate `res.slopes` block, which also enters the summary "total"),
+and for multilevel models, with or without multiple groups (per-level
+within/between residuals and summary tables; with multiple groups, the
+output blocks are named by group and level, and the combined summary keeps
+the cross-group covariance of the estimates that equality constraints
+induce). Note that the multilevel SRMR
+values reported by `fitMeasures()` (`srmr`, `srmr_within`,
+`srmr_between`; see @sec-fit-srmr) are still computed separately, by
+the dedicated SRMR code (@sec-fit-impl).
+
+### `residuals()` and `resid()` {#sec-residuals-resid}
+
+For backward compatibility with the wider R ecosystem, lavaan defines S4
+methods for the generic `residuals()` and its alias `resid()`:
+
+```r
+residuals(object, type = "raw", labels = TRUE)
+resid(object, type = "raw")
+```
+
+Both default to `type = "raw"` (note the contrast with `lavResiduals()`,
+which defaults to `"cor_bentler"`); both accept the same `type` values
+listed in @tbl-residuals-types; neither produces the summary table or
+the asymptotic z-statistics (they share the computational core of
+`lavResiduals()`, with those extras switched off; see the implementation
+notes at the end of this chapter). They are convenient for quick
+inspection but should not be used as the primary residual diagnostic;
+`lavResiduals()` supersedes them.
+
+One special case is reserved: `residuals(object, type = "casewise")`
+(or any of `"case"`, `"obs"`, `"observations"`, `"ov"`) bypasses the
+summary-statistic residuals entirely and returns casewise residuals,
+discussed next.
+
+### Casewise residuals {#sec-residuals-casewise}
+
+Setting `type = "casewise"` (or any of `"case"`, `"obs"`,
+`"observations"`, `"ov"`) on `residuals()` switches from the
+summary-statistic residuals above to casewise residuals, the SEM
+analog of regression residuals. For each observation $i$, lavaan
+computes
+
+$$
+\hat{\mathbf{e}}_{i} \;=\; \lavY_{i} \;-\; \hat{\lavY}_{i},
+$$ {#eq-resid-casewise}
+
+where $\hat{\lavY}_{i}$ is the model-implied conditional expectation of
+$\lavY_{i}$, computed via `lavPredict()` using its default factor-score
+method (`"EBM"`, the regression method). The result is an
+$\lavSampleNobs_{g} \times \lavNY$ matrix per group:
+
+```{r}
+case_res <- residuals(fit, type = "casewise")
+head(case_res)
+```
+
+Casewise residuals are restricted to models fitted on the raw data and
+to continuous observed variables; categorical models are not supported
+by `residuals()` (although the categorical case is covered by the
+M-distance diagnostics of @sec-outliers, which work with expected
+casewise residuals of the latent responses).
+They are the basic building block for the regression-style
+diagnostics advocated by @MaydeuOlivares2017 [p. 552] (residual-vs-fitted
+plots, normality QQ-plots, leverage diagnostics) and for the
+outlier-detection procedure of @YuanHayashi2010 discussed in
+@sec-outliers. The latter uses a slightly different variant of
+@eq-resid-casewise, one in which $\hat{\lavY}_{i}$ is constructed
+from Bartlett factor scores rather than from regression-method scores,
+because Bartlett scores have an orthogonality property that lets
+leverage and outlier status be cleanly separated. The substantive
+treatment of casewise residuals is therefore deferred to that section.
+
+## Frequency tables for ordinal data: `lavTables()` {#sec-lavtables}
+
+When the endogenous variables are ordinal (chapter -@sec-categorical),
+the residuals of @sec-residuals compare thresholds and polychoric
+correlations with their model-implied values. The data themselves,
+however, are frequency tables: one-way tables of category counts for
+each variable, two-way tables for each pair, and, in principle, the
+full table of response patterns. Misfit can be inspected at any of
+these levels by comparing observed and model-implied proportions
+[@JoreskogMoustaki2001], and the `lavTables()` function does so. It
+takes either a fitted lavaan object or a data frame; with a data frame,
+only the observed proportions and the statistics of the unrestricted
+model are available.
+
+For the examples we use the ordinal version of the Holzinger--Swineford
+data from chapter -@sec-categorical, in which each of the nine test scores
+is cut at its quartiles into four ordered categories, and fit the usual
+three-factor model with the default `WLSMV` estimator:
+
+```{r}
+HSord <- HolzingerSwineford1939
+for (v in paste0("x", 1:9)) {
+  HSord[[v]] <- cut(HolzingerSwineford1939[[v]],
+                    breaks = quantile(HolzingerSwineford1939[[v]],
+                                      probs = seq(0, 1, 0.25)),
+                    include.lowest = TRUE, labels = FALSE)
+  HSord[[v]] <- ordered(HSord[[v]])
+}
+fit_ord <- cfa(model, data = HSord, ordered = TRUE)
+```
+
+The `dimension` argument selects the level: `1L` for one-way tables,
+`2L` (the default) for two-way tables, and `0L` for response patterns.
+The `type` argument selects what a row of the output represents: a cell
+(`"cells"`, the default) or a whole table (`"table"`). The `statistic`
+argument selects the columns; its default depends on the other two
+arguments and on whether a model was fitted. All statistics exist in two
+versions: the plain version compares the observed proportions with the
+proportions implied by the fitted model, and the version with suffix
+`.un` compares them with the proportions implied by the unrestricted
+model of chapter -@sec-categorical, that is, by the sample thresholds and
+the sample polychoric correlations. The first version measures the
+misfit of the structural equation model; the second measures only the
+misfit of the latent response formulation itself (bivariate normality of
+the latent responses) for that table, and is the only one available for a
+data frame.
+
+### One-way tables {#sec-lavtables-oneway}
+
+With `dimension = 1L`, each row is one category of one variable:
+
+```{r}
+head(lavTables(fit_ord, dimension = 1L), 8)
+```
+
+The columns give the variable (`lhs`), the category (`rhs`), the number
+of observations, the observed frequency and proportion, the model-implied
+proportion, and the Pearson statistic of the cell. The model-implied
+proportion of category $c$ of variable $p$ is the probability that the
+latent response falls between the model-implied thresholds,
+$\Phi(\hat{\tau}_{pc}) - \Phi(\hat{\tau}_{p,c-1})$. Since the thresholds
+are free parameters in this model, these proportions reproduce the
+observed ones exactly, and the one-way statistics are zero. They become
+informative when thresholds are constrained, as in a multiple-group model
+with `group_equal = "thresholds"` (@sec-cat-invariance): the one-way
+tables then show, group by group and category by category, where the
+equality constraints produce misfit. With a data frame as input, the thresholds of
+the unrestricted model can be requested with `statistic = "th.un"`; the
+last category gets $+\infty$.
+
+### Two-way tables {#sec-lavtables-twoway}
+
+With `dimension = 2L` and the default `type = "cells"`, each row is one
+cell of one two-way table:
+
+```{r}
+cells <- lavTables(fit_ord, dimension = 2L)
+dim(cells)
+head(cells, 6)
+```
+
+There are $36$ pairs with $4 \times 4 = 16$ cells each, hence $576$ rows.
+The `id` column numbers the tables, `row` and `col` index the cell, and
+the three proportions columns and the statistic follow. The model-implied
+proportion of cell $(a, b)$ of the pair $(p, p^{\prime})$ is the rectangle
+probability of the bivariate normal distribution, @eq-cat-pi of
+@sec-cat-step2, evaluated at the model-implied thresholds of the two
+variables and the model-implied correlation of their latent responses,
+$[\lavCovStructureHat]_{pp^{\prime}}$; the unrestricted version uses the
+sample thresholds and the sample polychoric correlation instead. With
+observed proportion $p_{ab}$ and implied proportion $\hat{\pi}_{ab}$, the
+cell statistics are
+
+$$
+X^2_{ab} = \lavSampleNobs\, \frac{(p_{ab} - \hat{\pi}_{ab})^2}{\hat{\pi}_{ab}},
+\qquad
+G^2_{ab} = 2 \lavSampleNobs\, p_{ab} \log \frac{p_{ab}}{\hat{\pi}_{ab}},
+$$ {#eq-lavtables-cell}
+
+the Pearson and likelihood-ratio contributions of the cell. The $X^2$
+contributions are nonnegative; the $G^2$ contributions are positive when a
+cell is over-represented and negative when it is under-represented, and
+undefined for an empty cell. Both sum, over the cells of a table, to the
+corresponding statistic of the table.
+
+With `type = "table"`, each row summarizes one pair. The default columns
+are the Pearson statistic and its average over the cells; more can be
+requested:
+
+```{r}
+tab <- lavTables(fit_ord, dimension = 2L, type = "table",
+                 statistic = c("cor.un", "cor", "X2", "G2", "RMSEA"))
+head(tab[order(tab$G2, decreasing = TRUE), ], 5)
+```
+
+Here `cor.un` is the sample polychoric correlation of the pair, `cor` the
+model-implied one, `X2` and `G2` the table totals, and `RMSEA` a
+table-level root mean square error of approximation,
+
+$$
+\mathrm{RMSEA}_{pp^{\prime}} = \sqrt{\max\left(0,\;
+  \frac{G^2_{pp^{\prime}} - df_{pp^{\prime}}}{\lavSampleNobs\, df_{pp^{\prime}}}
+\right)},
+\qquad
+df_{pp^{\prime}} = (C_p - 1)(C_{p^{\prime}} - 1) - 1,
+$$ {#eq-lavtables-rmsea}
+
+where the degrees of freedom count the cells of the table minus the
+margins (reproduced by the thresholds) minus the one correlation. The
+further statistics `X2.average`, `X2.nlarge`, `X2.plarge` (and their
+`G2` versions) give the average cell contribution, the number of cells
+whose contribution exceeds `x2_min` (default $3$; `g2_min` for the
+$G^2$ versions), and the proportion of such cells. With `p_value = TRUE`,
+each statistic is accompanied by a p-value from the chi-square
+distribution with $df_{pp^{\prime}}$ degrees of freedom. These p-values
+should be read as rough guides: the statistics of the $P(P-1)/2$ tables
+are not independent, the model-implied correlation of a pair is not a
+free parameter of that table, and the limited-information estimators do
+not fit the tables directly. The point of the table view is comparative:
+to find the pairs that contribute most to the misfit of the model.
+
+In the example, the pair `x7`--`x8` stands out, with the largest $G^2$
+and a model-implied correlation ($0.28$) well below the sample value
+($0.48$). This is the same residual association that the modification
+indices (@sec-modindices) flag for the continuous version of these data,
+and `modindices(fit_ord)` places the residual covariance `x7 ~~ x8` among
+the two largest indices here as well. The cell view shows where in the table the excess lies.
+With `output = "table"`, the cells of each pair are arranged as a matrix,
+one list element per pair, inside a list with one element per group:
+
+```{r}
+lavTables(fit_ord, dimension = 2L, output = "table",
+          statistic = "G2")[[1]]$x7_x8
+```
+
+The $(1, 1)$ and $(4, 4)$ cells (the lowest and the highest category on
+both items) carry large positive contributions: more respondents than the
+model predicts are in the same extreme category on both speed items,
+which is exactly what a positive residual correlation between them
+describes. The unrestricted statistics for the same pair are
+unremarkable (`statistic = "G2.un"` gives $7.7$ on $8$ degrees of
+freedom, close to the median over all pairs), so the problem lies with
+the model, not with the bivariate normality of the latent responses.
+
+For a data frame, the same tables are available without a model, which
+is a convenient way to screen ordinal data before a model is fitted: the
+`categorical=` argument names the ordinal variables (all variables in the
+data frame are used), and `group=` a grouping variable. Only the `.un`
+statistics exist in this case:
+
+```{r}
+lavTables(HSord[paste0("x", 1:3)], dimension = 2L, type = "table",
+          categorical = paste0("x", 1:3),
+          statistic = c("cor.un", "X2.un", "G2.un"))
+```
+
+### Response patterns {#sec-lavtables-patterns}
+
+With `dimension = 0L` (or `type = "pattern"`), each row is one observed
+response pattern, with its observed frequency and proportion, its
+model-implied probability, and the $G^2$ and $X^2$ contributions. The
+model-implied probability of a full pattern is a $P$-dimensional
+rectangle probability of the multivariate normal distribution of the
+latent responses, computed by numerical integration, and this is a
+different kind of quantity from the one- and two-way statistics: it uses
+the full information in the data, whereas the WLS and PML estimators
+only fit the univariate and bivariate margins. lavaan warns about this
+mismatch when a limited-information estimator was used. With nine items
+and four categories there are $4^9$ possible patterns and only $301$
+cases, so the observed table is extremely sparse (nearly every observed
+pattern occurs once), and the pattern-level statistics are of little
+diagnostic value here; they are informative for small numbers of binary
+items. The three pairwise-likelihood fit statistics of @Barendse2016
+(`lavTablesFitCf()`, `lavTablesFitCm()`, `lavTablesFitCp()`) build on
+these pattern and pairwise tables for the PML estimator of
+@sec-cat-pml.
+
+## Casewise outliers {#sec-outliers}
+
+The fit measures of @sec-fit-measures and the residual analysis of
+@sec-residuals both summarize misfit at the level of the summary
+statistics. But misfit at that level is itself driven by the
+individual observations: a small number of unusual cases can inflate
+variances, distort covariances, and cause the chi-square test to reject
+a model that would otherwise fit the bulk of the data well. Identifying
+such cases is the goal of casewise outlier diagnostics.
+
+### Outliers, leverage observations, and Mahalanobis distance {#sec-outliers-terminology}
+
+The terminology of @YuanHayashi2010 transposes the familiar concepts
+from regression diagnostics to the SEM setting. For the prototypical
+factor model
+
+$$
+\lavY_{i} \;=\; \lavMu \;+\; \lavMMLambda\, \lavEta_{i} \;+\; \lavRESepsilon_{i},
+\qquad i = 1, \ldots, \lavSampleNobs,
+$$ {#eq-outliers-fa}
+
+three categories of unusual observations can be distinguished:
+
+*   A leverage observation is a case whose latent factor scores
+    $\lavEta_{i}$ are far from the bulk of the data. Whether the
+    observation is good (it lies on the latent regression "surface"
+    that the rest of the data establish) or bad depends on the size
+    of its measurement-error component $\lavRESepsilon_{i}$.
+*   An outlier is a case whose measurement-error component
+    $\lavRESepsilon_{i}$ is large, regardless of where its factor
+    scores lie. A bad leverage observation is therefore both a leverage
+    observation and an outlier; a good leverage observation is a
+    leverage observation but not an outlier.
+*   A normal case has both small $\lavRESepsilon_{i}$ and a
+    factor-score vector close to the rest of the data.
+
+In regression, leverage observations affect the standard errors of the
+coefficients but not their bias; bad leverage observations and outliers
+bias the coefficient estimates. Exactly the same logic applies in SEM,
+with one important complication: $\lavEta_{i}$ and $\lavRESepsilon_{i}$
+are both unobservable. The diagnostic must therefore be based on
+estimates $\hat{\lavEta}_{i}$ and $\hat{\lavRESepsilon}_{i}$,
+specifically the Bartlett (or "ML") factor scores
+
+$$
+\hat{\lavEta}_{i}
+  \;=\; \bigl(\lavMMLambdat\,\lavMMTheta^{-1}\,\lavMMLambda\bigr)^{-1}
+        \lavMMLambdat\,\lavMMTheta^{-1}\,(\lavY_{i} - \lavMu)
+$$ {#eq-bartlett-fs}
+
+(see @LawleyMaxwell1971; the topic of factor-score prediction is taken up
+in detail in @sec-factorscores), and the corresponding casewise residual
+
+$$
+\hat{\lavRESepsilon}_{i}
+  \;=\; \lavY_{i} - (\lavMu + \lavMMLambda\,\hat{\lavEta}_{i})
+  \;=\; \bigl[\mathbf{I} - \lavMMLambda\,(\lavMMLambdat\,\lavMMTheta^{-1}\lavMMLambda)^{-1}\,
+                  \lavMMLambdat\,\lavMMTheta^{-1}\bigr]\,(\lavY_{i} - \lavMu).
+$$ {#eq-casewise-eps}
+
+The Bartlett predictor is the unique linear estimator of $\lavEta_{i}$
+for which $\hat{\lavRESepsilon}_{i}$ is orthogonal to the column space
+of $\lavMMLambda$ [@YuanHayashi2010, Appendix A]: this orthogonality is
+what allows the casewise residual to be interpreted as an estimate
+of $\lavRESepsilon_{i}$ alone, without confounding from the factor
+scores. The "regression" factor-score predictor (also discussed in
+@sec-factorscores) does not enjoy this property; the resulting
+casewise residual is contaminated by $\hat{\lavEta}_{i}$.
+
+A Mahalanobis distance (M-distance) measures how far a vector is from
+its mean, in units of its standard error, taking the covariance among
+its elements into account. For a generic $K$-vector $\mathbf{u}$ with
+mean zero and covariance $\boldsymbol{\Omega}$,
+
+$$
+d \;=\; \sqrt{\mathbf{u}^{\prime}\,\boldsymbol{\Omega}^{-1}\,\mathbf{u}}.
+$$ {#eq-mdist-generic}
+
+When $\mathbf{u} \sim \mathcal{N}(\mathbf{0}, \boldsymbol{\Omega})$, the
+squared M-distance $d^{2}$ follows a chi-square distribution with $K$
+degrees of freedom. This reference distribution is what allows large
+M-distances to be flagged as unusual.
+
+### M-distance for factor scores: leverage {#sec-outliers-mdist-fs}
+
+The M-distance of the factor-score vector $\hat{\lavEta}_{i}$ measures
+how far the predicted latent position of case $i$ lies from the centroid
+of the latent space, and is thus the natural quantification of leverage.
+For the model in @eq-outliers-fa, the asymptotic covariance of the
+Bartlett factor scores is [@LawleyMaxwell1971, p. 110]
+
+$$
+\boldsymbol{\Omega}_{\hat{\lavEta}}
+  \;=\; \lavMMPsi \;+\; \bigl(\lavMMLambdat\,\lavMMTheta^{-1}\,\lavMMLambda\bigr)^{-1},
+$$ {#eq-omega-fs}
+
+where $\lavMMPsi = \lavVar(\lavEta)$ is the latent variance matrix.
+The leverage M-distance is then
+
+$$
+d_{f,i}
+  \;=\; \sqrt{\hat{\lavEta}_{i}^{\prime}\,
+              \boldsymbol{\Omega}_{\hat{\lavEta}}^{-1}\,\hat{\lavEta}_{i}}.
+$$ {#eq-mdist-fs}
+
+In lavaan, this quantity is exposed via `lavInspect()`:
+
+```{r}
+mdist_fs <- lavInspect(fit, "mdist_fs")
+head(mdist_fs)
+length(mdist_fs)
+```
+
+The output is a numeric vector of length $\lavSampleNobs$ (one value per
+observation). Internally it is computed via `lavPredict(fit, type =
+"lv", method = "ML", mdist = TRUE)`. Asking for `"mdist2_fs"` instead
+returns the squared values, which are directly comparable to the
+$\chi^{2}_{\lavNEta}$ reference distribution; here $\lavNEta$ is the
+number of latent factors.
+
+### M-distance for casewise residuals: outlier status {#sec-outliers-mdist-resid}
+
+The analogous M-distance for the casewise residual
+$\hat{\lavRESepsilon}_{i}$ is the natural quantification of outlier
+status. There is one subtlety: the residual vector
+$\hat{\lavRESepsilon}_{i}$ is, by construction, $\lavNY$-dimensional but
+lies in a $(\lavNY - \lavNEta)$-dimensional subspace (the orthogonal
+complement of the column space of $\lavMMLambda$). Its sample covariance
+$\boldsymbol{\Omega}_{\hat{\lavRESepsilon}}$ is therefore singular, and
+the M-distance must be taken in the lower-dimensional subspace where
+this covariance is invertible.
+
+lavaan handles this by an eigendecomposition. Let
+$\boldsymbol{\Omega}_{\hat{\lavRESepsilon}} = (\mathbf{I} - \lavMMLambda
+\mathbf{A}_B)\,\lavSigmaHat\,(\mathbf{I} - \lavMMLambda \mathbf{A}_B)^{\prime}$,
+where $\mathbf{A}_B = (\lavMMLambdat\,\lavMMTheta^{-1}\lavMMLambda)^{-1}\,
+\lavMMLambdat\,\lavMMTheta^{-1}$ is the Bartlett factor score coefficient
+matrix (@sec-fs-bartlett). Compute the eigendecomposition of
+$\boldsymbol{\Omega}_{\hat{\lavRESepsilon}}$ and let $\mathbf{E}$ be the
+$\lavNY \times (\lavNY - \lavNEta)$ matrix whose columns span the
+non-null eigenspace. The M-distance for the residual is then
+
+$$
+d_{r,i}
+  \;=\; \sqrt{(\mathbf{E}^{\prime}\hat{\lavRESepsilon}_{i})^{\prime}\,
+              \bigl(\mathbf{E}^{\prime}\boldsymbol{\Omega}_{\hat{\lavRESepsilon}}\,\mathbf{E}\bigr)^{-1}\,
+              (\mathbf{E}^{\prime}\hat{\lavRESepsilon}_{i})}.
+$$ {#eq-mdist-resid}
+
+Under multivariate normality of the original observations,
+$d_{r,i}^{2}$ is asymptotically chi-square distributed with $\lavNY -
+\lavNEta$ degrees of freedom. lavaan exposes the (non-squared) values
+through `lavInspect()` as well:
+
+```{r}
+mdist_resid <- lavInspect(fit, "mdist_resid")
+head(mdist_resid)
+```
+
+The squared values are accessible via `"mdist2_resid"`.
+
+Both M-distances are also defined for
+(partly) ordered categorical data: each distance is replaced by its
+expected value over the region of the latent-response vector
+$\lavYstar$ that is consistent with the observed response pattern, with
+$\lavYstar$ normally distributed under the model, and the region defined
+by the model-implied thresholds. Observed continuous variables are
+conditioned on, and missing values are integrated out. The expectation
+is approximated by Monte Carlo integration (the `mdist_draws` argument
+of `lavPredict()`, 2000 by default, sets the number of draws per
+distinct response pattern); when all variables are continuous, the
+computation reduces exactly to the classic distances. One subtlety is
+that, for categorical data, the expected distance $E[d]$ returned by
+`"mdist_fs"`/`"mdist_resid"` is no longer the square root of the
+expected squared distance $E[d^{2}]$ returned by
+`"mdist2_fs"`/`"mdist2_resid"`, so lavaan computes both directly.
+
+### Two diagnostic plots {#sec-outliers-plots}
+
+The two M-distances together support two complementary diagnostic plots,
+proposed by @YuanHayashi2010. The first contrasts $d_{f,i}$ against
+$d_{r,i}$ in a single scatter, with critical lines at the
+square roots of the relevant chi-square quantiles; the second is a
+QQ-style plot of the ordered $d_{r,i}$ against the quantiles of the
+reference chi distribution.
+
+### Leverage versus outliers {#sec-outliers-plot1}
+
+The first plot places the leverage M-distance on the horizontal axis
+and the outlier M-distance on the vertical axis. The four quadrants
+defined by the two critical lines have a direct interpretation:
+
+*   Bottom left: small $d_{f,i}$ and small $d_{r,i}$. These are normal
+    cases.
+*   Bottom right: large $d_{f,i}$ and small $d_{r,i}$. These are good
+    leverage observations. They lie far from the centroid of the latent
+    space but are reproduced well by the model.
+*   Top left: small $d_{f,i}$ and large $d_{r,i}$. These are outliers
+    in the strict sense: they are not extreme on the latent scale, but
+    the model fails to reproduce their observed pattern.
+*   Top right: large $d_{f,i}$ and large $d_{r,i}$. These are bad
+    leverage observations, extreme on the latent scale and poorly
+    reproduced.
+    These have the largest potential impact on parameter estimates and
+    on the chi-square test.
+
+For the running CFA model, @fig-outliers-leverage draws this plot from
+the two M-distance vectors returned by `lavInspect()` (the R code is
+listed in @sec-fit-impl-plots).
+
+```{r}
+#| label: fig-outliers-leverage
+#| ref.label: code-outliers-leverage
+#| echo: false
+#| fig-cap: "Leverage versus outliers plot for the Holzinger--Swineford CFA. Critical lines are drawn at the square roots of the 99th percentiles of $\\chi^2_{M}$ and $\\chi^2_{P-M}$, with $M = 3$ factors and $P = 9$ observed variables."
+#| fig-width: 6
+#| fig-height: 5
+```
+
+The critical lines are drawn at the square roots of the
+$1-\alpha$ quantile of the relevant chi-square distribution; with
+$\alpha = 0.01$, they identify the most outlying $1\%$ of cases under
+the assumption of normality. Values close to the lines are also
+labelled, to avoid the arbitrary classification that would result from
+using the cutoff alone (cases just above and just below a critical
+value should be considered together, not on opposite sides of a line).
+The labels are row numbers of the analyzed data (identical to the
+dataset rows here, since there are no missing values); cases plotted
+in red are bad leverage observations and warrant the closest attention.
+
+### Chi-square quantile plot {#sec-outliers-plot2}
+
+The second plot is a QQ-plot of the sorted residual M-distances
+against the quantiles of the chi distribution with $\lavNY - \lavNEta$
+degrees of freedom. Departures from the (dashed) 45-degree line indicate that
+the empirical distribution of $d_{r,i}$ does not match the normal-theory
+reference. The interpretive emphasis is on clusters of points that
+detach from the main mass, rather than on individual cases above a
+threshold. @fig-outliers-qchisq shows the plot for the running CFA
+model (code in @sec-fit-impl-plots).
+
+```{r}
+#| label: fig-outliers-qchisq
+#| ref.label: code-outliers-qchisq
+#| echo: false
+#| fig-cap: "QQ-plot of casewise residual M-distances against the quantiles of $\\sqrt{\\chi^2_{P-M}}$. The five largest residuals are labelled with the corresponding case index. A cluster of points pulling away from the bulk would suggest a group of related outliers; a single isolated point at the top is consistent with a lone outlier."
+#| fig-width: 6
+#| fig-height: 5
+```
+
+A short, isolated cluster of points at the top of the plot suggests a
+small number of outliers; a long tail that departs systematically
+from the line over roughly the upper third of the cases suggests a
+heavier-than-normal residual distribution, and calls the assumption
+of multivariate normality into question. Cases at the very
+top of the plot are the ones most likely to drive the chi-square
+statistic, and merit individual inspection: they may be coding errors,
+substantively unusual cases, or the sign of an unmodelled mechanism.
+
+### Robust estimation: the `sample_cov_robust` argument {#sec-outliers-robust}
+
+A well-known problem with moment-based diagnostics is the masking effect:
+a small group of outliers can pull the sample covariance matrix
+$\lavSampleCov$ towards itself in such a way that none of the individual
+M-distances $d_{i} = \sqrt{(\lavY_{i} - \bar{\lavY})^{\prime}\,
+\lavSampleCov^{-1}\,(\lavY_{i} - \bar{\lavY})}$ stands out. If the
+estimates of $\lavMu$ and $\lavSigma$ that go into computing the
+M-distances are themselves driven by the outliers, the diagnostic loses
+its power to detect them.
+
+The standard remedy is to compute $\lavMu$ and $\lavSigma$ using a
+robust M-estimator that downweights cases with large M-distance.
+@YuanHayashi2010 advocate the Huber-type weights [@Huber1964]:
+
+$$
+w_{1}(d) = \begin{cases} 1 & d \le \rho \\ \rho/d & d > \rho \end{cases},
+\qquad
+w_{2}(d) = \frac{w_{1}(d)^{2}}{\kappa},
+$$ {#eq-huber-weights}
+
+with the tuning constant $\rho$ chosen as $\sqrt{\chi^{2}_{1-\varphi}(\lavNY)}$
+for some small contamination fraction $\varphi$ (e.g.\ $\varphi = 0.05$),
+and $\kappa$ a consistency correction that ensures $\hat{\lavSigma}$ is
+asymptotically unbiased under multivariate normality. The estimates are
+then obtained by an iteratively-reweighted scheme:
+
+$$
+\hat{\lavMu}^{(j+1)} = \frac{\sum_{i} w_{1}(d_{i}^{(j)})\,\lavY_{i}}
+                            {\sum_{i} w_{1}(d_{i}^{(j)})},
+\qquad
+\hat{\lavSigma}^{(j+1)} = \frac{1}{\lavSampleNobs}\sum_{i}
+                          w_{2}(d_{i}^{(j)})\,(\lavY_{i} - \hat{\lavMu}^{(j+1)})\,
+                                              (\lavY_{i} - \hat{\lavMu}^{(j+1)})^{\prime},
+$$ {#eq-huber-iter}
+
+iterated until $\hat{\lavMu}$ and $\hat{\lavSigma}$ stabilize. lavaan
+uses the default settings $\varphi = 0.05$ (probability mass for the
+tuning) and a maximum of $200$ iterations.
+The result is a Huber-type M-estimator that downweights, rather than
+removes, the cases beyond the cutoff.
+
+Setting `sample_cov_robust = TRUE` in any of `cfa()`, `sem()`, or
+`lavaan()` causes lavaan to:
+
+1.  compute the robust $(\hat{\lavMu}, \hat{\lavSigma})$ from the raw
+    data using @eq-huber-iter,
+2.  pass these as the sample mean and sample covariance to the standard
+    estimation pipeline, and
+3.  fit the SEM using the regular ML (or GLS) procedure on the robust
+    sample moments.
+
+The fitted parameter estimates then inherit the robustness properties of
+$\hat{\lavSigma}$ [see @YuanZhong2008 for a formal discussion]; both the
+factor-score M-distances and the residual M-distances are subsequently
+computed using these robust quantities, which neutralizes the masking
+effect.
+
+```{r}
+#| eval: false
+fit_robust <- cfa(model, data = HolzingerSwineford1939,
+                  sample_cov_robust = TRUE)
+mdist_resid_robust <- lavInspect(fit_robust, "mdist_resid")
+```
+
+The option is currently restricted to single-level, listwise-complete
+data with continuous observed variables, `conditional_x = FALSE`, no
+sampling weights, and ML or GLS estimation; the relevant restrictions
+are checked when the options are processed. (Multiple groups are allowed; the robust
+moments are then computed per group.)
+For data with missing values, with categorical observed variables, or
+with a clustered/multilevel structure, the user is responsible for
+combining a robust covariance estimator with the SEM fit by other means
+(for example, by computing $\hat{\lavSigma}$ outside lavaan and passing
+it via `sample_cov = ...`).
+
+A practical workflow following @YuanHayashi2010 is therefore:
+fit the model with `sample_cov_robust = TRUE`, inspect the two
+diagnostic plots above, identify (and inspect) the cases flagged as
+bad-leverage or outlier, decide on substantive grounds whether to
+retain or remove them, and re-fit the model with regular ML on the
+trimmed dataset. The robust fit and the trimmed-ML fit should be
+broadly consistent if the outlier set has been correctly identified.
+
+## Modification indices {#sec-modindices}
+
+The diagnostics in @sec-residuals and @sec-outliers are descriptive:
+they describe how well the fitted model reproduces the data, but they do
+not directly point to which parameters of the model could be changed to
+improve fit. Modification indices fill that gap. For each parameter that
+is currently fixed in the model (typically fixed at zero: a
+constrained loading, a missing residual covariance, an absent direct
+effect), the modification index estimates the decrease in the chi-square
+test statistic that would follow from freeing that parameter. The
+companion expected parameter change (EPC) provides an estimate of the
+value that the freed parameter would take. Together, these two
+quantities suggest candidate changes to the model specification.
+
+The `modindices()` function in lavaan computes modification indices and
+EPCs only for parameters that are fixed at a constant (zero or
+otherwise) in the user's model. It does not handle equality
+constraints: the impact of releasing one or more constraints of the form
+`a == b` cannot be assessed via `modindices()`. For that, the function
+`lavTestScore()` should be used; it implements the multivariate score
+test for the joint release of an arbitrary set of constraints (see
+@sec-htest-score for the score test in general). lavaan emits a
+warning when `modindices()` is called on a model that contains equality
+constraints.
+
+### Rationale and the connection with the score test {#sec-modindices-rationale}
+
+A modification index is a score (Lagrange-multiplier) test statistic
+for the hypothesis that one currently-fixed parameter equals its fixed
+value [@SarisSatorraSorbom1987; @Sorbom1989; @Buse1982]. Suppose the
+user-specified model has free parameter vector $\lavPar^{(1)}$ of length
+$\lavNPar$ and fixed parameter $\vartheta^{(2)}_{q}$, and consider the
+extended model in which $\vartheta^{(2)}_{q}$ is freed alongside the
+existing $\lavPar^{(1)}$. The score test compares the gradient of the
+log-likelihood of the extended model, evaluated at the constrained
+estimate $(\hat{\lavPar}^{(1)}, \vartheta^{(2)}_{q,0})$, against zero.
+If freeing the parameter would substantially improve the fit, the
+gradient with respect to $\vartheta^{(2)}_{q}$ at the constrained
+estimate will be far from zero.
+
+Concretely, partition the expected information matrix of the extended
+model conformably with $(\lavPar^{(1)}, \vartheta^{(2)})$,
+
+$$
+\mathbf{A}_{E}
+  \;=\;
+  \begin{pmatrix}
+    \mathbf{A}_{E,11} & \mathbf{A}_{E,12} \\
+    \mathbf{A}_{E,21} & \mathbf{A}_{E,22}
+  \end{pmatrix},
+$$
+
+let $\mathbf{u} = \partial \log L / \partial \vartheta^{(2)}\,\big|_{\hat{\lavPar}^{(1)}, \vartheta^{(2)}_{0}}$
+be the gradient of the log-likelihood with respect to the fixed-parameter
+block, evaluated at the constrained MLE, and let
+
+$$
+\mathbf{V} \;=\; \mathbf{A}_{E,22} \;-\; \mathbf{A}_{E,21}\,\mathbf{A}_{E,11}^{-1}\,\mathbf{A}_{E,12}
+$$ {#eq-mi-V}
+
+denote the Schur complement [@SarisSatorraSorbom1987]. The univariate
+modification index for the $q$-th fixed parameter is then
+
+$$
+\mathrm{MI}_{q}
+  \;=\; \lavSampleNobs\,\frac{u_{q}^{2}}{V_{qq}},
+$$ {#eq-mi}
+
+where $V_{qq}$ is the $q$-th diagonal element of $\mathbf{V}$. Under the
+null hypothesis that $\vartheta^{(2)}_{q} = \vartheta^{(2)}_{q,0}$ in
+the population, $\mathrm{MI}_{q}$ has an asymptotic chi-square
+distribution with one degree of freedom. The motivation for the name
+"modification index" is the asymptotic equivalence (under the null) of
+the score test, the Wald test, and the likelihood-ratio test
+[@Buse1982]: the value of $\mathrm{MI}_{q}$ approximates the decrease
+in $X^{2}_{\mathrm{ML}}$ that would be observed if the model were
+re-estimated with $\vartheta^{(2)}_{q}$ freed.
+
+The expected parameter change is the one-step Newton update of
+$\vartheta^{(2)}_{q,0}$ in the direction of the score:
+
+$$
+\mathrm{EPC}_{q} \;=\; \frac{u_{q}}{V_{qq}}.
+$$ {#eq-epc}
+
+It estimates the value that the freed parameter would take after
+re-estimation. Note that, by combining @eq-mi and @eq-epc,
+
+$$
+\mathrm{MI}_{q} \;=\; \lavSampleNobs\,V_{qq}\,\mathrm{EPC}_{q}^{2}
+                \;=\; \biggl(\frac{\mathrm{EPC}_{q}}{\sigma_{q}}\biggr)^{2},
+\qquad \sigma_{q} = \frac{1}{\sqrt{\lavSampleNobs\,V_{qq}}},
+$$ {#eq-mi-epc}
+
+so the MI is the squared ratio of the EPC to its asymptotic standard
+error $\sigma_{q}$. This relationship, noted by @SarisSatorraSorbom1987
+and re-emphasized by @SarisSatorraVanderVeld2009 [eq. 6], is what
+allows the standard error of any unestimated parameter (and a
+confidence interval for it) to be computed post hoc from the MI and
+the EPC, without re-fitting.
+
+### The standardized EPC
+
+The raw EPC is on the original scale of the parameter, which is
+inconvenient for substantive interpretation when the variances of the
+involved variables differ. lavaan reports three standardized variants,
+constructed by applying the same standardization rules used for
+estimated parameters (see @sec-stdcor):
+
+*   `sepc.lv`: $\mathrm{EPC}_{q}$ standardized only with respect to the
+    latent variables (used mostly for unstandardized factor loadings of
+    a model with implicitly-scaled latent variables).
+*   `sepc.all`: $\mathrm{EPC}_{q}$ standardized with respect to both
+    latent and observed variables, the analog of `Std.all` in the
+    `summary()` output.
+*   `sepc.nox`: like `sepc.all`, but observed exogenous variables are
+    not standardized (matches `Std.nox`).
+
+`sepc.all` is the most directly interpretable for the typical use case:
+for a fixed-to-zero residual covariance, `sepc.all` is on the scale of a
+correlation; for a fixed-to-zero cross-loading, it is on the scale of a
+standardized loading. Conventional thresholds for "substantively
+relevant" misspecifications, such as the value $0.1$ for standardized
+structural parameters and $0.4$ for factor loadings recommended by
+@SarisSatorraVanderVeld2009, apply directly to this scale.
+
+### The `modindices()` function {#sec-modindices-function}
+
+The user-visible function is `modindices()`; two aliases,
+`modificationIndices()` and `modificationindices()`, have identical
+effect. Internally, lavaan first constructs an enlarged parameter table
+in which every parameter that could be added to the model is freed (and
+initialized at its current fixed value); the expected information matrix
+and gradient of this extended model are computed, and the formulas
+@eq-mi--@eq-epc are applied row by row. The extended-model device means
+that no actual re-fitting is necessary: a single linear-algebra pass
+over the partitioned information matrix delivers the MI and EPC for
+every fixed parameter at once.
+
+The output is a data frame with one row per candidate parameter. A few
+arguments shape it. The screening arguments `sort`, `minimum_value` and
+`maximum_number` order the rows by decreasing `mi`, drop rows below a
+threshold, and cap the number of rows; `modindices(fit, sort = TRUE,
+maximum_number = 10)` returns the ten largest modification indices. The
+`op` argument restricts the rows to a given operator: `op = "~~"`
+returns only residual covariances, `op = "=~"` only cross-loadings.
+When `standardized = TRUE` (the default), the standardized EPCs
+`sepc.lv`, `sepc.all` and `sepc.nox` accompany the raw `epc`. The
+arguments `power`, `delta`, `alpha` and `high_power` govern the
+power-of-the-test analysis of @sec-modindices-power, which is switched
+off by default. The remaining arguments select the information matrix
+of @eq-mi-V (the expected information by default) and control the
+removal of rows for parameters that are already free or whose index is
+undefined; see `?modindices` for the full list.
+
+The modification index in the `mi` column follows a chi-square
+distribution with one degree of freedom only if the estimator is
+asymptotically efficient and its distributional assumptions hold: ML with
+normal data, for example, or WLS. For estimators that are not
+asymptotically efficient (DWLS and ULS, and therefore also `"WLSMV"` and
+`"ULSMV"`), and for ML with nonnormal data, the expected value of the
+index under the null hypothesis can be larger or smaller than one, and
+even the ranking of the candidate parameters can be affected. Whenever
+the fitted object provides the ingredients for a sandwich-type covariance
+matrix (robust standard errors or a scaled test statistic were requested,
+as for `"MLM"`, `"MLR"`, `"WLSMV"` and `"ULSMV"`), the output therefore
+contains an additional column `mi.scaled`: the scaled score test of
+@Satorra2000, which for a single parameter coincides with the generalized
+(robust) version, computed for all candidate parameters at once. It equals
+the `X2.scaled` value that the univariate table of `lavTestScore()`
+reports for the same parameter (see below, and @sec-htest-score-robust).
+When it is present, `mi.scaled` is the column on which to judge the
+significance of a candidate parameter; `mi` is kept for comparability
+with other software. The EPC columns are the same in both cases. For the
+running example fitted with the MLM estimator (the `fit_mlm` object of
+@sec-fit-cfi-tli), the four largest modification indices are:
+
+```{r}
+modindices(fit_mlm, sort = TRUE, maximum_number = 4)
+```
+
+For the running CFA model, the ten largest modification indices are:
+
+```{r}
+modindices(fit, sort = TRUE, maximum_number = 10)
+```
+
+The largest MI typically points to either a substantively meaningful
+mis-specification (e.g., a missing cross-loading of an indicator on a
+non-targeted factor) or a parameter whose release would bring the model
+close to non-identification and that does not correspond to a
+substantively defensible modification. The `sepc.all` column is what the
+user should focus on: an MI of 30 with `sepc.all = 0.05` is a
+*significant* misspecification of *substantively trivial* size, whereas
+an MI of 30 with `sepc.all = 0.5` is a substantively relevant one.
+
+### Releasing equality constraints with `lavTestScore()` {#sec-modindices-eqconstr}
+
+When the model contains equality constraints (for example,
+metric-invariance constraints on factor loadings across groups, or
+homogeneity constraints on residual variances), their effect on the
+chi-square statistic cannot be assessed by `modindices()`, which is
+designed for fixed-to-constant parameters. Instead, the function
+`lavTestScore()` should be used (@sec-htest-score gives the full
+treatment; here we only summarize the arguments that matter in this
+context). By default, `lavTestScore()` performs a single multivariate
+score test for the joint release of all equality constraints currently
+in the model. The `release` argument, a vector of constraint indices in
+the order in which they appear in `parTable(fit)`, limits the test to
+the listed constraints. The `univariate` argument (`TRUE` by default)
+additionally returns the per-constraint univariate score tests, which
+play the same role as `modindices()` does for fixed parameters: each is
+a chi-square(1) test for the hypothesis that releasing that single
+constraint would not change the fit. With `epc = TRUE`, the expected
+parameter change (after release) is also returned. See `?lavTestScore`
+for the remaining arguments, including `add`, which tests the addition
+of new parameters through model syntax rather than through constraint
+indices.
+
+Robust versions of the total score test are
+reported automatically whenever the fitted object provides the
+ingredients for a sandwich-type covariance matrix, that is, when
+robust standard errors or a scaled test statistic were requested.
+Following @Satorra2000, three versions are added: a mean-scaled
+statistic (`score.scaled`), a mean-and-variance adjusted statistic with
+fractional degrees of freedom (`score.adjusted`), and the generalized,
+asymptotically distribution-free statistic (`score.robust`). The
+univariate (and cumulative) score tests are then accompanied by scaled
+counterparts in an `X2.scaled` column. See also @sec-lavobject-tests.
+
+`lavTestScore()` is the appropriate function to assess, for example, partial
+measurement invariance: fit a model with full invariance, then call
+`lavTestScore(fit, univariate = TRUE)` to identify which loading
+constraints, if released, would yield the largest improvements.
+
+### The `power = TRUE` argument {#sec-modindices-power}
+
+Modification indices share the same sample-size dependence as the
+chi-square test from which they are derived: in large samples, even
+substantively trivial misspecifications produce significant MIs, and in
+small samples, even substantively important misspecifications can fail
+to reach significance. @SarisSatorraVanderVeld2009 [building on
+@SatorraSaris1985 and @SarisSatorraSorbom1987] proposed that this
+problem can be diagnosed, on a parameter-by-parameter basis, by
+computing the power of the score test against a meaningful
+alternative, and using the combination of MI-significance and
+power-against-meaningful-alternative as the basis for a five-cell
+classification of each fixed parameter.
+
+The power calculation requires a single user-supplied input: a value
+$\delta$ representing the smallest substantively meaningful
+misspecification, the size of the parameter that the user would
+want the test to detect. Under a local alternative
+$\vartheta^{(2)}_{q} = \vartheta^{(2)}_{q,0} + \delta$, the asymptotic
+distribution of the modification index is non-central chi-square with
+one degree of freedom and noncentrality parameter
+[@SarisSatorraVanderVeld2009, eq. 9]
+
+$$
+\mathrm{ncp}_{q} \;=\; \biggl(\frac{\delta}{\sigma_{q}}\biggr)^{2}.
+$$ {#eq-mi-ncp-1}
+
+Combining this with @eq-mi-epc gives the form actually computed by
+lavaan, which expresses ncp purely in terms of the observable MI and
+EPC:
+
+$$
+\mathrm{ncp}_{q} \;=\; \frac{\mathrm{MI}_{q}}{\mathrm{EPC}_{q}^{2}}\,\delta^{2}.
+$$ {#eq-mi-ncp-2}
+
+The power of an $\alpha$-level test is then
+
+$$
+\mathrm{Power}_{q}
+  \;=\; 1 - F_{\chi^{2}_{1}(\mathrm{ncp}_{q})}\bigl(\chi^{2}_{1-\alpha}(1)\bigr),
+$$ {#eq-mi-power}
+
+where $\chi^{2}_{1-\alpha}(1)$ is the upper-$\alpha$ critical value of
+the central chi-square distribution with one degree of freedom, and
+$F_{\chi^{2}_{1}(\mathrm{ncp})}(\cdot)$ is the CDF of the non-central
+chi-square with one df and noncentrality $\mathrm{ncp}$.
+
+The arguments of `modindices()` that govern this calculation are:
+
+*   `power = FALSE` (default). When `TRUE`, the power columns are
+    appended to the output, and a `decision` column is added. The
+    significance part of the decision is based on the `mi.scaled` column
+    when it is available (@sec-modindices-function), and on the `mi`
+    column otherwise.
+*   `delta = 0.1`. The user-supplied $\delta$ in @eq-mi-ncp-2. The
+    default value of $0.1$ matches the recommendation of
+    @SarisSatorraVanderVeld2009 for standardized structural parameters.
+    For factor loadings, a larger value (e.g., $0.4$) is more
+    appropriate; for residual correlations, $0.1$ is reasonable.
+*   `alpha = 0.05`. The Type-I error level used to set the rejection
+    threshold of the score test.
+*   `high_power = 0.75`. The threshold above which a power value is
+    considered "high" for the purposes of the @SarisSatorraVanderVeld2009
+    classification.
+*   `delta_std = FALSE` (default). Selects the metric in which `delta`
+    is interpreted: the unstandardized metric of the `epc` column when
+    `FALSE`, the fully standardized metric of the `sepc.all` column when
+    `TRUE`.
+
+The EPC in @eq-mi-ncp-2 enters in the unstandardized metric, so by
+default $\delta$ is interpreted in the unstandardized metric of the
+parameter in question, which depends on the scales of the observed
+variables. The recommendations of @SarisSatorraVanderVeld2009 ($0.1$ for
+structural parameters, $0.4$ for loadings), however, refer to the
+standardized scale. Setting `delta_std = TRUE` interprets $\delta$ on
+the `sepc.all` scale: lavaan converts it to the unstandardized metric
+of each parameter before computing the noncentrality parameter and the
+power (the standardized value is linear in the parameter, given the
+model-implied variances), and the `decision` column then compares the
+standardized EPC with $\delta$. The values `"std.lv"` and `"std.nox"`
+select the `sepc.lv` and `sepc.nox` scales instead. Whenever
+`power = TRUE`, only one standardized EPC column is shown: `sepc.all` by
+default, or the column matching `delta_std`. One caveat:
+with the default `cov_std = TRUE`, residual covariances are
+standardized by the residual variances rather than by the total
+variances, so standardizing the data before fitting is not equivalent
+to `delta_std = TRUE` for those rows.
+
+The `decision` column reports a five-cell classification based on
+@SarisSatorraVanderVeld2009 [Table 6]:
+
+| MI | Power vs. $\delta$ | EPC vs. $\delta$ | `decision` | Interpretation |
+|:---|:---|:---|:---|:---|
+| not significant | low ($<$ `high_power`) | not used | `(i)` | inconclusive |
+| significant | low | not used | `**(m)**` | misspecification present |
+| not significant | high ($\ge$ `high_power`) | not used | `(nm)` | no misspecification |
+| significant | high | $\lvert\mathrm{EPC}\rvert \le \delta$ | `epc:nm` | EPC small: no relevant misspecification |
+| significant | high | $\lvert\mathrm{EPC}\rvert > \delta$ | `*epc:m*` | EPC large: relevant misspecification |
+
+: Decision rule for `power = TRUE` in `modindices()`, following
+@SarisSatorraVanderVeld2009 [Table 6]. {#tbl-modindices-decision tbl-colwidths="[18,27,14,11,30]"}
+
+The two extreme cases that the @SarisSatorraVanderVeld2009 framework is
+designed to identify are:
+
+*   the "small sample" case, a significant MI obtained with low power
+    (`**(m)**`): the test detects a problem despite limited sensitivity,
+    so the misspecification is almost certainly real;
+*   the "large sample" case, a significant MI obtained with high
+    power but a small EPC (`epc:nm`): the test detects a difference
+    that is too small to matter substantively, and respecification is
+    not warranted.
+
+The remaining two cells are interpreted directly: significant MI
+combined with high power and a substantively large EPC (`*epc:m*`)
+points to a real and substantively relevant misspecification, while a
+non-significant MI combined with high power (`(nm)`) provides positive
+evidence that the constraint is consistent with the data. The
+inconclusive cell (`(i)`) indicates that the data do not contain
+enough information to decide either way for that particular constraint;
+nothing further can be said until a larger sample is available.
+
+For the running example, asking for power gives:
+
+```{r}
+modindices(fit, power = TRUE, sort = TRUE, maximum_number = 10)
+```
+
+This output is the practical realization of @SarisSatorraVanderVeld2009's
+recommendation: rather than acting on every "significant" modification
+index (and risk model-data overfit), or ignoring all of them (and risk
+missing real misspecifications), the user should focus on parameters
+flagged as `*epc:m*` (a high-power, large-EPC misspecification) and
+consult the underlying substantive theory before deciding to free them.
+
+A standard caution applies whenever modification indices are used to
+guide model respecification: each freed parameter is data-driven and
+will mechanically improve the fit; the post-respecification model is no
+longer the model that was originally hypothesized, and its standard
+errors and tests are conditional on the data-dependent path that led to
+it. Modification indices are most defensible when used as a forward
+search to flag candidate misspecifications for later replication on a
+fresh dataset, not as an automated path to a "good-fitting" model on the
+same data.
+
+## Implementation notes {#sec-fit-impl}
+
+This section collects details that are tied to the current implementation
+of lavaan (the R package, version `r lav_version`) rather than to the
+concepts of the main text. Internal file and function names may change or
+move at any release, while everything reachable through the user interface
+stays put. @tbl-fit-files maps the fit measures and diagnostics of this
+chapter to their source files.
+
+::: {.tbl-hang}
+| Topic | File(s) |
+|:---|:---|
+| baseline (independence) model generation (`lav_object_independence()`; cached in the `@baseline` slot, also per level for the partially saturated fits) | `lav_object_generate.R` |
+| fit-measure dispatch | `lav_fit_measures.R` |
+| level-specific fit: `lav_object_fit_by_level()` fits the partially saturated model and its baseline model for each level, reusing the data, sample statistics and $\lavHone$ slots of the original fit. Each auxiliary fit is first attempted with the regular optimizer; if that fails (the saturated level of a baseline model often has a nearly singular covariance matrix, which sends quasi-Newton steps into the inadmissible region), it is repeated with the EM algorithm when the model allows it (a single group, ML, no explicit constraints), for the baseline models with a loose stopping rule, since their test statistic is typically huge. Warnings of the auxiliary fits are suppressed; only a failure to converge is reported | `lav_fit_by_level.R` |
+| custom baseline models: `lav_fit_check_baseline()` validates a user-supplied baseline (estimator and test must match; refitted otherwise). An experimental `baseline_type = "nested"` option derives the baseline from the user's parameter table (directed effects, covariances and latent variances fixed to zero, everything else, including equality constraints, kept), so that it is nested by construction; its handling of mean structures is not settled and the option is not documented in `lavOptions()` | `lav_fit_cfi.R`<br>`lav_object_generate.R` |
+| incremental fit indices (CFI/TLI family) | `lav_fit_cfi.R` |
+| SRMR family: `lav_fit_srmr_lavobject()` selects the variant for the plain `srmr` name (Bentler with or without the mean part, depending on the presence of a mean structure) | `lav_fit_srmr.R` |
+| residuals: `lavResiduals()` is a wrapper around `lav_residuals()`, which the `residuals()` method also calls, leaving `se`, `zstat` and `summary` at their `FALSE` defaults (`resid()` delegates to `residuals()`); asymptotic covariance of the sample statistics from `lav_model_h1_acov()`; covariance-to-correlation derivatives in `lav_deriv_cov2cor_b()` | `lav_residuals.R`<br>`lav_model_h1_information.R`<br>`lav_func_deriv.R` |
+| frequency tables for ordinal data: `lavTables()` dispatches to `lav_tables_oneway()`, `lav_tables_pairwise_cells()`, `lav_tables_pairwise_table()` and `lav_tables_pattern()`; model-implied cell proportions from `lav_tables_pairwise_model_pi()`, unrestricted ones from `lav_tables_pairwise_sample_pi()`; pattern probabilities via `mnormt::sadmvn()` in `lav_tables_resp_pi()`; the $C_F$, $C_M$ and $C_P$ statistics | `lav_tables.R`<br>`ctr_pairwise_fit.R` |
+| Huber-type robust (co)variances (`lav_cov_huber()`) | `lav_samplestats_robust.R` |
+| modification indices: the extended model of `lav_object_extended()`; the scaled version (`mi.scaled`) uses the meat matrix of `lav_test_meat()` | `lav_modification.R`<br>`lav_object_generate.R`<br>`lav_test_satorra2000.R` |
+| option checks for fit-related settings | `lav_options.R` |
+
+: Source files behind the fit measures and diagnostics. {#tbl-fit-files tbl-colwidths="[62,38]"}
+:::
+
+### Code for the diagnostic plots {#sec-fit-impl-plots}
+
+The two outlier plots of @sec-outliers-plots are not produced by a
+lavaan function; they are drawn with base R graphics from the
+M-distance vectors that `lavInspect()` returns. The code below produces
+@fig-outliers-leverage. The critical lines are drawn at the square roots of
+the $1-\alpha$ chi-square quantiles, and cases near or beyond a line
+are labelled with their row number (green for good leverage
+observations and outliers, red for bad leverage observations).
+
+```{r}
+#| label: code-outliers-leverage
+#| eval: false
+nvar <- length(lavNames(fit, "ov"))
+nfac <- length(lavNames(fit, "lv"))
+
+mdist_fs    <- lavInspect(fit, "mdist_fs")
+mdist_resid <- lavInspect(fit, "mdist_resid")
+
+alpha <- 0.01
+q_f <- sqrt(qchisq(1 - alpha, df = nfac))
+q_r <- sqrt(qchisq(1 - alpha, df = nvar - nfac))
+
+# one row per case; flag the cases near or beyond the critical lines
+q_r2 <- q_r - 0.05; q_f2 <- q_f - 0.05
+md <- data.frame(case = seq_along(mdist_fs),
+                 fs = mdist_fs, resid = mdist_resid)
+md$bad  <- md$fs >= q_f2 & md$resid >= q_r2
+md$good <- (md$fs >= q_f2 | md$resid >= q_r2) & !md$bad
+
+XLIM <- range(c(md$fs[is.finite(md$fs)], q_f)) * c(1, 1.05)
+YLIM <- range(c(md$resid[is.finite(md$resid)], q_r)) * c(1, 1.05)
+tinyplot(resid ~ fs, data = md, xlim = XLIM, ylim = YLIM,
+         xlab = "M-distance factor scores (leverage)",
+         ylab = "M-distance casewise residuals (outliers)")
+tinyplot_add(type = type_vline(q_f))
+tinyplot_add(type = type_hline(q_r))
+if (any(md$good)) tinyplot_add(type = "text", labels = case, subset = good,
+                               pos = 4, col = "darkgreen")
+if (any(md$bad))  tinyplot_add(type = "text", labels = case, subset = bad,
+                               pos = 4, col = "red")
+```
+
+The QQ-plot of @fig-outliers-qchisq reuses `nvar`, `nfac` and
+`mdist_resid` from the previous block, and labels the five largest
+residual M-distances with their case index:
+
+```{r}
+#| label: code-outliers-qchisq
+#| eval: false
+out <- sort.int(mdist_resid, index.return = TRUE)
+N <- length(mdist_resid)
+qq <- data.frame(
+  theoretical = sqrt(qchisq(ppoints(N), df = nvar - nfac)),
+  observed    = out$x,       # sorted M-distances
+  case        = out$ix)      # their case indices
+
+nlabel <- 5L
+qq$top <- seq_len(N) > N - nlabel
+tinyplot(observed ~ theoretical, data = qq,
+         xlab = "Quantiles of (square root of) chi-square distribution",
+         ylab = "M-distance casewise residuals (outliers)")
+tinyplot_add(type = "abline", lty = 2)
+tinyplot_add(type = "text", labels = case, subset = top,
+             pos = 2, col = "grey30")
+```

@@ -1,0 +1,1218 @@
+# The two-level normal model {#sec-app-2l}
+
+::: {.content-hidden when-format="pdf"}
+
+```{r}
+#| results: asis
+#| echo: false
+if (knitr::is_html_output()) {
+  defs <- readLines("SEM_notation.inp") |> paste(collapse = "\n")
+  cat("::: {style='display:none'}\n$$\n", defs, "\n$$\n:::\n", sep = "")
+}
+```
+
+:::
+
+```{r}
+#| echo: false
+#| warning: false
+#| message: false
+source("_common.R")
+```
+
+This appendix collects the derivations behind the two-level
+random-intercept model of chapter -@sec-mlsem: the reduction of the per-cluster
+log-likelihood to expressions in $P \times P$ matrices, the EM algorithm
+for the unrestricted ($\lavHone$) model with complete and with incomplete data, the
+observed information matrix by Louis's identity, and the predictions of
+the cluster-level unknowns. A final section (@sec-app-2l-rs) does the
+same for the two-level model with random slopes of @sec-mlsem-rv. Only the key steps and the final formulas
+are given; the matrix identities used along the way (the inverse and
+determinant of a partitioned matrix, the Woodbury identity, the vec and
+Kronecker rules) are collected in appendix -@sec-app-matrix. The main references are
+@McDonaldGoldstein1989 and @MuthenB1990 for the complete-data
+likelihood, @DempsterLairdRubin1977 for the EM algorithm, and @Louis1982
+for the observed information. The notation follows @sec-mlsem-model.
+The routines of the current R implementation that evaluate these
+expressions are named in the function map of chapter -@sec-mlsem
+(@sec-mlsem-impl-functions).
+
+## Notation and the per-cluster distribution {#sec-app-2l-notation}
+
+There are $N_J$ clusters; cluster $j$ contains $n_j$ level-1 units, and
+$\lavSampleNobs = \sum_j n_j$ is the total number of units. The
+$P \times 1$ vector $\lavY_{ji}$ collects the level-1 variables of unit
+$i$ in cluster $j$ (the shared and the within-only variables), and the
+$P_z \times 1$ vector $\lavZ_j$ the between-only variables of the
+cluster. Every level-1 observation is the sum of a cluster-level
+component and a unit-level component,
+
+$$
+\lavY_{ji} = \boldsymbol{\nu}_j + \mathbf{d}_{ji},
+\qquad
+\boldsymbol{\nu}_j \sim \mathcal{N}(\lavMu_B, \lavSigma_B),
+\qquad
+\mathbf{d}_{ji} \sim \mathcal{N}(\lavMu_W, \lavSigma_W),
+$$ {#eq-app-2l-decomposition}
+
+with all components independent. The between component
+$\boldsymbol{\nu}_j$ is the random intercept of cluster $j$ (in the
+notation of @eq-mlsem-decomposition, $\lavMu + \lavY_{B,j}$), and the
+total mean of a level-1 variable is $\lavMu_y = \lavMu_W + \lavMu_B$.
+For the shared variables, $\lavMu_W = \mathbf{0}$ and the mean is
+modeled at the between level (@sec-mlsem-syntax-intercepts); $\lavMu_W$
+is nonzero only for variables with a within-level mean structure. The
+between-only variables are jointly normal with the between component,
+with mean $\lavMu_z$ and covariance blocks $\lavSigma_{zz}$ and
+$\lavSigma_{zy} = \lavSigma_{yz}^{\prime}$. These four mean vectors and
+covariance matrices ($\lavMu_W, \lavSigma_W, \lavMu_B, \lavSigma_B$,
+the latter two extended by the $z$ blocks) are the "2l" representation
+of the implied moments in @sec-mlsem-loglik-internals.
+
+Stack the data of cluster $j$ into the vector
+$\mathbf{v}_j = (\lavZ_j^{\prime}, \lavY_{j1}^{\prime}, \ldots,
+\lavY_{jn_j}^{\prime})^{\prime}$ of length $P_z + n_j P$. Its mean is
+$(\lavMu_z^{\prime}, \mathbf{1}_{n_j}^{\prime} \otimes
+\lavMu_y^{\prime})^{\prime}$, and its covariance matrix is
+
+$$
+\mathbf{V}_j =
+  \begin{pmatrix}
+    \lavSigma_{zz} & \mathbf{1}_{n_j}^{\prime} \otimes \lavSigma_{zy} \\[4pt]
+    \mathbf{1}_{n_j} \otimes \lavSigma_{yz} &
+      \mathbf{I}_{n_j} \otimes \lavSigma_W
+      + \mathbf{1}_{n_j}\mathbf{1}_{n_j}^{\prime} \otimes \lavSigma_B
+  \end{pmatrix},
+$$ {#eq-app-2l-Vj}
+
+whose lower-right block is the matrix $\boldsymbol{\Omega}_j$ of
+@eq-mlsem-omegaj. Clusters are independent, so the log-likelihood is
+$\sum_j \log L_j$ with
+
+$$
+\log L_j = -\frac{1}{2}\Bigl\{
+  (P_z + n_j P)\ln(2\pi) + \ln|\mathbf{V}_j|
+  + (\mathbf{v}_j - \mathrm{E}\,\mathbf{v}_j)^{\prime}\mathbf{V}_j^{-1}
+    (\mathbf{v}_j - \mathrm{E}\,\mathbf{v}_j)
+\Bigr\}.
+$$ {#eq-app-2l-loglik-raw}
+
+Evaluating @eq-app-2l-loglik-raw as it stands requires the inverse and
+the determinant of a matrix of order $P_z + n_j P$ for every cluster.
+The next section shows that both reduce to $P \times P$ quantities.
+
+## The log-likelihood in $P \times P$ terms {#sec-app-2l-loglik}
+
+Three steps are needed. Throughout, let
+$\lavSigma_{B \cdot z} = \lavSigma_B - \lavSigma_{yz}\lavSigma_{zz}^{-1}\lavSigma_{zy}$
+be the between covariance matrix conditional on the between-only
+variables (equal to $\lavSigma_B$ when there are none), and
+
+$$
+\lavSigma_j = \lavSigma_W + n_j\,\lavSigma_{B \cdot z}.
+$$ {#eq-app-2l-sigmaj}
+
+*The inverse.* Apply the partitioned-inverse identity to
+@eq-app-2l-Vj. The Schur complement of $\lavSigma_{zz}$ is
+$\mathbf{I}_{n_j} \otimes \lavSigma_W + \mathbf{1}_{n_j}\mathbf{1}_{n_j}^{\prime} \otimes \lavSigma_{B \cdot z}$,
+a matrix of the form "identity-Kronecker plus rank-one-Kronecker" whose
+inverse follows from the Woodbury identity:
+
+$$
+\Bigl[\mathbf{I}_{n_j} \otimes \lavSigma_W
+  + \mathbf{1}_{n_j}\mathbf{1}_{n_j}^{\prime} \otimes \lavSigma_{B \cdot z}\Bigr]^{-1}
+= \mathbf{I}_{n_j} \otimes \lavSigma_W^{-1}
+  - \mathbf{1}_{n_j}\mathbf{1}_{n_j}^{\prime} \otimes
+    \frac{1}{n_j}\bigl(\lavSigma_W^{-1} - \lavSigma_j^{-1}\bigr).
+$$ {#eq-app-2l-woodbury}
+
+The remaining blocks of $\mathbf{V}_j^{-1}$ follow from the same
+identity and collapse, after the Kronecker products are multiplied out,
+to $-\lavSigma_{zz}^{-1}\bigl[\mathbf{1}_{n_j}^{\prime} \otimes
+\lavSigma_{zy}\lavSigma_j^{-1}\bigr]$ for the off-diagonal block and
+$\lavSigma_{zz}^{-1} + n_j\,\lavSigma_{zz}^{-1}\lavSigma_{zy}\lavSigma_j^{-1}
+\lavSigma_{yz}\lavSigma_{zz}^{-1}$ for the $z$ block. Only $P \times P$
+and $P_z \times P_z$ inverses appear.
+
+*The quadratic form.* Substituting the blocks into
+@eq-app-2l-loglik-raw and using the vec and trace rules
+($\mathrm{tr}(\mathbf{A}\mathbf{B}) = \mathrm{vec}(\mathbf{A}^{\prime})^{\prime}
+\mathrm{vec}(\mathbf{B})$ and $\mathrm{vec}(\mathbf{A}\mathbf{X}\mathbf{B})
+= (\mathbf{B}^{\prime} \otimes \mathbf{A})\mathrm{vec}(\mathbf{X})$), every
+term becomes the trace of a $P \times P$ product. The terms that involve
+$\mathbf{I}_{n_j} \otimes \lavSigma_W^{-1}$ produce the within-cluster
+scatter matrix $\mathbf{A}_j = \sum_i (\lavY_{ji} - \bar{\lavY}_j)
+(\lavY_{ji} - \bar{\lavY}_j)^{\prime}$, and all terms that involve
+$\mathbf{1}_{n_j}\mathbf{1}_{n_j}^{\prime}$ depend on the data
+only through the cluster mean $\bar{\lavY}_j$. Collecting the latter
+with the $z$ terms, the quadratic form becomes
+
+$$
+(\mathbf{v}_j - \mathrm{E}\,\mathbf{v}_j)^{\prime}\mathbf{V}_j^{-1}
+    (\mathbf{v}_j - \mathrm{E}\,\mathbf{v}_j)
+= \mathrm{tr}\bigl[\lavSigma_W^{-1}\mathbf{A}_j\bigr]
+  + (\bar{\mathbf{v}}_j - \lavMu_b)^{\prime}\mathbf{M}_j^{-1}(\bar{\mathbf{v}}_j - \lavMu_b),
+$$ {#eq-app-2l-quadform}
+
+where $\bar{\mathbf{v}}_j = (\lavZ_j^{\prime}, \bar{\lavY}_j^{\prime})^{\prime}$
+is the vector of cluster-level data, $\lavMu_b = (\lavMu_z^{\prime},
+\lavMu_y^{\prime})^{\prime}$ its mean, and
+
+$$
+\mathbf{M}_j =
+  \begin{pmatrix}
+    \lavSigma_{zz} & \lavSigma_{zy} \\
+    \lavSigma_{yz} & \lavSigma_B + \lavSigma_W / n_j
+  \end{pmatrix}
+$$ {#eq-app-2l-Mj}
+
+its covariance matrix: the cluster mean of $n_j$ units has covariance
+$\lavSigma_B + \lavSigma_W/n_j$, and it covaries with $\lavZ_j$ through
+$\lavSigma_{yz}$. The Schur complement of $\lavSigma_{zz}$ in
+$\mathbf{M}_j$ is $\lavSigma_j / n_j$, so the inverse of $\mathbf{M}_j$
+again involves only $\lavSigma_j^{-1}$ and $\lavSigma_{zz}^{-1}$.
+
+*The determinant.* By the partitioned-determinant identity and a
+recursion over the units [@McDonaldGoldstein1989],
+
+$$
+|\mathbf{V}_j| = |\lavSigma_{zz}|\;|\lavSigma_W|^{\,n_j - 1}\;|\lavSigma_j|
+              = |\lavSigma_W|^{\,n_j - 1}\;|\mathbf{M}_j|\;n_j^{\,P}.
+$$ {#eq-app-2l-det}
+
+*The result.* The log-likelihood of cluster $j$ is therefore
+
+$$
+\begin{aligned}
+\log L_j = -\frac{1}{2}\Bigl\{\;
+  & (P_z + n_j P)\ln(2\pi)
+  + (n_j - 1)\ln|\lavSigma_W| + \ln|\lavSigma_{zz}| + \ln|\lavSigma_j| \\
+  & + \mathrm{tr}\bigl[\lavSigma_W^{-1}\mathbf{A}_j\bigr]
+  + (\bar{\mathbf{v}}_j - \lavMu_b)^{\prime}\mathbf{M}_j^{-1}(\bar{\mathbf{v}}_j - \lavMu_b)
+\;\Bigr\}.
+\end{aligned}
+$$ {#eq-app-2l-loglik}
+
+Without between-only variables, $\mathbf{M}_j = \lavSigma_j / n_j$, the
+quadratic form reduces to $n_j (\bar{\lavY}_j - \lavMu_y)^{\prime}
+\lavSigma_j^{-1}(\bar{\lavY}_j - \lavMu_y)$, and @eq-app-2l-loglik is
+@eq-mlsem-loglik-j. Summing over clusters, the within terms combine into
+$(\lavSampleNobs - N_J)\{\ln|\lavSigma_W| + \mathrm{tr}[\lavSigma_W^{-1}
+\mathbf{S}_{PW}]\}$ with the pooled within covariance matrix
+$\mathbf{S}_{PW}$ of @eq-mlsem-spw, and the between terms depend on $j$
+only through $n_j$, so that clusters of equal size can be pooled
+(@eq-mlsem-stratum). This is the form given by @MuthenB1990; lavaan
+evaluates the equivalent per-stratum expression in terms of
+$\lavSigma_{zz}$, $\lavSigma_{B \cdot z}$, and $\lavSigma_j$, without
+forming $\mathbf{M}_j$. The following
+chunk evaluates @eq-app-2l-loglik cluster by cluster at the unrestricted
+estimates and compares the sum with the unrestricted log-likelihood
+reported by lavaan:
+
+```{r}
+model <- '
+  level: within
+    fw =~ y1 + y2 + y3
+  level: between
+    fb =~ y1 + y2 + y3
+'
+fit <- sem(model, data = Demo.twolevel, cluster = "cluster")
+h1 <- lavInspect(fit, "h1")
+Sw <- h1$within$cov; Sb <- h1$cluster$cov; mu <- h1$cluster$mean
+Y  <- as.matrix(Demo.twolevel[, c("y1", "y2", "y3")])
+cl <- Demo.twolevel$cluster
+p  <- ncol(Y); logl <- 0
+for (j in unique(cl)) {
+  Yj <- Y[cl == j, , drop = FALSE]; nj <- nrow(Yj); ybar <- colMeans(Yj)
+  Aj <- crossprod(sweep(Yj, 2, ybar)); Sj <- Sw + nj * Sb
+  logl <- logl - 0.5 * (nj * p * log(2 * pi) +
+            (nj - 1) * log(det(Sw)) + log(det(Sj)) +
+            sum(diag(solve(Sw) %*% Aj)) +
+            nj * drop(t(ybar - mu) %*% solve(Sj) %*% (ybar - mu)))
+}
+c(formula = logl, lavaan = fitMeasures(fit, "unrestricted_logl"))
+```
+
+## The EM algorithm for the unrestricted model {#sec-app-2l-em}
+
+The unrestricted model leaves $\lavMu_W$, $\lavSigma_W$, $\lavMu_B$,
+$\lavSigma_B$ (and the $z$ blocks) unrestricted. As explained in
+@sec-mlsem-h1-why, its ML estimates have no closed form when the cluster
+sizes differ, and lavaan obtains them by an EM algorithm that treats the
+between components $\boldsymbol{\nu}_j$ as missing data. Both steps of
+the algorithm follow from @eq-app-2l-decomposition.
+
+*The complete-data log-likelihood.* If the $\boldsymbol{\nu}_j$ were
+observed, the data of cluster $j$ would consist of $n_j$ independent
+within components $\mathbf{d}_{ji} = \lavY_{ji} - \boldsymbol{\nu}_j
+\sim \mathcal{N}(\lavMu_W, \lavSigma_W)$ and one between component
+$\boldsymbol{\nu}_j \sim \mathcal{N}(\lavMu_B, \lavSigma_B)$. Up to a
+constant, minus twice the complete-data log-likelihood of the cluster
+is
+
+$$
+-2\,\ell^{c}_j = n_j \ln|\lavSigma_W|
+      + \mathrm{tr}\Bigl[\lavSigma_W^{-1}\sum_{i=1}^{n_j}
+        (\lavY_{ji} - \boldsymbol{\nu}_j - \lavMu_W)
+        (\lavY_{ji} - \boldsymbol{\nu}_j - \lavMu_W)^{\prime}\Bigr]
+      + \ln|\lavSigma_B|
+      + (\boldsymbol{\nu}_j - \lavMu_B)^{\prime}\lavSigma_B^{-1}(\boldsymbol{\nu}_j - \lavMu_B),
+$$ {#eq-app-2l-complete}
+
+the sum of two ordinary normal log-likelihoods. Summed over clusters,
+the complete-data problem is a *two-group model*: one group of
+$\lavSampleNobs$ within components and one group of $N_J$ between
+components, without any coupling between them.
+
+*The E-step.* The expectation of @eq-app-2l-complete given the
+observed data requires the posterior mean and covariance matrix of
+$\boldsymbol{\nu}_j$ given $\lavY_{j1}, \ldots, \lavY_{jn_j}$, the rows
+of the $n_j \times P$ data matrix $\mathbf{Y}_j$ of the cluster. The two
+are jointly normal, with $\mathrm{Cov}(\boldsymbol{\nu}_j,
+\mathrm{vec}\,\mathbf{Y}_j^{\prime}) = \mathbf{1}_{n_j}^{\prime}
+\otimes \lavSigma_B$ and the covariance matrix of the stacked
+$\lavY_{ji}$ given by the lower-right block of @eq-app-2l-Vj. Applying
+@eq-app-2l-woodbury (with $\lavSigma_{B \cdot z} = \lavSigma_B$) and
+multiplying out the Kronecker products, the regression of
+$\boldsymbol{\nu}_j$ on the stacked data simplifies to
+$\mathbf{1}_{n_j}^{\prime} \otimes \lavSigma_B\lavSigma_j^{-1}$, so
+that only the cluster mean enters:
+
+$$
+\mathrm{E}(\boldsymbol{\nu}_j \mid \mathbf{Y}_j)
+  = \lavMu_B + n_j\,\lavSigma_B\lavSigma_j^{-1}(\bar{\lavY}_j - \lavMu_y),
+\qquad
+\mathrm{Var}(\boldsymbol{\nu}_j \mid \mathbf{Y}_j)
+  = \lavSigma_B - n_j\,\lavSigma_B\lavSigma_j^{-1}\lavSigma_B,
+$$ {#eq-app-2l-estep}
+
+with $\lavSigma_j = \lavSigma_W + n_j \lavSigma_B$ (this is
+@eq-mlsem-estep). When between-only variables are present, $\lavZ_j$
+joins the conditioning set: the same expressions hold with
+$\lavSigma_B$, $\lavMu_B$, and $\lavMu_y$ replaced by their values
+conditional on $\lavZ_j$. Writing $\mathbf{m}_{bj}$ and
+$\mathbf{C}_{bj}$ for the posterior mean and covariance matrix in
+@eq-app-2l-estep, the expected sufficient statistics of the two groups
+are
+
+$$
+\begin{aligned}
+\text{within: } &
+  \mathbf{m}_{wj} = \bar{\lavY}_j - \mathbf{m}_{bj}, &
+  \mathbf{C}_{wj} &= \mathbf{A}_j / n_j + \mathbf{C}_{bj}, \\
+\text{between: } &
+  \mathbf{m}_{bj}, &
+  \mathbf{C}_{bj},
+\end{aligned}
+$$ {#eq-app-2l-estats}
+
+where the posterior variance enters the within statistics because
+each within component is observed only up to the unknown
+$\boldsymbol{\nu}_j$. Pooled over clusters, with the within statistics
+weighted by $n_j$ and the between statistics weighted equally, the
+expected complete-data log-likelihood becomes
+
+$$
+\begin{aligned}
+\mathrm{E}[-2\,\ell^{c}] =\;
+  & \lavSampleNobs\Bigl\{\ln|\lavSigma_W|
+    + \mathrm{tr}[\lavSigma_W^{-1}\mathbf{C}_w]
+    + (\bar{\mathbf{m}}_w - \lavMu_W)^{\prime}\lavSigma_W^{-1}(\bar{\mathbf{m}}_w - \lavMu_W)\Bigr\} \\
+  & + N_J\Bigl\{\ln|\lavSigma_B|
+    + \mathrm{tr}[\lavSigma_B^{-1}\mathbf{C}_b]
+    + (\bar{\mathbf{m}}_b - \lavMu_B)^{\prime}\lavSigma_B^{-1}(\bar{\mathbf{m}}_b - \lavMu_B)\Bigr\},
+\end{aligned}
+$$ {#eq-app-2l-EC}
+
+with $\bar{\mathbf{m}}_w$ and $\bar{\mathbf{m}}_b$ the (weighted)
+averages of the cluster-level means, and $\mathbf{C}_w$ and
+$\mathbf{C}_b$ the corresponding pooled covariance matrices (the
+weighted averages of $\mathbf{C}_{wj} + \mathbf{m}_{wj}\mathbf{m}_{wj}^{\prime}$
+and $\mathbf{C}_{bj} + \mathbf{m}_{bj}\mathbf{m}_{bj}^{\prime}$, centered
+at $\bar{\mathbf{m}}_w$ and $\bar{\mathbf{m}}_b$). Because
+@eq-app-2l-estep depends on $j$ only through $n_j$ and $\bar{\lavY}_j$,
+the E-step is carried out per cluster-size stratum, using the stratum
+statistics of @sec-mlsem-suffstats; its cost is driven by the number of
+distinct cluster sizes.
+
+*The M-step.* Expression @eq-app-2l-EC is the ML discrepancy of a
+two-group model with sample statistics $(\bar{\mathbf{m}}_w,
+\mathbf{C}_w)$ and $(\bar{\mathbf{m}}_b, \mathbf{C}_b)$. For the
+unrestricted model, its minimizers are these statistics themselves:
+
+$$
+\lavMu_W = \bar{\mathbf{m}}_w, \quad \lavSigma_W = \mathbf{C}_w, \qquad
+\lavMu_B = \bar{\mathbf{m}}_b, \quad \lavSigma_B = \mathbf{C}_b .
+$$ {#eq-app-2l-mstep}
+
+(For a restricted model, the M-step would fit the two-group model to
+these statistics instead; this is the EM estimator for the $\lavHzero$ model of
+@sec-mlsem-h0-em.) The moments of the between-only block do not depend
+on the unobserved components and are computed once, outside the
+iterations; within-level variances that collapse towards zero are
+floored at the `min_variance` value; the iterations are accelerated by
+SQUAREM [@VaradhanRoland2008] and stopped when the increase of the
+observed-data log-likelihood @eq-app-2l-loglik drops below the
+tolerance (@sec-mlsem-h1-options). The two steps are short enough to be
+written out in full; the following chunk implements them for the
+example above (complete data, no between-only variables) and compares
+the converged moments with the $\lavHone$ solution of lavaan:
+
+```{r}
+N <- nrow(Y); J <- length(unique(cl))
+n_j    <- as.numeric(table(cl))
+ybar_j <- t(sapply(split(as.data.frame(Y), cl), colMeans))
+A_sum  <- Reduce("+", lapply(split(as.data.frame(Y), cl), function(d)
+            crossprod(sweep(as.matrix(d), 2, colMeans(d)))))
+# starting values
+mu_w <- rep(0, p); mu_b <- colMeans(Y)
+Sig_w <- A_sum / (N - J); Sig_b <- diag(p) * 0.1
+for (it in 1:500) {
+  # E-step: posterior moments of nu_j, per cluster
+  E_nu <- matrix(0, J, p); C_b_sum <- C_w_sum <- matrix(0, p, p)
+  for (j in 1:J) {
+    K <- n_j[j] * Sig_b %*% solve(Sig_w + n_j[j] * Sig_b)
+    E_nu[j, ] <- mu_b + K %*% (ybar_j[j, ] - mu_w - mu_b)
+    C_nu <- Sig_b - K %*% Sig_b
+    C_b_sum <- C_b_sum + C_nu; C_w_sum <- C_w_sum + n_j[j] * C_nu
+  }
+  # M-step: two-group sample moments of the expected components
+  D <- Y - E_nu[match(cl, unique(cl)), ]
+  m_w <- colMeans(D); S_w <- (crossprod(sweep(D, 2, m_w)) + C_w_sum) / N
+  m_b <- colMeans(E_nu); S_b <- (crossprod(sweep(E_nu, 2, m_b)) + C_b_sum) / J
+  done <- max(abs(c(S_w - Sig_w, S_b - Sig_b, m_b - mu_b))) < 1e-8
+  mu_w <- m_w; Sig_w <- S_w; mu_b <- m_b; Sig_b <- S_b
+  if (done) break
+}
+c(iterations = it,
+  within = max(abs(Sig_w - Sw)), between = max(abs(Sig_b - Sb)),
+  mean = max(abs(mu_w + mu_b - mu)))
+```
+
+## The EM algorithm with incomplete data {#sec-app-2l-em-missing}
+
+When some elements of the $\lavY_{ji}$ are missing (assumed MAR), there
+are two layers of unobserved information: the between components
+$\boldsymbol{\nu}_j$, as before, and the missing elements
+$\lavY_{ji[m]}$, where $[o]$ and $[m]$ denote the observed and missing
+entries of a unit; units with the same observed set form a missing
+pattern. If both layers were known, the data would be complete, so the
+complete-data log-likelihood @eq-app-2l-complete and the M-step
+@eq-app-2l-mstep are unchanged. Only the E-step changes: all
+expectations are now taken given the observed entries only. It is
+convenient to work with the centered between component
+$\boldsymbol{\beta}_j = \boldsymbol{\nu}_j - \lavMu_B \sim
+\mathcal{N}(\mathbf{0}, \lavSigma_B)$, so that $\lavY_{ji} = \lavMu_y +
+\boldsymbol{\beta}_j + \boldsymbol{\epsilon}_{ji}$ with
+$\boldsymbol{\epsilon}_{ji} \sim \mathcal{N}(\mathbf{0}, \lavSigma_W)$.
+
+*Step 1: the posterior of the between component.* Given
+$\boldsymbol{\beta}_j$, the units are independent, and the observed part
+of unit $i$ is a marginal of a normal:
+$\lavY_{ji[o]} \mid \boldsymbol{\beta}_j \sim
+\mathcal{N}(\lavMu_{y[o]} + \mathbf{S}_i\boldsymbol{\beta}_j, \lavSigma_{W,i})$,
+with $\lavSigma_{W,i} = [\lavSigma_W]_{[o,o]}$ the within covariance
+matrix of the observed entries of unit $i$, and $\mathbf{S}_i$ the
+selection matrix of the observed rows. The matrix $\lavSigma_{W,i}$ is
+the same for all units of a missing pattern $r$, and it is then written
+$\lavSigma_{W,r}$. Each unit contributes a normal
+likelihood term for $\boldsymbol{\beta}_j$; combined with the prior
+$\mathcal{N}(\mathbf{0}, \lavSigma_B)$, standard Bayesian updating gives
+the posterior (with $\mathbf{Y}_j^{obs}$ the observed entries of the
+cluster) $\boldsymbol{\beta}_j \mid \mathbf{Y}_j^{obs} \sim
+\mathcal{N}(\mathbf{m}_{1j}, \mathbf{C}_{1j})$ with
+
+$$
+\mathbf{Q}_j = \sum_{i=1}^{n_j}\mathbf{S}_i^{\prime}\lavSigma_{W,i}^{-1}\mathbf{S}_i,
+\qquad
+\mathbf{p}_j = \sum_{i=1}^{n_j}\mathbf{S}_i^{\prime}\lavSigma_{W,i}^{-1}
+  \bigl(\lavY_{ji} - \lavMu_y\bigr)_{[o]},
+\qquad
+\mathbf{C}_{1j} = (\mathbf{I} + \lavSigma_B\mathbf{Q}_j)^{-1}\lavSigma_B,
+\qquad
+\mathbf{m}_{1j} = \mathbf{C}_{1j}\,\mathbf{p}_j .
+$$ {#eq-app-2l-posterior}
+
+The form based on $\mathbf{I} + \lavSigma_B\mathbf{Q}_j$ avoids
+inverting $\lavSigma_B$ and remains valid when $\lavSigma_B$ is
+singular (variables without a between component); the same matrix
+appears in the two-level FIML log-likelihood with missing data. With
+complete data, $\lavSigma_{W,i} = \lavSigma_W$ and $\mathbf{S}_i =
+\mathbf{I}$, so $\mathbf{Q}_j = n_j\lavSigma_W^{-1}$ and $\mathbf{p}_j =
+n_j\lavSigma_W^{-1}(\bar{\lavY}_j - \lavMu_y)$, and
+@eq-app-2l-posterior reduces to @eq-app-2l-estep.
+
+*Step 2: the missing elements within a unit.* Given
+$\boldsymbol{\beta}_j$ and the observed part of the same unit, the
+missing part follows the usual conditional-normal expressions; per
+pattern $r$ only two matrices are needed,
+
+$$
+\mathbf{B}_r = [\lavSigma_W]_{[m,o]}\lavSigma_{W,r}^{-1},
+\qquad
+\mathbf{C}_r = [\lavSigma_W]_{[m,m]} - \mathbf{B}_r[\lavSigma_W]_{[o,m]},
+$$ {#eq-app-2l-sweep}
+
+so that $\mathrm{E}[\lavY_{ji[m]} \mid \boldsymbol{\beta}_j, \lavY_{ji[o]}]
+= \lavMu_{y[m]} + \boldsymbol{\beta}_{j[m]} + \mathbf{B}_r(\lavY_{ji[o]}
+- \lavMu_{y[o]} - \boldsymbol{\beta}_{j[o]})$ with conditional
+covariance $\mathbf{C}_r$. The other units of the cluster inform
+$\lavY_{ji[m]}$ only through $\boldsymbol{\beta}_j$, so that the
+computations remain at the $P \times P$ level.
+
+*The E-step statistics.* Write the within residual as an affine
+function of $\boldsymbol{\beta}_j$ plus independent noise: for the
+observed rows, $\mathbf{d}_{ji[o]} = \lavY_{ji[o]} - \lavMu_{B[o]} -
+\boldsymbol{\beta}_{j[o]}$; for the missing rows, substituting the
+Step 2 expression, the $\boldsymbol{\beta}_{j[m]}$ terms cancel and
+$\mathbf{d}_{ji[m]} = \lavMu_{W[m]} + \mathbf{B}_r(\lavY_{ji[o]} -
+\lavMu_{y[o]} - \boldsymbol{\beta}_{j[o]}) + \boldsymbol{\epsilon}^{\ast}$
+with $\boldsymbol{\epsilon}^{\ast} \sim \mathcal{N}(\mathbf{0},
+\mathbf{C}_r)$. Taking expectations with $\mathbf{f}_{ji} =
+\lavY_{ji[o]} - \lavMu_{y[o]} - \mathbf{m}_{1j[o]}$,
+
+$$
+\mathrm{E}[\mathbf{d}_{ji[o]}] = \mathbf{f}_{ji} + \lavMu_{W[o]},
+\qquad
+\mathrm{E}[\mathbf{d}_{ji[m]}] = \mathbf{B}_r\mathbf{f}_{ji} + \lavMu_{W[m]},
+\qquad
+\mathrm{Var}(\mathbf{d}_{ji}) =
+  \begin{pmatrix}
+    \mathbf{G} & \mathbf{G}\mathbf{B}_r^{\prime} \\
+    \mathbf{B}_r\mathbf{G} & \mathbf{B}_r\mathbf{G}\mathbf{B}_r^{\prime} + \mathbf{C}_r
+  \end{pmatrix},
+$$ {#eq-app-2l-dstats}
+
+with $\mathbf{G} = \mathbf{S}_i\mathbf{C}_{1j}\mathbf{S}_i^{\prime}$ the
+observed block of the posterior variance (rows and columns ordered as
+observed, missing), and $\mathrm{E}[\mathbf{d}_{ji}\mathbf{d}_{ji}^{\prime}]
+= \mathrm{E}[\mathbf{d}_{ji}]\mathrm{E}[\mathbf{d}_{ji}]^{\prime} +
+\mathrm{Var}(\mathbf{d}_{ji})$. The covariance is the same for all units
+that share a pattern and a cluster, and the per-pattern quantities
+$\lavSigma_{W,r}^{-1}$, $\mathbf{B}_r$, $\mathbf{C}_r$ are computed once per
+iteration, which keeps the E-step inexpensive. Units with all variables
+missing contribute $\mathrm{E}[\mathbf{d}_{ji}] = \lavMu_W$ and
+$\mathrm{Var}(\mathbf{d}_{ji}) = \lavSigma_W$. The between statistics
+follow from Step 1: $\mathrm{E}[\boldsymbol{\nu}_j] = \lavMu_B +
+\mathbf{m}_{1j}$ and $\mathrm{E}[\boldsymbol{\nu}_j\boldsymbol{\nu}_j^{\prime}]
+= \mathbf{C}_{1j} + \mathrm{E}[\boldsymbol{\nu}_j]\mathrm{E}[\boldsymbol{\nu}_j]^{\prime}$.
+The M-step is @eq-app-2l-mstep applied to these expected statistics.
+
+*Between-only variables.* When between-only variables are present,
+possibly with missing values themselves, the cluster-level unknowns are
+$\mathbf{u}_j = (\boldsymbol{\beta}_j, \tilde{\lavZ}_{j[m]})$ with
+$\tilde{\lavZ}_j = \lavZ_j - \lavMu_z$. Conditioning the joint prior of
+$(\boldsymbol{\beta}_j, \tilde{\lavZ}_j)$ on the observed
+$\tilde{\lavZ}_{j[o]}$ gives a prior $\mathcal{N}(\mathbf{m}_{0j},
+\mathbf{C}_0)$ that depends only on the missing pattern of $\lavZ_j$.
+Since the level-1 data inform only $\boldsymbol{\beta}_j$, the posterior
+follows from the same update as in Step 1, with $\tilde{\mathbf{Q}}_j =
+\mathrm{blkdiag}(\mathbf{Q}_j, \mathbf{0})$ and $\tilde{\mathbf{p}}_j =
+(\mathbf{p}_j, \mathbf{0})$:
+
+$$
+\mathbf{C}_{1j} = (\mathbf{I} + \mathbf{C}_0\tilde{\mathbf{Q}}_j)^{-1}\mathbf{C}_0,
+\qquad
+\mathbf{m}_{1j} = (\mathbf{I} + \mathbf{C}_0\tilde{\mathbf{Q}}_j)^{-1}
+  (\mathbf{m}_{0j} + \mathbf{C}_0\tilde{\mathbf{p}}_j),
+$$ {#eq-app-2l-posterior-z}
+
+again valid for singular $\mathbf{C}_0$. The posterior moments of
+$\mathbf{u}_j$ supply the expected statistics for $\lavMu_z$,
+$\lavSigma_{zz}$, and $\lavSigma_{yz}$ in the M-step.
+
+*The observed-data log-likelihood as a by-product.* The EM iterations
+need the observed-data log-likelihood to monitor progress and to stop.
+Evaluating it with the generic FIML routine costs a second pass over
+all patterns and clusters, duplicating work the E-step has just done.
+Instead, the likelihood of a cluster can be factored into the marginal
+of the observed between-only variables and a Gaussian integral over
+$\mathbf{u}_j$ whose exponent is quadratic with precision
+$\mathbf{C}_0^{-1} + \tilde{\mathbf{Q}}_j$ and mean $\mathbf{m}_{1j}$,
+the quantities of @eq-app-2l-posterior-z.
+Completing the square and evaluating the integral gives, in a form that
+does not require $\mathbf{C}_0^{-1}$,
+
+$$
+-2\log I_j =
+  \ln|\mathbf{I} + \mathbf{C}_0\tilde{\mathbf{Q}}_j|
+  - \bigl(\mathbf{m}_{0j}^{\prime}\tilde{\mathbf{p}}_j
+          + \tilde{\mathbf{p}}_j^{\prime}\mathbf{m}_{1j}
+          - \mathbf{m}_{0j}^{\prime}\tilde{\mathbf{Q}}_j\mathbf{m}_{1j}\bigr),
+$$ {#eq-app-2l-fused}
+
+so that $-2\log L^{obs}$ equals the sum over units of the per-pattern
+log-determinants $\ln|\lavSigma_{W,r}|$ and quadratic forms of the observed
+residuals, the corresponding terms for the observed between-only
+variables, and $\sum_j (-2\log I_j)$, plus the constant. Every term is
+available when the E-step finishes; the only extra cost is one small
+determinant per cluster. The value is the log-likelihood at the
+parameter values at which the E-step was evaluated, one iteration
+behind the M-step update, which the implementation accounts for by
+looking one step ahead. The `fused` element of `em_h1_args` selects this
+route (the current default) or the stand-alone evaluation.
+
+This algorithm is the default for the $\lavHone$ model with two-level
+incomplete data
+(`h1_missing_method = "em"`; see @sec-mlsem-missing). The matrices
+$\mathbf{Q}_j$ and $\mathbf{p}_j$ are the ones that appear in the
+two-level FIML log-likelihood, and the pattern inverses
+$\lavSigma_{W,r}^{-1}$ are obtained from $\lavSigma_W^{-1}$ by symmetric
+inverse updates. The resulting moments and $\lavHone$ log-likelihood match the
+estimated sample statistics reported by Mplus.
+
+## The observed information by Louis's identity {#sec-app-2l-louis}
+
+Standard errors and robust test statistics need the observed
+information matrix, minus the Hessian of the observed-data
+log-likelihood $\ell(\lavPar)$. Numerical differentiation of the
+analytic gradient requires four full passes over the data per free
+parameter, and the result is not exactly symmetric. @Louis1982 showed
+that the observed information can be computed from quantities the
+E-step already delivers:
+
+$$
+-\frac{\partial^2 \ell}{\partial\lavPar\,\partial\lavPar^{\prime}}
+  = \mathrm{E}\!\left[-\frac{\partial^2 \ell^{c}}{\partial\lavPar\,\partial\lavPar^{\prime}}
+      \,\Big|\, \mathbf{Y}^{obs}\right]
+  - \mathrm{Var}\!\left(\frac{\partial \ell^{c}}{\partial\lavPar}
+      \,\Big|\, \mathbf{Y}^{obs}\right),
+$$ {#eq-app-2l-louis}
+
+where $\ell^{c}$ is the complete-data log-likelihood and the expectations are
+over the posterior of the unobserved quantities given the observed data,
+at the same $\lavPar$. The identity follows from writing $\ell = \log\int
+e^{\ell^{c}}\,d\mathbf{Y}^{mis}$ (with $\mathbf{Y}^{obs}$ the observed data and
+$\mathbf{Y}^{mis}$ all the unobserved quantities) and differentiating twice: the first
+derivative gives Fisher's identity, $\partial\ell/\partial\lavPar =
+\mathrm{E}[\partial \ell^{c}/\partial\lavPar \mid \mathbf{Y}^{obs}]$ (the
+observed-data score is the posterior expectation of the complete-data
+score), and the second derivative adds, through the dependence of
+the posterior density on $\lavPar$, the posterior variance of the
+complete-data score. The interpretation is the missing-information
+principle: the less certain the posterior of the unobserved quantities,
+the larger the covariance term and the more information is lost
+relative to complete data.
+
+For the two-level model, the unobserved quantities are the between
+components, the missing level-1 values, and the missing between-only
+values; the complete-data model is the two-group model of
+@sec-app-2l-em, so the first term of @eq-app-2l-louis is the information
+matrix of a two-group SEM evaluated at the expected sufficient
+statistics, which requires one additional E-step at the final estimates.
+The second term is a sum over clusters, because clusters are independent
+given the observed data. Within cluster $j$, conditioning on the
+cluster-level unknowns $\mathbf{u}_j = (\boldsymbol{\beta}_j,
+\tilde{\lavZ}_{j[m]})$, whose posterior $\mathcal{N}(\mathbf{m}_{1j},
+\mathbf{C}_{1j})$ the E-step computes, and applying the law of total
+covariance splits the term into two parts. The *within-noise* part is
+the expected conditional variance: given $\mathbf{u}_j$, only the
+conditional noise of the missing values remains random, the units are
+conditionally independent, and each unit's score is a linear (mean) and
+quadratic (covariance) function of a normal vector, so the standard
+moment results for $\mathbf{x} \sim \mathcal{N}(\mathbf{c}, \mathbf{V})$,
+
+$$
+\mathrm{Cov}(\mathbf{x}, \mathbf{x} \otimes \mathbf{x})
+  = \mathbf{c}^{\prime} \otimes \mathbf{V} + \mathbf{V} \otimes \mathbf{c}^{\prime},
+\qquad
+\mathrm{Var}(\mathbf{x} \otimes \mathbf{x})
+  = (\mathbf{I} + \mathbf{K})
+    \bigl(\mathbf{V} \otimes \mathbf{V} + \mathbf{V} \otimes \mathbf{c}\mathbf{c}^{\prime}
+    + \mathbf{c}\mathbf{c}^{\prime} \otimes \mathbf{V}\bigr),
+$$
+
+with $\mathbf{K}$ the commutation matrix, suffice; because the
+conditional noise covariance is constant within a pattern, everything
+aggregates pattern-wise. The *between* part is the covariance of the
+conditional expectation, a quadratic polynomial in the centered
+posterior variable $\tilde{\mathbf{u}}_j \sim \mathcal{N}(\mathbf{0},
+\mathbf{C}_{1j})$, for which linear and quadratic parts are uncorrelated
+and
+
+$$
+\mathrm{Cov}\bigl(\mathbf{a}_1^{\prime}\tilde{\mathbf{u}}
+  + \tilde{\mathbf{u}}^{\prime}\mathbf{F}_1\tilde{\mathbf{u}},\;
+  \mathbf{a}_2^{\prime}\tilde{\mathbf{u}}
+  + \tilde{\mathbf{u}}^{\prime}\mathbf{F}_2\tilde{\mathbf{u}}\bigr)
+  = \mathbf{a}_1^{\prime}\mathbf{C}_{1j}\mathbf{a}_2
+    + 2\,\mathrm{tr}\bigl(\mathbf{F}_1\mathbf{C}_{1j}\mathbf{F}_2\mathbf{C}_{1j}\bigr).
+$$
+
+The same computation yields the expected complete-data score as a
+by-product, which by Fisher's identity must equal the observed-data
+gradient computed independently; this check holds to machine precision
+and is used as an internal test. Finally, the chain rule maps the
+moment-level result to the model parameters: the covariance term is pre-
+and post-multiplied by the Jacobian $\lavDelta$ of the four moment
+blocks with respect to $\lavPar$, and the complete-information term is
+obtained by differentiating the complete-data gradient, a function of
+the implied moments and the fixed expected statistics only, so that no
+further passes over the data are needed.
+
+Two details matter in the implementation. The complete-data model has
+one within term per level-1 unit *including* units for which all
+level-1 variables are missing, so the number of within terms can exceed
+the number of observations used elsewhere. In addition, two mean
+conventions coexist. In the formulas above, the expected between
+component is $\lavMu_B + \mathbf{m}_{1j}$. The implementation stores it
+on the scale of the total mean, $\lavMu_y + \mathbf{m}_{1j}$,
+while the complete-data score is naturally written in the implied
+convention with a possibly nonzero $\lavMu_W$; the score vector is the
+same under both, but the expected means differ by the fixed shift
+$\lavMu_W$, which only matters in models with within-level covariates.
+The identity is used for two-level models with `missing = "ml"`; the
+result matches the numerical Hessian
+to about six digits, is symmetric by construction, and is obtained
+roughly ten to twenty times faster for models with fifteen to twenty
+free parameters. If the computation fails for a particular model,
+lavaan falls back to the numerical Hessian.
+
+The scaled test statistics also need the observed information of the
+unrestricted model, where the parameters are the moments themselves
+($\lavMu_W$, $\mathrm{vech}\,\lavSigma_W$, $\lavMu_B$,
+$\mathrm{vech}\,\lavSigma_B$). The identity applies in the same way, and
+more simply, because no chain rule is needed: the first term of
+@eq-app-2l-louis is the observed information of two independent
+normal samples (the level-1 units and the clusters), evaluated at the
+expected complete-data moments of one E-step, and the second term is the
+moment-level covariance derived above, without the Jacobian $\lavDelta$.
+For the shared variables, only the sum of the within and the between
+mean is a parameter of the unrestricted model (it is stored in
+$\lavMu_B$), so the columns of their within means are set to zero. The
+numerical alternative differentiates the missing-data gradient once per
+unrestricted moment, which becomes very slow with many variables or
+clusters; it is kept as a fallback only.
+
+## Predictions {#sec-app-2l-predict}
+
+After estimation, three kinds of cluster- and unit-level predictions
+are of interest: the between components $\boldsymbol{\nu}_j$ (the random
+effects), the factor scores at both levels, and, with incomplete data,
+the missing values themselves. All three are functions of quantities
+whose posterior distribution given *all* the observed data the E-step
+already computes.
+
+*Random effects.* From @eq-app-2l-posterior-z, the posterior of
+$\boldsymbol{\nu}_j$ has mean $\lavMu_B + \mathbf{m}_{1j[\beta]}$ and
+covariance $\mathbf{C}_{1j[\beta,\beta]}$; it conditions on the observed
+parts of every unit and on the observed between-only variables. With
+complete data, it reduces to the classical predictor
+$\lavMu_B + n_j\lavSigma_B\lavSigma_j^{-1}(\bar{\lavY}_j - \lavMu_y)$
+of @eq-app-2l-estep, evaluated at the model-implied moments of the
+fitted model. This is what `lavInspect(fit, "ranef")` returns:
+
+```{r}
+ranef <- lavInspect(fit, "ranef")
+imp   <- lavInspect(fit, "implied")
+Sw_h0 <- imp$within$cov; Sb_h0 <- imp$cluster$cov; mu_h0 <- imp$cluster$mean
+pred  <- t(sapply(1:J, function(j) {
+  K <- n_j[j] * Sb_h0 %*% solve(Sw_h0 + n_j[j] * Sb_h0)
+  mu_h0 + K %*% (ybar_j[j, ] - mu_h0)
+}))
+max(abs(pred - ranef))
+```
+
+*Imputations.* The conditional mean of the missing values of unit
+$ji$ given $\boldsymbol{\beta}_j$ and the unit's observed part (Step 2
+above) is linear in $\boldsymbol{\beta}_j$, so replacing
+$\boldsymbol{\beta}_j$ by its posterior mean gives the exact posterior
+mean of the missing values given all observed data (the tower
+property); missing between-only values are imputed by $\lavMu_{z[m]} +
+\mathbf{m}_{1j[z]}$.
+
+*Factor scores.* For two-level models, the level-1 scores are
+obtained by applying the factor-score coefficient matrix of the within
+model to the within-centered data $\lavY_{ji} - \hat{\boldsymbol{\nu}}_j$,
+and the level-2 scores by applying that of the between model to the
+cluster-level data $(\hat{\boldsymbol{\nu}}_j, \lavZ_j)$
+(@sec-fs-multilevel). The whole map from the complete data to the scores
+is linear, so replacing the unobserved quantities (missing values,
+between components, missing between-only values) by their posterior
+means and then applying the complete-data expressions yields exactly the
+posterior mean of the complete-data factor scores given all observed
+data. The standard errors of the scores, however, are computed from the
+complete-data expressions and ignore the uncertainty in
+$\hat{\boldsymbol{\nu}}_j$ and in the imputed values; they are best
+regarded as lower bounds. The posterior computations are shared with the
+Louis computation, and the same E-step computations give the random
+effects, optionally with their posterior standard deviations and the
+posterior-mean completed data; `lavPredict()` and
+`lavInspect(fit, "ranef")` use this route for two-level models with
+`missing = "ml"`.
+
+## Random slopes {#sec-app-2l-rs}
+
+This section collects the computational details behind the two-level
+model with random slopes of @sec-mlsem-rv. The notation is that of
+@sec-mlsem-rv-model: $\mathbf{u}_j$ is the vector of cluster-level random
+variables, with mean $\lavMu_{u,j}$ and covariance matrix $\lavSigma_u$
+(@eq-mlsem-rs-prior), and the outcomes of unit $i$ in cluster $j$ have
+mean $\lavMu_y + \boldsymbol{\Pi}\,\lavX_{ji} + \mathbf{Q}_{ji}\,
+\mathbf{u}_j$ and covariance matrix $\lavSigma_W$, given $\mathbf{u}_j$
+(@eq-mlsem-rs-conditional). Throughout this section,
+$\mathbf{W} = \lavSigma_W^{-1}$ is the within precision matrix. A few
+other symbols also have a meaning that differs from the one in the
+preceding sections: $\mathbf{u}_j$ (defined above), $\mathbf{Q}_j$ (the
+stacked design matrix of the random effects) and $\mathbf{G}$ (a matrix
+of between-level loadings).
+The main reference is @Rockwood2020, for the observed-data likelihood and
+the extension to latent covariates; the EM algorithm follows the general
+scheme of @DempsterLairdRubin1977, with the cluster-level random effects
+as the missing data [@LairdWare1982; @LiangBentler2004].
+
+### The log-likelihood of a cluster {#sec-app-2l-rs-loglik}
+
+The stacked outcomes $\lavY_j$ of a cluster have covariance matrix
+$\mathbf{V}_j = \mathbf{I}_{n_j} \otimes \lavSigma_W + \mathbf{Q}_j
+\lavSigma_u \mathbf{Q}_j^{\prime}$ (@eq-mlsem-rs-Vj). With
+$\mathbf{H}_j = \mathbf{Q}_j^{\prime}(\mathbf{I}_{n_j} \otimes \mathbf{W})
+\mathbf{Q}_j$, the Woodbury identity and the matrix determinant lemma
+give, for a nonsingular $\lavSigma_u$,
+
+$$
+\begin{aligned}
+\mathbf{V}_j^{-1} &= (\mathbf{I}_{n_j} \otimes \mathbf{W})
+  - (\mathbf{I}_{n_j} \otimes \mathbf{W})\,\mathbf{Q}_j\,
+    (\lavSigma_u^{-1} + \mathbf{H}_j)^{-1}\,
+    \mathbf{Q}_j^{\prime}\,(\mathbf{I}_{n_j} \otimes \mathbf{W}), \\
+\ln|\mathbf{V}_j| &= n_j \ln|\lavSigma_W| + \ln|\lavSigma_u|
+  + \ln|\lavSigma_u^{-1} + \mathbf{H}_j|.
+\end{aligned}
+$$
+
+The inverse of $\lavSigma_u$ is removed by the identity
+$(\lavSigma_u^{-1} + \mathbf{H}_j)\lavSigma_u = \mathbf{I} +
+\mathbf{H}_j\lavSigma_u$, which gives
+
+$$
+\ln|\lavSigma_u| + \ln|\lavSigma_u^{-1} + \mathbf{H}_j|
+  = \ln|\mathbf{I} + \mathbf{H}_j\lavSigma_u|,
+\qquad
+(\lavSigma_u^{-1} + \mathbf{H}_j)^{-1}
+  = \lavSigma_u\,(\mathbf{I} + \mathbf{H}_j\lavSigma_u)^{-1},
+$$ {#eq-app-2l-rs-inversefree}
+
+and the right-hand sides remain valid when $\lavSigma_u$ is singular (by
+continuity). Substituting them in the normal log-density of $\lavY_j$
+gives @eq-mlsem-rs-loglik-j. The matrix $\mathbf{I} +
+\mathbf{H}_j\lavSigma_u$ is of order $K$ and not symmetric; its
+determinant and the solution of the linear system are obtained from an LU
+decomposition. The inverse-free form matters in practice. Between-level
+variances are often fixed to zero, or estimated at (or below) zero, and
+the version with $\lavSigma_u^{-1}$ makes the objective function jump to
+infinity at such a boundary, where an optimizer then fails. In the form
+used here, the only requirement is that every $\mathbf{V}_j$ is positive
+definite. If $\lavSigma_u$ is positive semidefinite, this is guaranteed,
+and $|\mathbf{I} + \mathbf{H}_j\lavSigma_u| > 0$; if $\lavSigma_u$ is
+indefinite, the eigenvalues of $\mathbf{I} + \mathbf{H}_j\lavSigma_u$
+(which are real) must all be positive, and the objective function is set
+to infinity otherwise.
+
+### Per-cluster cross-products {#sec-app-2l-rs-stats}
+
+Write $\mathbf{e}_{ji} = \lavY_{ji} - \lavMu_y - \boldsymbol{\Pi}\,
+\lavX_{ji}$ for the residual of a unit before the cluster-level part is
+subtracted, and define the uncentered versions of the score and the
+sum of squares of @eq-mlsem-rs-Hgc,
+
+$$
+\mathbf{g}_j^{0} = \sum_{i=1}^{n_j}
+  \mathbf{Q}_{ji}^{\prime}\mathbf{W}\mathbf{e}_{ji},
+\qquad
+c_j^{0} = \sum_{i=1}^{n_j} \mathbf{e}_{ji}^{\prime}\mathbf{W}\mathbf{e}_{ji},
+$$
+
+so that $\mathbf{g}_j = \mathbf{g}_j^{0} - \mathbf{H}_j\lavMu_{u,j}$ and
+$c_j = c_j^{0} - 2\lavMu_{u,j}^{\prime}\mathbf{g}_j^{0} +
+\lavMu_{u,j}^{\prime}\mathbf{H}_j\lavMu_{u,j}$. Because
+$\mathbf{Q}_{ji} = \mathbf{Q}_0 + \sum_r x_{ji}^{(r)}\boldsymbol{\lambda}_r
+\mathbf{e}_{k(r)}^{\prime}$ (@eq-mlsem-rs-Q, with $\mathbf{e}_{k(r)}$ a
+unit vector) and the residuals $\mathbf{e}_{ji}$ are
+linear in the data of the unit, the sums over the units of a cluster
+depend on the data only through the cross-products
+
+$$
+n_j, \quad
+\mathbf{s}^{x}_j = \sum_i \lavX_{ji}, \quad
+\mathbf{S}^{xx}_j = \sum_i \lavX_{ji}\lavX_{ji}^{\prime}, \quad
+\mathbf{s}^{y}_j = \sum_i \lavY_{ji}, \quad
+\mathbf{S}^{xy}_j = \sum_i \lavX_{ji}\lavY_{ji}^{\prime}, \quad
+\mathbf{S}^{yy}_j = \sum_i \lavY_{ji}\lavY_{ji}^{\prime},
+$$ {#eq-app-2l-rs-crossprod}
+
+which are computed once, before the optimization starts. Writing
+$s^{x(r)}_j$ and $\mathbf{S}^{xx}_{j[r,r']}$ for the elements that belong
+to the covariates of the random-slope regressions $r$ and $r'$, and
+$\mathbf{U}_j = \sum_r s^{x(r)}_j\,\boldsymbol{\lambda}_r
+\mathbf{e}_{k(r)}^{\prime}$, we have
+
+$$
+\begin{aligned}
+\mathbf{H}_j &= n_j\,\mathbf{Q}_0^{\prime}\mathbf{W}\mathbf{Q}_0
+  + \mathbf{Q}_0^{\prime}\mathbf{W}\mathbf{U}_j
+  + \mathbf{U}_j^{\prime}\mathbf{W}\mathbf{Q}_0
+  + \sum_{r,r'} \bigl(\boldsymbol{\lambda}_r^{\prime}\mathbf{W}
+      \boldsymbol{\lambda}_{r'}\bigr)\,\mathbf{S}^{xx}_{j[r,r']}\,
+      \mathbf{e}_{k(r)}\mathbf{e}_{k(r')}^{\prime}, \\
+\mathbf{g}_j^{0} &= \mathbf{Q}_0^{\prime}\mathbf{W}
+    \bigl(\mathbf{s}^{y}_j - n_j\lavMu_y
+      - \boldsymbol{\Pi}\,\mathbf{s}^{x}_j\bigr)
+  + \sum_r \mathbf{e}_{k(r)}\,\boldsymbol{\lambda}_r^{\prime}\mathbf{W}
+    \bigl(\mathbf{S}^{xy}_{j[r,\cdot]} - s^{x(r)}_j\lavMu_y^{\prime}
+      - [\mathbf{S}^{xx}_j\boldsymbol{\Pi}^{\prime}]_{[r,\cdot]}
+    \bigr)^{\prime}, \\
+c_j^{0} &= \mathrm{tr}(\mathbf{W}\mathbf{S}^{yy}_j)
+  - 2\lavMu_y^{\prime}\mathbf{W}\mathbf{s}^{y}_j
+  + n_j\,\lavMu_y^{\prime}\mathbf{W}\lavMu_y
+  - 2\,\mathrm{tr}(\mathbf{W}\boldsymbol{\Pi}\,\mathbf{S}^{xy}_j)
+  + 2\lavMu_y^{\prime}\mathbf{W}\boldsymbol{\Pi}\,\mathbf{s}^{x}_j
+  + \mathrm{tr}(\boldsymbol{\Pi}^{\prime}\mathbf{W}\boldsymbol{\Pi}\,
+      \mathbf{S}^{xx}_j).
+\end{aligned}
+$$ {#eq-app-2l-rs-collapse}
+
+The matrices that do not depend on the cluster
+($\mathbf{Q}_0^{\prime}\mathbf{W}\mathbf{Q}_0$,
+$\mathbf{Q}_0^{\prime}\mathbf{W}\boldsymbol{\lambda}_r$,
+$\boldsymbol{\lambda}_r^{\prime}\mathbf{W}\boldsymbol{\lambda}_{r'}$,
+$\mathbf{W}\boldsymbol{\Pi}$, and similar products) are computed once per
+evaluation.
+The cost of an evaluation of the log-likelihood is therefore of the order
+$N_J (P + K)^3$, regardless of the cluster sizes; after the initial pass over
+the data, there are no loops over the units. These cross-products play
+the role that the pooled within matrix and the cluster means play in the
+random-intercept model.
+
+### Between-only endogenous variables {#sec-app-2l-rs-z}
+
+Between-only endogenous variables $\lavZ_j$ (the indicators of a
+between-level factor) are observed once per cluster. Given
+$\mathbf{u}_j$, they are one more independent normal observation of the
+cluster, next to its $n_j$ units:
+
+$$
+\lavZ_j \mid \mathbf{u}_j \sim
+  \mathcal{N}\bigl(\lavMu_z + \mathbf{G}\,\mathbf{u}_j,\; \lavSigma_z\bigr),
+$$
+
+where $\mathbf{G}$ contains the between-level loadings of these
+variables (and zeros in the columns of the between residuals of the
+shared variables), $\lavMu_z$ their intercepts, and $\lavSigma_z$ their
+block of $\lavMMTheta_B$. Completing the square in $\mathbf{u}_j$ shows
+that each of the three quantities of the cluster receives an extra
+term, with
+$\mathbf{e}_{zj} = \lavZ_j - \lavMu_z$:
+
+$$
+\mathbf{H}_j \leftarrow \mathbf{H}_j
+  + \mathbf{G}^{\prime}\lavSigma_z^{-1}\mathbf{G},
+\qquad
+\mathbf{g}_j^{0} \leftarrow \mathbf{g}_j^{0}
+  + \mathbf{G}^{\prime}\lavSigma_z^{-1}\mathbf{e}_{zj},
+\qquad
+c_j^{0} \leftarrow c_j^{0}
+  + \mathbf{e}_{zj}^{\prime}\lavSigma_z^{-1}\mathbf{e}_{zj},
+$$
+
+and $\ln|\lavSigma_z| + P_z\ln(2\pi)$ is added to the constant of the
+cluster. Everything else is unchanged. This formulation requires a
+positive definite $\lavSigma_z$, which is why these variables must have a
+residual variance that is not fixed to zero.
+
+### Missing data {#sec-app-2l-rs-missing}
+
+With `missing = "ml"`, a unit contributes the subset of its outcomes that
+is observed. Given $\mathbf{u}_j$, the units are independent, so that
+deleting the missing elements of a unit only changes its weight matrix.
+For a missing-data pattern with observed elements $o$, let
+$\mathbf{W}_o$ be the $P \times P$ matrix that contains
+$[\lavSigma_W]_{[o,o]}^{-1}$ in the rows and columns of the observed
+elements, and zeros elsewhere. The expressions of @eq-app-2l-rs-collapse
+then hold for each combination of a cluster and a pattern, with
+$\mathbf{W}$ replaced by $\mathbf{W}_o$ and the missing values replaced
+by zeros in the cross-products: the zero rows and columns of
+$\mathbf{W}_o$ remove exactly the terms that involve a missing value. The
+quantities $\mathbf{H}_j$, $\mathbf{g}_j^{0}$ and $c_j^{0}$ of a cluster
+are the sums over the patterns that occur in the cluster, the term
+$n_j \ln|\lavSigma_W|$ becomes a sum of $\ln|[\lavSigma_W]_{[o,o]}|$ over
+the units, and the integration over $\mathbf{u}_j$ proceeds as before.
+The covariates must be complete: a unit with a missing covariate has no
+conditional likelihood, and is removed. A unit of which all outcomes are
+missing carries no information and is removed as well.
+
+### The analytic gradient {#sec-app-2l-rs-gradient}
+
+The model parameters enter the log-likelihood only through the vector of
+ingredients
+
+$$
+\boldsymbol{\varphi}(\lavPar) = \bigl(\lavSigma_W,\, \lavMu_y,\,
+  \boldsymbol{\Pi},\, \{\boldsymbol{\lambda}_r\},\, \mathbf{Q}_0,\,
+  \lavSigma_u,\, \lavMu_u,\, \mathbf{C},\, \lavMu_w \bigr),
+$$
+
+and the gradient is computed in two layers, as the product of the
+derivatives of the log-likelihood with respect to
+$\boldsymbol{\varphi}$ and the Jacobian
+$\partial\boldsymbol{\varphi}/\partial\lavPar^{\prime}$. For the first
+layer, write $F_j = -2\log L_j$ (without the constant), and consider it
+first as a function of the quantities of the cluster. With the posterior
+moments of @eq-mlsem-rs-posterior and $\mathbf{M}_{u \mid j} =
+\lavSigma_{u \mid j} + \lavMu_{u \mid j}\lavMu_{u \mid j}^{\prime}$, the
+derivatives are
+
+$$
+\frac{\partial F_j}{\partial \mathbf{H}_j} = \mathbf{M}_{u \mid j},
+\qquad
+\frac{\partial F_j}{\partial \mathbf{g}_j^{0}} = -2\,\lavMu_{u \mid j},
+\qquad
+\frac{\partial F_j}{\partial c_j^{0}} = 1,
+\qquad
+\frac{\partial F_j}{\partial \lavMu_{u,j}} =
+  -2\,\bigl(\mathbf{g}_j^{0} - \mathbf{H}_j\lavMu_{u \mid j}\bigr),
+$$ {#eq-app-2l-rs-adjoints}
+
+together with a similar expression for $\lavSigma_u$. The derivative
+with respect to the information matrix $\mathbf{H}_j$ is the posterior
+second moment of the random effects, and the derivative with respect to
+the score is (minus twice) their posterior mean. This is an instance of
+Fisher's identity: the gradient of the observed-data log-likelihood is
+the posterior expectation of the gradient of the complete-data
+log-likelihood, so that the derivatives must be the statistics of the
+E-step below. These derivatives are then passed on to the elements of
+$\boldsymbol{\varphi}$ through @eq-app-2l-rs-collapse, which again
+involves only the per-cluster cross-products; the cost of the first layer
+is that of one evaluation of the log-likelihood. The second layer, the
+Jacobian of $\boldsymbol{\varphi}$, does not involve the data: it is the
+derivative of a few products of small model matrices, and it is computed
+by central differences in the current implementation. If the derivatives
+of the first layer are kept per cluster instead of being summed, the same
+computation gives the cluster scores $\mathbf{s}_j$ that the sandwich
+estimator of @eq-mlsem-rs-sandwich and the scaling factor of
+@eq-mlsem-rs-scaling need.
+
+### The EM algorithm {#sec-app-2l-rs-em}
+
+The EM algorithm treats the cluster-level vector $\mathbf{u}_j$ as the
+missing data, as is common for mixed models [@LairdWare1982] and for
+two-level structural equation models [@LiangBentler2004]; the
+within-level latent variables are not completed, and stay inside
+$\lavSigma_W(\lavPar)$. If $\mathbf{u}_j$ were observed, two quantities would
+be known for every unit: the outcome minus its cluster-level part, and,
+for each random slope, the product of the slope of the cluster and the
+covariate value of the unit,
+
+$$
+\lavY^{W}_{ji} = \lavY_{ji} - \lavMu_B - \mathbf{Q}_0\mathbf{u}_j,
+\qquad
+\zeta_{ji,r} = u_{j,k(r)}\; x^{(r)}_{ji},
+$$ {#eq-app-2l-rs-complete}
+
+where $\lavMu_B$ contains, in this section, the between-level intercepts
+of the shared variables. The product $\zeta_{ji,r}$ is all that a regression with a
+random slope contributes to the within part of a unit: where the
+definition-variable approach represents a random slope as a factor whose
+loading is the covariate value of the unit [@MehtaNeale2005], here the
+slope is known, the product is an ordinary variable, and its regression
+coefficient is one. With these complete data, the model separates into
+two ordinary structural equation models. Given the
+$\boldsymbol{\zeta}_{ji}$, the vectors $\lavY^{W}_{ji}$ are independent
+across all $N$ units and follow the within model, in which each
+regression with a random slope is replaced by a regression on the
+variable $\zeta_{ji,r}$ with a coefficient fixed to one. For each
+cluster, the between-level vector consists of the between components of
+the shared variables, the random slopes, and the covariates
+$\mathbf{w}_j$; these vectors are independent across the $N_J$ clusters
+and follow the between model, in which the random slopes are observed
+variables.
+
+The within part of the complete-data log-likelihood is thus a conditional
+one: the log-likelihood of the $\lavY^{W}_{ji}$ given the
+$\boldsymbol{\zeta}_{ji}$. To fit it with the routines for an ordinary
+(joint) model, we use the fact that a conditional log-likelihood is a
+joint log-likelihood minus a marginal one,
+
+$$
+\log f(\lavY^{W}_{ji} \mid \boldsymbol{\zeta}_{ji}; \lavPar) =
+  \log f(\lavY^{W}_{ji}, \boldsymbol{\zeta}_{ji}; \lavPar)
+  - \log f(\boldsymbol{\zeta}_{ji}),
+$$
+
+and that this holds for any choice of the marginal distribution of
+$\boldsymbol{\zeta}_{ji}$. As long as this distribution does not contain
+free parameters, the last term is a constant in the M-step, and
+maximizing the joint log-likelihood is the same as maximizing the
+conditional one. The same reasoning is behind the treatment of exogenous
+covariates as fixed: their marginal distribution carries no model
+parameters. The simplest choice is taken: in the within model, the variables
+$\zeta_{ji,r}$ have zero means, unit variances and zero covariances, all
+fixed.
+
+In the E-step, the posterior moments $\lavMu_{u \mid j}$ and
+$\mathbf{M}_{u \mid j}$ of every cluster are computed from
+@eq-mlsem-rs-posterior, and the expected sums of the first and second
+moments of the complete data follow from them and the cross-products of
+@eq-app-2l-rs-crossprod. With $\mathbf{a}_{ji} = \lavY_{ji} - \lavMu_B$,
+
+$$
+\begin{aligned}
+\sum_i \lavE[\lavY^{W}_{ji}] &=
+  \sum_i \mathbf{a}_{ji} - n_j\,\mathbf{Q}_0\lavMu_{u \mid j}, \\
+\sum_i \lavE[\lavY^{W}_{ji}\lavY^{W\prime}_{ji}] &=
+  \sum_i \mathbf{a}_{ji}\mathbf{a}_{ji}^{\prime}
+  - \Bigl(\sum_i \mathbf{a}_{ji}\Bigr)
+    (\mathbf{Q}_0\lavMu_{u \mid j})^{\prime}
+  - (\mathbf{Q}_0\lavMu_{u \mid j})
+    \Bigl(\sum_i \mathbf{a}_{ji}\Bigr)^{\prime}
+  + n_j\,\mathbf{Q}_0\mathbf{M}_{u \mid j}\mathbf{Q}_0^{\prime}, \\
+\sum_i \lavE[\zeta_{ji,r}] &= \mu_{u \mid j,k(r)}\; s^{x(r)}_j, \\
+\sum_i \lavE[\zeta_{ji,r}\,\zeta_{ji,r'}] &=
+  M_{u \mid j,k(r)k(r')}\; \mathbf{S}^{xx}_{j[r,r']}, \\
+\sum_i \lavE[\lavY^{W}_{ji}\,\zeta_{ji,r}] &=
+  \Bigl(\sum_i x^{(r)}_{ji}\mathbf{a}_{ji}\Bigr)\,\mu_{u \mid j,k(r)}
+  - s^{x(r)}_j\,\mathbf{Q}_0\,[\mathbf{M}_{u \mid j}]_{[\cdot,k(r)]}.
+\end{aligned}
+$$ {#eq-app-2l-rs-estep}
+
+The between-level vector is a linear function of $\mathbf{u}_j$ and
+$\mathbf{w}_j$, so that its expected moments follow directly from
+$\lavMu_{u \mid j}$ and $\mathbf{M}_{u \mid j}$. Summing over the
+clusters gives a mean vector and a covariance matrix for a within group
+of size $N$ and for a between group of size $N_J$. The M-step maximizes
+the expected complete-data log-likelihood, which is the log-likelihood of
+a two-group single-level model fitted to these moments, as in
+@sec-mlsem-h0-em. Its parameter table is derived from the two-level one:
+in the within group, the covariates with a random slope are replaced by
+the variables $\zeta_r$, with fixed unit coefficients, unit variances,
+and zero means and covariances; in the between group, the rows that
+declare the random slopes as latent variables are removed, so that they
+become observed. All added and removed rows are fixed, and the free
+parameters of the two-group model are those of the two-level model, in
+the same order. The M-step is an iterative fit, started at the current
+values, and not a closed-form update. With missing outcomes, the E-step
+also completes the missing values of each unit, given $\mathbf{u}_j$ and
+its observed outcomes; the M-step is unchanged.
+
+Each EM cycle increases the observed-data log-likelihood of
+@eq-mlsem-rs-loglik-j, and the acceleration schemes, the offset for
+variances that are fixed to zero, and the final quasi-Newton run of
+@sec-mlsem-h0-em apply. The two-group device cannot accommodate a fixed
+effect of a covariate that also carries a random slope
+($\boldsymbol{\Pi} \neq \mathbf{0}$ for such a covariate), for a random
+slope that is shared by several regressions, or for between-only
+endogenous variables; in these cases, and for random slopes with latent
+covariates, the quasi-Newton optimizer is used.
+
+### Quadrature for latent covariates {#sec-app-2l-rs-quadrature}
+
+Partition $\mathbf{u}_j$ into the slopes $\mathbf{u}_{s}$ that multiply a
+latent covariate and the remaining (linear) part $\mathbf{u}_{l}$, with
+the corresponding partition of $\lavMu_{u,j}$ and $\lavSigma_u$. Fixing
+$\mathbf{u}_{s} = \mathbf{b}$ has two effects. In the within model, the
+slopes are now known numbers: they are written into their cells of
+$\lavMMBeta_W$, and the ingredients $\lavSigma_W(\mathbf{b})$,
+$\boldsymbol{\lambda}_r(\mathbf{b})$, $\boldsymbol{\Pi}(\mathbf{b})$ and
+$\lavMu_y(\mathbf{b})$ are computed as before. The latent covariate
+remains an ordinary within-level factor, and its variance now reaches the
+outcomes through the slope. In the between model, the linear part has
+the conditional distribution
+
+$$
+\mathbf{u}_{l} \mid \mathbf{u}_{s} = \mathbf{b} \;\sim\;
+  \mathcal{N}\bigl(\lavMu_{l,j} + \lavSigma_{ls}\lavSigma_{ss}^{-1}
+    (\mathbf{b} - \lavMu_{s,j}),\;
+    \lavSigma_{ll} - \lavSigma_{ls}\lavSigma_{ss}^{-1}\lavSigma_{sl}\bigr),
+$$
+
+with a covariance matrix that is the same for all clusters and all
+values of $\mathbf{b}$. The conditional log-likelihood
+$\log L_j(\mathbf{b})$ is then @eq-mlsem-rs-loglik-j for the reduced
+vector $\mathbf{u}_{l}$, computed from the same cross-products
+(@eq-app-2l-rs-crossprod). The marginal likelihood of
+@eq-mlsem-rs-quadrature is approximated with standard Gauss--Hermite
+nodes $\mathbf{t}_d$ and weights $\omega_d$ (a product rule over the
+dimensions), located at the prior distribution of the slopes:
+$\mathbf{b}_d = \lavMu_s + \mathbf{L}\mathbf{t}_d$, where
+$\mathbf{L}\mathbf{L}^{\prime} = \lavSigma_{ss}$ is a Cholesky
+factorization. The sum is computed in the log domain,
+
+$$
+\log L_j = \log \sum_{d=1}^{D}
+  \exp\bigl\{\log L_j(\mathbf{b}_d) + \log\omega_d\bigr\}.
+$$ {#eq-app-2l-rs-logsumexp}
+
+The nodes are not adapted to the clusters: the ingredients that depend on
+$\mathbf{b}$ are then computed once per node instead of once per node and
+cluster, and with a single dimension of integration, adding nodes is the
+cheaper way to gain accuracy. Since the Cholesky factor locates the
+nodes, $\lavSigma_{ss}$ must be positive definite; the tolerance for zero
+variances of the closed-form case applies to the linear part only.
+
+If the slopes are predicted by cluster-level covariates, their prior
+mean $\lavMu_{s,j}$ differs across clusters. The nodes are still shared
+by all clusters, but the weights are corrected: for any set of nodes
+$\mathbf{b}_d = \mathbf{c} + \mathbf{A}\mathbf{t}_d$, adding
+
+$$
+\log\phi(\mathbf{b}_d;\, \lavMu_{s,j}, \lavSigma_{ss})
+  + \log|\mathbf{A}| - \log\phi(\mathbf{t}_d;\, \mathbf{0}, \mathbf{I})
+$$
+
+to the exponent of @eq-app-2l-rs-logsumexp gives an approximation of the
+same integral (a change of variables). The nodes are centered at the
+average of the prior means, and $\mathbf{A}\mathbf{A}^{\prime}$ is the
+sum of $\lavSigma_{ss}$ and the covariance matrix of the prior means over
+the clusters, so that the nodes cover the prior distribution of every
+cluster.
+
+The derivative of @eq-app-2l-rs-logsumexp is a weighted sum of the
+derivatives of its terms, with the posterior probabilities of the nodes
+as weights,
+
+$$
+\frac{\partial \log L_j}{\partial \lavPar} =
+  \sum_{d=1}^{D} \pi_{jd}\,
+  \frac{\partial \{\log L_j(\mathbf{b}_d) + \log\omega_d\}}
+       {\partial \lavPar},
+\qquad
+\pi_{jd} = \frac{\omega_d\, L_j(\mathbf{b}_d)}{L_j},
+$$
+
+where each term is obtained from the two-layer computation of the
+previous section, applied to the conditional model at node $d$; the
+dependence of the nodes themselves on the parameters is part of the
+Jacobian of the second layer. The same posterior probabilities give the
+predictions: the posterior distribution of $\mathbf{u}_j$ is a mixture of
+the normal distributions of @eq-mlsem-rs-posterior of the conditional
+models, and its mean is $\sum_d \pi_{jd}\,\mathbf{b}_d$ for the slopes and
+$\sum_d \pi_{jd}\,\lavMu_{l \mid j}(\mathbf{b}_d)$ for the linear part.
+
+### Predictions {#sec-app-2l-rs-predict}
+
+The predictions of the cluster-level variables are the posterior means
+$\lavMu_{u \mid j}$ of @eq-mlsem-rs-posterior, evaluated at the
+estimates, and their posterior standard deviations are the square roots
+of the diagonal elements of $\lavSigma_{u \mid j}$. For a model with a
+single outcome, these are the conditional modes and conditional variances
+of the linear mixed model. The elements that correspond to the
+between-level latent variables are returned, and they include the means:
+for a random slope, the prediction is the slope of the cluster, not its
+deviation from the mean slope.
+
+For the within-level factor scores, the law of iterated expectations
+gives $\lavE[\lavEta_{W,ji} \mid \lavY_j] = \lavE\bigl[\lavE[\lavEta_{W,ji}
+\mid \mathbf{u}_j, \lavY_{ji}] \mid \lavY_j\bigr]$: given $\mathbf{u}_j$,
+only the data of the unit itself matter. The inner expectation is a
+regression factor score of the within model, in which the mean of the
+outcomes is $\lavMu_y + \boldsymbol{\Pi}\,\lavX_{ji} +
+\mathbf{Q}_{ji}\mathbf{u}_j$ and the mean of the latent variables
+includes the contributions $u_{j,k(r)}\,x^{(r)}_{ji}$ of the random
+slopes. It is linear in $\mathbf{u}_j$, with coefficients that do not
+depend on $\mathbf{u}_j$, so that the outer expectation amounts to
+replacing $\mathbf{u}_j$ by its posterior mean. The scores that are
+computed in this way are therefore the exact posterior means given all
+the data of the cluster. Their posterior variance, however, contains an
+additional term for the uncertainty about $\mathbf{u}_j$, which is not
+computed in version `r lav_version`; this is why no standard errors are
+available at the within level.

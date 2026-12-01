@@ -1,0 +1,1557 @@
+# Hypothesis testing {#sec-htest}
+
+::: {.content-hidden when-format="pdf"}
+
+```{r}
+#| results: asis
+#| echo: false
+if (knitr::is_html_output()) {
+  paste("", "{{< include SEM_notation.inp >}}", "") |> cat(sep = "\n")
+}
+```
+
+:::
+
+```{r}
+#| echo: false
+#| warning: false
+#| message: false
+source("_common.R")
+```
+
+## Testing restrictions on model parameters {#sec-htest-overview}
+
+The chi-square test statistics of @sec-test evaluate the fit of a single
+model against the unrestricted ($\lavHone$) alternative: the null hypothesis is the
+user-specified moment structure, and the alternative leaves the moment
+vector $\lavMoments$ completely free. In practice, many research questions
+are not about the model as a whole, but about specific restrictions on
+its parameters: whether two factor loadings are equal, whether a direct
+effect is zero once the indirect paths are included, or whether the
+loadings differ across groups. Each of these questions compares two
+models that differ only in a
+set of constraints, while sharing the same basic structure.
+
+Statistics offers three classical routes to answer such questions: the
+likelihood ratio test, the Wald test, and the score (or Lagrange
+multiplier) test. The three tests are asymptotically equivalent: under
+the null hypothesis (and under a sequence of local alternatives) they
+converge to the same chi-square distribution. But they approach the
+problem from different angles, they require different ingredients, and
+they can disagree in finite samples. In lavaan, each of the three tests
+has a dedicated function: `lavTestLRT()`, `lavTestWald()`, and
+`lavTestScore()`. This chapter discusses the three functions in detail:
+their statistical background, their arguments, and their implementation
+(a map of the source files of the current implementation is given in the
+implementation notes at the end of this chapter, @sec-htest-impl). The
+three functions were introduced briefly in @sec-lavobject-tests; this
+chapter treats them in full.
+
+### Nested models and restriction functions {#sec-htest-nested}
+
+Throughout this chapter, we consider two models. The unrestricted model
+$\lavMone$ has free parameter vector $\lavPar$ of length $\lavNPar_1$; the
+restricted model $\lavMzero$ is obtained from $\lavMone$ by imposing $\lavNCon$ additional
+restrictions, which we collect in a vector-valued restriction function:
+
+$$
+H_0:\; \mathbf{r}(\lavPar) = \mathbf{0},
+\qquad
+\mathbf{r}: \mathbb{R}^{\lavNPar_1} \rightarrow \mathbb{R}^{\lavNCon}.
+$$ {#eq-htest-h0}
+
+Two models related in this way are called nested: every moment structure
+that $\lavMzero$ can produce can also be produced by $\lavMone$. The restrictions may fix
+parameters to constants (e.g., $\vartheta_j = 0$), impose equalities
+(e.g., $\vartheta_j - \vartheta_k = 0$), or be genuinely nonlinear
+functions of several parameters. Note that this is exactly the same
+device as the equality constraint function $\lavCeqFunc(\lavPar)$ of
+@sec-constraint-functions; the Jacobian of the restrictions,
+
+$$
+\mathbf{R}(\lavPar) =
+  \frac{\partial\, \mathbf{r}(\lavPar)}{\partial\, \lavPar^{\prime}},
+$$ {#eq-htest-R}
+
+an $\lavNCon \times \lavNPar_1$ matrix, plays the same role as the constraint
+Jacobian $\lavCeqJac$ there. We write $\lavParHat$ for the estimator
+under $\lavMone$ and $\lavParTilde$ for the estimator under $\lavMzero$, and we assume
+that the restrictions are functionally independent, so that
+$\mathbf{R}(\lavPar)$ has full row rank $\lavNCon$.
+
+The special case of @sec-test fits in this framework as well: the overall
+chi-square statistic tests the user model ($\lavMzero$) against the saturated
+model ($\lavMone$), and the "restrictions" are then all the constraints that the
+moment structure $\lavMomentStructure$ imposes on the unrestricted moment
+vector $\lavMoments$. In this chapter, both $\lavMzero$ and $\lavMone$ are typically
+proper (over-identified) structural models, but everything below also
+applies when $\lavMone$ is saturated.
+
+### Three asymptotically equivalent tests {#sec-htest-trinity}
+
+The three classical tests can be motivated from the shape of the
+log-likelihood function, as in the expository note by @Buse1982.
+@fig-htest-trinity shows the situation for a single parameter with
+restriction $\vartheta = \vartheta_0$:
+
+*   the likelihood ratio (LR) test measures the vertical distance:
+    the drop in the maximized log-likelihood when the restriction
+    is imposed. It needs both the restricted and the unrestricted
+    solution.
+
+*   the Wald test measures the horizontal distance: the distance of the
+    unrestricted estimate $\hat{\vartheta}$ from the hypothesized value
+    $\vartheta_0$, in units of its standard error. It needs only the
+    unrestricted solution.
+
+*   the score (Lagrange multiplier) test measures the slope of the
+    log-likelihood at the restricted solution: if the restriction is
+    correct, the gradient evaluated at $\vartheta_0$ should be close to
+    zero; a steep slope indicates that releasing the restriction would
+    improve the fit substantially. It needs only the restricted solution.
+
+```{r}
+#| label: fig-htest-trinity
+#| echo: false
+#| fig-cap: "The three classical tests for a single parameter with restriction $\\vartheta = \\vartheta_0$. The likelihood ratio test measures the vertical drop in the log-likelihood, the Wald test the horizontal distance between the estimates, and the score test the slope of the log-likelihood at the restricted value. The dashed horizontal lines mark the maximized log-likelihoods under $\\lavMzero$ and $\\lavMone$."
+#| fig-width: 6
+#| fig-height: 4.5
+logl <- function(x) -(x - 2.6)^2 * (1.25 - 0.18 * x)
+curve_df <- data.frame(theta = seq(0.4, 4.3, length.out = 401))
+curve_df$logl <- logl(curve_df$theta)
+theta0 <- 1.0; thetahat <- 2.6
+l0 <- logl(theta0); l1 <- logl(thetahat); lmin <- min(curve_df$logl)
+tinyplot(logl ~ theta, data = curve_df, type = "l", lwd = 2,
+         xaxt = "none", yaxt = "none", grid = FALSE,
+         xlab = expression(vartheta), ylab = "log-likelihood",
+         ylim = c(lmin, 0.6))
+axis(1, at = c(theta0, thetahat), labels = expression(vartheta[0], hat(vartheta)))
+tinyplot(xmin = c(theta0, thetahat), xmax = c(theta0, thetahat),
+         ymin = c(l0, l1), ymax = c(lmin, lmin), type = "segments",
+         lty = 3, col = "grey50", add = TRUE)
+tinyplot_add(type = type_hline(l0), lty = 3, col = "grey50")
+tinyplot_add(type = type_hline(l1), lty = 3, col = "grey50")
+tinyplot(x = c(theta0, thetahat), y = c(l0, l1), type = "p", pch = 19,
+         add = TRUE)
+text(0.45, l1, expression(M[1]), adj = c(0, 1.3))
+text(0.45, l0, expression(M[0]), adj = c(0, 1.3))
+arrows(3.9, l0, 3.9, l1, code = 3, length = 0.08)
+text(3.85, (l0 + l1) / 2, "LR", adj = 1)
+arrows(theta0, lmin, thetahat, lmin, code = 3, length = 0.08)
+text((theta0 + thetahat) / 2, lmin + 0.15, "Wald", adj = c(0.5, 0))
+eps <- 1e-6
+sl <- (logl(theta0 + eps) - logl(theta0 - eps)) / (2 * eps)
+xx <- seq(theta0 - 0.45, theta0 + 0.45, length.out = 2)
+lines(xx, l0 + sl * (xx - theta0), lwd = 2, col = "grey40")
+text(theta0 + 0.12, l0 - 0.35, "score (slope)", adj = c(0, 1))
+```
+
+Under the null hypothesis @eq-htest-h0, all three statistics converge in
+distribution to $\chi^2(\lavNCon)$, and their differences vanish asymptotically.
+The practical distinction lies in what must be estimated, summarized in
+@tbl-htest-trinity.
+
+| Test | Statistic based on | Model(s) to be fitted | lavaan function |
+|:-----|:-------------------|:----------------------|:----------------|
+| Likelihood ratio | drop in (log-)likelihood | both $\lavMzero$ and $\lavMone$ | `lavTestLRT()`, `anova()` |
+| Wald | distance $\mathbf{r}(\lavParHat)$ from zero | $\lavMone$ only (unrestricted) | `lavTestWald()` |
+| Score (LM) | gradient at $\lavParTilde$ | $\lavMzero$ only (restricted) | `lavTestScore()` |
+
+: The three classical tests and their lavaan implementations. {#tbl-htest-trinity tbl-colwidths="[18,30,28,24]"}
+
+Each test has its typical use. The likelihood ratio test is the
+canonical tool for model comparison, when both models have been (or can
+easily be) fitted. The Wald test is most useful when only the
+unrestricted model is available: the $z$ statistics in the `summary()`
+output are Wald tests
+of single parameters, and `lavTestWald()` generalizes them to arbitrary
+joint restrictions. The score test is the tool of model modification:
+starting from a restricted model, it indicates which constraints could be
+released to improve the fit. This is precisely the logic behind the modification indices
+of @sec-modindices, which are univariate score tests for fixed-to-zero
+parameters. We do not repeat that material here; this chapter covers the
+general procedure, of which `modindices()` is a special case.
+
+### A running example {#sec-htest-example}
+
+To keep the three tests comparable, we use a single restriction
+throughout the chapter. In the Holzinger--Swineford three-factor model,
+we test whether the loadings of `x2` and `x3` on the `visual` factor are
+equal. The unrestricted model $\lavMone$ labels the two loadings:
+
+```{r}
+model_h1 <- '
+  visual  =~ x1 + b2*x2 + b3*x3
+  textual =~ x4 + x5 + x6
+  speed   =~ x7 + x8 + x9
+'
+fit1 <- cfa(model_h1, data = HolzingerSwineford1939)
+```
+
+The restricted model $\lavMzero$ uses the same label for both loadings, which
+imposes the equality constraint (see @sec-constraints-sources):
+
+```{r}
+model_h0 <- '
+  visual  =~ x1 + b*x2 + b*x3
+  textual =~ x4 + x5 + x6
+  speed   =~ x7 + x8 + x9
+'
+fit0 <- cfa(model_h0, data = HolzingerSwineford1939)
+```
+
+In the notation of @eq-htest-h0, $\mathbf{r}(\lavPar) = b_2 - b_3$ and
+$\lavNCon = 1$. The unrestricted estimates are:
+
+```{r}
+coef(fit1)[c("b2", "b3")]
+```
+
+The two loadings differ somewhat ($0.554$ versus $0.729$), but they also
+carry substantial sampling variability; whether the difference is
+statistically distinguishable from zero is the question that the three
+tests address.
+
+## The likelihood ratio test: `lavTestLRT()` {#sec-htest-lrt}
+
+### The chi-square difference test {#sec-htest-lrt-basics}
+
+For maximum likelihood estimation, the likelihood ratio test statistic
+for $\lavMzero$ against $\lavMone$ is
+
+$$
+X^2_D = -2\bigl[\log L(\lavParTilde) - \log L(\lavParHat)\bigr],
+$$ {#eq-htest-lrt}
+
+which, under $H_0$ and the usual regularity conditions, converges to a
+$\chi^2(\lavNCon)$ distribution, where $\lavNCon$ equals the difference in degrees of
+freedom between the two models. Because the overall chi-square statistic
+of each model is itself a likelihood ratio test against the saturated
+model (@sec-test-standard), the saturated log-likelihood cancels from the
+difference, and @eq-htest-lrt can be computed as the difference between
+the two chi-square statistics:
+
+$$
+X^2_D = X^2_0 - X^2_1,
+\qquad
+\lavNCon = \mathrm{df}_0 - \mathrm{df}_1.
+$$ {#eq-htest-chisq-diff}
+
+This is why the likelihood ratio test is known in the SEM literature as
+the chi-square difference test. In lavaan, it is carried out by
+`lavTestLRT()`, which takes two (or more)
+fitted lavaan objects:
+
+```{r}
+lavTestLRT(fit0, fit1)
+```
+
+The `Chisq diff` column contains $X^2_D = 87.971 - 85.305 = 2.665$ with
+$\lavNCon = 25 - 24 = 1$ degrees of freedom and a $p$-value of about $0.10$: at
+the conventional $5\%$ level, the equality of the two loadings is not
+rejected. The equivalence of @eq-htest-lrt and @eq-htest-chisq-diff can
+be verified directly:
+
+```{r}
+c(diff = fitMeasures(fit0, "chisq") - fitMeasures(fit1, "chisq"),
+  lrt  = -2 * (logLik(fit0) - logLik(fit1)))
+```
+
+The table also reports, per model, the degrees of freedom, the
+information criteria AIC and BIC (for ML estimation), and the overall
+chi-square statistic. An `RMSEA` column is added (for
+models fitted to complete data under listwise deletion, and not for PML)
+containing the RMSEA of the difference test,
+$\text{RMSEA}_D$ [@SavaleiBraceFouladi2024; sometimes called the root
+deviance ratio, RDR], computed by plugging $X^2_D$ and $\lavNCon$ into the
+RMSEA formula of @sec-fit-rmsea; it expresses the size of the misfit
+implied by the restrictions on the familiar RMSEA scale.
+
+The `anova()` method for lavaan objects is a thin wrapper: it extracts
+the model names from the call and forwards everything to `lavTestLRT()`:
+
+```{r}
+#| eval: false
+anova(fit0, fit1)                     # identical output
+```
+
+Additional arguments (`method=`, `type=`, ...) supplied to `anova()` are
+passed on to `lavTestLRT()`. The `model_names=` argument (of either
+function) overrides the row names of the table.
+
+When more than two models are supplied, they are first ordered by their
+degrees of freedom (the model with the most parameters, that is, the
+fewest degrees of freedom, comes first), and each consecutive pair is
+compared, yielding a sequence of
+difference tests. For example, adding a third model that also restricts
+two loadings of the `textual` factor to be equal:
+
+```{r}
+model_h00 <- '
+  visual  =~ x1 + b*x2 + b*x3
+  textual =~ x4 + c*x5 + c*x6
+  speed   =~ x7 + x8 + x9
+'
+fit00 <- cfa(model_h00, data = HolzingerSwineford1939)
+lavTestLRT(fit00, fit0, fit1)
+```
+
+Each row (after the first) tests the model on that row against the model
+on the row above it, not against the first model.
+
+Finally, `lavTestLRT()` (or `anova()`) can also be called with a single
+model. In that case, the model is compared against the saturated model,
+and the result reproduces the overall chi-square test of
+@sec-test-standard in an anova-style table:
+
+```{r}
+anova(fit1)
+```
+
+The returned table carries a few attributes that record what was
+computed, so that packages building on lavaan need not parse the heading:
+`type` (the canonical test type, such as `"chisq"` or
+`"browne.residual.nt.model"`), `method` (the difference-test method:
+`"satorra.bentler.2001"`, say; `"standard"` when no scaling method was
+involved, `"fmg"` for the FMG tests),
+`test` (the scaled test the difference test is based on, `"standard"` if
+unscaled), and `scaled` (a logical). They are set for the single-model
+table as well.
+
+When several test statistics were stored at fitting time (as is the
+current default for `estimator = "ML"`, which includes Browne's residual-based
+test alongside the standard chi-square; see @sec-test-residual), the
+single-model table picks its test by name, not by position: first a
+genuinely scaled test if one is present; otherwise the fit's own default
+test if it is not the standard one (so a continuous ULS or DWLS fit reports
+its `browne.residual.nt` statistic under its own label); and otherwise the
+standard chi-square, which is what a default ML fit shows here.
+
+### What is checked, and what is not {#sec-htest-lrt-checks}
+
+The chi-square difference test is only meaningful when the models are
+nested, fitted on the same data, and estimated with the same estimator.
+`lavTestLRT()` performs a number of consistency checks before it computes
+the test. The function warns when:
+
+*   the models are not all based on the same set of observed variables;
+*   the models do not appear to be fitted to the same data: all models
+    must share the same number of groups, the same group labels (in the
+    same order), the same (group-specific) numbers of observations, and
+    the same observed sample statistics; the first mismatch that is found
+    is reported (a check in the spirit of the `net()` function of the
+    semTools package);
+*   some (but not all) models include a mean structure (an error is
+    thrown if the mean structures are inconsistent);
+*   some models did not converge;
+*   a restricted model fits better than a less restricted one, i.e.,
+    some $X^2_D < 0$ (beyond a small numerical tolerance), a clear
+    indication that either the models are not nested, or that one of the
+    solutions is not a global optimum;
+*   two models have the same degrees of freedom (the corresponding
+    $p$-value is set to `NA`, unless inequality constraints are present,
+    in which case equal degrees of freedom can occur legitimately).
+
+The same-data check detects a common mistake: comparing a single-group
+model (fitted to the pooled data) with a multiple-group model. Although
+both models are fitted to the same data file, they are not fitted to the
+same sample statistics (one pooled covariance matrix versus one per group),
+and the difference between their chi-square statistics is meaningless. The
+warning then points to the help page, which shows the proper way to test
+across-group equality: fit both models as multiple-group models, and impose the restrictions via the
+`group_equal=` argument (see @sec-htest-invariance). A different number of
+observations is often the result of listwise deletion operating on
+different sets of variables; refitting all the models on the same set of
+cases (or using `missing = "ml"`) resolves the issue.
+
+The checks above concern the data and the fitting process. Whether the
+models are actually nested, that is, whether every model in the sequence
+is a restricted version of its predecessor, is a separate question: two
+models fitted to the same variables, one with a few parameters less than
+the other, may pass all the checks above and still not be nested, in
+which case the "difference test" is statistically meaningless. That
+question is answered by the NET procedure of the next section, which
+`lavTestLRT()` runs on every adjacent pair of models by
+default.^[For models that are not nested, information criteria
+(AIC, BIC) or dedicated non-nested model comparison tests should be used
+instead; the `nonnest2` package implements Vuong-type tests for lavaan
+objects.]
+
+One class of models bypasses the chi-square statistics altogether. For
+models with a casewise likelihood (random slopes, @sec-mlsem-rv; and
+data-defined parameters estimated by an external backend,
+@sec-syntax-impl), no chi-square statistic exists, and `lavTestLRT()`
+compares the models by their log-likelihoods directly: the models are
+ordered by their number of free parameters, and twice the difference in
+log-likelihood between consecutive models is referred to a chi-square
+distribution with the difference in the number of free parameters as
+degrees of freedom. The table is then headed `casewise loglikelihoods`
+and reports `Npar`, `AIC`, `BIC`, and `logLik` instead of the degrees of
+freedom and chi-square columns. When any model of the sequence is of this
+class, all must be (a casewise model cannot be compared with a model
+fitted to summary statistics), every model needs a log-likelihood, and all
+must share the number of observations; the `method`, `test` and `type`
+arguments are ignored. The checks on convergence, on a better-fitting
+restricted model, and on equal parameter counts apply as before.
+
+### Nesting and equivalence testing: NET {#sec-htest-net}
+
+lavaan implements the NET (Nesting and Equivalence Testing) procedure
+of @BentlerSatorra2010, exposed as the standalone function
+`lavTestNET()` and applied automatically by `lavTestLRT()`.
+
+The idea behind NET is simple. Call the more restricted
+model $\lavMzero$ and the less restricted model $\lavMone$. Take the model-implied
+moments of $\lavMzero$, evaluated at its parameter estimates, and treat them
+as if they were sample statistics; then fit $\lavMone$ to these moments.
+If $\lavMzero$ is nested within $\lavMone$, every set of moments that $\lavMzero$ can
+produce is also attainable by $\lavMone$, so the minimum of the fit function
+of $\lavMone$ must be exactly zero. If the minimum is positive, $\lavMone$
+cannot reproduce the moments of $\lavMzero$, and the models are not nested.
+Because the minimum is found numerically, a criterion is applied
+[following @AsparouhovMuthen2019]: fit function values below
+`crit` (default $10^{-7}$) count as nested, values above `10 * crit`
+as not nested, and values in between are reported as inconclusive.
+Note that this is nesting in the moment sense (one set of moment
+structures contained in another), which is precisely the sense that
+matters for the chi-square difference test; the models need not be
+parametrically related at all.
+
+The procedure has two refinements. First, when the nesting is
+parametric, that is, the parameter table of $\lavMzero$ is recognizably that
+of $\lavMone$ with some free parameters fixed and/or constrained to be equal,
+no refitting is needed, and the (numerically exact) verdict is read
+off the parameter tables directly. Second, checking only at the
+parameter estimates can occasionally be misleading: two models may
+accidentally produce reproducible moments at those particular values
+without being nested in general. The argument `npoints` guards against
+such "data specific" conclusions by repeating the check at randomly
+perturbed parameter values of $\lavMzero$ (respecting any constraints;
+`iseed` controls the perturbations), as recommended by
+@AsparouhovMuthen2019.
+
+The standalone function `lavTestNET()` accepts any number of fitted
+models and runs the check for every pair; for pairs with equal
+degrees of freedom, it checks nesting in both directions, which is the
+definition of equivalence: two equivalent models imply the same set
+of moment structures and cannot be distinguished by any test based on
+those moments. An example uses four models, namely the three-factor
+Holzinger--Swineford CFA, the same model with `std_lv = TRUE` (a mere
+reparameterization), the orthogonal-factors version (a genuine
+restriction), and a two-factor model with a different indicator
+assignment (a different model altogether):
+
+```{r}
+model_3f <- ' visual  =~ x1 + x2 + x3
+              textual =~ x4 + x5 + x6
+              speed   =~ x7 + x8 + x9 '
+fit_3f      <- cfa(model_3f, data = HolzingerSwineford1939)
+fit_3f_std  <- cfa(model_3f, data = HolzingerSwineford1939, std_lv = TRUE)
+fit_3f_orth <- cfa(model_3f, data = HolzingerSwineford1939,
+                   orthogonal = TRUE)
+model_2f <- ' f1 =~ x1 + x2 + x3 + x4
+              f2 =~ x5 + x6 + x7 + x8 + x9 '
+fit_2f <- cfa(model_2f, data = HolzingerSwineford1939)
+
+lavTestNET(fit_3f, fit_3f_std, fit_3f_orth, fit_2f,
+           model_names = c("3f", "3f-std.lv", "3f-orth", "2f"))
+```
+
+The matrix shows the expected pattern: the orthogonal model is nested
+within both versions of the full three-factor model, the `std_lv`
+variant is flagged as equivalent to the original (same moment
+structures, different parameterization), and the two-factor model is
+nested in neither.
+
+Inside `lavTestLRT()`, the same check runs by default (argument
+`check_nested = TRUE`) on every adjacent pair in the sequence. If a
+pair fails the NET check, a warning states that the difference test may
+be invalid. And the equal-degrees-of-freedom situation from the list
+above becomes considerably more informative: instead of the generic
+"some models have the same degrees of freedom", the warning now reports
+a verdict: either the two models are equivalent (so the
+difference test is meaningless), or they are not equivalent
+despite their equal degrees of freedom (so the difference test is
+invalid). Setting `check_nested = FALSE` skips the check.
+
+One caveat remains, even with NET in place: nesting in the moment sense
+is a necessary condition for the difference test, not a sufficient
+one. If the nesting holds only on the boundary of the parameter space
+(the restricted model fixes a variance to zero, say), the standard
+regularity conditions fail and $X^2_D$ is no longer asymptotically
+chi-square distributed (its limiting distribution is then a mixture, a
+so-called chi-bar-square). NET establishes how the models are related
+to each other, not that the asymptotics are regular. Also,
+the check is currently not available for multilevel models, nor for a
+few special cases (categorical data with `conditional_x = TRUE`,
+correlation structures, models with auxiliary variables, marginal maximum
+likelihood, free group weights, and fits that keep no data or sample
+statistics); for those,
+`lavTestLRT()` silently skips it, while the standalone `lavTestNET()`
+prints the reason why a pair of models could not be checked.
+
+A frequent source of apparent non-nesting is a restricted model whose
+optimizer stopped in a local optimum: the restricted model then fits
+better than the unrestricted one, and $X^2_D$ is negative. Before
+concluding that the models are not nested, refit the less restricted
+model with different starting values (see @sec-random-starts). The
+NET check helps with the diagnosis: if
+`lavTestNET()` declares the models nested and $X^2_D$ is nevertheless
+negative, a local optimum (in one of the two fits) is the cause.
+
+### Scaled difference tests {#sec-htest-lrt-scaled}
+
+When the models have been fitted with a robust (scaled) test statistic
+(`test = "satorra.bentler"`, `"yuan.bentler"`, `"mean.var.adjusted"`,
+`"scaled.shifted"`, or one of their variants; see @sec-test-robust), the
+difference test must be adjusted as well. Importantly, the *difference
+between two scaled statistics is not a valid test statistic*: if
+$X^2_{M,0} = X^2_0/c_0$ and $X^2_{M,1} = X^2_1/c_1$ are the scaled
+statistics of the two models, with scaling factors $c_0$ and $c_1$, the
+difference $X^2_{M,0} - X^2_{M,1}$ does not follow (even
+asymptotically) a chi-square distribution, and it can easily be negative
+[@SatorraBentler2001]. This is why the output of `lavTestLRT()` for
+scaled tests prints a note stressing that the `Chisq` column contains the
+standard (unscaled) statistics: a proper robust difference test is a
+function of the two unscaled statistics, combined with an appropriate
+scaling correction for the difference.
+
+To illustrate the procedure, we refit the two models of the running
+example with the Satorra--Bentler scaled test statistic:
+
+```{r}
+fit1m <- cfa(model_h1, data = HolzingerSwineford1939, estimator = "MLM")
+fit0m <- cfa(model_h0, data = HolzingerSwineford1939, estimator = "MLM")
+```
+
+The `method=` argument of `lavTestLRT()` selects how the scaling
+correction for the difference test is computed. The available values are
+`"default"`, `"standard"`, `"satorra.bentler.2001"`,
+`"satorra.bentler.2010"`, and `"satorra.2000"` (case, dots, dashes, and
+underscores in these names are ignored; a sixth value,
+`"mean.var.adjusted.PLRT"`, applies to PML estimation only). With
+`method = "standard"`, no robust adjustment is applied and the plain
+difference test of @sec-htest-lrt-basics is computed from the unscaled
+statistics. The three robust methods are discussed in turn below.
+
+### The Satorra--Bentler (2001) approach {#sec-htest-lrt-sb2001}
+
+@SatorraBentler2001 showed that a scaling factor for the difference
+test can be recovered from quantities that are already available in the
+two fitted objects. With $\mathrm{df}_0$ and $\mathrm{df}_1$ the degrees of freedom of
+the two models (as in @eq-htest-chisq-diff), and $c_0$ and $c_1$ for their scaling factors, the scaled
+difference test statistic is
+
+$$
+X^2_{D,M} = X^2_D / c_D,
+\qquad
+c_D = \frac{\mathrm{df}_0\, c_0 - \mathrm{df}_1\, c_1}{\lavNCon},
+$$ {#eq-htest-sb2001}
+
+referred to a $\chi^2(\lavNCon)$ distribution. The rationale is that $\mathrm{df}\, c =
+\mathrm{tr}[\mathbf{U}\lavGamma]$ for each model (see @eq-XM in
+@sec-test-sb), and the trace of the residual weight matrix associated
+with the difference is (asymptotically) the difference of the two
+traces. This is the default method when the models were fitted with
+`test = "satorra.bentler"`, `"yuan.bentler"`, or `"yuan.bentler.mplus"`:
+
+```{r}
+lavTestLRT(fit0m, fit1m)
+```
+
+The scaled difference statistic is $3.877$ with scaling factor
+$c_D = 0.687$ (stored in the `"scale"` attribute of the returned
+table). We can verify @eq-htest-sb2001 by hand:
+
+```{r}
+X2_D <- unname(fitMeasures(fit0m, "chisq") - fitMeasures(fit1m, "chisq"))
+c0  <- unname(fitMeasures(fit0m, "chisq_scaling_factor"))
+c1  <- unname(fitMeasures(fit1m, "chisq_scaling_factor"))
+cD  <- (25 * c0 - 24 * c1) / 1
+c(c.delta = cD, X2.delta = X2_D / cD)
+```
+
+Note that the robust difference test ($p = 0.049$) leads to a different
+decision than the standard difference test ($p = 0.103$) in this
+example, a useful reminder that scaling corrections matter not only for
+the overall fit statistic.
+
+Two special cases are intercepted in the computation: when $\lavMone$ is
+saturated ($\mathrm{df}_1 = 0$), its undefined scaling factor is set to $1$ (it is
+multiplied by zero in any case), and when $\lavMone$ fits perfectly ($X^2_1 \approx
+0$) its scaling factor is set to $0$.
+
+The weakness of @eq-htest-sb2001 is that $c_D$ is a difference
+of two nonnegative quantities, and nothing guarantees that it is
+positive. In small samples, or when the restrictions are severe, it can
+happen that $\mathrm{df}_0\, c_0 < \mathrm{df}_1\, c_1$, in which case the scaled difference
+statistic would be negative. lavaan then warns (`"scaling factor is
+negative"`), sets the scaling factor to `NA`, and falls back to reporting
+the unscaled difference test. The remedy is the strictly positive variant
+discussed next.
+
+### The Satorra--Bentler (2010) approach {#sec-htest-lrt-sb2010}
+
+@SatorraBentler2010 proposed a modification that ensures a positive
+scaling factor. The problematic term in @eq-htest-sb2001 is $\mathrm{df}_1\, c_1$,
+which is computed at the unrestricted estimate $\lavParHat$; the 2010
+version replaces it by the same quantity computed at the restricted
+estimate. To this end, an auxiliary model $\lavMaux$ is constructed: the model
+*structure* of $\lavMone$, evaluated at the parameter *values* of $\lavMzero$ (with the
+parameters that $\lavMzero$ restricts held at their restricted values). Because
+$\lavMaux$ and $\lavMzero$ are evaluated at the same point in the parameter space, the
+two traces entering the difference are now computed at a common
+(consistent-under-$H_0$) estimate, and the resulting scaling factor
+
+$$
+c_D = \frac{\mathrm{df}_0\, c_0 - \mathrm{df}_1\, c_{10}}{\lavNCon}
+$$ {#eq-htest-sb2010}
+
+is guaranteed to be positive (asymptotically, and in virtually all
+finite-sample applications; see also @BryantSatorra2012 for a tutorial
+treatment). Here, $c_{10}$ denotes the scaling factor of the $\lavMaux$ model.
+In lavaan:
+
+```{r}
+lavTestLRT(fit0m, fit1m, method = "satorra.bentler.2010")
+```
+
+The result ($3.628$) is close to, but not identical to, the 2001 version
+($3.877$); the two are asymptotically equivalent under the null.
+
+Internally, the $\lavMaux$ model is created from the parameter table of $\lavMone$ by
+inserting the estimated values of $\lavMzero$ as starting
+values (`start = pt_m0_extended`), and it is refitted with `optim_method =
+"none"` and `optim_force_converged = TRUE`. No iterations are
+performed: the model is only evaluated at the inserted values, and
+its test statistics (including the scaling factor $c_{10}$) are computed
+there. If the information matrix of the $\lavMaux$ model is not positive
+definite at that point, a warning is issued, as the scaling factor may
+then still be unreliable.
+
+### The Satorra (2000) approach {#sec-htest-lrt-satorra2000}
+
+The most general method implements the original framework of
+@Satorra2000, which derives the asymptotic distribution of the difference
+statistic directly, rather than reconstructing it from per-model scaling
+factors. Under $H_0$ and general distributional conditions, $X^2_D$
+converges to a weighted sum of $\lavNCon$ independent $\chi^2(1)$ variables
+(the exact analog of @eq-mixture for the overall test), with weights
+given by the nonzero eigenvalues of $\mathbf{U}_D\lavGamma$, where
+$\mathbf{U}_D$ is a residual weight matrix associated with the $\lavNCon$
+restrictions. The method needs $\lavGamma$; with incomplete data under
+`missing = "ml"`, the FIML sandwich estimate @eq-gamma-mod-fiml takes that
+role. This situation only arises for models fitted with a Yuan--Bentler
+test, because the Satorra--Bentler, mean-and-variance adjusted, and
+scaled-and-shifted tests cannot be combined with `missing = "ml"`:
+requested through `test=`, they switch to listwise deletion with a
+warning, and the `MLM`, `MLMV` and `MLMVS` shortcuts stop with an error.
+
+lavaan computes the required traces in the parameter space of $\lavMone$. Let
+$\mathbf{A}$ denote the (unit) information matrix of $\lavMone$, expected or
+observed according to the `information=` option the models were fitted
+with. For the expected information,
+$\mathbf{A} = \mathbf{A}_E(\lavPar) = \lavDelta^{\prime}\lavV\lavDelta$ in
+the triple-product form of @sec-information-expected, where $\lavDelta$ is
+the model Jacobian of $\lavMone$ and $\lavV = \mathbf{A}_E(\lavMoments)$ is
+the weight matrix implied by the estimator, that is, the expected
+information of the unrestricted model evaluated in the $\lavHone$ moment
+space; the same $\lavV$ enters $\mathbf{B}_g$ below. Let $\mathbf{R}_D$ be the $\lavNCon \times \lavNPar_1$ Jacobian of
+the additional restrictions that turn $\lavMone$ into $\lavMzero$. Define
+
+$$
+\mathbf{M}_D = \mathbf{A}^{-1}\mathbf{R}_D^{\prime}
+  \bigl(\mathbf{R}_D\mathbf{A}^{-1}\mathbf{R}_D^{\prime}\bigr)^{-1}
+  \mathbf{R}_D\mathbf{A}^{-1},
+\qquad
+\mathbf{B}_g = \lavDelta_g^{\prime}\lavV_g\lavGamma_g\lavV_g\lavDelta_g ,
+$$ {#eq-htest-s2000-M}
+
+where $\mathbf{B}_g$ is the group-$g$ contribution to the "meat" of the
+sandwich covariance matrix of @sec-se-robust (with $\mathbf{A}$ in the
+role of the "bread"). Then [@Satorra2000, eq. 23]
+
+$$
+\mathrm{tr}[\mathbf{U}_D\lavGamma]
+  = \sum_{g=1}^{G} f_g\, \mathrm{tr}[\mathbf{M}_D\mathbf{B}_g],
+\qquad
+\mathrm{tr}\bigl[(\mathbf{U}_D\lavGamma)^2\bigr]
+  = \mathrm{tr}\bigl[(\mathbf{M}_D\mathbf{B})^2\bigr],
+\quad
+\mathbf{B} = \sum_{g=1}^{G} f_g \mathbf{B}_g,
+$$ {#eq-htest-s2000-traces}
+
+with $f_g = N_g/N$ the group proportions.^[In versions before 0.6-13, the
+second trace was also computed group by group, which is incorrect when
+parameters are constrained across groups; the bug was reported by
+Grønneberg, Foldnes and Moss and fixed in 0.6-13 by pooling $\mathbf{B}$
+over groups first.] From these two traces, `lavTestLRT()` can construct three
+final statistics, mirroring the single-model corrections of
+@sec-test-robust:
+
+*   a mean-corrected (scaled) statistic
+    $X^2_{D,M} = X^2_D / c_D$ with
+    $c_D = \mathrm{tr}[\mathbf{U}_D\lavGamma]/\lavNCon$, referred to
+    $\chi^2(\lavNCon)$;
+
+*   a mean-and-variance adjusted statistic
+    $X^2_{D,MV} = X^2_D / c^{\star}$ (Satterthwaite-style, cf. @sec-test-mv)
+    with
+    $c^{\star} = \mathrm{tr}[(\mathbf{U}_D\lavGamma)^2] /
+    \mathrm{tr}[\mathbf{U}_D\lavGamma]$ and fractional degrees of freedom
+    $\lavNCon^{\star} = \bigl(\mathrm{tr}[\mathbf{U}_D\lavGamma]\bigr)^2 /
+    \mathrm{tr}[(\mathbf{U}_D\lavGamma)^2]$;
+
+*   a scaled-and-shifted statistic (cf. @sec-test-ss) with
+    $X^2_{D,SS} = a\,X^2_D + b$, where
+    $a = \sqrt{\lavNCon / \mathrm{tr}[(\mathbf{U}_D\lavGamma)^2]}$ and
+    $b = \lavNCon - a\,\mathrm{tr}[\mathbf{U}_D\lavGamma]$, referred to
+    $\chi^2(\lavNCon)$ with integer degrees of freedom.
+
+The `scaled_shifted=` argument (default `TRUE`) selects the
+scaled-and-shifted version, regardless of the test the models were
+fitted with.
+With `scaled_shifted = FALSE`, the mean-corrected version is used when the
+models were fitted with a Satorra--Bentler or Yuan--Bentler test, and the
+mean-and-variance adjusted version otherwise. Requesting the method
+explicitly:
+
+```{r}
+lavTestLRT(fit0m, fit1m, method = "satorra.2000")
+lavTestLRT(fit0m, fit1m, method = "satorra.2000", scaled_shifted = FALSE)
+```
+
+With a single restriction the two variants coincide (there is only one
+eigenvalue, so
+$\mathrm{tr}[(\mathbf{U}_D\lavGamma)^2] =
+\mathrm{tr}[\mathbf{U}_D\lavGamma]^2$); with $\lavNCon > 1$ they generally
+differ. `method = "satorra.2000"` is the default when the models were
+fitted with `test = "mean.var.adjusted"` or `test = "scaled.shifted"`,
+for which the 2001/2010 methods do not apply (their per-model scaling
+factors match a different correction). It can also be requested
+explicitly for Satorra--Bentler or Yuan--Bentler fitted models, as
+above.^[When the models were fitted with the Hayakawa-corrected variants
+(`"mean.var.adjusted.corrected"` or `"scaled.shifted.corrected"`,
+@sec-test-corrected), the difference test still uses the standard trace
+estimates, and a warning says so.]
+
+The matrix
+$\mathbf{R}_D$ in @eq-htest-s2000-M, the Jacobian of the function that
+maps the parameters of $\lavMone$ onto the restrictions defining $\lavMzero$, is
+the one
+ingredient that must be constructed from the two fitted objects,
+because the user never writes down $\mathbf{r}(\lavPar)$ explicitly: $\lavMzero$
+is specified as a separate model, not as a set of restrictions on $\lavMone$.
+The `a_method=` argument selects one of
+two strategies for this reconstruction:
+
+*   `a_method = "delta"` (the default) uses only the two model Jacobians.
+    If $\lavDelta_1$ and $\lavDelta_0$ are the Jacobians of the moment
+    structure with respect to the parameters of $\lavMone$ and $\lavMzero$, nestedness
+    implies that the columns of $\lavDelta_0$ lie (locally) in the column
+    space of $\lavDelta_1$. The matrix
+    $\mathbf{H} = \lavDelta_1^{+}\lavDelta_0$ (with $^{+}$ the
+    Moore--Penrose inverse) expresses the parameter directions of
+    $\lavMzero$ in the parameter space of $\lavMone$, and $\mathbf{R}_D$ is taken as the orthogonal
+    complement of $\mathbf{H}$: the $\lavNCon$ directions in the parameter space
+    of $\lavMone$ along which the restricted model cannot move. Equality
+    constraints already present in either model are first absorbed by
+    projecting the Jacobians onto the corresponding constrained bases
+    (cf. @sec-ceq-linear-reduction).
+
+*   `a_method = "exact"` builds the restriction function
+    $\mathbf{r}(\lavPar)$ symbolically, from a comparison of the two
+    parameter tables: every parameter
+    that is free in $\lavMone$ but fixed in $\lavMzero$ contributes a restriction of the
+    form $\vartheta_j - c = 0$, and every equality constraint of $\lavMzero$ that
+    has no equivalent in $\lavMone$ is copied in. The resulting function is then
+    differentiated to give $\mathbf{R}_D$ (in the current implementation
+    via complex-step differentiation, which is exact to machine
+    precision, with a finite-difference
+    fallback). This is exact for nonlinearly
+    related parameterizations, but requires that the parameters of the
+    two models can be matched one-to-one, which the delta method does not
+    need.
+
+For the typical case ($\lavMzero$ obtained from $\lavMone$ by fixing or equating
+parameters), both methods give the same $\mathbf{R}_D$ (up to a change
+of basis, which leaves the traces invariant), and the default `"delta"`
+is both fast and robust.
+
+### Which method is used by default? {#sec-htest-lrt-defaults}
+
+With `method = "default"`, `lavTestLRT()` chooses the scaling method
+based on how the models were fitted. @tbl-htest-lrt-defaults summarizes
+the mapping.
+
+| Models fitted with | Default difference test |
+|:-------------------|:------------------------|
+| `test = "standard"` | standard chi-square difference test |
+| `test = "satorra.bentler"`, `"yuan.bentler"`, `"yuan.bentler.mplus"` | `method = "satorra.bentler.2001"` |
+| `test = "mean.var.adjusted"`, `"scaled.shifted"` (and `".corrected"` variants) | `method = "satorra.2000"` |
+| `estimator = "PML"` | `method = "mean.var.adjusted.PLRT"` (pairwise likelihood ratio test; see @sec-pml) |
+
+: Default `method=` choice in `lavTestLRT()`, per test used at fitting time. {#tbl-htest-lrt-defaults tbl-colwidths="[55,45]"}
+
+A few consistency rules apply. If none of the models carries a robust
+test statistic but a robust `method=` is requested, the request is
+ignored with a warning and the standard difference test is computed. If
+some but not all models carry a robust test statistic, an error is
+thrown. And `method = "satorra.bentler.2001"` or `"...2010"` is only
+allowed when the models were fitted with a Satorra--Bentler or
+Yuan--Bentler style test (otherwise the stored scaling factors would not
+match @eq-htest-sb2001).
+
+When the fitted objects contain multiple test statistics (e.g., `test
+= c("satorra.bentler", "scaled.shifted")`; see @sec-test), the `test=`
+argument of `lavTestLRT()` selects which one supplies the scaling
+factors:
+
+```{r}
+#| eval: false
+lavTestLRT(fit0m, fit1m, test = "satorra.bentler")
+```
+
+The requested test must be present in all models being compared;
+otherwise an error lists the models in which it is missing.
+
+### Difference tests based on other statistics: the `type=` argument {#sec-htest-lrt-type}
+
+By default (`type = "Chisq"`), the difference test is based on the
+(unscaled) chi-square statistics, possibly with a robust correction as
+described above. Alternatively, the difference test can be based on
+Browne's residual-based statistics (@sec-test-residual), which are
+asymptotically chi-square distributed under weaker distributional
+assumptions and therefore need no scaling correction:
+
+*   `type = "browne.residual.adf"` (alias `"browne"`): the difference of
+    the two residual-based ADF statistics [@Browne1984];
+*   `type = "browne.residual.nt"`: the difference of the two
+    residual-based normal-theory statistics;
+*   `type = "browne.residual.adf.model"` and
+    `type = "browne.residual.nt.model"`: the model-based counterparts,
+    which remain available when the data are incomplete
+    (`missing = "ml"`).
+
+The per-model statistics are recomputed as needed via `lavTest()`
+(@sec-test-lavtest), so the models need not have been fitted with these
+tests. The `method=` argument must be left at its default (or
+`"standard"`) in this case:
+
+```{r}
+lavTestLRT(fit0m, fit1m, type = "browne.residual.adf")
+```
+
+Note that the residual-based difference test can deviate noticeably from
+the (scaled) likelihood-based difference tests in finite samples; here
+it is considerably larger. Finally, `type = "cf"` compares models via the
+$C_F$ statistic of @JoreskogMoustaki2001 for categorical data (computed
+by `lavTablesFitCf()`); this option is rarely used.
+
+The FMG penalized-eigenvalue tests of @sec-test-fmg form a related
+special case: when the `test=` argument of `lavTestLRT()` names an FMG
+test (or the models were fitted with one), the function computes an FMG
+version of the difference test directly from the eigenvalues of the
+difference-restricted $\mathbf{U}_D\lavGamma$ matrix; only
+`method = "default"`, `"standard"`, or `"satorra.2000"` are then
+accepted, and (as for the scaled tests) the reported per-model `Chisq`
+column contains the standard (or RLS) source statistics, not the FMG
+statistics themselves.
+
+For completeness: when all models were fitted with `sam()` using a local
+`sam_method` (chapter -@sec-sam), `lavTestLRT()` compares the stored structural (step 2) fits,
+conditional on identical step 1 measurement models, and prints a note to
+that effect. And when the first object contains a user-supplied
+alternative $\lavHone$ model, stored under the name `h1.model` in the object's
+`external` list (a hook used by, e.g., the semTools package), that model
+is silently added to the comparison list.
+
+### An application: measurement invariance across groups {#sec-htest-invariance}
+
+The most common use of a sequence of nested models in applied
+SEM is multiple-group measurement-invariance testing: before latent
+variables can be compared across groups (the mean
+visual ability of the two schools, for example), the measurement model
+that defines them must be the same in every group. The classical taxonomy
+[@Meredith1993] is a sequence of increasingly restricted models, each
+obtained from the previous one by equating one block of measurement
+parameters across groups:
+
+1.  Configural invariance: the same factor structure (pattern of
+    free and fixed loadings) in every group, all parameters free;
+2.  Metric (or weak) invariance: factor loadings equal across
+    groups, required before latent (co)variances and regressions can
+    be meaningfully compared;
+3.  Scalar (or strong) invariance: loadings and intercepts
+    equal, required before latent means can be compared;
+4.  Strict invariance: additionally, equal residual variances.
+
+Each step is a restricted version of the one before, so the sequence is
+exactly the input that `lavTestLRT()` expects. No special function is
+needed on the fitting side either: the `group_equal=` option imposes the
+equality
+constraints per block (`"loadings"`, `"intercepts"`, `"residuals"`,
+`"means"`, `"lv.variances"`, ..., see `?lavOptions`), and lavaan makes
+the accompanying identification adjustments automatically. For example,
+when intercepts are equated, the latent means in the second and later
+groups are freed, and with `std_lv = TRUE`, equating the loadings frees
+the latent variances in the later groups (otherwise the "metric" model
+would silently constrain the latent scale as well). For the
+Holzinger--Swineford data, with school as the grouping variable:
+
+```{r}
+HS_model <- '
+  visual  =~ x1 + x2 + x3
+  textual =~ x4 + x5 + x6
+  speed   =~ x7 + x8 + x9
+'
+fit_config <- cfa(HS_model, data = HolzingerSwineford1939,
+                  group = "school")
+fit_metric <- cfa(HS_model, data = HolzingerSwineford1939,
+                  group = "school", group_equal = "loadings")
+fit_scalar <- cfa(HS_model, data = HolzingerSwineford1939,
+                  group = "school",
+                  group_equal = c("loadings", "intercepts"))
+lavTestLRT(fit_config, fit_metric, fit_scalar)
+```
+
+Metric invariance is retained ($\Delta\chi^2 = 8.19$, $\Delta df = 6$,
+$p = 0.22$), but scalar invariance is clearly rejected. The
+next question is then which intercepts are responsible. This can be
+answered with the score test of @sec-htest-score: fitting
+the scalar model and inspecting the univariate score tests for its
+equality constraints (@sec-htest-score-release) singles out the
+intercepts of `x3` and `x7` as the noninvariant ones (each with $X^2 > 15$;
+all others are below $7$). Releasing only those two
+constraints with `group_partial=` yields a partial scalar invariance
+model [@ByrneShavelsonMuthen1989]:
+
+```{r}
+fit_scalar2 <- cfa(HS_model, data = HolzingerSwineford1939,
+                   group = "school",
+                   group_equal = c("loadings", "intercepts"),
+                   group_partial = c("x3 ~ 1", "x7 ~ 1"))
+lavTestLRT(fit_metric, fit_scalar2)
+```
+
+which is no longer rejected ($p = 0.25$), so that latent means can be
+compared, with the caveat that the comparison now relies on the seven
+intercepts that are invariant.
+
+Three remarks conclude this section. First, the invariance sequence can
+be combined with the other methods of this chapter: if the models are fitted with a robust
+estimator (`MLR`, `MLM`), `lavTestLRT()` automatically applies the
+scaled difference tests of @sec-htest-lrt-scaled to every step of the
+sequence. Second, in large samples the chi-square difference test detects
+even trivially small violations, so the size of a violation needs a
+measure of its own. The `RMSEA` column of the `lavTestLRT()` table, the
+$\text{RMSEA}_D$ of @sec-htest-lrt-basics, serves this purpose: it puts
+the misfit introduced by each step on the familiar RMSEA scale, and
+@SavaleiBraceFouladi2024 argue that it should replace the older practice of
+comparing fit measures across models (the difference in RMSEA, or
+$\Delta\text{CFI}$ [@CheungRensvold2002]), which often masks misfit
+when the models have many degrees of freedom. Like those older measures,
+$\text{RMSEA}_D$ is a descriptive tool, not a test. Third, this sequence is for continuous indicators. For ordered
+categorical indicators the situation is different: the
+thresholds, intercepts, and latent-response scales cannot be separated, an
+"equal loadings" step on its own imposes no testable restriction, and the appropriate
+sequence is the Wu--Estabrook scheme discussed in
+@sec-cat-invariance.^[For complex settings (many groups, mixed
+continuous/ordered indicators, longitudinal invariance), the
+`measEq.syntax()` function in the semTools package generates the
+lavaan syntax for any level of the sequence automatically.]
+
+## The Wald test: `lavTestWald()` {#sec-htest-wald}
+
+### The test statistic {#sec-htest-wald-stat}
+
+The Wald test asks whether the restrictions hold at the unrestricted
+estimates: if $H_0: \mathbf{r}(\lavPar) = \mathbf{0}$ is true, then
+$\mathbf{r}(\lavParHat)$ should be close to zero. Since
+$\sqrt{N}(\lavParHat - \lavParNought)$ is asymptotically normal with
+covariance matrix $\lavParNACOV$ (@sec-se-asymp), the delta method gives
+
+$$
+\sqrt{N}\, \mathbf{r}(\lavParHat)
+  \;\xrightarrow{d}\;
+  \mathcal{N}\bigl(\mathbf{0},\;
+    \mathbf{R}(\lavParNought)\,\lavParNACOV\,\mathbf{R}(\lavParNought)^{\prime}\bigr),
+$$ {#eq-htest-wald-asymp}
+
+so that the quadratic form
+
+$$
+W = \mathbf{r}(\lavParHat)^{\prime}
+    \bigl[\hat{\mathbf{R}}\,
+          \widehat{\mathrm{Var}}(\lavParHat)\,
+          \hat{\mathbf{R}}^{\prime}\bigr]^{-1}
+    \mathbf{r}(\lavParHat)
+  \;\xrightarrow{d}\; \chi^2(\lavNCon),
+$$ {#eq-htest-wald}
+
+where $\hat{\mathbf{R}} = \mathbf{R}(\lavParHat)$ and
+$\widehat{\mathrm{Var}}(\lavParHat) = \hat{\lavParNACOV}/N$ is the
+estimated covariance matrix of the estimates, as returned by `vcov()`
+(@sec-lavobject-vcov). Note that only the unrestricted model appears in
+@eq-htest-wald: the restricted model is never fitted. Whatever `se=`
+option was used when fitting the model determines
+$\widehat{\mathrm{Var}}(\lavParHat)$, and hence the type of the Wald
+test; with a sandwich-type `se=` (@sec-se-robust), @eq-htest-wald is
+already the generalized (robust) Wald test of @Satorra2000.
+
+### The `constraints=` argument {#sec-htest-wald-syntax}
+
+In `lavTestWald()`, the restrictions are specified in lavaan model
+syntax, using the parameter labels (user-defined or automatic) of the
+fitted model. For the running example:
+
+```{r}
+lavTestWald(fit1, constraints = "b2 == b3")
+```
+
+The Wald statistic is $2.376$ on one degree of freedom ($p = 0.123$):
+the same substantive conclusion as the likelihood ratio test, but a
+slightly smaller statistic; we return to this in @sec-htest-compare.
+
+Multiple restrictions can be supplied in a single string, separated by
+semicolons or newlines, and they may be nonlinear functions of the
+parameters:
+
+```{r}
+#| eval: false
+lavTestWald(fit1, constraints = 'b2 == b3
+                                 b2^2 == 0.5')
+```
+
+The resulting test is a joint (multivariate) test of all restrictions
+simultaneously, with $\lavNCon$ equal to the number of (non-redundant)
+restrictions. The `verbose = TRUE` argument prints the restriction
+Jacobian $\hat{\mathbf{R}}$ and the values $\mathbf{r}(\lavParHat)$
+before the statistic is computed.
+
+As a multivariate illustration with structural parameters, consider the
+classic Political Democracy model (without the residual covariances, for
+brevity), and test jointly whether industrialization has no direct
+effect on democracy in 1965, and whether democracy is perfectly stable
+between 1960 and 1965 (a unit autoregressive effect):
+
+```{r}
+model_pd <- '
+  ind60 =~ x1 + x2 + x3
+  dem60 =~ y1 + y2 + y3 + y4
+  dem65 =~ y5 + y6 + y7 + y8
+  dem60 ~ a*ind60
+  dem65 ~ b*ind60 + c*dem60
+'
+fit_pd <- sem(model_pd, data = PoliticalDemocracy)
+lavTestWald(fit_pd, constraints = 'b == 0; c == 1')
+```
+
+The joint hypothesis is not rejected at the $5\%$ level ($W = 4.873$,
+$\mathrm{df} = 2$, $p = 0.087$). This result was obtained without
+fitting the restricted model.
+
+Internally, the constraints string is parsed by
+`lavParseModelString()`, and a restriction function is built by the same
+code that builds the equality constraint function $\lavCeqFunc$ of
+@sec-constraint-functions, with the parameter labels resolved against the
+parameter table of the fitted object. The Jacobian is obtained by differentiating that restriction
+function (in the current implementation via complex-step
+differentiation, which is exact to machine precision, with a
+finite-difference fallback), and reduced
+row-echelon form is used to detect linearly redundant restrictions: if
+the Jacobian is rank deficient, the redundant rows are dropped with a
+warning and the degrees of freedom are reduced accordingly. The statistic
+@eq-htest-wald is then assembled from the object's `vcov()` matrix (when
+simple equality constraints were absorbed into a reduced parameter
+vector, the matrix is first mapped to the same space as the Jacobian).
+
+### Relation to the $z$ statistics {#sec-htest-wald-z}
+
+For a single restriction that fixes one free parameter to a constant, the
+Wald statistic reduces to the square of the familiar $z$ statistic in the
+`summary()` and `parameterEstimates()` output:
+
+```{r}
+pe <- parameterEstimates(fit1)
+z_b2 <- pe$z[pe$label == "b2"]
+c(z2 = z_b2^2, W = lavTestWald(fit1, constraints = "b2 == 0")$stat)
+```
+
+Every $z$ column in the parameter table is thus a set of univariate
+Wald tests, and `lavTestWald()` is their multivariate generalization.
+The same holds for user-defined (`:=`) parameters: their $z$ statistics
+are delta-method-based Wald tests of the defined quantity against zero
+(@sec-se-defined).
+
+One caveat deserves emphasis: unlike the likelihood ratio test, the Wald
+test is not invariant to reparameterization of the restrictions.
+Algebraically equivalent null hypotheses (say, $b_2 - b_3 = 0$ versus
+$b_2/b_3 = 1$) yield different Wald statistics in finite samples,
+because the Jacobian in @eq-htest-wald linearizes different functions.
+The likelihood ratio test, which only compares fitted models, does not
+have this problem. When the restriction can be written in several
+equally natural ways and the sample is not large, the LR test is the
+safer choice.
+
+### Robust Wald tests {#sec-htest-wald-robust}
+
+As noted above, when the model was fitted with sandwich-type standard
+errors, the main statistic returned by `lavTestWald()` is automatically
+the generalized (robust) Wald test, because it inherits the robust
+`vcov()`. In addition, `lavTestWald()` reports the
+family of @Satorra2000 variants whenever the fitted object provides the
+ingredients for a sandwich covariance matrix (that is, when robust
+standard errors or a scaled test statistic were requested):
+
+```{r}
+fit1m <- cfa(model_h1, data = HolzingerSwineford1939, estimator = "MLM")
+lavTestWald(fit1m, constraints = "b2 == b3")
+```
+
+The output now contains, next to the main (robust) statistic:
+`stat.standard`, the normal-theory Wald statistic computed from the
+non-robust `vcov()`; `stat.scaled` and `scaling.factor`, a mean-scaled
+version of the normal-theory statistic; `stat.adjusted` and
+`df.adjusted`, a mean-and-variance adjusted version with fractional
+degrees of freedom; and `stat.robust`, the generalized statistic. The
+computations are shared with the score test (@sec-htest-impl); the
+formulas are given in
+@sec-htest-score-robust below. For a single restriction ($\lavNCon = 1$), the
+scaled, adjusted, and robust versions all coincide, as in this example.
+These variants are not available for rotated (EFA/ESEM) solutions, whose
+stored `vcov()` is post-processed by the rotation procedure.
+
+## The score test: `lavTestScore()` {#sec-htest-score}
+
+### The test statistic {#sec-htest-score-stat}
+
+The score test approaches the problem from the restricted side. Let
+$\bar{\mathbf{g}}(\lavPar) = \lavSampleNobs^{-1} \sum_{i}
+\partial l_i(\lavPar)/\partial \lavPar$ denote the average casewise score
+vector (the gradient of the average log-likelihood). At the unrestricted
+optimum, $\bar{\mathbf{g}}(\lavParHat) = \mathbf{0}$ by construction; at
+the restricted estimate $\lavParTilde$, the gradient is zero only in
+the directions the restricted model was allowed to move; the components
+of $\bar{\mathbf{g}}(\lavParTilde)$ along the forbidden directions
+measure how much the restrictions bind. If $H_0$ holds, these
+components are small; the score (Lagrange multiplier) test statistic
+
+$$
+S = \lavSampleNobs\;
+    \bar{\mathbf{g}}(\lavParTilde)^{\prime}\,
+    \mathbf{A}(\lavParTilde)^{-}\,
+    \bar{\mathbf{g}}(\lavParTilde)
+  \;\xrightarrow{d}\; \chi^2(\lavNCon)
+$$ {#eq-htest-score}
+
+quantifies this, where $\mathbf{A}(\lavParTilde)^{-}$ is a constrained
+inverse of the (unit) information matrix $\mathbf{A}(\lavParTilde)$, in
+the sense of @sec-information-constrained (see below). Equivalently, the statistic can
+be motivated via the Lagrange multipliers of the constrained optimization
+problem, whence its alternative name [@Buse1982; @Sorbom1989]. Only the
+restricted model is needed; the unrestricted model is never fitted.
+
+Two computational details are described here, because they determine
+what the implementation computes:
+
+*   The constrained inverse: the covariance matrix of the estimates,
+    `vcov(object)`, cannot be used in @eq-htest-score: it already
+    reflects the constraints under test, and would assign zero variance
+    to the forbidden directions. Instead, the information matrix is
+    inverted subject to only those constraints that are kept (not
+    released): the constrained inverse of @sec-information-constrained,
+    with the kept constraints in the role of the active set. With
+    $\mathbf{R}_1$ the Jacobian of the kept constraints,
+    the constrained inverse is computed via the null-space identity
+
+    $$
+    \mathbf{A}^{-} = \mathbf{Z}
+      \bigl(\mathbf{Z}^{\prime}\mathbf{A}\,\mathbf{Z}\bigr)^{-1}
+      \mathbf{Z}^{\prime},
+    $$ {#eq-htest-score-iinv}
+
+    where $\mathbf{Z}$ is an orthonormal basis for the null space of
+    $\mathbf{R}_1$. This equals the upper-left block of the
+    Moore--Penrose inverse of the bordered information matrix
+    $\bigl(\begin{smallmatrix}\mathbf{A} & \mathbf{R}_1^{\prime}\\
+    \mathbf{R}_1 & \mathbf{0}\end{smallmatrix}\bigr)$, but requires only
+    a solve of order $\lavNPar - \mathrm{rank}(\mathbf{R}_1)$; the
+    bordered Moore--Penrose route is kept as a fallback for
+    under-identified special cases. When
+    all constraints are released, $\mathbf{A}^{-}$ is the (pseudo)
+    inverse of the information matrix.
+
+*   Parameter space and scale: the score
+    $\bar{\mathbf{g}}(\lavParTilde)$ is obtained as
+    `lavTech(object, "gradient_logl")` and the information matrix as
+    `lavTech(object, "information_expected")` (by default); both are defined in
+    the "unconstrained" parameter space in which equality-constrained
+    parameters are still counted separately, and both are on the unit
+    (per-observation) scale, so that the factor $\lavSampleNobs$ in
+    @eq-htest-score restores the proper order. (With `mimic = "EQS"`,
+    $\lavSampleNobs - 1$ is used.) For multilevel models, the effective
+    $n$ is the total number of clusters and the score is halved to match
+    the $-2\log L$ convention; for PML, the summed pairwise gradient is
+    first rescaled to the unit scale and the expected information is
+    replaced by the observed one.
+
+The `information=` argument (default `"expected"`) can be set to
+`"observed"` or `"first.order"` to use the other information matrix
+estimates of @sec-se-matrices.
+
+We can reproduce the statistic by hand for the running example, where
+the restricted model `fit0` contains the single equality constraint:
+
+```{r}
+g <- lavTech(fit0, "gradient_logl")            # unit-scale gradient
+A <- lavTech(fit0, "information_expected")     # unit information
+as.numeric(nobs(fit0) * t(g) %*% MASS::ginv(A) %*% g)
+```
+
+which matches the output of `lavTestScore()` below.
+
+### Releasing equality constraints: the `release=` argument {#sec-htest-score-release}
+
+In its default mode, `lavTestScore()` tests the equality constraints that
+are present in the fitted (restricted) model. Called with no further
+arguments, it computes the joint (multivariate) score test for releasing
+all equality constraints:
+
+```{r}
+lavTestScore(fit0)
+```
+
+The total score test ($2.862$, $p = 0.091$) again agrees qualitatively
+with the LR and Wald tests. Because the model contains only one
+constraint, the univariate test (printed below the total test) is
+identical here.
+
+The `release=` argument takes a vector of integers indexing the
+constraints to be released, in the order in which the `==` rows appear in
+the parameter table (`parTable(object)`); the remaining constraints are
+kept, and enter the constrained inverse @eq-htest-score-iinv. A more
+informative illustration uses a multiple-group model with metric
+invariance constraints (cf. @sec-htest-invariance), the setting for
+which @Satorra2000 developed the multi-sample theory. We fit the
+(unlabeled) Holzinger--Swineford model in the two schools, with all
+loadings constrained equal across groups:
+
+```{r}
+HS_model <- '
+  visual  =~ x1 + x2 + x3
+  textual =~ x4 + x5 + x6
+  speed   =~ x7 + x8 + x9
+'
+fit_metric <- cfa(HS_model, data = HolzingerSwineford1939,
+                  group = "school", group_equal = "loadings")
+```
+
+The `group_equal = "loadings"` option equates the six free loadings
+across the two groups (the three marker loadings are fixed to one in
+both groups in any case), producing six equality constraints. The joint test
+for releasing all six, plus the per-constraint univariate tests:
+
+```{r}
+out <- lavTestScore(fit_metric, cumulative = TRUE)
+out$test
+out$uni
+```
+
+The `lhs` and `rhs` columns show the plabels (`.p2.`, `.p38.`, ...) of
+the two parameters involved in each constraint; these can be looked up in
+`parTable(fit_metric)`. The univariate tests play the role of
+modification indices for equality constraints (cf.
+@sec-modindices-eqconstr): each is a 1-df score test for releasing that
+single constraint while keeping all others. To release only, say, the
+third and fourth constraints jointly:
+
+```{r}
+lavTestScore(fit_metric, release = 3:4, univariate = FALSE)$test
+```
+
+With `cumulative = TRUE`, an additional table is returned in which the
+constraints are released one by one, in decreasing order of their
+univariate statistics, each row testing the joint release of all
+constraints so far:
+
+```{r}
+out$cumulative
+```
+
+This forward-selection view is convenient when searching for partial
+invariance: the cumulative statistics show how much of the total misfit
+is absorbed by releasing the first, the first two, ... constraints.
+
+When the equality constraints of the model are simple equality
+constraints that have been absorbed into a reduced parameter vector
+(the `ceq_simple` mechanism of @sec-ceq-simple), the model object carries
+no explicit constraint Jacobian. In that case,
+`lavTestScore()` reconstructs one when needed: one $+1/-1$ row per absorbed
+equality, in the unconstrained parameter space, so that absorbed
+constraints can be released individually, in the same way as explicit `==`
+constraints. Inequality constraints are not supported: if the model
+contains `<` or `>` constraints, `lavTestScore()` stops with an error. (A
+simple bound such as `b > 0` is stored as a bound on the parameter rather
+than as a constraint row, and does not trigger this.)
+
+### Testing fixed parameters: the `add=` argument {#sec-htest-score-add}
+
+The second mode of `lavTestScore()` tests parameters that are not in the
+model at all, that is, parameters fixed to zero (or another constant).
+The `add=`
+argument takes lavaan model syntax describing the parameters to be
+tested:
+
+```{r}
+fit <- cfa(HS_model, data = HolzingerSwineford1939)  # no constraints
+lavTestScore(fit, add = "visual =~ x9")
+```
+
+Internally, the model is extended (the same device used by
+`modindices()`; see @sec-modindices-function): the
+added parameters are freed but held at their fixed values, the gradient
+and information matrix of the extended model are computed at the current
+solution, and the restriction matrix $\mathbf{R}$ is an identity
+block selecting the added parameters. Any equality constraints already in
+the model are kept and enter the constrained inverse. No re-estimation
+takes place. The univariate statistic for a single added parameter is
+identical to its modification index:
+
+```{r}
+mi <- modindices(fit)
+mi[mi$lhs == "visual" & mi$rhs == "x9", c("lhs", "op", "rhs", "mi", "epc")]
+```
+
+The added value of `lavTestScore()` over `modindices()` is (a) the
+joint test when several parameters are added at once, and (b) the
+`release=` mode for equality constraints, which `modindices()` cannot
+handle. The `add=` and `release=` arguments cannot be combined in one
+call.
+
+### Expected parameter changes: the `epc=` argument {#sec-htest-score-epc}
+
+With `epc = TRUE`, `lavTestScore()` also reports how the parameter
+estimates would change if the tested constraints were released. The
+expected changes are one-step Newton updates from the restricted
+solution,
+
+$$
+\widehat{\Delta\lavPar}
+  = \mathbf{A}(\lavParTilde)^{-}\,\bar{\mathbf{g}}(\lavParTilde),
+$$ {#eq-htest-epc}
+
+with $\mathbf{A}^{-}$ the constrained inverse in which only the kept
+constraints remain. This is the multivariate analog of the EPC formula
+@eq-epc used by `modindices()`, with the same sign convention
+("new minus old"). Unlike `modindices()`, which reports the change for
+the single freed parameter only, `lavTestScore()` returns the expected
+change for every free parameter in the model, since releasing a
+constraint generally moves all estimates:
+
+```{r}
+out <- lavTestScore(fit0, epc = TRUE)
+out$epc[1:6, ]
+```
+
+The `epc` column contains the expected changes; the `epv` column adds
+them to the current estimates, giving the expected parameter values
+after release. For the constrained loading, the two rows show how the
+common value $0.649$ would split: down to about $0.545$ for `x2` and up
+to $0.735$ for `x3`, close to the actually estimated values
+in `fit1` ($0.554$ and $0.729$). When `standardized = TRUE` (the default
+whenever `epc = TRUE`), standardized counterparts `sepc.lv`, `sepc.all`,
+and `sepc.nox` are appended, computed with the same standardization
+procedure as for estimated parameters (@sec-standardized); the
+`cov_std=` argument has the same meaning as in `modindices()`
+(@sec-modindices-function). In `add=` mode, the univariate table also
+gains an `epc` column for the added parameters, matching the `epc`
+column of `modindices()`.
+
+### Robust score tests {#sec-htest-score-robust}
+
+The statistic @eq-htest-score is derived under the assumption that the
+information matrix equality holds (for ML, under multivariate
+normality). When the data are nonnormal (or the estimator's implicit
+weight matrix is otherwise misspecified), the same problem arises as for
+the overall chi-square statistic in @sec-test-robust, and @Satorra2000
+provides the remedy. `lavTestScore()` computes
+these robust versions automatically whenever the fitted object provides
+the ingredients for a sandwich covariance matrix, that is, whenever
+robust standard errors or a scaled test statistic were requested at
+fitting time.
+
+Let $\mathbf{R}$ collect the Jacobian rows of the released constraints,
+$\mathbf{A}^{-}$ the constrained inverse @eq-htest-score-iinv, and
+$\mathbf{B}$ the "meat" of the sandwich (@sec-se-robust), all in the
+same parameter space. Define the $\lavNCon \times \lavNCon$ matrices
+
+$$
+\mathbf{M}_1 = \mathbf{R}\,\mathbf{A}^{-}\,\mathbf{R}^{\prime},
+\qquad
+\mathbf{M}_2 = \mathbf{R}\,\mathbf{A}^{-}\,\mathbf{B}\,
+               \mathbf{A}^{-}\,\mathbf{R}^{\prime}.
+$$ {#eq-htest-s2000-m1m2}
+
+The traces of $\mathbf{U}\lavGamma$ needed for the corrections follow
+from $\mathrm{tr}[\mathbf{U}\lavGamma] =
+\mathrm{tr}[\mathbf{M}_2\mathbf{M}_1^{-1}]$ (and analogously for the
+squared product), and three robust statistics are reported next to the
+standard one [@Satorra2000, section 17.3]:
+
+*   `score.scaled`: the mean-scaled statistic
+    $S / c$ with $c = \mathrm{tr}[\mathbf{M}_2
+    \mathbf{M}_1^{-1}]/\lavNCon$, referred to $\chi^2(\lavNCon)$;
+*   `score.adjusted`: the mean-and-variance adjusted statistic with
+    fractional degrees of freedom
+    $\lavNCon^{\star} = \mathrm{tr}[\mathbf{M}_2\mathbf{M}_1^{-1}]^2 /
+    \mathrm{tr}[(\mathbf{M}_2\mathbf{M}_1^{-1})^2]$;
+*   `score.robust`: the generalized (asymptotically distribution-free)
+    statistic
+    $\lavSampleNobs\,\mathbf{q}^{\prime}\mathbf{M}_2^{-1}\mathbf{q}$ with
+    $\mathbf{q} = \mathbf{R}\mathbf{A}^{-}\bar{\mathbf{g}}(\lavParTilde)$,
+    which is asymptotically exactly $\chi^2(\lavNCon)$ without any scaling.
+
+For the running example fitted with MLM:
+
+```{r}
+fit0m <- cfa(model_h0, data = HolzingerSwineford1939, estimator = "MLM")
+lavTestScore(fit0m)
+```
+
+For a single released restriction, the three robust versions coincide, as
+they do here; with $\lavNCon > 1$ they differ, exactly as the corresponding
+overall test statistics do. The univariate (and cumulative) tables gain
+`X2.scaled` and `p.value.scaled` columns. For an added parameter
+(`add=`), the univariate `X2.scaled` value is what `modindices()` reports
+in its `mi.scaled` column (@sec-modindices-function).
+
+lavaan first determines which type of sandwich estimator is
+available: if the object's `se=` is already sandwich-based, that type
+is reused; otherwise, if a scaled test was requested, the
+$\hat{\lavGamma}$-based meat (`"robust.sem"`) is used when the
+$\lavGamma$ matrix is stored, or the casewise-score meat
+(`"robust.huber.white"`) when raw data are available for an ML or PML
+fit. For the casewise meat, the `information_meat=` and
+`h1_information_meat=` overrides of @sec-se-robust are honored; the
+$\hat{\lavGamma}$-based meat uses the stored $\lavGamma$ as is. The
+selection of the type is shared with the robust Wald tests of
+@sec-htest-wald-robust. There, the sandwich and the normal-theory
+covariance matrices are obtained from the regular `vcov()` machinery
+with `se=` set to the selected type, $\mathbf{M}_1$ and $\mathbf{M}_2$
+are built from these two matrices, and the generalized statistic uses
+$\mathbf{q} = \mathbf{r}(\lavParHat)$.
+
+## The three tests side by side {#sec-htest-compare}
+
+We now collect the results of the three tests for the running restriction
+$b_2 = b_3$ in the Holzinger--Swineford model. First under plain ML:
+
+```{r}
+lrt   <- lavTestLRT(fit0, fit1)
+wald  <- lavTestWald(fit1, constraints = "b2 == b3")
+score <- lavTestScore(fit0)
+tab <- data.frame(
+  test = c("likelihood ratio", "Wald", "score"),
+  X2   = c(lrt[2, "Chisq diff"], wald$stat, score$test$X2),
+  df   = 1,
+  p    = c(lrt[2, "Pr(>Chisq)"], wald$p.value, score$test$p.value)
+)
+tab$X2 <- round(tab$X2, 3); tab$p <- round(tab$p, 3)
+tab
+```
+
+Next, the robust versions under MLM (the Satorra--Bentler 2001 scaled
+difference test, the robust Wald test, and the scaled score test):
+
+```{r}
+lrt_m   <- lavTestLRT(fit0m, fit1m)
+wald_m  <- lavTestWald(fit1m, constraints = "b2 == b3")
+score_m <- lavTestScore(fit0m)
+tab_m <- data.frame(
+  test = c("scaled difference (SB2001)", "robust Wald", "scaled score"),
+  X2   = c(lrt_m[2, "Chisq diff"], wald_m$stat, score_m$test$X2[2]),
+  df   = 1,
+  p    = c(lrt_m[2, "Pr(>Chisq)"], wald_m$p.value,
+           score_m$test$p.value[2])
+)
+tab_m$X2 <- round(tab_m$X2, 3); tab_m$p <- round(tab_m$p, 3)
+tab_m
+```
+
+All six statistics test the same hypothesis against the same $\chi^2(1)$
+reference distribution, and all six would coincide in an infinitely large
+sample from a population where $H_0$ holds. In this sample of $N = 301$,
+however, they range from $2.38$ to $3.90$, and the corresponding
+$p$-values fall on both sides of the conventional $5\%$ threshold: the
+plain tests do not reject, while the scaled difference and scaled score
+tests do, by a small margin. The example is a reminder that the choice among
+asymptotically equivalent tests is not innocuous in finite samples, and
+that $p$-values close to a threshold should not be over-interpreted.
+
+In the classical normal linear regression model, the three statistics
+obey the finite-sample inequality $W \geq X^2_D \geq S$
+[@BerndtSavin1977]. The ordering observed here is exactly
+the reverse (Wald $<$ LR $<$ score), which shows that no such
+systematic inequality holds for general moment structures, where the
+relative magnitudes depend on the model, the restriction, and the data.
+Whatever the ordering, the differences vanish at rate
+$1/\lavSampleNobs$.
+
+We end with some practical guidance:
+
+*   When both models can be fitted without difficulty, the likelihood
+    ratio test is the default choice: it is invariant to
+    reparameterization, tends to have the most reliable finite-sample
+    behavior of the three, and its scaled
+    versions (@sec-htest-lrt-scaled) are well studied. Its only cost is
+    the second
+    model fit.
+
+*   The Wald test is the convenient choice when the unrestricted
+    model is already fitted: it underlies the $z$ statistics, tests of
+    defined parameters, and quick joint tests of several restrictions via
+    `lavTestWald()`. Be aware of its lack of
+    invariance (@sec-htest-wald-z) and its reliance on the quality of
+    $\widehat{\mathrm{Var}}(\lavParHat)$, especially near boundaries of
+    the parameter space.
+
+*   The score test is the natural instrument of model modification:
+    it evaluates candidate extensions of a fitted model without
+    refitting, as modification indices for fixed parameters (@sec-modindices)
+    and via `lavTestScore()` for equality constraints and joint
+    extensions. It is also attractive when the unrestricted
+    model is hard to estimate (e.g., poorly identified once the
+    constraints are dropped). Its EPCs (@sec-htest-score-epc) indicate
+    whether a statistically significant constraint violation is also
+    substantively meaningful, and the power-based decision framework of
+    @sec-modindices-power extends to this setting as well
+    [@SarisSatorraSorbom1987; @SatorraSaris1985].
+
+One caution applies to all three: when tests are used sequentially
+(releasing one constraint, refitting, testing the next), the nominal
+Type I error control applies to each step in isolation, not to the final
+model. The remarks on data-driven respecification at the end of
+@sec-modindices apply with equal force here.
+
+## Implementation notes {#sec-htest-impl}
+
+This section collects details that are tied to the current implementation
+of lavaan (the R package, version `r lav_version`) rather than to the
+concepts of the main text. Internal file and function names may change or
+move at any release, while everything reachable through the user interface
+stays put. @tbl-htest-files maps the three test functions to their source
+files.
+
+::: {.tbl-hang}
+| Topic | File(s) |
+|:---|:---|
+| `lavTestLRT()`; single-model case (`lav_test_lrt_single_model()`); FMG difference tests (`lav_test_lrt_fmg()`) | `lav_test_LRT.R` |
+| scaled difference tests: `lav_test_diff_sb2001()`, `lav_test_diff_sb2010()` with the $\lavMaux$ model built by `lav_test_diff_m10()` | `lav_test_diff.R` |
+| Satorra (2000) approach: reconstruction of the restriction matrix in `lav_test_diff_a()` (`a_method = "delta"`, using `lav_con_eq_basis()` for existing equality constraints) and `lav_test_diff_af_h1()` (`a_method = "exact"`) | `lav_constraints.R`<br>`lav_test_diff.R` |
+| `lavTestWald()`: the restriction function is built by `lav_pt_con_ceq()` | `lav_partable_constraints.R`<br>`lav_test_Wald.R` |
+| `lavTestScore()`: constrained inverse (`lav_test_score_iinv()`), reconstructed Jacobian under `ceq_simple` (`lav_test_score_ceq_simple()`), extended model for `add=` (`lav_object_extended()`) | `lav_object_generate.R`<br>`lav_test_score.R` |
+| robust score and Wald tests: selection of the sandwich type (`lav_test_robust_se_flavor()`), the score-test meat matrix (`lav_test_meat()`), and the scaled, adjusted and generalized statistics (`lav_test_satorra2000()`) | `lav_test_satorra2000.R` |
+
+: Source files behind the model comparison tests. {#tbl-htest-files tbl-colwidths="[62,38]"}
+:::

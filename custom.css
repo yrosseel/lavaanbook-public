@@ -1,0 +1,11 @@
+.katex { font-size: 1.1em; }
+
+/* software/package names (see pkg-names.lua) */
+.pkg { color: #1a6b6b; }
+
+/* tables wrapped in ::: {.tbl-hang}: hanging indent in every cell, so that
+   each row visibly starts at the left edge (see table-tweaks.lua) */
+.tbl-hang td {
+  padding-left: 1.6em;
+  text-indent: -1.2em;
+}

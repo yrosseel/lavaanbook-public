@@ -1,0 +1,103 @@
+project:
+  type: book
+
+execute:
+  freeze: auto
+
+book:
+  title: "The lavaan book"
+  author: "Yves Rosseel"
+  date: today
+  date-format: "MMMM YYYY"
+  page-footer:
+    center: "The lavaan book © 2026 Yves Rosseel. This online version is licensed under [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/)."
+  chapters:
+    - index.qmd
+    - 01_introduction.qmd
+    - 02_model_syntax.qmd
+    - 03_parameter_table.qmd
+    - 04_matrix_representation.qmd
+    - 05_data_samplestats_h1.qmd
+    - 06_start_bounds.qmd
+    - 07_estimation.qmd
+    - 08_setest.qmd
+    - 09_lavobject.qmd
+    - 10_fitresdiag.qmd
+    - 11_lrtwaldscore.qmd
+    - 12_stdcor.qmd
+    - 13_factorscores.qmd
+    - 14_categorical.qmd
+    - 15_rotation.qmd
+    - 16_multilevel.qmd
+    - 17_multistage.qmd
+    - 18_sam.qmd
+    - 19_simulation.qmd
+    - 21_epilogue.qmd
+  appendices:
+    - A1_notation.qmd
+    - A2_matrix.qmd
+    - A3_uvbvreg.qmd
+    - A4_mvnormal.qmd
+    - A5_twolevel.qmd
+    - A6_options.qmd
+    - A7_inspect.qmd
+    - references.qmd
+
+bibliography: references.bib
+csl: apa-nogiven.csl
+citeproc: false
+
+filters:
+  - strip-commit-version.lua
+  - trim-output.lua
+  - pkg-names.lua
+  - table-tweaks.lua
+  - at: post-render
+    path: apa-narrative.lua
+
+format:
+  html:
+    theme: cosmo
+    html-math-method: katex
+    css: custom.css
+    syntax-definitions:
+      - lavaan.xml
+  pdf:
+    documentclass: scrreprt
+    syntax-definitions:
+      - lavaan.xml
+    keep-tex: true
+    toc: true
+    toc-depth: 3
+    colorlinks: true
+    number-sections: true
+    number-depth: 3
+    highlight-style: github
+    monofont: "DejaVu Sans Mono"
+    monofontoptions:
+      - Scale=0.85
+    include-in-header:
+      - text: |
+          \usepackage{amsmath}
+          \usepackage{amssymb}
+          \usepackage[a4paper]{geometry}
+          \geometry{scale={0.80,0.85}}
+          % calligraphic and double-struck letters from TeX Gyre Termes Math:
+          % Latin Modern Math's script I is barely distinct from italic I,
+          % and its double-struck I has no serifs
+          \setmathfont{Latin Modern Math}
+          \setmathfont[range=\mathcal]{TeX Gyre Termes Math}
+          \setmathfont[range=\mathbb]{TeX Gyre Termes Math}
+          \renewcommand{\boldsymbol}[1]{\symbf{#1}}
+          \newcommand{\pkg}[1]{\textsf{#1}}
+          % let inline code break after underscores (long function names)
+          \let\lavOldUnderscore\_
+          \expandafter\let\expandafter\lavOldTexttt\csname texttt \endcsname
+          \DeclareRobustCommand{\texttt}[1]{{\def\_{\lavOldUnderscore\allowbreak}\lavOldTexttt{#1}}}
+          \usepackage{framed}
+          \renewenvironment{Shaded}{%
+            \def\FrameCommand{{\color{black!25}\vrule width 1.25pt}\hspace{8pt}}%
+            \MakeFramed{\advance\hsize-\width\FrameRestore\topsep0pt\partopsep0pt}%
+          }{\endMakeFramed}
+          \input{SEM_notation.inp}
+

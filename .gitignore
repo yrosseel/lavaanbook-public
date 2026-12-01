@@ -1,0 +1,15 @@
+_book/
+.quarto/
+The-lavaan-book.tex
+*.pdf
+!figures/*.pdf
+/*.html
+.*.swp
+CLAUDE.md
+site_libs/
+_freeze/
+
+/.quarto/
+**/*.quarto_ipynb
+*_files/
+*_cache/

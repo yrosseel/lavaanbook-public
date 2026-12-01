@@ -1,0 +1,1389 @@
+# Factor scores {#sec-factorscores}
+
+::: {.content-hidden when-format="pdf"}
+
+```{r}
+#| results: asis
+#| echo: false
+if (knitr::is_html_output()) {
+  paste("", "{{< include SEM_notation.inp >}}", "") |> cat(sep = "\n")
+}
+```
+
+:::
+
+```{r}
+#| echo: false
+#| warning: false
+#| message: false
+source("_common.R")
+```
+
+## From parameters to individual scores {#sec-fs-overview}
+
+The preceding chapters operated at the level of the model:
+estimating parameters (@sec-estimators-overview), attaching standard errors
+and test statistics to them (@sec-se), and judging how well the model-implied
+summary statistics reproduce their sample counterparts (@sec-fit-overview).
+The latent variables themselves have played only an indirect role: they enter
+the analysis only through the structure they impose on the means and
+covariances of the observed variables. In many applications, however, the
+user eventually wants a score for each latent variable and each individual
+case: to rank respondents on a latent trait, to plot the latent variables, to
+flag unusual observations, or to carry the latent variables into a follow-up
+analysis. These individual scores are called factor scores, and computing
+them is the topic of this chapter.
+
+One point deserves emphasis from the outset: factor scores are *predictions*,
+not estimates. In the SEM framework, the latent variables $\lavEta_i$ are
+random variables, not fixed parameters; each case has its own realization,
+and this realization is never observed. What we can do is construct, for each
+case, a sensible predictor of $\lavEta_i$ from the observed data $\lavY_i$
+and the (estimated) model parameters [@SkrondalRabeHesketh2004, Chapter 7].
+Because the observed variables contain
+measurement error, this prediction problem has no unique answer, and even the
+"true" scores are not uniquely determined by the model: this is the classical
+factor score indeterminacy problem (@sec-fs-indeterminacy). Different
+predictors optimize different criteria, and the two classical choices, the
+regression method [@Thurstone1935; @Thomson1939] and the Bartlett method
+[@Bartlett1937b], both remain in use in modern software because each is optimal
+in its own sense.
+
+In lavaan, factor scores (and several related casewise quantities) are
+computed by the `lavPredict()` function, briefly previewed in
+@sec-lavobject-predict; the `predict()` method is a thin wrapper around it.
+Two companion tools extend
+the theme of casewise prediction: the
+Mahalanobis-distance diagnostics used by the outlier tools of @sec-outliers,
+and `lavPredictY()`, which predicts observed
+outcome variables from other observed variables: prediction in the
+familiar regression sense, which `lavPredict()` deliberately does not do.
+
+The chapter has four parts. We first derive the classical
+regression and Bartlett predictors in the notation of this book, and collect
+their properties (@sec-fs-classical). We then discuss `lavPredict()`
+argument by argument, covering standard errors, transformed scores, multiple
+groups, missing data, categorical outcomes, and multilevel models
+(@sec-fs-lavpredict), and point out how the outlier diagnostics of
+chapter -@sec-fit build on it (@sec-fs-mdist). Next, we turn to `lavPredictY()` and its
+cross-validation companion (@sec-fs-predicty); the implementation notes
+at the end of the chapter (@sec-fs-impl) describe the internal code
+paths. We close with a warning: using
+factor scores as if they were the latent variables themselves (for
+example, regressing one set of factor scores on another) produces biased
+estimates, and we explain why, pointing forward in @sec-fs-twostep to the
+SAM approach of @sec-sam for a principled solution. A classic review of
+factor scoring methods is @Grice2001.
+
+The running example is once again the Holzinger--Swineford three-factor CFA:
+
+```{r}
+model <- '
+  visual  =~ x1 + x2 + x3
+  textual =~ x4 + x5 + x6
+  speed   =~ x7 + x8 + x9
+'
+fit <- cfa(model, data = HolzingerSwineford1939)
+```
+
+## The classical methods {#sec-fs-classical}
+
+### A general linear predictor {#sec-fs-linear}
+
+Consider the measurement model for a single group with continuous observed
+variables,
+
+$$
+\lavY_i = \lavMMnu + \lavMMLambda\,\lavEta_i + \lavRESepsilon_i,
+\qquad
+\lavVar(\lavRESepsilon_i) = \lavMMTheta,
+\qquad
+\lavCov(\lavEta_i, \lavRESepsilon_i) = \mathbf{0},
+$$ {#eq-fs-model}
+
+where $\lavEta_i$ is the $\lavNEta$-dimensional vector of latent variables
+for case $i$. Writing $\boldsymbol{\mu}_{\eta} = \lavE(\lavEta)$ and
+$\lavMMPsi = \lavVar(\lavEta)$ for the (model-implied) latent moments, the
+observed variables have mean and variance
+
+$$
+\lavMu = \lavMMnu + \lavMMLambda\,\boldsymbol{\mu}_{\eta},
+\qquad
+\lavSigma = \lavMMLambda\,\lavMMPsi\,\lavMMLambdat + \lavMMTheta,
+\qquad
+\lavCov(\lavY, \lavEta) = \lavMMLambda\,\lavMMPsi.
+$$ {#eq-fs-moments}
+
+For a pure CFA model, $\lavMMPsi$ is a model matrix and
+$\boldsymbol{\mu}_{\eta} = \lavMMalpha$. When the model contains a structural
+part, $\lavMMPsi$ and $\boldsymbol{\mu}_{\eta}$ are understood as the
+model-implied latent moments obtained from the reduced form
+(@sec-fs-structural); nothing else in this section changes.
+
+All classical factor score methods are linear predictors of the form
+
+$$
+\hat{\lavEta}_i
+  = \boldsymbol{\mu}_{\eta} + \mathbf{A}\,(\lavY_i - \lavMu),
+$$ {#eq-fs-general}
+
+where $\mathbf{A}$ is an $\lavNEta \times \lavNY$ factor score coefficient
+matrix (also called the factor score weight matrix). Any such predictor is
+marginally unbiased, $\lavE(\hat{\lavEta}) = \boldsymbol{\mu}_{\eta}$,
+so the methods differ only in the choice of $\mathbf{A}$, and hence in the
+second-moment properties of the resulting scores. Two choices dominate the
+literature and are both available in lavaan. In practice, all population
+quantities in @eq-fs-general are replaced by their estimates: $\mathbf{A}$ is
+built from $(\hat{\lavMMLambda}, \hat{\lavMMPsi}, \hat{\lavMMTheta})$, and
+$\lavY_i$ is centered at the model-implied mean $\hat{\lavMu}$ (when there is
+no mean structure, the model-implied means default to the sample means, so
+the centering is at $\lavSampleMean$).
+
+### The regression method {#sec-fs-regression}
+
+The regression method goes back to @Thomson1939 and @Thurstone1935. Under
+joint normality of $(\lavY_i, \lavEta_i)$, the conditional distribution of
+$\lavEta_i$ given $\lavY_i$ is normal with mean
+
+$$
+\lavE(\lavEta_i \mid \lavY_i)
+  = \boldsymbol{\mu}_{\eta}
+  + \lavMMPsi\,\lavMMLambdat\,\lavSigmaInv\,(\lavY_i - \lavMu),
+$$ {#eq-fs-reg}
+
+which is @eq-fs-general with
+
+$$
+\mathbf{A}_R = \lavMMPsi\,\lavMMLambdat\,\lavSigmaInv.
+$$ {#eq-fs-Creg}
+
+The regression predictor $\hat{\lavEta}_i^{\,R} = \boldsymbol{\mu}_{\eta} +
+\mathbf{A}_R(\lavY_i - \lavMu)$ is the posterior mean of $\lavEta_i$, and it
+is therefore the empirical Bayes predictor; because the posterior is
+normal, the posterior mean and the posterior mode coincide, which is why the
+lavaan option `method = "EBM"` (empirical Bayes modal) is an alias for the
+regression method in the continuous case. Among all predictors (linear or
+not), the posterior mean minimizes the mean squared prediction error
+$\lavE\{(\hat{\lavEta} - \lavEta)^{\prime}(\hat{\lavEta} - \lavEta)\}$; among
+linear predictors it does so even without the normality assumption (it is
+the best linear predictor).
+
+Three properties of the regression scores are worth mentioning. First, their
+variance matrix is smaller than $\lavMMPsi$:
+
+$$
+\lavVar(\hat{\lavEta}^{\,R})
+  = \mathbf{A}_R\,\lavSigma\,\mathbf{A}_R^{\prime}
+  = \lavMMPsi\,\lavMMLambdat\,\lavSigmaInv\,\lavMMLambda\,\lavMMPsi
+  \;\preceq\; \lavMMPsi.
+$$ {#eq-fs-reg-var}
+
+The scores are shrunken towards the latent mean, exactly as empirical
+Bayes predictors in mixed models are shrunken towards zero. Second, they are
+conditionally biased: given the true latent value $\lavEta_i$,
+
+$$
+\lavE(\hat{\lavEta}_i^{\,R} \mid \lavEta_i)
+  = \boldsymbol{\mu}_{\eta}
+  + \mathbf{C}\,(\lavEta_i - \boldsymbol{\mu}_{\eta}),
+\qquad
+\mathbf{C} = \lavMMPsi\,\lavMMLambdat\,\lavSigmaInv\,\lavMMLambda,
+$$ {#eq-fs-reg-condbias}
+
+where the shrinkage matrix $\mathbf{C}$ is not the identity: cases with
+extreme latent values receive systematically less extreme scores. Third, the
+covariance between the scores and the latent variables equals the variance
+of the scores,
+
+$$
+\lavCov(\hat{\lavEta}^{\,R}, \lavEta)
+  = \mathbf{A}_R\,\lavCov(\lavY, \lavEta)
+  = \lavMMPsi\,\lavMMLambdat\,\lavSigmaInv\,\lavMMLambda\,\lavMMPsi
+  = \lavVar(\hat{\lavEta}^{\,R}),
+$$ {#eq-fs-reg-cov}
+
+a property that will play a central role when factor scores are used as
+predictors in a follow-up regression (@sec-fs-twostep). Finally, the
+conditional (posterior) variance
+
+$$
+\lavVar(\lavEta_i - \hat{\lavEta}_i^{\,R} \mid \lavY_i)
+  = \lavMMPsi
+  - \lavMMPsi\,\lavMMLambdat\,\lavSigmaInv\,\lavMMLambda\,\lavMMPsi
+$$ {#eq-fs-reg-msep}
+
+quantifies the prediction uncertainty; it does not depend on $\lavY_i$, so
+it is the same for every (complete) case. This is the matrix lavaan reports
+when standard errors are requested for regression scores (@sec-fs-se).
+
+### The Bartlett method {#sec-fs-bartlett}
+
+The Bartlett method [@Bartlett1937b; see also @LawleyMaxwell1971] takes the
+opposite perspective: it treats $\lavEta_i$ as a fixed unknown for case $i$,
+and asks which value of $\lavEta_i$ makes the observed $\lavY_i$ most
+likely. Given $\lavEta_i$ (and the model parameters), the measurement model
+of @eq-fs-model with normal residuals says that $\lavY_i$ is normal with
+mean $\lavMMnu + \lavMMLambda\,\lavEta_i$ and variance $\lavMMTheta$, so
+that the log-likelihood of $\lavY_i$, viewed as a function of $\lavEta_i$,
+is
+
+$$
+\ell(\lavEta_i)
+  = \text{const}
+  - \tfrac{1}{2}\,
+    (\lavY_i - \lavMMnu - \lavMMLambda\,\lavEta_i)^{\prime}\,
+    \lavMMTheta^{-1}\,
+    (\lavY_i - \lavMMnu - \lavMMLambda\,\lavEta_i).
+$$ {#eq-fs-bar-loglik}
+
+This is how Bartlett framed the problem, and it is the origin of the name
+maximum likelihood (ML) factor scores, and of the lavaan alias
+`method = "ML"`. Setting the derivative of @eq-fs-bar-loglik with respect to
+$\lavEta_i$ to zero gives the normal equations
+$\lavMMLambdat\,\lavMMTheta^{-1}(\lavY_i - \lavMMnu) =
+(\lavMMLambdat\,\lavMMTheta^{-1}\,\lavMMLambda)\,\lavEta_i$. The same
+equations arise from a more familiar angle: maximizing @eq-fs-bar-loglik is
+the same as minimizing the quadratic form in its second term, which is the
+weighted least squares problem of regressing $\lavY_i - \lavMMnu$ on the
+known design matrix $\lavMMLambda$ with weight matrix $\lavMMTheta^{-1}$,
+and the solution is immediate: @eq-fs-general with
+
+$$
+\mathbf{A}_B
+  = (\lavMMLambdat\,\lavMMTheta^{-1}\,\lavMMLambda)^{-1}\,
+    \lavMMLambdat\,\lavMMTheta^{-1}.
+$$ {#eq-fs-Cbar}
+
+(Centering at $\lavMu$ or at $\lavMMnu$ makes no difference here, because
+$\mathbf{A}_B\lavMMLambda = \mathbf{I}$.) The defining property of the
+Bartlett predictor is conditional unbiasedness:
+
+$$
+\lavE(\hat{\lavEta}_i^{\,B} \mid \lavEta_i) = \lavEta_i,
+$$ {#eq-fs-bar-unbiased}
+
+which follows immediately from $\mathbf{A}_B\lavMMLambda = \mathbf{I}$. By
+the Gauss--Markov logic, $\hat{\lavEta}^{\,B}$ has the smallest conditional
+variance among all linear predictors that are conditionally unbiased. The
+price of unbiasedness is excess variance: the Bartlett scores are more
+variable than the latent variables themselves,
+
+$$
+\lavVar(\hat{\lavEta}^{\,B})
+  = \lavMMPsi + (\lavMMLambdat\,\lavMMTheta^{-1}\,\lavMMLambda)^{-1}
+  \;\succeq\; \lavMMPsi,
+\qquad
+\lavVar(\hat{\lavEta}_i^{\,B} - \lavEta_i \mid \lavEta_i)
+  = (\lavMMLambdat\,\lavMMTheta^{-1}\,\lavMMLambda)^{-1}.
+$$ {#eq-fs-bar-var}
+
+The first expression is the asymptotic variance matrix used for the
+leverage Mahalanobis distances in @sec-outliers-mdist-fs.
+
+lavaan does not implement @eq-fs-Cbar literally. Using the Woodbury identity
+(appendix -@sec-mat-woodbury), one can show that
+
+$$
+\lavMMLambdat\,\lavSigmaInv
+  = \left(\mathbf{I}
+  + \lavMMLambdat\,\lavMMTheta^{-1}\,\lavMMLambda\,\lavMMPsi\right)^{-1}
+    \lavMMLambdat\,\lavMMTheta^{-1},
+$$
+
+so that pre-multiplying by $(\lavMMLambdat\lavSigmaInv\lavMMLambda)^{-1}$
+gives the equivalent "GLS" form
+
+$$
+\mathbf{A}_B
+  = (\lavMMLambdat\,\lavSigmaInv\,\lavMMLambda)^{-1}\,
+    \lavMMLambdat\,\lavSigmaInv,
+$$ {#eq-fs-Cbar-sigma}
+
+which is what the code computes [following @BentlerYuan1997]. The
+$\lavSigma$-based form has an important practical advantage: it remains
+well-defined when $\lavMMTheta$ is singular (for example, when a
+single-indicator construct has a residual variance fixed at zero), as long
+as $\lavSigma$ itself is invertible. A companion identity,
+
+$$
+(\lavMMLambdat\,\lavSigmaInv\,\lavMMLambda)^{-1}
+  = \lavMMPsi
+  + (\lavMMLambdat\,\lavMMTheta^{-1}\,\lavMMLambda)^{-1},
+$$ {#eq-fs-bar-identity}
+
+shows that the conditional variance in @eq-fs-bar-var equals
+$(\lavMMLambdat\lavSigmaInv\lavMMLambda)^{-1} - \lavMMPsi$, so that
+$\lavMMTheta^{-1}$ can be avoided for the standard errors as well
+(@sec-fs-se computes them from a general expression that reduces to this
+form). For the rare settings where even
+$\lavMMLambdat\lavSigmaInv\lavMMLambda$ is singular by construction,
+lavaan falls back to a Moore--Penrose pseudo-inverse; the resulting
+scores are then no longer conditionally unbiased.
+
+### Comparing the two methods {#sec-fs-comparison}
+
+The two coefficient matrices are directly related. Combining @eq-fs-Creg and
+@eq-fs-Cbar-sigma,
+
+$$
+\mathbf{A}_R
+  = \lavMMPsi\,\lavMMLambdat\,\lavSigmaInv\,\lavMMLambda\;\mathbf{A}_B
+  = \mathbf{C}\,\mathbf{A}_B,
+$$ {#eq-fs-relation}
+
+so the regression scores are, case by case, a matrix-shrunken version of the
+Bartlett scores, with the same shrinkage matrix $\mathbf{C}$ that appears in
+@eq-fs-reg-condbias. A less obvious consequence is
+that the cross-covariance between the two sets of scores reproduces the
+latent variance matrix exactly:
+
+$$
+\lavCov(\hat{\lavEta}^{\,R}, \hat{\lavEta}^{\,B})
+  = \mathbf{A}_R\,\lavSigma\,\mathbf{A}_B^{\prime}
+  = \lavMMPsi\,\lavMMLambdat\,\lavSigmaInv\,\lavMMLambda\,
+    (\lavMMLambdat\,\lavSigmaInv\,\lavMMLambda)^{-1}
+  = \lavMMPsi,
+$$ {#eq-fs-crosscov}
+
+while neither method reproduces $\lavMMPsi$ on its own (@eq-fs-reg-var and
+@eq-fs-bar-var). @tbl-fs-methods summarizes the contrast.
+
+| Property | Regression (`"regression"`, `"EBM"`) | Bartlett (`"Bartlett"`, `"ML"`) |
+|:---------|:----------------------|:------------------|
+| Coefficient matrix $\mathbf{A}$ | $\lavMMPsi\lavMMLambdat\lavSigmaInv$ | $(\lavMMLambdat\lavSigmaInv\lavMMLambda)^{-1}\lavMMLambdat\lavSigmaInv$ |
+| Optimality | minimal MSE (posterior mean) | minimal variance among conditionally unbiased |
+| $\lavE(\hat{\lavEta}_i \mid \lavEta_i)$ | $\boldsymbol{\mu}_{\eta} + \mathbf{C}(\lavEta_i - \boldsymbol{\mu}_{\eta})$ (shrunken) | $\lavEta_i$ (conditionally unbiased) |
+| $\lavVar(\hat{\lavEta})$ | $\lavMMPsi\lavMMLambdat\lavSigmaInv\lavMMLambda\lavMMPsi \preceq \lavMMPsi$ | $\lavMMPsi + (\lavMMLambdat\lavMMTheta^{-1}\lavMMLambda)^{-1} \succeq \lavMMPsi$ |
+| Prediction variance | $\lavMMPsi - \lavMMPsi\lavMMLambdat\lavSigmaInv\lavMMLambda\lavMMPsi$ | $(\lavMMLambdat\lavMMTheta^{-1}\lavMMLambda)^{-1}$ |
+| Casewise residual $\lavY_i - \hat{\lavY}_i$ | contaminated by $\hat{\lavEta}_i$ | orthogonal to $\mathrm{col}(\lavMMLambda)$ in the $\lavMMTheta^{-1}$ metric |
+
+: The two classical factor score methods and their properties.
+{#tbl-fs-methods tbl-colwidths="[28,38,34]"}
+
+The last row of the table (the orthogonality of the Bartlett-based
+casewise residuals, which makes them interpretable as uncontaminated
+estimates of the measurement errors) was discussed in
+@sec-outliers-terminology and is the
+reason the outlier diagnostics of @sec-outliers use Bartlett (not regression)
+scores.
+
+A small numerical check makes these properties concrete. For the
+running example, the empirical variance matrix of the regression scores is
+noticeably smaller than $\hat{\lavMMPsi}$, that of the Bartlett scores
+noticeably larger, and the cross-covariance lies in between:
+
+```{r}
+fs_r <- lavPredict(fit, method = "regression")
+fs_b <- lavPredict(fit, method = "Bartlett")
+PSI <- lavInspect(fit, "est")$psi
+round(diag(PSI), 3)             # model-implied latent variances
+round(diag(cov(fs_r)), 3)       # regression scores: shrunken
+round(diag(cov(fs_b)), 3)       # Bartlett scores: inflated
+round(diag(cov(fs_r, fs_b)), 3) # cross-covariance: close to Psi
+```
+
+(The empirical values match the population expressions only approximately,
+because the sample covariance matrix $\lavSampleCov$ is not exactly equal to
+the fitted $\lavSigmaHat$ from which the weights are built.) The two sets of
+scores are strongly but not perfectly correlated; @fig-fs-scatter shows the
+shrinkage at the level of the individual cases.
+
+```{r}
+#| label: fig-fs-scatter
+#| fig-cap: "Regression versus Bartlett factor scores for the visual factor
+#|   in the Holzinger--Swineford CFA. The regression scores (vertical axis)
+#|   are shrunken towards the latent mean (zero): the slope of the cloud is
+#|   less than one (dashed line: identity)."
+#| fig-width: 5.5
+#| fig-height: 5
+fs_visual <- data.frame(bartlett = fs_b[, "visual"],
+                        regression = fs_r[, "visual"])
+tinyplot(regression ~ bartlett, data = fs_visual,
+         xlab = "Bartlett score (visual)",
+         ylab = "Regression score (visual)")
+tinyplot_add(type = "abline", lty = 2)
+```
+
+### Factor score indeterminacy {#sec-fs-indeterminacy}
+
+Even with the model parameters known exactly, the latent variables are not
+uniquely determined by the observed data: infinitely many random vectors
+$\lavEta^{*}$ are consistent with the same $\lavMMLambda$, $\lavMMPsi$,
+$\lavMMTheta$, and the same joint distribution of the observed variables
+[@Guttman1955]. This is factor score indeterminacy, and it implies that no
+scoring method can "recover" the factors; it is only possible to quantify how
+strongly any constructed score correlates with its target factor.
+
+The standard summary is the factor determinacy coefficient (also called
+the validity coefficient of the factor scores): the correlation between the
+score and the factor it predicts. For an arbitrary coefficient matrix
+$\mathbf{A}$,
+
+$$
+\rho_m
+  = \lavCor(\hat{\eta}_m, \eta_m)
+  = \frac{[\mathbf{A}\,\lavMMLambda\,\lavMMPsi]_{mm}}
+         {\sqrt{[\mathbf{A}\,\lavSigma\,\mathbf{A}^{\prime}]_{mm}\;
+                [\lavMMPsi]_{mm}}},
+\qquad m = 1, \ldots, \lavNEta.
+$$ {#eq-fs-determinacy}
+
+For the regression method, @eq-fs-reg-cov reduces this to
+$\rho_m = \sqrt{[\lavMMPsi\lavMMLambdat\lavSigmaInv\lavMMLambda
+\lavMMPsi]_{mm} / [\lavMMPsi]_{mm}}$, and no linear method can do better:
+the regression score is, by construction, the linear combination of the
+observed variables that is maximally correlated with the factor. The squared
+determinacy $\rho^2_m$ is the reliability of the factor score (the
+proportion of its variance that is "valid" variance). Guttman's classic
+argument shows that two equally admissible versions of the factor can
+correlate as low as $2\rho^2_m - 1$; determinacies below
+$\sqrt{0.5} \approx 0.71$ therefore signal that the "factor" is poorly
+determined by its indicators. See @Grice2001 for a review and
+practical guidelines.
+
+In lavaan, the reliabilities $\rho^2_m$ are returned by adding `rel = TRUE`:
+
+```{r}
+fs <- lavPredict(fit, method = "regression", rel = TRUE)
+attr(fs, "rel")
+```
+
+The values are computed from @eq-fs-determinacy with the estimated
+moments, and therefore adapt automatically to the method: for Bartlett scores the reliabilities are
+somewhat lower, since the added measurement-error variance in
+@eq-fs-bar-var dilutes the correlation:
+
+```{r}
+fs <- lavPredict(fit, method = "Bartlett", rel = TRUE)
+attr(fs, "rel")
+```
+
+### Beyond the pure CFA model {#sec-fs-structural}
+
+Nothing in @sec-fs-linear requires the model to be a pure CFA. When the model
+contains a structural part
+
+$$
+\lavEta_i = \lavMMalpha + \lavMMBeta\,\lavEta_i + \lavRESzeta_i,
+$$
+
+the latent moments in @eq-fs-general are replaced by their
+model-implied (reduced-form) counterparts,
+
+$$
+\boldsymbol{\mu}_{\eta} = \lavMMIBinv\,\lavMMalpha,
+\qquad
+\lavMMPsi^{*} \equiv \lavVar(\lavEta) = \lavMMIBinv\,\lavMMPsi\,\lavMMIBinvt,
+$$ {#eq-fs-veta}
+
+and $\lavSigma = \lavMMLambda\lavMMPsi^{*}\lavMMLambdat + \lavMMTheta$ is
+the full model-implied variance matrix. For the regression method, the
+scores of each latent variable borrow strength from the indicators of all
+the others (the weights run through the full $\lavSigmaInv$), and in a
+structural model the strength of that borrowing is governed by the
+reduced-form $\lavMMPsi^{*}$, that is, by the structural coefficients.
+Bartlett scores, by contrast, use only a factor's own indicators when
+$\lavMMTheta$ is diagonal. We can verify the regression weights for the
+political democracy model, whose latent variance matrix involves the
+structural coefficients:
+
+```{r}
+modelPD <- '
+  ind60 =~ x1 + x2 + x3
+  dem60 =~ y1 + y2 + y3 + y4
+  dem65 =~ y5 + y6 + y7 + y8
+  dem60 ~ ind60
+  dem65 ~ ind60 + dem60
+'
+fitPD <- sem(modelPD, data = PoliticalDemocracy)
+fsPD <- lavPredict(fitPD, fsm = TRUE)      # regression scores + weights
+
+# rebuild the coefficient matrix by hand from the reduced form
+EST <- lavInspect(fitPD, "est")
+IBinv <- solve(diag(nrow(EST$beta)) - EST$beta)
+VETA  <- IBinv %*% EST$psi %*% t(IBinv)
+SIGMA <- EST$lambda %*% VETA %*% t(EST$lambda) + EST$theta
+A_R   <- VETA %*% t(EST$lambda) %*% solve(SIGMA)
+all.equal(attr(fsPD, "fsm")[[1]], A_R, check.attributes = FALSE)
+```
+
+Two further complications are handled transparently. First, observed
+variables that appear in the structural part are represented internally by
+dummy latent variables (@sec-ov-structural); their "factor scores" are
+the observed values themselves, and lavaan substitutes those before
+returning the result (the dummy columns themselves are removed from the
+output). Second, when exogenous observed covariates are involved, the
+scores condition on each case's covariate values: explicitly under
+`conditional_x = TRUE`, through per-case latent means
+$\lavE(\lavEta_i \mid \lavX_i)$ and the conditional latent variance
+$\lavVar(\lavEta \mid \lavX) = \lavMMIBinv\lavMMPsi\lavMMIBinvt$,
+and implicitly under `fixed_x = TRUE` alone, because the covariates are
+then part of the vector $\lavY_i$ that enters $\mathbf{A}(\lavY_i -
+\lavMu)$. Both routes give the same scores.
+
+## `lavPredict()` in practice {#sec-fs-lavpredict}
+
+### The function and its defaults {#sec-fs-signature}
+
+A typical call to `lavPredict()` names the fitted object and, at most, a
+few arguments; the call below lists the defaults of the five
+arguments that the following subsections discuss:
+
+```{r}
+#| eval: false
+fs <- lavPredict(fit, type = "lv", method = "EBM",
+                 se = "none", acov = "none", transform = FALSE)
+```
+
+The `type` argument selects what is predicted (factor scores, fitted
+indicator values, residuals), `method` the scoring method (`"EBM"` is an
+alias for the regression method, @sec-fs-regression), `se` and `acov`
+whether standard errors and the prediction variance matrix are returned,
+and `transform` whether the correlation-preserving transformation is
+applied. The remaining arguments (among them `newdata`, `fsm`, `mdist`,
+`level`, `append_data`, and the parallel-processing settings) are
+introduced where they are needed; `?lavPredict` lists them all. The
+generic `predict()` method for lavaan objects calls
+`lavPredict(object, newdata = newdata, type = "lv", method = "EBM")`, so
+
+```{r}
+all.equal(predict(fit), lavPredict(fit))
+```
+
+For a single group, the result is an $\lavSampleNobs \times \lavNEta$ matrix
+of class `lavaan.matrix`, with one column per latent variable (labeled,
+unless `label = FALSE`). For `efaList` objects (the output of `efa()`),
+both functions extract the last (largest) solution and score that.
+
+### The `type` argument {#sec-fs-type}
+
+The `type` argument selects what is predicted for each case
+(@tbl-fs-type); the aliases are normalized before any other processing.
+
+| `type=` | Aliases | Returns (per case) |
+|:--------|:--------|:-------------------|
+| `"lv"` (default) | `"latent"`, `"factor"`, `"factor_score"`, `"factorscore"` | factor scores $\hat{\lavEta}_i$ |
+| `"yhat"` | `"ov"` | fitted indicator values $\hat{\lavY}_i = \hat{\lavMMnu} + \hat{\lavMMLambda}\hat{\lavEta}_i\;(+\,\hat{\mathbf{K}}\lavX_i)$ |
+| `"resid"` | `"residuals"`, `"error"` | casewise residuals $\lavY_i - \hat{\lavY}_i$ |
+| `"fy"` | (none) | casewise densities $f(\lavYel \mid \hat{\lavEta}_i)$, per indicator |
+
+: The `type` argument of `lavPredict()`. {#tbl-fs-type
+tbl-colwidths="[15,35,50]"}
+
+For `type = "yhat"`, the factor scores are computed first (with the
+requested `method`), and then substituted into the measurement equation.
+Alternatively, the user can
+supply latent variable values directly through the `eta` argument (a single
+vector of length $\lavNEta$, recycled for all cases, or a full
+$\lavSampleNobs \times \lavNEta$ matrix), in which case no scoring takes
+place at all. The residual type is the difference:
+
+```{r}
+yhat <- lavPredict(fit, type = "yhat")
+res  <- lavPredict(fit, type = "residuals")
+Y    <- lavInspect(fit, "data")
+all.equal(unclass(res), unclass(Y - yhat), check.attributes = FALSE)
+```
+
+Casewise residuals are not available for categorical endogenous variables
+(there is no natural residual on the observed scale), unless
+`mdist = TRUE`, in which case the expected residuals of the underlying
+latent responses are returned (see @sec-fs-mdist). Finally, `type = "fy"`
+returns, for each case and each indicator, the conditional density (for
+continuous indicators) or conditional category probability (for ordered
+indicators) given the case's factor scores. This casewise quantity is mainly
+used internally by the marginal maximum likelihood (MML) estimator, but it
+can occasionally be useful for person-fit inspection.
+
+### The `method` argument {#sec-fs-method}
+
+The `method` argument selects the factor score coefficient matrix. The
+value is not case-sensitive, and there are two families of aliases:
+
+*   `method = "regression"` or `method = "EBM"` (the current default): the
+    regression / empirical-Bayes predictor of @sec-fs-regression;
+
+*   `method = "Bartlett"` (the misspelling `"bartlet"` is also accepted)
+    or `method = "ML"`: the Bartlett predictor of @sec-fs-bartlett.
+
+The pairs of names reflect the two settings in which the methods arise. For
+continuous indicators the computation is the closed-form linear map of
+@eq-fs-general, and the names "regression" and "Bartlett" are natural. For
+categorical indicators (@sec-fs-categorical) there is no closed form:
+`"EBM"` then maximizes the posterior density (empirical Bayes modal), and
+`"ML"` maximizes the case's likelihood. These are the natural generalizations of
+the regression and Bartlett predictors, respectively.
+
+```{r}
+head(lavPredict(fit, method = "Bartlett"), 3)
+```
+
+### The factor score matrix: `fsm = TRUE` {#sec-fs-fsm}
+
+Setting `fsm = TRUE` attaches the estimated coefficient matrix
+$\hat{\mathbf{A}}$ itself (one per group) as the `"fsm"` attribute of the
+result, with latent variables in the rows and observed indicators in the
+columns:
+
+```{r}
+fs <- lavPredict(fit, method = "regression", fsm = TRUE)
+round(attr(fs, "fsm")[[1]], 3)
+```
+
+The weight matrix is useful for understanding which indicators contribute
+most to each score. Note, in this example, the small but nonzero weights
+that the indicators of the other factors receive, a consequence of the
+correlated factors entering through $\lavSigmaInv$. The weight matrix is
+also an essential ingredient of the SAM approach (@sec-sam-local), where
+the mapping matrix is used to correct the moments of the factor scores
+rather than the scores themselves.
+
+### Standard errors: `se=` and `acov=` {#sec-fs-se}
+
+With `se = "standard"`, lavaan returns standard errors for the factor
+scores as the `"se"` attribute; with `acov = "standard"` (which implies
+`se`), the full prediction variance matrix is attached as `"acov"`. For
+continuous data, every score that `lavPredict()` returns is a linear
+function of the data, $\hat{\lavEta}_i = \boldsymbol{\mu}_{\eta} +
+\mathbf{A}(\lavY_i - \lavMu)$ as in @eq-fs-general, where $\mathbf{A}$ is
+the coefficient matrix of the scores that are actually returned (the
+`"fsm"` attribute). The prediction error is therefore
+$\hat{\lavEta}_i - \lavEta_i = \mathbf{A}(\lavY_i - \lavMu) - (\lavEta_i -
+\boldsymbol{\mu}_{\eta})$, and its variance follows from the moments of
+@eq-fs-moments, with $\lavVar(\lavY) = \lavSigma$,
+$\lavCov(\lavY, \lavEta) = \lavMMLambda\lavMMPsi$, and
+$\lavVar(\lavEta) = \lavMMPsi$:
+
+$$
+\lavVar(\hat{\lavEta}_i - \lavEta_i)
+  = \mathbf{A}\lavSigma\mathbf{A}^{\prime}
+  - \mathbf{A}\lavMMLambda\lavMMPsi
+  - \lavMMPsi\lavMMLambdat\mathbf{A}^{\prime}
+  + \lavMMPsi.
+$$ {#eq-fs-se-general}
+
+The standard errors are the square roots of the diagonal of
+@eq-fs-se-general evaluated at the estimates, and `"acov"` is the whole
+matrix. The expression holds for any linear scoring rule, which is what
+makes it the single route lavaan uses: for the classical methods, for the
+transformed scores of @sec-fs-transform (where $\mathbf{A}$ includes the
+transformation), for the pattern-specific scores under missing data, for
+two-level models, and for the higher-order rows of @sec-fs-higher. For the
+two classical methods, it reduces to the familiar forms. Substituting the
+regression weights $\mathbf{A}_R = \lavMMPsi\lavMMLambdat\lavSigmaInv$
+makes the first two terms cancel, and for the Bartlett weights
+$\mathbf{A}_B\lavMMLambda = \mathbf{I}$ collapses the two middle terms
+to $-\lavMMPsi$, so that
+
+$$
+\lavVar(\hat{\lavEta}_i - \lavEta_i) =
+\begin{cases}
+  \lavMMPsi - \lavMMPsi\lavMMLambdat\lavSigmaInv\lavMMLambda\lavMMPsi
+    & \text{(regression),}\\[0.5em]
+  \mathbf{A}_B\lavSigma\mathbf{A}_B^{\prime} - \lavMMPsi
+    \;=\; (\lavMMLambdat\lavSigmaInv\lavMMLambda)^{-1} - \lavMMPsi
+    \;=\; (\lavMMLambdat\lavMMTheta^{-1}\lavMMLambda)^{-1}
+    & \text{(Bartlett),}
+\end{cases}
+$$ {#eq-fs-se}
+
+that is, @eq-fs-reg-msep and @eq-fs-bar-var. For complete data the matrix
+is the same for every case, so the `"se"` attribute contains a single row
+per group; diagonal elements smaller than $10^{-5}$ are returned as `NA`.
+
+```{r}
+fs <- lavPredict(fit, method = "Bartlett", se = "standard",
+                 acov = "standard")
+attr(fs, "se")
+round(attr(fs, "acov")[[1]], 3)
+```
+
+The standard errors of @eq-fs-se-general are naive in one respect: they
+treat the model parameters as known, and therefore quantify only the irreducible
+prediction error given the fitted model,
+not the additional sampling variability that comes from estimating
+$\lavParHat$ from the same $\lavSampleNobs$ cases. For large samples the
+neglected component is of smaller order (the prediction error is $O(1)$
+while the parameter uncertainty is $O(1/\lavSampleNobs)$), but in small
+samples the reported standard errors can be noticeably too small. The same
+caveat applies to the categorical case below, where the Laplace-based
+standard errors are again conditional on $\lavParHat$.
+
+Standard errors are only available for `type = "lv"`; requesting them for
+`type = "yhat"` or `type = "resid"` results in an error. For missing data
+the standard errors become pattern-specific, and for categorical data
+case-specific; both settings are discussed below.
+
+### Correlation-preserving scores: `transform = TRUE` {#sec-fs-transform}
+
+As @eq-fs-reg-var and @eq-fs-bar-var make explicit, neither classical method
+produces scores whose variance matrix equals $\lavMMPsi$: regression
+scores are too concentrated, Bartlett scores too dispersed, and in both
+cases the correlations among the scores are distorted as well. When the
+scores are used in a descriptive follow-up analysis, it may be desirable that they
+reproduce the model-implied latent variance matrix exactly.
+Correlation-preserving scoring methods achieve this by applying a
+carefully chosen linear transformation
+$\mathbf{A} \rightarrow \mathbf{T}\mathbf{A}$ such that
+$\mathbf{T}\mathbf{A}\,\lavSigma\,\mathbf{A}^{\prime}\mathbf{T}^{\prime}
+= \lavMMPsi$, while keeping the transformed scores as close as possible to
+their untransformed parents [@tenBergeKrijnenWansbeekShapiro1999].
+
+Setting `transform = TRUE` in `lavPredict()` selects this option. For the
+regression method, the transformation matrix is the one due to @Green1969;
+for the Bartlett method, it is the determinacy-based transformation
+associated with @McDonald1981 and Krijnen [see
+@tenBergeKrijnenWansbeekShapiro1999]. Both transformations
+operate on the coefficient matrix before the scores are computed, so
+`fsm = TRUE` returns the transformed weights, and the guarantee holds at
+the level of the model-implied moments:
+
+```{r}
+fs_t <- lavPredict(fit, method = "regression", transform = TRUE,
+                   fsm = TRUE)
+C_t <- attr(fs_t, "fsm")[[1]]
+SIGMA <- lavInspect(fit, "cov_ov")
+round(C_t %*% SIGMA %*% t(C_t), 3)   # equals the model-implied Psi
+round(unclass(PSI), 3)
+```
+
+(The empirical variance matrix of the transformed scores matches
+$\hat{\lavMMPsi}$ up to the divisor $\lavSampleNobs - 1$ of `cov()` and,
+when $\lavMMPsi$ is not saturated or the estimator is not ML, up to the
+difference between $\lavSampleCov$ and $\lavSigmaHat$.) The transformed
+scores remain very highly correlated with
+their untransformed counterparts. Standard errors and the `"acov"`
+attribute are available for transformed scores as for any other: because
+the transformation acts on the coefficient matrix, @eq-fs-se-general applies
+with $\mathbf{T}\mathbf{A}$ in place of $\mathbf{A}$, and the standard
+errors are the root mean squared prediction errors of the transformed
+scores (not the posterior standard deviations of the regression scores they
+were derived from). For categorical data, where the scores are not linear
+in the data, the sampling variance matrix of the transformed scores is the
+delta-method form $\mathbf{T}\,\widehat{\mathrm{ACOV}}\,\mathbf{T}^{\prime}$.
+
+```{r}
+fs_r_se <- lavPredict(fit, method = "regression", se = "standard")
+fs_t_se <- lavPredict(fit, method = "regression", transform = TRUE,
+                      se = "standard")
+rbind(regression  = attr(fs_r_se, "se")[[1]][1, ],
+      transformed = attr(fs_t_se, "se")[[1]][1, ])
+```
+
+The transformation is not restricted to
+complete, continuous, unconditional data; four extensions are worth
+noting. Under `missing = "ml"`, the transformation matrix is computed
+separately for each missing-data pattern, so that both the per-pattern
+and the pooled scores reproduce the model-implied $\lavMMPsi$; if for some
+pattern all indicators of a factor are missing, that pattern's
+transformation falls back to a pseudo-inverse and only partially restores
+the (co)variances involving that factor (lavaan warns when this happens,
+and the Bartlett `NA` rule of @sec-fs-missing is preserved). Under
+`conditional_x = TRUE`, the transformation restores the conditional
+variance of the factors given the covariates, so that the marginal
+variance of the transformed scores again matches the unconditional
+$\lavMMPsi$. For factors without observed indicators (higher-order
+factors, phantom factors), the guarantee cannot hold in full: both their
+regression scores and their Bartlett scores are an exact linear function
+of the scores of the factors with indicators, so no linear transformation
+can give them the model-implied variance. The transformation is then
+applied to the factors with observed indicators only, and the scores of the
+other factors are the model-implied conditional means given these
+(transformed) scores: their covariances with the other factors are
+restored, their variance is the explained part only, and a warning names
+them. Finally, for categorical data, where the scores are a
+nonlinear function of the response pattern and no closed-form score
+variance exists, the transformation is based on the empirical
+variance matrix of the factor scores, and the sample variance of the
+transformed scores then matches $\hat{\lavMMPsi}$ exactly (see
+@sec-fs-categorical).
+
+### Multiple groups, `newdata`, and output layout {#sec-fs-groups}
+
+For a multigroup model, `lavPredict()` computes the weights per group
+(each group has its own model matrices, and hence its own
+$\hat{\mathbf{A}}_g$) and returns a list of score matrices, one per
+group, named by the group labels:
+
+```{r}
+fitg <- cfa(model, data = HolzingerSwineford1939, group = "school")
+fsg <- lavPredict(fitg)
+lapply(fsg, head, 2)
+```
+
+Three arguments control the output layout:
+
+*   `assemble = TRUE` reassembles the per-group matrices into a single
+    data frame with the same row order as the original data, adding the
+    group variable as a final column. This is the convenient format for
+    merging the scores back into the dataset.
+
+*   `append_data = TRUE` (only for `type = "lv"`; ignored, with a warning,
+    when `level = 2`) binds the observed data columns to the right of the
+    factor scores.
+
+*   `drop_list_single_group = FALSE` keeps the list structure even for a
+    single group, which is convenient in programmatic use.
+
+```{r}
+head(lavPredict(fitg, assemble = TRUE), 3)
+```
+
+The `newdata` argument scores new cases with the parameter estimates of
+the fitted model: the data frame is processed in the same way as the
+original data (a fresh internal `lavData` object is built, with the same
+options), and the resulting observations are passed through
+@eq-fs-general. Incomplete rows of `newdata` follow the `missing` setting
+of the fit: under `missing = "listwise"` (the default) they are silently
+dropped, under `missing = "ml"` they are scored per missing-data pattern
+(@sec-fs-missing). For a multigroup fit, `newdata` must contain the group
+variable, with every group present. For ordered indicators, the number
+of observed categories in `newdata` must match the original data. For
+multilevel models, `newdata`
+must contain the cluster variable, and the cluster structure (and, under
+`missing = "ml"`, the missingness patterns) are rebuilt from the new data,
+so that entirely new clusters can be scored.
+
+### Missing data {#sec-fs-missing}
+
+When the model was fitted with `missing = "ml"` (or `"ml.x"`), factor scores
+are computed per missing-data pattern. For a case in pattern $p$ with
+observed subvector $\lavY_{i,\mathrm{obs}}$, the weights of @eq-fs-general
+are rebuilt from the corresponding submatrices: the rows of
+$\hat{\lavMMLambda}$ for the observed variables, and the inverse of the
+corresponding block of $\hat{\lavSigma}$ (obtained efficiently from the full
+$\hat{\lavSigma}^{-1}$ by an inverse-update formula, rather than by a
+fresh inversion per pattern). For the regression method, this yields exactly
+$\lavE(\lavEta_i \mid \lavY_{i,\mathrm{obs}})$, the empirical Bayes
+predictor given the variables that were observed. The prediction variance
+(@eq-fs-se) now differs across patterns, so the `"se"` attribute becomes a
+full $\lavSampleNobs \times \lavNEta$ matrix, and `acov = "standard"`
+returns one variance matrix per pattern:
+
+```{r}
+HSmiss <- HolzingerSwineford1939
+set.seed(1)
+HSmiss[sample(301, 60), "x1"] <- NA
+HSmiss[sample(301, 60), "x5"] <- NA
+fitm <- cfa(model, data = HSmiss, missing = "ml")
+fsm <- lavPredict(fitm, se = "standard")
+head(attr(fsm, "se")[[1]], 4)   # SEs vary with the pattern
+```
+
+One Bartlett-specific subtlety: if all indicators of a factor are missing
+for some pattern, the corresponding column of the pattern-specific
+$\hat{\lavMMLambda}$ is zero, and the (pseudo-inverse based) Bartlett map
+would silently return a score of exactly zero. lavaan replaces such scores
+by `NA`: for a conditionally unbiased method there is no
+information about that factor in the observed variables. The regression
+method, by contrast, still returns a value in this situation: the empirical
+Bayes prediction then borrows entirely from the correlated factors (and
+shrinks heavily towards the mean), which is meaningful for a posterior-mean
+predictor but has no analogue in the Bartlett framework. With
+`missing = "listwise"` (the default), only the complete cases are scored,
+and the complete-data formulas apply unchanged. The correlation-preserving
+transformation of @sec-fs-transform carries over to this setting as well:
+with `missing = "ml"`, the transformation matrix is rebuilt per
+missing-data pattern, so the transformed scores reproduce the model-implied
+latent variance matrix both within each pattern and overall.
+
+### Categorical data: EBM and ML {#sec-fs-categorical}
+
+When (some of) the indicators are ordered categorical, the linear map of
+@eq-fs-general no longer applies: the relation between $\lavEta_i$ and the
+observed responses runs through the thresholds of the latent responses
+$\lavYstar$ (@sec-cat-thresholds in chapter -@sec-categorical). lavaan then computes the
+factor scores by numerical optimization, case by case. Write
+$f(\lavYel \mid \lavEta_i)$ for the
+conditional probability of the observed response on indicator $p$. For
+an ordered indicator with observed category $c$,
+
+$$
+f(\lavYel = c \mid \lavEta_i)
+  = \Phi\!\left(\frac{\tau^{(c)}_p - \hat{y}^{\star}_{p}(\lavEta_i)}
+                     {\sqrt{\theta_{pp}}}\right)
+  - \Phi\!\left(\frac{\tau^{(c-1)}_p - \hat{y}^{\star}_{p}(\lavEta_i)}
+                     {\sqrt{\theta_{pp}}}\right),
+$$ {#eq-fs-cat-fy}
+
+with $\hat{y}^{\star}_{p}(\lavEta_i)$ the linear predictor of the latent
+response and $\Phi$ the standard-normal distribution function (probit link).
+The two methods then maximize, over $\lavEta_i$:
+
+*   `method = "EBM"` (empirical Bayes modal): the log posterior,
+    $\log \phi(\lavEta_i;\, \boldsymbol{\mu}_{\eta}(\lavX_i),
+    \lavMMPsi^{*}) + \sum_{p} \log f(\lavYel \mid \lavEta_i)$, i.e., the
+    posterior mode (MAP). This is the categorical analogue of the
+    regression method.
+
+*   `method = "ML"`: the log-likelihood
+    $\sum_{p} \log f(\lavYel \mid \lavEta_i)$ alone, the analogue of
+    Bartlett scoring. Because an all-extreme response pattern drives the
+    unpenalized maximum to $\pm\infty$, lavaan adds a very vague quadratic
+    penalty ($\tfrac{1}{2}\,\lavEta_i^{\prime}
+    (10^{-5}\,\mathbf{I})\,\lavEta_i$, after centering) purely to keep the
+    optimum finite.
+
+See @SkrondalRabeHesketh2004 (Chapter 7) for a general treatment of
+empirical Bayes and ML scoring in latent variable models. Some practical
+notes on the implementation:
+
+*   Each case is a small unconstrained optimization problem, solved with
+    a quasi-Newton method (BFGS by default; the `optim_method` argument
+    of `lavPredict()` selects the routine, see the implementation notes
+    at the end of this chapter). When the residual covariance matrix
+    $\lavMMTheta$ is diagonal, the objective is the sum of the univariate
+    terms of @eq-fs-cat-fy (conditional independence of the indicators
+    given $\lavEta_i$). Residual covariances are respected: the indicators
+    are split into blocks (the connected components of the nonzero
+    pattern of $\lavMMTheta$), and the contribution of a block with two
+    or more indicators is their joint density given $\lavEta_i$, in which
+    the numeric indicators are multivariate normal and, given these, the
+    latent responses of the ordered indicators are normal, so that the
+    probability of the observed categories is a bivariate normal
+    probability for two ordered indicators, and a multivariate normal
+    probability for three or more, computed by a GHK simulator with fixed
+    integration points (no random numbers; smooth in $\lavEta_i$).
+    Missing values inside a block use the marginal density of the observed
+    indicators, and a block whose $\lavMMTheta$ submatrix is not positive
+    definite is treated as independent, with a warning. The argument
+    `local_independence = TRUE` ignores the residual covariances and
+    restores the product of univariate terms.
+
+*   Cases that share the same response pattern (and covariate values) have
+    identical objectives, so lavaan optimizes once per unique pattern and
+    copies the result, often an order-of-magnitude saving with ordinal
+    data. The remaining optimizations are embarrassingly parallel; the
+    `parallel`, `ncpus`, and `cl` arguments expose this (the default,
+    `parallel = "auto"`, forks only when the number of unique patterns is
+    large enough to amortize the overhead). The computation is
+    deterministic, so the parallel settings never change the result.
+
+*   With `se = "standard"`, the standard errors come from the curvature of
+    the objective at the optimum: the variance matrix is the inverse of
+    the Hessian of the negative log-posterior (EBM) or negative
+    log-likelihood (ML), that is, a Laplace approximation. Unlike the continuous
+    case, the curvature depends on the response pattern, so the `"se"`
+    attribute is a full $\lavSampleNobs \times \lavNEta$ matrix, and
+    `acov = "standard"` returns one matrix per case.
+
+*   With `transform = TRUE`, the correlation-preserving transformation of
+    @sec-fs-transform is available here too. Because the discrete scores
+    have no closed-form variance, the transformation uses their
+    empirical variance matrix, so the sample variance of the
+    transformed scores matches the model-implied $\lavMMPsi$ (given the
+    covariates) exactly.
+
+*   A zero on the diagonal of $\hat{\lavMMTheta}$ makes @eq-fs-cat-fy
+    degenerate; lavaan stops with an error in that case.
+
+```{r}
+HSord <- HolzingerSwineford1939
+HSord[, paste0("x", 1:9)] <- lapply(HSord[, paste0("x", 1:9)],
+                                    function(x) cut(x, 4, labels = FALSE))
+fitc <- cfa(model, data = HSord, ordered = paste0("x", 1:9))
+fsc <- lavPredict(fitc, method = "EBM", se = "standard")
+head(fsc, 3)
+head(attr(fsc, "se")[[1]], 3)
+```
+
+### Multilevel models {#sec-fs-multilevel}
+
+For a two-level model, there are latent variables at both levels, and the
+`level` argument selects which set is scored (`level = 1`, the default, for
+the within level; `level = 2` for the between level). The computation is a
+two-stage empirical Bayes procedure:
+
+1.  The latent group means of the within-level variables are predicted
+    first, as their posterior means given the cluster's data (including
+    any between-only variables, which are observed at the cluster level
+    and enter the next stage as they are); this is the same E-step
+    computation used by the EM algorithm for the saturated multilevel
+    model.
+
+2.  For `level = 2`, these posterior means are then treated as the "data"
+    for the between-level measurement model, and the usual linear map
+    @eq-fs-general is applied with the between-level model matrices. For
+    `level = 1`, each observation is centered at its cluster's posterior
+    mean, and the within-level map is applied to the centered data. Both
+    methods are accepted at both levels; with `method = "Bartlett"` the
+    Bartlett map replaces the regression map in this stage, and the
+    posterior-mean interpretation below applies to the regression method.
+
+When the model was fitted with `missing = "ml"`, the first stage conditions
+on all observed data in the cluster and simultaneously replaces the
+missing values by their posterior means; because the second stage is
+linear, the
+resulting factor scores are the exact posterior means given all observed
+data (see appendix -@sec-app-2l-predict).
+
+```{r}
+model2l <- '
+  level: within
+    fw =~ y1 + y2 + y3
+  level: between
+    fb =~ y1 + y2 + y3
+'
+fit2l <- sem(model2l, data = Demo.twolevel, cluster = "cluster")
+fs_w <- lavPredict(fit2l, level = 1)   # one row per observation
+fs_b <- lavPredict(fit2l, level = 2)   # one row per cluster
+nrow(fs_w); nrow(fs_b)
+```
+
+Models with random slopes are handled separately at the start of
+`lavPredict()`: with `level = 2`, the
+posterior means of all cluster-level latent variables, including the
+random slopes, are returned, and `se = "standard"` yields their posterior
+standard deviations; with `level = 1`, the within-level factor scores are
+computed conditionally on those posterior means. In this setting only
+`type = "lv"` with `method = "EBM"` is supported, `newdata` is not
+accepted, no standard errors are available at level 1, and the `fsm`,
+`mdist`, `rel`, `transform`, and `append_data` options are not available
+in version `r lav_version`.
+
+### Higher-order factors {#sec-fs-higher}
+
+A higher-order factor has no observed indicators of its own: its column in
+$\lavMMLambda$ is empty. For the regression method this causes no problem,
+because the weights $\lavMMPsi^{*}\lavMMLambdat\lavSigmaInv$ involve the
+higher-order factor only through $\lavMMPsi^{*}$. The Bartlett map,
+however, would return an all-zero row. lavaan handles
+this by collapsing the measurement chain, exactly as in the SAM approach:
+the loadings of the latent indicators are absorbed into
+
+$$
+\lavMMLambda^{\star} = \lavMMLambda\,(\mathbf{I} - \mathbf{B}^{\star})^{-1},
+$$ {#eq-fs-lambdastar}
+
+where $\mathbf{B}^{\star}$ retains only the rows of $\lavMMBeta$ that belong
+to latent indicators (the higher-order loadings), so that
+$\lavMMLambda^{\star}$ expresses the observed indicators directly in terms
+of the top-layer factors. The Bartlett rows for the higher-order factors are
+then taken from the (Sigma-form) Bartlett map based on the relevant columns
+of $\lavMMLambda^{\star}$, while the rows of the first-order factors are
+left untouched. The resulting coefficient matrix no longer satisfies
+$\mathbf{A}\lavMMLambda = \mathbf{I}$ row by row, so the Bartlett shortcut
+of @eq-fs-se does not apply to the higher-order rows; their standard errors
+come from the general expression @eq-fs-se-general, as for all other scores.
+
+```{r}
+model_g <- '
+  visual  =~ x1 + x2 + x3
+  textual =~ x4 + x5 + x6
+  speed   =~ x7 + x8 + x9
+  g =~ visual + textual + speed
+'
+fit_g <- cfa(model_g, data = HolzingerSwineford1939)
+head(lavPredict(fit_g, method = "Bartlett"), 3)
+```
+
+## Factor scores as case diagnostics {#sec-fs-mdist}
+
+Factor scores are the basis for the casewise outlier diagnostics of
+@sec-outliers: the leverage Mahalanobis distance of @sec-outliers-mdist-fs
+is the M-distance of the Bartlett scores in the metric of @eq-fs-bar-var
+(first expression), and the outlier M-distance of @sec-outliers-mdist-resid
+is based on the corresponding casewise residuals. Rather than repeating that
+material, we only point out how it connects to `lavPredict()`:
+
+*   Adding `mdist = TRUE` to a `lavPredict()` call attaches the squared
+    M-distances as the `"mdist"` attribute: of the factor scores when
+    `type = "lv"`, of the casewise residuals when `type = "resid"`, and of
+    the fitted values when `type = "yhat"`. For continuous data,
+    requesting `mdist` forces `fsm = TRUE` internally, because the
+    distances need the weight matrix to construct the variance matrix of
+    the scored quantities.
+
+*   The `lavInspect()` shortcuts `"mdist_fs"`, `"mdist_resid"`,
+    `"mdist2_fs"`, and `"mdist2_resid"` used in @sec-outliers are
+    implemented as `lavPredict()` calls with `method = "ML"` (Bartlett)
+    and `mdist = TRUE`; for ordered data they call the categorical
+    generalization below directly, and the unsquared versions are then
+    expected distances rather than square roots of the squared ones.
+
+*   For ordered categorical data, the distances are generalized following
+    @MansolfReise2017: each distance is replaced by its expectation over
+    the region of the latent-response vector $\lavYstar$ consistent with
+    the observed responses, approximated by Monte Carlo integration with
+    `mdist_draws` (default 2000) draws per distinct response pattern. This
+    computation uses a vectorized GHK importance sampler, and reduces
+    exactly to the continuous formulas when all
+    variables are continuous and observed. Because random draws are
+    involved, `set.seed()` is needed for reproducibility.
+
+```{r}
+fs <- lavPredict(fit, method = "ML", mdist = TRUE)
+head(attr(fs, "mdist")[[1]])   # squared leverage distances
+```
+
+## Predicting observed outcomes: `lavPredictY()` {#sec-fs-predicty}
+
+`lavPredict()` does not perform regression-style prediction by design: it
+scores the latent variables, and its `type = "yhat"` merely maps those
+scores back to the indicators. When the goal is to predict the values of
+some observed outcome variables from other observed variables (for new
+cases, in the ordinary out-of-sample sense), the function to use is
+`lavPredictY()`, introduced following @DeRooijEtAl2023.
+
+### Conditional-mean prediction {#sec-fs-predicty-cm}
+
+The idea is as follows. A fitted SEM delivers a model-implied joint mean vector
+$\hat{\lavMu}$ and covariance matrix $\hat{\lavSigma}$ for all observed
+variables. Partition the variables into a target set $y$ (the `ynames`
+argument) and a predictor set $x$ (`xnames`), with the corresponding blocks
+$\hat{\lavMu}_y$, $\hat{\lavMu}_x$, $\hat{\lavSigma}_{yx}$, and
+$\hat{\lavSigma}_{xx}$. Under joint normality, the best prediction of the
+$y$-values of case $i$ given its $x$-values is the conditional mean
+
+$$
+\hat{\lavY}_{i}
+  = \hat{\lavMu}_y
+  + \hat{\lavSigma}_{yx}\,\hat{\lavSigma}_{xx}^{-1}\,
+    (\lavX_i - \hat{\lavMu}_x),
+$$ {#eq-fs-predicty}
+
+which is exactly what `method = "conditional.mean"` (currently the only
+method) computes. Several details should be noted:
+
+*   The partitioning into $y$ and $x$ is chosen by the user: `ynames`
+    defaults to the model's endogenous observed variables (`"ov_y"`) and
+    `xnames` to the exogenous ones (`"ov_x"`), but any two sets of observed
+    variables can be used, including indicators of latent variables, as
+    in the example below.
+
+*   The model enters only through $\hat{\lavMu}$ and $\hat{\lavSigma}$: a
+    more restrictive (but correct) model yields more stable estimates of
+    the prediction weights. If the model is saturated
+    ($\mathrm{df} = 0$), @eq-fs-predicty reproduces ordinary least squares
+    prediction exactly.
+
+*   When the model was fitted with `conditional_x = TRUE`, the implied
+    moments are first converted back to the joint scale, so that
+    @eq-fs-predicty always operates on the joint distribution, and the
+    exogenous covariates can be named in `xnames` like any other
+    variable.
+
+*   If the model has no mean structure, the saturated sample means are used
+    for $\hat{\lavMu}$; alternatively, `force_zero_mean = TRUE` sets the
+    mean vector to zero.
+
+*   `newdata` follows the same conventions as in `lavPredict()`; for
+    multigroup models it can also be a list with one data frame per group
+    (with `NULL` entries for groups to skip), which allows group-specific
+    `ynames`/`xnames`. `newdata` is processed with `missing = "ml.x"`
+    internally, so that incomplete cases are kept and the output stays
+    aligned with the rows of `newdata`; a case with a missing predictor
+    receives `NA` predictions (no imputation is done). Models with ordered
+    indicators and multilevel models are not supported in version
+    `r lav_version`.
+
+Predicting the 1965 democracy indicators from the 1960 variables in the
+political democracy example:
+
+```{r}
+yn <- c("y5", "y6", "y7", "y8")
+xn <- c("x1", "x2", "x3", "y1", "y2", "y3", "y4")
+head(lavPredictY(fitPD, ynames = yn, xnames = xn), 3)
+```
+
+### Regularization and cross-validation {#sec-fs-predicty-cv}
+
+Out-of-sample prediction accuracy can often be improved by shrinking the
+prediction weights. `lavPredictY()` supports a ridge-type penalty through
+the `lambda` argument: the predictor-block covariance matrix in
+@eq-fs-predicty is replaced by $\hat{\lavSigma}_{xx} + \lambda\,\mathbf{I}$,
+which damps the weights of nearly-collinear predictors. The companion
+function `lavPredictY_cv()` chooses $\lambda$ by $k$-fold cross-validation
+(the data must be passed explicitly through its `data` argument): the data
+are randomly partitioned into `n_folds` folds; for each fold, the
+model is refitted (via `update()`) on the remaining data, and the held-out
+fold is predicted for every value in `lambda_seq`; the $\lambda$ with the
+smallest average mean squared error is returned as `lambda.min` (the
+`results` table is sorted by that error, not by $\lambda$). Because the
+folds are drawn at random, a seed is needed for reproducibility:
+
+```{r}
+set.seed(123)
+cv <- lavPredictY_cv(fitPD, data = PoliticalDemocracy,
+                     ynames = yn, xnames = xn,
+                     n_folds = 5, lambda_seq = seq(0, 2, 0.5))
+cv$results
+cv$lambda.min
+```
+
+The selected value is then passed on to `lavPredictY(..., lambda =
+cv$lambda.min)`, typically with genuinely new data in `newdata`. Note that
+the cross-validation loop refits the model in every fold, so the reported
+MSE reflects the whole procedure, not just the prediction rule.
+
+### Residuals: `lavResidualsY()` {#sec-fs-predicty-resid}
+
+The public function `lavResidualsY()` returns the
+casewise prediction residuals (the observed minus the predicted values of
+the $y$-variables), using the same arguments (and the same internal
+prediction code) as `lavPredictY()`:
+
+```{r}
+ry <- lavResidualsY(fitPD, ynames = yn, xnames = xn)
+head(ry, 3)
+```
+
+These residuals are on the observed scale and are the natural input for
+inspecting prediction quality variable by variable, or for computing
+out-of-sample error measures on a test set (via `newdata`).
+
+## Factor scores in two-step analyses {#sec-fs-twostep}
+
+A common workflow is to split a SEM into two steps: first fit only the
+measurement model(s), compute factor scores, and then use those scores as
+if they were the latent variables in a second-step regression or path
+analysis. This is known as factor score regression (FSR), and in its
+naive form it produces biased estimates of the structural parameters,
+a fact that has been known for a long time but is still often
+overlooked.
+
+The source of the bias follows directly from @sec-fs-classical. Consider
+the simplest structural relation $\eta_y = \gamma\,\eta_x + \zeta$, and
+suppose we regress scores $\hat{\eta}_y$ on scores $\hat{\eta}_x$. The
+probability limit of the OLS slope is
+$\lavCov(\hat{\eta}_y, \hat{\eta}_x) / \lavVar(\hat{\eta}_x)$, and neither
+ingredient matches its latent target: regression scores have too little
+variance (@eq-fs-reg-var), Bartlett scores too much (@eq-fs-bar-var), and
+the cross-covariance contains measurement-error terms whenever the two
+scores share indicators or weights. @SkrondalLaake2001 showed that one
+specific procedure avoids the bias in this setting: compute the scores from
+separate measurement models per block, use the regression method for
+the exogenous factor and the Bartlett method for the endogenous factor.
+Then $\lavCov(\hat{\eta}_x^{R}, \eta_x) = \lavVar(\hat{\eta}_x^{R})$
+(@eq-fs-reg-cov) makes the denominator self-correcting, while the Bartlett
+score on the left-hand side is conditionally unbiased and its measurement
+error is uncorrelated with the $x$-block. A small demonstration with the
+political democracy data:
+
+```{r}
+fit_sem <- sem('ind60 =~ x1 + x2 + x3
+                dem60 =~ y1 + y2 + y3 + y4
+                dem60 ~ ind60', data = PoliticalDemocracy)
+coef(fit_sem)["dem60~ind60"]              # one-step SEM benchmark
+
+fit_x <- cfa('ind60 =~ x1 + x2 + x3', data = PoliticalDemocracy)
+fit_y <- cfa('dem60 =~ y1 + y2 + y3 + y4', data = PoliticalDemocracy)
+f_x_r <- lavPredict(fit_x, method = "regression")[, 1]
+f_y_b <- lavPredict(fit_y, method = "Bartlett")[, 1]
+f_y_r <- lavPredict(fit_y, method = "regression")[, 1]
+
+coef(lm(f_y_r ~ f_x_r))[2]   # naive FSR: attenuated
+coef(lm(f_y_b ~ f_x_r))[2]   # Skrondal-Laake recipe: close to SEM
+```
+
+The Skrondal--Laake procedure, however, is tied to this particular
+configuration (exogenous predictors, endogenous outcome, separate blocks);
+it does not generalize to arbitrary structural models. The general solution
+is to correct not the *scores* but their *moments*. Because the mapping from
+data to scores is a known linear map $\mathbf{A}$, the model-implied moments
+of the scores are known functions of the latent moments, namely
+$\lavVar(\hat{\lavEta}) = \mathbf{A}\lavSigma\mathbf{A}^{\prime}$ and
+$\lavCov(\hat{\lavEta}, \lavEta) = \mathbf{A}\lavMMLambda\lavMMPsi^{*}$,
+and these relations can be inverted to recover consistent estimates of the
+latent variance matrix from the (biased) variance matrix of the factor
+scores. The idea was first developed by @WallAmemiya2000, in a paper on
+polynomial structural models: their estimator uses Bartlett scores whose
+measurement-error moments are subtracted out, and for a linear structural
+model it reduces exactly to the correction that @Croon2002 derived
+independently two years later. For a long time the earlier paper went
+unnoticed in the factor score literature (its focus on nonlinear effects
+hid the general result), which is why the method became known as the
+"Croon correction"; the name has remained, but the credit belongs to Wall and
+Amemiya as much as to Croon. Simulation evidence
+[@DevliegerMayerRosseel2016] shows that corrected factor score regression
+matches full-information SEM in terms of bias while often being more robust
+in small samples. This
+moment-correction idea, applied block by block with the factor score
+matrix from `fsm = TRUE` as the central element, is exactly the foundation
+of the structural-after-measurement (SAM) approach implemented in lavaan's
+`sam()` function, which is the topic of @sec-sam. The practical
+advice is therefore as follows: factor scores are well suited for description,
+visualization, ranking, and diagnostics, but if the goal is to estimate
+structural parameters in a stepwise fashion, do not regress raw factor
+scores on each other; use `sam()` instead.
+
+## Implementation notes {#sec-fs-impl}
+
+This section collects details that are tied to the current implementation
+of lavaan (the R package, version `r lav_version`) rather than to the
+concepts of the main text. Internal file and function names may change or
+move at any release, while everything reachable through the user interface
+stays put. All of the chapter's computations pass through a small number
+of internal functions in the file `lav_predict.R` (with the categorical
+generalization of the Mahalanobis distances in `lav_predict_mdist.R` and
+`lavPredictY()` in `lav_predict_y.R`); knowing the pipeline makes it easy
+to locate any specific computation in the source.
+
+1.  `lavPredict()` is a thin public wrapper: it validates the object,
+    intercepts `efaList` input and random-slope models (the latter are
+    handed to `lav_mvn_cl_rs_eb()`, `lav_mvnorm_cluster_rs.R`), and calls
+    `lav_predict_internal()`. The internal version takes the model, the
+    data, and the implied moments as separate arguments, so that it can
+    work before a full lavaan object exists, but in the current release
+    it is called only from `lavPredict()`; the casewise-robust variance
+    code of the standard-error chapter calls the lower-level
+    `lav_predict_eta_normal()` directly.
+
+2.  `lav_predict_internal()` normalizes the `type` aliases, processes
+    `newdata` (building a fresh `lavData` object when needed), and
+    dispatches on `type`. For `type = "lv"` it calls `lav_predict_eta()`;
+    for `"yhat"`/`"resid"` it calls `lav_predict_yhat()`; for `"fy"`,
+    `lav_predict_fy()`. It also strips the dummy latent variables from the
+    output, attaches the `fsm`, `rel`, `se`, `acov`, and `mdist`
+    attributes, applies `append_data`/`assemble`, and sets the labels.
+
+3.  `lav_predict_eta()` normalizes the `method` aliases and branches on the
+    data type: if all observed variables are numeric, the closed-form
+    `lav_predict_eta_normal()` is used; otherwise, the per-case optimizer
+    `lav_predict_eta_ebm_ml()`. The latter evaluates the casewise
+    objective through `lav_predict_fy_eta_i()` and minimizes it with R's
+    `optim()` (`optim_method = "bfgs"`, the current default) or
+    `nlminb()` (`optim_method = "nlminb"`).
+
+4.  `lav_predict_eta_normal()` assembles the ingredients from the model
+    matrices (`lav_model_lambda()`, `lav_model_veta()`,
+    `lav_model_eeta()`, `lav_model_ey()`, and the model-implied
+    `lavimplied$cov`; with exogenous covariates, the case-conditional
+    `lav_model_eetax()` and `lav_model_vetax()`), builds the coefficient matrix in the local helper
+    `compute_fsc()` (with the Bartlett/regression switch, the pseudo-inverse
+    fallback `lav_predict_solve()`, and the higher-order collapse), and
+    computes the prediction variance in `compute_fscov()`. Missing
+    patterns, groups, and levels are handled by looping with the block
+    mapping `lav_predict_block_idx()` (block $b = (g-1) \times
+    \texttt{nlevels} + \texttt{level}$); per missing pattern, the inverse
+    of the observed block of $\hat{\lavSigma}$ is obtained from the full
+    inverse by `lav_mat_sym_inverse_update()`. The determinacy values of
+    @sec-fs-indeterminacy are computed here as well, and so are the
+    two-level scores: the first stage calls the E-step routines of the
+    multilevel EM algorithm, `lav_mvn_cl_em_estep_ranef()` (complete
+    data) and `lav_mvn_cl_mi_estep_ranef()` (`missing = "ml"`), in
+    `lav_mvnorm_cluster.R` and `lav_mvnorm_cluster_missing.R`.
+
+5.  The correlation-preserving transformations are implemented in
+    `lav_predict_tmat_green()` and `lav_predict_tmat_det()`, with
+    single-block versions that are reused by the local SAM code.
+
+6.  `lav_predict_yhat()` computes the predicted indicator values through
+    `lav_model_yhat()`. The continuous Mahalanobis distances are computed
+    inline in `lav_predict_internal()`; the
+    categorical Mahalanobis distances are computed by
+    `lav_predict_mdist_cat()`. `lavPredictY()` delegates to
+    `lav_predict_y_conditional_mean()`, converting conditional moments to
+    the joint scale with `lav_model_cond2joint_sigma()` and
+    `lav_model_cond2joint_mu()` (`lav_model_compute.R`).
+
+The key design point is that *the model-implied moments feed the weights*:
+nothing in the pipeline touches the sample covariance matrix directly. Every
+weight matrix is a function of $(\hat{\lavMMLambda}, \hat{\lavMMPsi}^{*},
+\hat{\lavMMTheta}, \hat{\lavSigma})$ evaluated at $\lavParHat$, which is why
+factor scores can be computed for `newdata`, per missing pattern, or per
+level, without involving the estimation code again. One deliberate
+exception concerns sampling weights: a case's factor score must not depend
+on its own sampling weight, so the weights enter only through the (weighted)
+parameter estimates and the weighted means used for centering. The
+casewise computation itself is unweighted.

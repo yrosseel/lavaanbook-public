@@ -1,0 +1,279 @@
+# Introduction {#sec-intro}
+
+```{r}
+#| echo: false
+#| warning: false
+#| message: false
+source("_common.R")
+```
+
+## What this book is, and what it is not
+
+This is a book about lavaan, a software package for latent variable
+analysis, and in particular for structural equation modeling (SEM). The book
+documents what lavaan does and, perhaps more importantly, how it does it: the
+data structures it builds internally, the choices it makes when translating a
+model from formula syntax to a numerical computation, the estimators and test
+statistics it implements, and the various ways the results can be accessed and
+interpreted.
+
+The book is not a textbook on structural equation modeling. Readers who
+are new to SEM are encouraged to first work through an introduction to
+the field. Many good introductions are available, and any of
+them provides the background (latent variables, path diagrams,
+estimation, model fit) that this book takes for granted.
+
+The book is also not a tutorial for first-time users of lavaan. Such material
+is already available elsewhere: @Rosseel2012 is the original *Journal of
+Statistical Software* paper, @RosseelVidal2025 is a recent tutorial that
+also explains the statistical theory behind SEM, and the lavaan website
+(<https://lavaan.org>)
+provides an extensive, step-by-step introduction to using the package.
+
+This book offers a single technical account of the internals of lavaan.
+It is written for researchers extending the package, methodologists
+wishing to implement their own SEM ideas, advanced students who need more
+than the output of `summary()`, and applied users who would like to know
+what exactly happens between calling `cfa()` and obtaining a parameter
+estimate.
+
+The package these readers will encounter was not designed in full
+before it was implemented: lavaan first appeared on CRAN in 2010,
+and many of the design choices made in those early days are still
+visible in the code today. Some of them still seem sound in retrospect,
+and others do not.
+We have tried, throughout the book, to describe the package as it is
+(version `r lav_version` of the R package, with its current internal
+design) rather than as it might, in retrospect, have been designed. All
+examples in the book were produced with that version of lavaan, running
+under R `r getRversion()`. The history of the package is described in
+the epilogue (@sec-epilogue-history).
+
+Because lavaan continues to evolve, it is worth stating explicitly which
+parts of this account are expected to remain valid. The model syntax, the parameter
+table and the meaning of its columns, the user-facing functions and their
+output, the public accessor functions (`parTable()`, `lavInspect()`,
+`lavTech()`, `fitMeasures()`, ...), and above all the statistical
+theory: these constitute lavaan's specification, and they are stable by
+design. How that specification is implemented (which internal R
+functions do the work, in which files they live, which numerical routines
+they call) is a different matter: it reflects the current
+implementation, and it will change as the package evolves. Throughout
+the book, passages that describe the current
+implementation rather than the specification are marked as such, usually
+in a section titled "Implementation notes" at the end of the chapter.
+Readers who want a durable mental model of lavaan can skip these
+sections. Readers who want to study or modify the current code base
+will find in them a
+description that is not available in any other document.
+
+## Who this book is for
+
+When the package was first released, three groups of users were
+explicitly in mind. The same three groups are still useful for
+understanding the aims of lavaan, and for understanding who this
+book is written for.
+
+The first group consists of researchers and methodologists working in
+the field of structural equation modeling. New developments in SEM are
+often hindered by the lack of open-source software in which the latest
+ideas can be implemented, tested, and shared with the wider community. By
+making its internals visible and extensible, lavaan tries to lower this
+barrier. Readers in this group will typically be most interested in the
+chapters on the parameter table, the matrix representation, and
+estimation and inference.
+
+The second group consists of teachers. Teaching SEM at the graduate
+level should not require students to purchase a commercial license, nor
+should it force a choice between competing closed-source products. lavaan
+was designed to be free, and runnable on a student laptop.
+Teachers preparing course material will find a careful description of
+what lavaan computes, how it computes it, and where the textbook formulas
+appear in the output.
+
+The third group consists of applied researchers. For this group, the
+priority is the opposite of the first: the syntax should be simple, the
+defaults should be sensible, and the output should be informative without
+being overwhelming. Most users of lavaan never need to read this book;
+the package is intended to be useful with its default settings. But for
+the subset of applied users who, at some point, want to know what
+happens internally (because a coefficient looks surprising, because two
+software packages disagree, or because a referee asks a difficult
+question), this book aims to be a reliable reference.
+
+## A first example
+
+A complete worked example may help to fix ideas. The classical
+@HolzingerSwineford1939 data set contains the scores of 301 seventh- and
+eighth-grade students on nine cognitive tests. A three-factor
+confirmatory factor model can be specified, fitted, and inspected in
+three steps:
+
+```{r}
+HS_model <- '
+  visual  =~ x1 + x2 + x3
+  textual =~ x4 + x5 + x6
+  speed   =~ x7 + x8 + x9
+'
+
+fit <- cfa(HS_model, data = HolzingerSwineford1939)
+summary(fit)
+```
+
+The remainder of this book is, in a sense, an extended commentary on
+this small example. Chapters -@sec-syntax to -@sec-matrix explain what happens to the model
+syntax before any data are touched. Chapters -@sec-data and -@sec-startbounds explain how the data
+are processed and how starting values are obtained. Chapters -@sec-estimation and -@sec-setest
+explain how the call to `cfa()` produces point estimates, standard
+errors, and test statistics. Chapter -@sec-lavobject explains the object `fit` itself
+and what is stored in it. Subsequent chapters explain fit measures,
+residuals, hypothesis tests, factor scores, and a number of more
+specialized topics.
+
+## A note on naming conventions {#sec-intro-snakecase}
+
+Earlier versions of lavaan used argument names such as `std.lv`,
+`group.equal`, and `fixed.x`. When lavaan was written (around 2010), this
+dotted style was the norm in base R itself (as in `na.rm` or
+`read.csv()`), and lavaan adopted the same style. Since then, the R
+community has adopted a different convention: the style guides that
+have become standard among R users (none of which existed in 2010)
+recommend `snake_case` names, using underscores instead of dots. The dot
+also has a technical drawback in R, because it doubles as the
+separator for S3 methods (`print.data.frame()` is the `print()` method
+for data frames), so a dot in a name can be ambiguous in a way an
+underscore never is.
+
+As of version 0.7-2, the formal arguments of all user-facing lavaan
+functions therefore follow the `snake_case` convention: `std_lv`,
+`group_equal`, `fixed_x`, and so on. These are the names shown on the
+help pages, and they are the names used throughout this book. The change
+is fully backward compatible: the traditional dotted names are silently
+translated to their `snake_case` equivalents on entry, and will remain
+supported, so that existing scripts, syllabi, and textbook examples
+continue to run unchanged.
+
+A related change concerns the names of lavaan's helper functions. Many
+of these were shortened in version 0.7-2: the `lav_partable_*` family
+became `lav_pt_*`, the `lav_matrix_*` family became `lav_mat_*`, and so
+on. This book uses the short names. The longer names that were exported
+in earlier versions (such as `lav_partable_npar()` or
+`lav_matrix_vech()`) remain exported as aliases, so older code continues
+to work.
+
+The same convention applies to the keywords that select a piece of
+output: the `what=` keywords of `lavInspect()` and `lavTech()`, the
+`type=` values of `lavNames()`, `lavResiduals()`, and
+`standardizedSolution()`, the `standardized=` values of
+`parameterEstimates()`, and the names of the fit measures requested
+from `fitMeasures()`. Since version 0.7-2, these keywords are matched
+without regard to case, and dots and underscores are interchangeable:
+`"cov_lv"`, `"cov.lv"`, and `"COV_LV"` select the same result. The help
+pages, and this book, use the `snake_case` spelling (`"cov_lv"`, `"ov_x"`,
+`"std_all"`, `"rmsea_ci_upper"`). The dotted spelling remains accepted
+without a warning, and this will not change. Note that a keyword may thus
+be written with underscores while the returned name is spelled with dots:
+`fitMeasures(fit, "rmsea_ci_upper")` returns an element named
+`rmsea.ci.upper`, for the reason given below.
+
+Several categories of names deliberately remain in the traditional
+dotted style, because for each of them a rename would break something
+that the silent translation cannot repair:
+
+*   Option values: the values of options, such as `se = "robust.sem"`,
+    `missing = "two.stage"`, or `test = "satorra.bentler"`, keep their
+    dotted spelling on the help pages and in this book. These strings
+    name a method rather than an argument, and many existing
+    scripts contain them as literals.
+
+*   Names in lavaan's output: the names of the fit measures as
+    returned by `fitMeasures()` (`rmsea.ci.upper`), the column names of
+    `parameterEstimates()` and its relatives (`est.std`, `ci.lower`,
+    ...), and the element names of the lists returned by `lavInspect()`
+    (`res.cov`, `cov.x`, ...) are kept, because existing scripts select
+    results by exactly these names.
+
+*   The stored option names: internally, and in the output of
+    `lavOptions()` (see appendix -@sec-appendix-options), the options are still
+    stored under their historical dotted names, because add-on packages
+    read them from fitted objects. Both spellings are accepted in every
+    function call.
+
+*   Slot names of the S4 classes: slots such as `@Model@con.jac` or
+    `@Model@ceq.function` keep their dotted names: renaming a slot
+    changes the class definition, which would invalidate fitted objects
+    saved with an earlier version of lavaan and break add-on packages
+    that read slots directly.
+
+*   S3 class names: objects returned by lavaan carry classes such as
+    `lavaan.data.frame` and `lavaan.matrix.symmetric`; here the dot is
+    not merely historical, it is the separator on which S3 method
+    dispatch (`print.lavaan.data.frame()`) is built.
+
+*   Names frozen by R itself: methods for dotted generics that lavaan
+    does not own, such as `fitted.values()` (whose generic lives in
+    the stats package), must keep the name and signature of their
+    generic.
+
+*   Data set names: the example data sets shipped with the package
+    (`Demo.twolevel`, ...) keep their names; renaming them would break
+    every script and tutorial that loads them.
+
+## A roadmap of the book
+
+@fig-lavaan-pipeline summarizes the main pipeline through which lavaan
+transforms a model specification and a data set into a fitted lavaan
+object. Almost every chapter of the book corresponds to one of the boxes,
+or to one of the arrows between them.
+
+<!-- pre-rendered TikZ figure; source in figures/lavaan-pipeline.tex -->
+::: {.content-visible when-format="html"}
+![From model syntax to lavaan object: the main pipeline followed by the book.](figures/lavaan-pipeline.svg){#fig-lavaan-pipeline}
+:::
+
+::: {.content-visible when-format="pdf"}
+![From model syntax to lavaan object: the main pipeline followed by the book.](figures/lavaan-pipeline.pdf){#fig-lavaan-pipeline}
+:::
+
+The chapters group naturally into five parts and a set of appendices:
+
+- Specification (Chapters -@sec-syntax to -@sec-matrix): how a model is described in text,
+  and how that description is converted into a parameter table and,
+  ultimately, into a matrix representation suitable for numerical
+  computation.
+- Preparation (Chapters -@sec-data and -@sec-startbounds): how data are read in, how the
+  sample statistics and the unrestricted ($\lavHone$) model are computed, and
+  how starting values and parameter bounds are obtained.
+- Estimation and inference (Chapters -@sec-estimation and -@sec-setest): the estimators
+  available in lavaan, the optimizers used to minimize the fit function,
+  and the methods for standard errors and test statistics.
+- Working with results (Chapters -@sec-lavobject to -@sec-factorscores): the lavaan object, fit
+  measures and residual analysis, hypothesis tests beyond the global
+  chi-square statistic, standardized solutions and correlation
+  structures, and factor-score prediction.
+- Advanced topics (Chapters -@sec-categorical to -@sec-simulation):
+  categorical data, rotation and exploratory SEM, multilevel SEM,
+  multi-stage estimators, structural-after-measurement (SAM) estimation,
+  and using lavaan as an engine for Monte Carlo simulation studies.
+- Appendices: a summary of the mathematical notation used throughout
+  the book (appendix -@sec-notation), a collection of matrix-algebra
+  results (appendix -@sec-app-matrix), the univariate and bivariate
+  regression models behind the analysis of categorical data
+  (appendix -@sec-app-uvbv), a self-contained treatment of the
+  multivariate normal distribution (appendix -@sec-app-mvn), the
+  derivations behind the two-level model (appendix -@sec-app-2l), a
+  thematic reference guide to the options of the fitting functions
+  (appendix -@sec-appendix-options), and a catalog of the `lavInspect()`
+  and `lavTech()` keywords (appendix -@sec-appendix-inspect).
+
+The chapters can be read in order, in which case the reader follows the
+pipeline of @fig-lavaan-pipeline from the first line of model syntax to
+the final diagnostic plot. They can also be consulted individually, as reference
+material, when a particular option, a line of output, or an
+unexpected result raises a question. To support this second style of
+reading, chapters are largely self-contained, and forward and backward
+cross-references are used liberally. In the same spirit, appendix -@sec-notation
+lists every mathematical symbol used in the book together with its
+definition, and is intended to be consulted whenever an unfamiliar
+symbol appears.
+

@@ -1,0 +1,2044 @@
+# The SAM approach to SEM {#sec-sam}
+
+::: {.content-hidden when-format="pdf"}
+
+```{r}
+#| results: asis
+#| echo: false
+if (knitr::is_html_output()) {
+  paste("", "{{< include SEM_notation.inp >}}", "") |> cat(sep = "\n")
+}
+```
+
+:::
+
+```{r}
+#| echo: false
+#| warning: false
+#| message: false
+source("_common.R")
+```
+
+## System-wide versus stepwise estimation {#sec-sam-overview}
+
+The default estimation strategy in lavaan, and in SEM software in general,
+is system-wide (or joint) estimation: all the free parameters of the model
+are estimated simultaneously by minimizing a single discrepancy function
+(chapter -@sec-estimation), regardless of whether they belong to the
+measurement part or to the structural part. The Structural After
+Measurement (SAM) approach [@RosseelLoh2024] takes a different route:
+the measurement part is estimated first, and only then, with the
+measurement parameters kept fixed, the structural part. In lavaan, this
+approach is implemented in the `sam()` function.
+
+The idea is not new. In factor score regression, factor scores are first
+computed for each latent variable, and the scores are then used in a
+regression or path analysis; the measurement part is decoupled from the
+structural part by design. Used naively, this gives biased structural
+estimates, but @SkrondalLaake2001 showed how the bias can be avoided by a
+suitable choice of the factor scores, and @WallAmemiya2000 and,
+independently, @Croon2002 showed how it can be removed by a correction of
+the moments of the factor scores [see also @DevliegerMayerRosseel2016;
+@DevliegerRosseel2017]. SAM generalizes this line of work: the separation
+of the measurement part from the structural part becomes the organizing
+principle of the estimation of a general structural equation model, and
+factor scores are no longer needed.
+
+A major motivation for the separation is to avoid interpretational
+confounding [@Burt1976]. In a joint analysis, the estimates of the
+measurement parameters depend on the structural part: when the structural
+part is changed, the factor loadings change with it. Since a latent
+variable takes its meaning from its indicators and their loadings, the
+latent variables themselves change with the structural model. Strictly
+speaking, two structural models that are compared in a joint analysis do
+not relate the same latent variables. In a SAM analysis, the latent
+variables are defined by their indicators alone, before any structural
+relation among them is specified, and they keep the same meaning whatever
+structural model is fitted. The idea of settling the measurement model
+first is familiar from the two-step modeling strategy of
+@AndersonGerbing1988, but their two steps concern model evaluation, and
+the final model is still estimated jointly. SAM separates the estimation
+itself.
+
+The stepwise approach has two additional benefits. First, the model is
+fitted in parts. Each measurement block is a small factor model with only
+a few parameters, and given the measurement estimates, the
+structural part is a small model too. This is an advantage when the sample
+size is modest, a setting where a joint analysis of a large model often
+fails to converge or ends in an inadmissible solution (see
+@sec-convergence and @sec-inadmissible). As a by-product, every part comes
+with its own fit information (@sec-sam-fit). Second, the approach is
+flexible: each step is an ordinary lavaan analysis, and the measurement
+blocks and the structural part can be fitted with different estimators and
+different options.
+
+These benefits come at a cost. Under a correctly specified model,
+the SAM estimates are consistent, but somewhat less efficient than the
+joint estimates, and the standard errors and test statistics need their
+own two-step versions. Nor should SAM be seen as a generally more robust
+alternative for joint estimation. What SAM guarantees is that the
+measurement estimates are not affected by the structural part; a
+misspecification in a measurement block still affects the structural
+estimates, and @Robitzsch2022 shows that SAM is not always more robust
+than joint estimation against local misspecifications. Simulation
+evidence, and practical guidance on when the stepwise approach is advantageous,
+can be found in @RosseelLoh2024 and @Dhaene2023b.
+
+SAM is not the only alternative to joint estimation in lavaan. The
+multi-stage estimators of chapter -@sec-ms (the instrumental-variable
+estimator, the James-Stein estimators and the multiple-group method) do
+not estimate all the parameters jointly either, but they divide the model
+along different lines: all the directed effects, factor loadings and
+regression coefficients alike, are obtained in a first stage (equation by
+equation for the instrumental-variable and James-Stein estimators), and
+the variances and covariances in a second stage. The measurement part is
+never set apart from the structural part, so fitting a full model with,
+say, `estimator = "IV"` is not a SAM analysis. The two approaches can be
+combined, however: the multi-stage estimators can be used to fit the
+measurement blocks in step 1 of a SAM analysis (@sec-sam-blocks).
+
+This chapter starts with an illustration of interpretational confounding
+(@sec-sam-propagation), and then describes the SAM framework and its two
+main variants: local SAM (@sec-sam-local), which fits the structural model
+to estimated moments of the latent variables, and global SAM
+(@sec-sam-global), which re-fits the full model with the measurement
+parameters held fixed. We discuss the `sam()` function and its output
+(@sec-sam-function), the standard errors that propagate the step-1
+uncertainty into step 2 (@sec-sam-se), and the fit measures and test
+statistics that are reported for SAM objects (@sec-sam-fit). The
+small-sample corrections of local SAM are collected in a separate section
+(@sec-sam-smallsample). We end with latent interactions
+(@sec-sam-interactions) and a list of the supported settings and current
+limitations (@sec-sam-limitations). All the examples use public functions
+only; details that are tied to the current implementation are collected in
+the implementation notes at the end of this chapter (@sec-sam-impl).
+
+### A population-level illustration {#sec-sam-propagation}
+
+To see how the structural part can affect the measurement part in a joint
+analysis, without any sampling noise, we work at the population level.
+Consider a population with three latent variables, each measured by three
+indicators with (standardized) loadings 0.8, 0.7, and 0.6. In the
+population, the structural part contains both indirect and direct effects:
+
+```{r}
+pop <- '
+  f1 =~ 0.8*y1 + 0.7*y2 + 0.6*y3
+  f2 =~ 0.8*y4 + 0.7*y5 + 0.6*y6
+  f3 =~ 0.8*y7 + 0.7*y8 + 0.6*y9
+  f2 ~ 0.4*f1
+  f3 ~ 0.4*f2 + 0.5*f1
+  f1 ~~ 1.00*f1
+  f2 ~~ 0.84*f2
+  f3 ~~ 0.43*f3
+  y1 ~~ 0.36*y1; y2 ~~ 0.51*y2; y3 ~~ 0.64*y3
+  y4 ~~ 0.36*y4; y5 ~~ 0.51*y5; y6 ~~ 0.64*y6
+  y7 ~~ 0.36*y7; y8 ~~ 0.51*y8; y9 ~~ 0.64*y9
+'
+Sigma <- fitted(sem(pop, do_fit = FALSE))$cov
+```
+
+The residual variances were chosen so that all latent variables and all
+indicators have unit variance; `Sigma` is the population covariance matrix.
+Suppose now that a researcher fits a model in which the direct effect
+`f3 ~ f1` is omitted: the structural part is misspecified, while the
+measurement part is correct. We pass the population matrix to both `sem()`
+and `sam()`, using a very large (nominal) sample size so that sampling variability
+plays no role. Because all the variables have unit variance in the
+population, we compare the standardized solutions, which do not depend on
+the way the metric of the latent variables is set:
+
+```{r}
+mod <- '
+  f1 =~ y1 + y2 + y3
+  f2 =~ y4 + y5 + y6
+  f3 =~ y7 + y8 + y9
+  f2 ~ f1
+  f3 ~ f2
+'
+fit_sem <- sem(mod, sample_cov = Sigma, sample_nobs = 1e6,
+               correlation = FALSE)
+fit_sam <- sam(mod, sample_cov = Sigma, sample_nobs = 1e6,
+               se = "none", correlation = FALSE)
+std_est <- function(fit, op) {
+  std <- standardizedSolution(fit, se = FALSE)
+  std$est.std[std$op == op]
+}
+round(cbind(pop = rep(c(0.8, 0.7, 0.6), 3),
+            sem = std_est(fit_sem, "=~"),
+            sam = std_est(fit_sam, "=~")), 3)
+```
+
+The joint solution has distorted the factor loadings of `f2`, the
+latent variable in the middle of the causal chain: the omitted structural
+path is partially absorbed by the measurement part, and the fitted `f2` is
+no longer the population latent variable. The SAM solution recovers the
+population loadings exactly, because the measurement blocks were estimated
+in isolation. The structural estimates show the same pattern:
+
+```{r}
+round(cbind(sem = std_est(fit_sem, "~"),
+            sam = std_est(fit_sam, "~")), 3)
+```
+
+The two rows contain the coefficients of `f2 ~ f1` and `f3 ~ f2`. For SAM,
+the coefficient of `f2 ~ f1` equals its population value (0.4),
+and the coefficient of `f3 ~ f2` equals 0.6, exactly the population
+regression coefficient of `f3` on `f2` alone (i.e., the correct value of
+the misspecified projection, since
+$\lavCov(f_3, f_2)/\lavVar(f_2) = 0.4 + 0.5 \times 0.4 = 0.6$). The
+misspecification remains confined to the structural part. In the joint
+solution, both coefficients are too large (the first one by a quarter),
+and the distortion has spread to the measurement part of the model.
+
+## The SAM framework {#sec-sam-framework}
+
+Following @RosseelLoh2024, we partition the full parameter vector into two
+subsets:
+
+$$
+\lavPar = (\lavPar_1, \lavPar_2),
+$$ {#eq-sam-partition}
+
+where $\lavPar_1$ collects the parameters of the measurement part (factor
+loadings, residual variances and covariances of the indicators, indicator
+intercepts, and, in the categorical case, thresholds and scaling
+factors), and $\lavPar_2$ collects the parameters of the structural part
+(regression coefficients among the latent variables, their residual
+variances and covariances, and latent intercepts or means). Estimation
+proceeds in two steps:
+
+1.  Step 1 (measurement): estimate $\lavPar_1$ by fitting the
+    measurement model, possibly split into several independent measurement
+    blocks, each of which is a small CFA fitted by any of the standard
+    lavaan estimators.
+
+2.  Step 2 (structural): estimate $\lavPar_2$, treating
+    $\hat{\lavPar}_1$ as known (fixed) values.
+
+The two main variants differ only in how step 2 is carried out:
+
+*   Local SAM first converts $\hat{\lavPar}_1$ and the sample
+    statistics into estimates of the latent moments (the mean vector
+    $\lavE(\lavEta)$ and covariance matrix $\lavVar(\lavEta)$ of the latent
+    variables), and then fits the structural model directly to these
+    latent summary statistics, as if they were ordinary sample statistics.
+    The observed data are no longer needed in step 2.
+
+*   Global SAM re-fits the full model to the original sample
+    statistics, with all elements of $\lavPar_1$ fixed at their step-1
+    values, so that only $\lavPar_2$ is free.
+
+Two further methods complete the family: `sam_method = "fsr"` performs
+naive factor score regression (no bias correction; see @sec-sam-fsr), and
+the experimental `sam_method = "cfsr"` performs consistent factor
+score regression, which applies the correction at the casewise level (also
+discussed in @sec-sam-fsr). Local SAM is the default, and the
+best studied variant.
+
+Whichever variant is used, the final result is assembled into a single
+joint lavaan object that contains both the step-1 and the step-2
+estimates, so that all the
+familiar extractor functions (`summary()`, `coef()`, `parameterEstimates()`,
+`fitted()`, `lavInspect()`, ...) work as usual. The parameter table of this
+object (see `parTable()`) carries an extra `step` column (1 or 2) that
+records in which step each parameter was estimated, and the SAM-specific
+information (the measurement blocks, their fit statistics, the fit of the
+structural part, and the options that were used) is reported by
+`summary()`.
+
+### Measurement blocks {#sec-sam-blocks}
+
+Step 1 need not fit the entire measurement model at once. The measurement
+part is divided into measurement blocks, and each block is estimated
+separately. By default, every latent variable has its own block, unless
+the model forces some factors to be joined: the automatic block detection
+inspects the matrix
+$\lavMMLambda^{\prime}\,\lavMMTheta\,\lavMMLambda$, whose nonzero
+off-diagonal elements indicate factors that are linked through
+cross-loadings or through residual covariances between their indicators;
+linked factors are merged into a single block (technically, the connected
+components of this matrix define the blocks).
+
+The user can override the default via the `mm_list` argument, which is a
+list with one element per block; each element contains the names of one or
+more latent variables. Joining factors in a single block means that their
+loadings and residual (co)variances are estimated jointly and that the
+block chi-square statistic tests the fit of that sub-model; keeping them
+apart means that a misspecification in one block cannot affect the
+estimates of the other blocks.
+
+A few rules are enforced in step 1:
+
+*   Every block must be identified on its own. The SAM approach estimates
+    each block in isolation, so a block with more free parameters than
+    sample statistics (negative degrees of freedom) triggers an error, even
+    if the full joint model would be identified. The error message suggests
+    simplifying the block, merging blocks via `mm_list`, or using `sem()`.
+
+*   A single-factor block with only two indicators is not identified
+    unless additional constraints are imposed; in that case `sam()` fixes
+    both loadings to unity (with a warning).
+
+*   Each block is fitted with bounded estimation: the option
+    `bounds = "wide.zerovar"` is set by default (see @sec-automatic-bounds),
+    which greatly reduces the chance of inadmissible block solutions in
+    small samples [@DeJonckereRosseel2022]. Additional or different options
+    for the measurement blocks only can be passed via the `mm_args`
+    argument. This includes the estimator: with
+    `mm_args = list(estimator = "MGM")`, for example, the blocks are
+    fitted with one of the multi-stage estimators of chapter -@sec-ms.
+
+*   The standard errors of the block parameters are computed per block,
+    with a type that matches the estimator: `se = "standard"` for plain
+    ML, `se = "robust.sem"` for MLM and for categorical (DWLS-type)
+    estimation, `se = "robust.huber.white"` for MLR and PML, and
+    `se = "robust.cluster"` for clustered data (see @sec-se-robust). These
+    block-level covariance matrices are collected into a block-diagonal
+    matrix $\hat{\lavParNACOV}_{11} = \lavVar(\hat{\lavPar}_1)$, which
+    will be needed for the two-step standard errors
+    in @sec-sam-se-twostep.
+
+Higher-order factors are supported: the lower-order factors are absorbed
+into the block of their higher-order factor, and lavaan removes them by
+replacing
+$\lavMMLambda$ with the reduced-form loadings
+$\lavMMLambda\lavMMIBinv$ (restricted to the higher-order columns) and by
+adding the contribution of the lower-order disturbances to $\lavMMTheta$.
+
+Composites (defined by the `<~` operator; see @sec-composites-matrix) are
+supported as well, but they need a block rule of their own. A composite
+has no reflective measurement model: its weights are only identified by
+the covariances between its indicators and the other variables in the
+block, so a measurement block that contains a single composite and nothing
+else is not identified. For this reason, all the composites of a model are
+joined in a single measurement block. If the model contains only one
+composite, `sam()` stops with an error; the `mm_list` argument can then be
+used to place the composite in the same block as (at least) one latent
+variable. In the local approach, a composite is treated as what it is, an
+exact function of its indicators: its row in the mapping matrix of
+@sec-sam-mapping contains its weights, no measurement error is removed
+from its variance (in the `summary()` output its reliability is reported
+as one), and in the structural part it behaves as an observed variable.
+
+## Local SAM {#sec-sam-local}
+
+Local SAM is the default method (`sam_method = "local"`), and the
+theoretically most interesting one. The key insight, going back to
+@WallAmemiya2000 and @Croon2002 (see @sec-fs-twostep in the chapter on
+factor scores for the history),
+is that the moments of the latent variables can be expressed
+in closed form as a function of the measurement parameters and the moments
+of the observed indicators. Once estimates of $\lavE(\lavEta)$ and
+$\lavVar(\lavEta)$ are available, the structural model, which is a
+path model among the latent variables, can be fitted to these latent
+statistics with the ordinary SEM estimation routines, as if they were the
+sample mean vector and covariance matrix of directly observed variables.
+
+### The mapping matrix {#sec-sam-mapping}
+
+Consider a measurement block with model
+$$
+\lavY = \lavMMnu + \lavMMLambda \lavEta + \lavRESepsilon,
+\qquad \lavVar(\lavRESepsilon) = \lavMMTheta,
+$$ {#eq-sam-measurement}
+where $\lavY$ contains the indicators of the block and $\lavEta$ the latent
+variables of the block. A mapping matrix $\mathbf{M}$ is any matrix that
+satisfies
+
+$$
+\mathbf{M} \lavMMLambda = \mathbf{I}.
+$$ {#eq-sam-minverse}
+
+Applying $\mathbf{M}$ to the centered indicators produces factor scores
+$\hat{\lavEta} = \mathbf{M}(\lavY - \lavMMnu)$, and @eq-sam-minverse
+guarantees the decomposition
+
+$$
+\hat{\lavEta}
+  = \mathbf{M}\left(\lavMMLambda\lavEta + \lavRESepsilon\right)
+  = \lavEta + \mathbf{M}\lavRESepsilon :
+$$ {#eq-sam-fs-decomp}
+
+the factor scores equal the true latent variables plus a linear combination
+of the measurement errors. lavaan implements three choices for
+$\mathbf{M}$, selected by the `m_method` element of the `local_options`
+argument:
+
+$$
+\mathbf{M}_{\text{ML}} =
+  \left(\lavMMLambda^{\prime}\lavMMTheta^{-1}\lavMMLambda\right)^{-1}
+  \lavMMLambda^{\prime}\lavMMTheta^{-1},
+$$ {#eq-sam-mapping-ml}
+
+$$
+\mathbf{M}_{\text{GLS}} =
+  \left(\lavMMLambda^{\prime}\lavSampleCov^{-1}\lavMMLambda\right)^{-1}
+  \lavMMLambda^{\prime}\lavSampleCov^{-1},
+\qquad
+\mathbf{M}_{\text{ULS}} =
+  \left(\lavMMLambda^{\prime}\lavMMLambda\right)^{-1}
+  \lavMMLambda^{\prime}.
+$$ {#eq-sam-mapping-glsuls}
+
+All three satisfy @eq-sam-minverse. The default (`m_method = "ML"`)
+corresponds to Bartlett factor scores, discussed at length in
+chapter -@sec-factorscores; `"GLS"` replaces the residual covariance matrix by the
+(unbiased) sample covariance matrix of the indicators; and `"ULS"` is
+simply the Moore--Penrose inverse of $\lavMMLambda$. The popular
+regression factor scores are not in this list: they do not satisfy
+@eq-sam-minverse, so the simple bias correction below would not apply to
+them [see @Croon2002; @SkrondalLaake2001 for the corrections that
+regression scores would require].
+
+The ML mapping matrix requires inverting $\lavMMTheta$, which fails when
+some residual variances are (near) zero. In that case lavaan falls back on
+the T-transformation of @WallAmemiya2000, which constructs the same
+Bartlett-type
+mapping matrix without ever inverting $\lavMMTheta$, using the marker
+indicators of each factor; if that fails too, the ULS mapping matrix is
+used (with a warning). For categorical endogenous indicators, the ML weights
+are not appropriate and `m_method` is automatically switched to `"ULS"`.
+
+### Estimating the latent moments {#sec-sam-veta}
+
+Because $\lavEta$ and $\lavRESepsilon$ are uncorrelated, taking variances on
+both sides of @eq-sam-fs-decomp and rearranging gives
+$\lavVar(\hat{\lavEta}) = \lavVar(\lavEta) +
+\mathbf{M}\lavMMTheta\mathbf{M}^{\prime}$, and therefore
+
+$$
+\widehat{\lavVar(\lavEta)}
+  = \mathbf{M}\lavSampleCov\mathbf{M}^{\prime}
+    - \mathbf{M}\hat{\lavMMTheta}\mathbf{M}^{\prime}
+  = \mathbf{M}\left(\lavSampleCov - \hat{\lavMMTheta}\right)
+    \mathbf{M}^{\prime},
+$$ {#eq-sam-veta}
+
+where $\lavSampleCov$ is the sample covariance matrix of the indicators and
+$\hat{\lavMMTheta}$ (and the $\hat{\lavMMLambda}$ inside $\mathbf{M}$) are
+the step-1 estimates. When the model has a mean structure, the latent means
+are estimated along the same lines:
+
+$$
+\widehat{\lavE(\lavEta)} =
+  \mathbf{M}\left(\lavSampleMean - \hat{\lavMMnu}\right).
+$$ {#eq-sam-eeta}
+
+The two building blocks of @eq-sam-veta have a simple interpretation:
+$\mathbf{M}\lavSampleCov\mathbf{M}^{\prime}$ is the covariance matrix of
+the factor scores, and $\mathbf{M}\hat{\lavMMTheta}\mathbf{M}^{\prime}$ is
+the covariance matrix of the measurement error that contaminates them.
+The computation is carried out per block. Latent
+variables from different blocks are combined afterwards: since every block
+provides the rows of $\mathbf{M}$ for its own factors (with zeros
+elsewhere), a single latent variance matrix covering all latent variables,
+including the covariances between factors from different blocks, is
+obtained from the same formula applied to the full indicator covariance
+matrix.
+
+Everything in this subsection can be verified with the public extractor
+functions. As a running example for the
+remainder of this chapter, we draw a single sample ($\lavSampleNobs = 300$)
+from the population of @sec-sam-propagation, so that the true values of
+all the parameters are known. This time, we fit the correctly specified
+model:
+
+```{r}
+Data <- lavSimulateData(pop, sample_nobs = 300, seed = 1234)
+
+model <- '
+  # measurement part
+    f1 =~ y1 + y2 + y3
+    f2 =~ y4 + y5 + y6
+    f3 =~ y7 + y8 + y9
+  # structural part
+    f2 ~ f1
+    f3 ~ f2 + f1
+'
+fit_sam <- sam(model, data = Data)
+```
+
+The fitted object contains the step-1 estimates of the measurement
+parameters, so the loadings and the residual variances can be extracted in
+the usual way, and the mapping matrix follows from @eq-sam-mapping-ml:
+
+```{r}
+est <- lavInspect(fit_sam, "est")
+LAMBDA <- est$lambda
+THETA  <- est$theta
+M <- solve(t(LAMBDA) %*% solve(THETA) %*% LAMBDA) %*%
+     t(LAMBDA) %*% solve(THETA)
+round(M, 3)
+max(abs(M %*% LAMBDA - diag(3)))  # M Lambda = I
+```
+
+The mapping matrix has one row per latent variable and one column per
+observed indicator; note its block structure (every factor has its own
+measurement block here, so the row of `f1` only involves `y1`--`y3`, and
+so on). Because the ML mapping matrix is the factor score matrix of the
+Bartlett method, `lavPredict()` returns the same matrix:
+
+```{r}
+fs <- lavPredict(fit_sam, method = "Bartlett", fsm = TRUE)
+max(abs(attr(fs, "fsm")[[1]] - M))
+```
+
+Next, we compute the two building blocks of @eq-sam-veta and their
+difference:
+
+```{r}
+S <- lavInspect(fit_sam, "sampstat")$cov
+var_fs  <- M %*% S %*% t(M)        # covariance matrix of the factor scores
+var_err <- M %*% THETA %*% t(M)    # the measurement error part
+var_eta <- var_fs - var_err
+round(var_eta, 3)
+```
+
+This is indeed the matrix that step 2 has used. The structural model of
+step 2 is itself a fitted lavaan object, which can be extracted with
+`lavInspect()`; its "sample statistics" are the estimated latent moments:
+
+```{r}
+fit_struc <- lavInspect(fit_sam, "sam_struc_fit_object")
+max(abs(lavInspect(fit_struc, "sampstat")$cov - var_eta))
+```
+
+The ratio of the diagonal elements of
+$\widehat{\lavVar(\lavEta)}$ and
+$\mathbf{M}\lavSampleCov\mathbf{M}^{\prime}$ is the model-based
+reliability of the factor scores: the proportion of factor-score
+variance that is due to the true latent variable rather than to measurement
+error. These values are printed in the
+`summary()` header of a SAM object (see @sec-sam-summary):
+
+```{r}
+round(diag(var_eta) / diag(var_fs), 3)
+```
+
+When the model contains a mean structure, the latent means are computed
+from @eq-sam-eeta; in a default single-group analysis (with saturated,
+freely estimated indicator intercepts) the estimated latent means are zero,
+but they become informative in multiple-group settings with cross-group
+intercept constraints.
+
+One caveat remains. Nothing guarantees that the difference
+in @eq-sam-veta is positive definite: in small samples, or when the
+reliability is low, the subtracted measurement error part can be too
+large. By default, lavaan guards against this with a small-sample
+correction that leaves the result untouched in the vast majority of
+analyses (the running example included). This safeguard, and two further
+small-sample devices, are discussed in @sec-sam-smallsample.
+
+### Fitting the structural model {#sec-sam-strucfit}
+
+Step 2 of local SAM takes the structural part of the model, and fits it
+with an ordinary lavaan call in which the estimated latent moments play
+the role of the data. For the running example, we can do this by hand: the
+structural part is a path model among `f1`, `f2` and `f3`, and the latent
+variance matrix is available from the structural fit object:
+
+```{r}
+model_struc <- '
+    f2 ~ f1
+    f3 ~ f2 + f1
+'
+var_eta <- lavInspect(fit_struc, "sampstat")$cov
+fit_byhand <- sem(model_struc, sample_cov = var_eta, sample_nobs = 300,
+                  sample_cov_rescale = FALSE)
+round(rbind(byhand = coef(fit_byhand),
+            sam    = coef(fit_sam)[names(coef(fit_byhand))]), 3)
+```
+
+This is the "fitting a model to summary statistics" mode of
+@sec-providing-sample-stats, with two special ingredients. The "sample"
+covariance matrix is the estimated latent variance matrix (with the
+estimated latent means as the "sample" means if the model has a mean
+structure). And, whenever it can be computed, `sam()` also supplies (via
+the `nacov` argument) the estimated asymptotic covariance
+matrix of the latent statistics themselves, $\hat{\lavGamma}_{\lavEta}$,
+which drives the corrected test
+statistic (@sec-sam-test) and several of the standard error methods
+(@sec-sam-se). Our by-hand fit leaves this ingredient out, so its standard
+errors and test statistic are the naive ones.
+
+This example deserves attention beyond its role in SAM, because it
+is a template. Everything `sam()` does is, in the end, expressed through
+lavaan's public interface: parameter tables are subsetted and refitted,
+moments and their asymptotic covariance matrices are passed to an
+ordinary lavaan call, and the results are assembled back into a
+parameter table. Nothing in the statistical logic requires access to
+lavaan's internals. In that sense, `sam()` is an example of how new
+methods can be built on top of lavaan rather than inside it. This is
+the pattern that is recommended in @sec-epilogue-extending.
+
+The default estimator in this step is ML; alternative
+options for the structural fit only can be passed via the `struc_args`
+argument. They are processed exactly like the options of `lavaan()`
+itself (aliases and both spellings of the names included) and take
+precedence over the common options given as top-level arguments of
+`sam()`. Observed exogenous covariates that appear in the structural part
+are carried along in the latent variance matrix as (pseudo-)latent
+variables, exactly as described in @sec-ov-structural.
+
+Note that the structural model must be identified from the latent moments
+alone: step 2 uses only the latent variance matrix (and the latent means),
+so it cannot obtain
+identification from the measurement part the way a joint model sometimes
+can (e.g., a non-recursive system without instruments). If the structural
+part has more free parameters than there are latent moments, `sam()` stops
+with an explicit error message.
+
+With `std_lv = TRUE`, the latent variables are standardized in step 1, and
+the latent variance matrix that enters step 2 is a correlation matrix. In
+the structural part, the variances of the exogenous latent variables then
+stay fixed to one, so that the latent covariances are correlations, also
+when the structural part restricts them (a covariance that is fixed to a
+value, or equality constraints among the covariances). The unit variances
+are not counted as sample statistics (they are one by construction), and
+the degrees of freedom of the structural part are the same as in the
+marker-variable metric. For an endogenous latent variable, only the total
+variance equals one: its residual variance is an ordinary free parameter
+of step 2, and it is reported with a standard error.
+
+## Global SAM {#sec-sam-global}
+
+With `sam_method = "global"`, step 1 is identical, but step 2 returns to
+the original sample statistics: the full model is re-fitted with all
+measurement parameters fixed at their step-1 values $\hat{\lavPar}_1$, so
+that only the structural parameters are free.
+The estimation now uses the joint discrepancy function
+$F(\lavSampleStats, \lavMomentStructure(\hat{\lavPar}_1, \lavPar_2))$,
+minimized over $\lavPar_2$ only.
+
+Local and global SAM generally give very similar (but not identical)
+structural estimates; when the structural part is saturated, the two
+coincide (up to convergence tolerance), because the joint model can then
+reproduce any admissible latent variance matrix. Differences appear when
+the structural part is restricted: local SAM minimizes a discrepancy in the
+space of latent moments, while global SAM weighs the residuals at the level
+of the observed moments. Global SAM has two practical drawbacks: it is not
+available in closed form (a full nonlinear optimization over $\lavPar_2$ is
+still needed, although it is much smaller and better behaved than the
+system-wide one), and there is no natural notion of "fit of the structural
+part given the measurement part": `fitMeasures()` reports the usual
+statistics of the joint model, with a warning that their behavior under
+two-step estimation has not been studied. On the other hand, global SAM
+imposes no rank conditions on $\lavMMLambda$.
+
+For model testing, global SAM has its own corrected statistic: the
+rescaled test of @YuanChan2002, requested as `test = "yuan.chan"`, which is
+the default for `sam_method = "global"` (see @sec-sam-test-global).
+
+## Relation to factor score regression {#sec-sam-fsr}
+
+Setting `sam_method = "fsr"` skips the bias correction: the structural
+model is fitted to the variance matrix of the factor scores themselves,
+
+$$
+\widehat{\lavVar(\hat{\lavEta})} =
+  \mathbf{M}\lavSampleCov\mathbf{M}^{\prime},
+$$ {#eq-sam-fsr}
+
+which, by @eq-sam-fs-decomp, overestimates the latent variances by
+$\mathbf{M}\lavMMTheta\mathbf{M}^{\prime}$. This is naive factor score
+regression with Bartlett scores (when `m_method = "ML"`): the well-known
+result that regressions among factor scores are biased, attenuated or
+inflated depending on the score type and on which side of the equation the
+scores appear [@Croon2002; @SkrondalLaake2001; @DevliegerMayerRosseel2016],
+applies in full, and @sec-fs-twostep (in the chapter on factor scores)
+discusses this bias in detail. The option exists mainly for pedagogical
+and benchmarking purposes; there is no good reason to use it in applied
+work. Note the sequence of equivalences: naive FSR (@eq-sam-fsr) is local
+SAM without the subtraction of the measurement error part, and local SAM
+is therefore exactly factor score regression with the Wall--Amemiya/Croon
+correction, applied blockwise and embedded in the general SEM framework.
+The `alpha_correction` option (@sec-sam-alpha) interpolates between the
+two extremes.
+
+The experimental `sam_method = "cfsr"` produces corrected results via a
+different computational route, the consistent factor score regression of
+@BogaertLohRosseel2026: it transforms the mapping matrix by the
+correlation-preserving transformation for Bartlett-type scores (the same
+transformation that implements the `transform = TRUE` option of
+`lavPredict()`), such that the covariance
+matrix of the resulting corrected factor scores estimates
+$\lavVar(\lavEta)$ directly. This is useful when actual casewise scores
+with the right covariance structure are needed, but for ordinary SAM
+analyses it offers no advantage over `sam_method = "local"`.
+
+## The `sam()` function {#sec-sam-function}
+
+A typical call to `sam()` names the model and the data and, at most, a
+few arguments. As an example, we use a well-known real dataset: the
+industrialization and political democracy example [@BollenBook1989], with
+three latent variables and a small sample ($\lavSampleNobs = 75$):
+
+```{r}
+model_pd <- '
+  # measurement part
+    ind60 =~ x1 + x2 + x3
+    dem60 =~ y1 + a*y2 + b*y3 + c*y4
+    dem65 =~ y5 + a*y6 + b*y7 + c*y8
+  # structural part
+    dem60 ~ ind60
+    dem65 ~ ind60 + dem60
+  # residual covariances
+    y1 ~~ y5
+    y2 ~~ y4 + y6
+    y3 ~~ y7
+    y4 ~~ y8
+    y6 ~~ y8
+'
+```
+
+The call below spells out the arguments that matter most; except for
+`mm_list`, they are set to their current default values:
+
+```{r}
+fit_pd <- sam(model_pd, data = PoliticalDemocracy,
+              sam_method = "local",
+              mm_list    = list(ind = "ind60", dem = c("dem60", "dem65")),
+              mm_args    = list(bounds = "wide.zerovar"),
+              struc_args = list(estimator = "ML"),
+              se         = "default")
+```
+
+We use two measurement blocks, one for `ind60`, and one joint block for
+`dem60` and `dem65` (which are linked by correlated residuals, so
+the automatic detection would join them as well).
+The `sam_method` argument selects the variant: `"local"`, `"global"`,
+`"fsr"`, or the experimental `"cfsr"`. The `mm_list` argument defines the
+measurement blocks as a list of latent variable names (@sec-sam-blocks);
+when it is omitted, the blocks are detected automatically, with one block
+per set of linked factors. The next two arguments are lists of lavaan
+options that apply to one step only: `mm_args` to the measurement blocks
+of step 1, and `struc_args` to the structural fit of step 2. Any other
+lavaan option (see `lavOptions()`) can be given directly in the call, and
+then applies to both steps. The `se` argument selects the standard errors
+of the structural parameters; its default chooses a method that suits the
+analysis at hand, here the local standard errors (@sec-sam-se).
+
+The remaining arguments are introduced where they are needed, and `?sam`
+lists them all. The most important one is `local_options`, a list that
+collects the settings of local SAM: the mapping matrix (`m_method`,
+@sec-sam-mapping), the lambda correction (`lambda_correction`,
+`lambda1_floor` and `lambda2_floor`, @sec-sam-lambda), the alpha correction
+(`alpha_correction`, @sec-sam-alpha), the correction for the attenuation of
+the latent correlations (`bias_correction`, @sec-sam-attenuation), and a
+few settings for two-level models and latent interactions
+(@sec-sam-limitations and @sec-sam-interactions); an example of its use
+is given in @sec-sam-lambda. The `bootstrap`
+argument holds the settings that are used when `se = "bootstrap"`. All
+argument names, and the element names of the list-valued arguments as
+well, use underscores.
+
+### The summary output {#sec-sam-summary}
+
+We return to our running example:
+
+```{r}
+summary(fit_sam)
+```
+
+The output differs from a regular `sem()` summary in several places. The
+banner reports the SAM approach, and a SAM-specific header block reports
+the SAM method, the mapping matrix method, the number of measurement
+blocks, and the estimators used in each step. Next comes a
+block-by-block table with the local fit of each measurement block: the
+number of indicators, and the block's own chi-square statistic and degrees
+of freedom. Here, the table is not very informative: every block is a
+just-identified one-factor model with three indicators (zero degrees of
+freedom). A more informative table is shown below.
+
+The `Model-based reliability latent variables` line reports the
+reliabilities of the factor scores that we computed by hand
+in @sec-sam-veta. Low values (say, below 0.6) signal blocks whose factor
+scores are noisy; the bias correction is then substantial, and the
+small-sample corrections of @sec-sam-lambda and @sec-sam-alpha become
+relevant.
+
+Between the reliabilities and the next block, a note appears when the
+predicted small-sample attenuation of a latent correlation
+(@sec-sam-attenuation) is at least 0.05 in absolute value; here, with
+reasonably reliable indicators and 300 observations, there is none.
+
+The `Summary Information Structural part` block reports fit measures for
+the structural model given the measurement part; in this example the
+structural part is saturated (three regression coefficients plus three
+(residual) variances exhaust the six latent moments), so the fit is
+trivially perfect. @sec-sam-fit discusses these quantities for a
+restricted structural model.
+
+Finally, the parameter estimates table is printed as usual. The
+`Standard errors  Local` line signals that the standard errors of the
+structural parameters account for step-1 uncertainty, and the
+`Information bread` line belongs to this type of standard errors
+(@sec-sam-se-local). The
+measurement parameters display their step-1 (block-level) standard
+errors.
+
+Two elements of the header are only informative in less favorable
+circumstances. For the political democracy example, the
+header (the argument `estimates = FALSE` suppresses the table with the
+parameter estimates) looks as follows:
+
+```{r}
+summary(fit_pd, estimates = FALSE)
+```
+
+The block table is now informative: the `ind60` block is again
+just-identified, but the joint `dem60`/`dem65` block has a chi-square of
+15.3 on 16 degrees of freedom: the measurement part fits
+well, and we know this before any structural assumption enters the
+analysis. In addition, a `Note` is printed: in this small sample, the
+safeguard that keeps the latent variance matrix positive definite (the
+lambda correction of @sec-sam-lambda) was needed. The note reports the
+multiplier $\lambda^{\star}$ that was used. A single line means that the
+truncation has little practical consequence for the regression
+coefficients (this is the benign case of an almost perfectly predicted
+latent outcome, `dem65`); if the consequences are substantial, the note
+warns that the structural estimates may be biased, and shows the two
+diagnostics that are explained in @sec-sam-lambda. When no truncation
+engaged, which is the usual case, the note is absent.
+
+### Comparing the methods {#sec-sam-compare}
+
+For a correctly specified model, the SAM estimates hardly differ from
+the system-wide ones. This is to be
+expected, since all methods are consistent under correct specification:
+
+```{r}
+#| message: false
+fit_global <- sam(model, data = Data, sam_method = "global")
+fit_fsr    <- sam(model, data = Data, sam_method = "fsr")
+fit_sem    <- sem(model, data = Data)
+
+extract <- function(fit) {
+  pe <- parameterEstimates(fit)
+  pe <- pe[pe$op == "~", ]
+  out <- sprintf("%5.3f (%5.3f)", pe$est, pe$se)
+  names(out) <- paste0(pe$lhs, "~", pe$rhs)
+  out
+}
+data.frame(pop    = c(0.4, 0.4, 0.5),
+           local  = extract(fit_sam),
+           global = extract(fit_global),
+           fsr    = extract(fit_fsr),
+           sem    = extract(fit_sem))
+```
+
+Local and global SAM agree to all printed digits (the structural part is
+saturated; see @sec-sam-global), and both are close to the `sem()`
+solution; the differences with the population values (which can be compared
+directly, because all the marker indicators have the same population
+loading) are well within sampling error. The naive FSR estimates, however,
+are visibly attenuated: all three coefficients are smaller than those of
+the three consistent methods fitted to the very same sample, most clearly
+for `f3 ~ f1` (0.367, against 0.43--0.46 for the other methods, and a
+population value of 0.5), although the measurement quality is decent
+(reliabilities around 0.77--0.86). A single sample can be misleading,
+though: for `f2 ~ f1`, where the consistent methods happen to be too large
+in this sample, the attenuated FSR estimate is closest to the population
+value. It is the systematic downward bias that makes naive FSR
+inconsistent, and with less reliable indicators this bias becomes large.
+
+## Standard errors {#sec-sam-se}
+
+The `se` argument of `sam()` has its own set of options, listed in
+@tbl-sam-se. The central issue is always the same: the step-2 estimates
+$\hat{\lavPar}_2$ depend on the step-1 estimates $\hat{\lavPar}_1$, and
+standard errors that ignore the sampling variability of $\hat{\lavPar}_1$
+are too small.
+
+| `se=` | Description |
+|:------|:------------|
+| `"default"` | The current default: `"local"` whenever the local standard errors are available, `"local.nt"` when only summary statistics are provided, and `"twostep"` otherwise (global SAM in particular) |
+| `"local"` | Sandwich standard errors computed entirely in the structural space, using $\hat{\lavGamma}_{\lavEta}$ (@eq-sam-gamma-eta); local methods only; the only two-step-corrected option for PML and for latent interactions |
+| `"local.nt"` | As `"local"`, but with the normal-theory $\hat{\lavGamma}^{\mathrm{NT}}$ |
+| `"twostep"` | Classic two-step correction based on the joint (expected) information matrix; assumes the distributional assumptions of the estimator hold; replaced by `"local"` when the plug-in bias correction of the latent correlations was applied (@sec-sam-attenuation) |
+| `"twostep.robust"` | Robust (sandwich) two-step correction along the lines of @YuanChan2002, using the ADF $\hat{\lavGamma}$; automatic replacement for `"twostep"` with categorical data, clustered data, `conditional_x = TRUE`, or measurement blocks that are fitted with a multi-stage estimator (IV, JS, JSA, MGM) |
+| `"twostep.huber.white"` | Experimental casewise-score variant (stacked Murphy--Topel-type sandwich); continuous ML data, single level, no equality constraints; falls back to `"twostep.robust"`/`"twostep"` otherwise |
+| `"naive"` | Standard errors of the step-2 structural fit, treating the estimated latent moments as observed data; step-1 uncertainty ignored |
+| `"standard"` | $(1/\lavSampleNobs)\,\mathbf{I}_{22}^{-1}$ from the joint information matrix; step-1 uncertainty ignored |
+| `"bootstrap"` | Nonparametric bootstrap of the entire two-step procedure (whole clusters are resampled when the data are clustered); see the `bootstrap` argument |
+| `"none"` | No standard errors |
+: Options for the `se` argument of `sam()`. {#tbl-sam-se tbl-colwidths="[24,76]"}
+
+The current default, `se = "default"`, is resolved according to the
+setting. The local standard errors (`se = "local"`, @sec-sam-se-local)
+are used whenever they are available, which includes the local approach
+with complete or incomplete, continuous or categorical, single-group or
+multiple-group, and clustered data. They do not rely on normality, and
+they remain valid when the measurement model is misspecified; in
+simulations, they were closer to the empirical standard deviations of the
+estimates than the classic two-step standard errors when the data are not
+normal or when the measurement model is misspecified (an omitted
+cross-loading, for example), and they had better coverage in small
+samples. When only summary statistics are provided (and no `nacov`
+argument), the normal-theory variant `se = "local.nt"` is used. The
+classic two-step standard errors (`se = "twostep"`, @sec-sam-se-twostep)
+are the default for global SAM, and for the settings where the covariance
+matrix of the latent statistics is not available in lavaan
+`r lav_version` (two-level models with multiple groups, missing data or
+categorical data). In earlier versions of lavaan, the default was
+`se = "twostep"` in all settings; a call with an explicit
+`se = "twostep"` still gives those standard errors. The `Standard errors`
+line in the `summary()` output always shows the method that was used.
+
+### Local standard errors {#sec-sam-se-local}
+
+The local standard errors (`se = "local"`) stay entirely within the
+structural space. They
+rest on the estimated asymptotic covariance matrix of the
+latent statistics $(\widehat{\lavE(\lavEta)},
+\mathrm{vech}(\widehat{\lavVar(\lavEta)}))$, which lavaan computes at
+the end of step 1. Since these statistics are a
+(differentiable) function of the observed sample statistics
+$\lavSampleStats$ (through @eq-sam-veta, @eq-sam-eeta, and the step-1
+estimator $\hat{\lavPar}_1(\lavSampleStats)$), the delta method gives
+
+$$
+\hat{\lavGamma}_{\lavEta} =
+  \mathbf{J}\, \hat{\lavGamma} \, \mathbf{J}^{\prime},
+\qquad
+\mathbf{J} = \frac{\partial\,
+  (\widehat{\lavE(\lavEta)}, \mathrm{vech}(\widehat{\lavVar(\lavEta)}))}
+  {\partial\, \lavSampleStats^{\prime}},
+$$ {#eq-sam-gamma-eta}
+
+where $\hat{\lavGamma}$ is the (by default unbiased, ADF) sample estimate
+of the asymptotic covariance matrix of $\lavSampleStats$ (see
+@sec-gamma-est). The jacobian $\mathbf{J}$ is available analytically.
+Like the latent moments themselves, the matrix
+$\hat{\lavGamma}_{\lavEta}$ is passed on to the structural fit, where it
+can be inspected (for the running example, with the structural fit object
+of @sec-sam-veta):
+
+```{r}
+round(lavInspect(fit_struc, "gamma"), 3)
+```
+
+The structural fit of step 2 thus receives
+$\hat{\lavGamma}_{\lavEta}$ as the asymptotic
+covariance matrix of its "sample" statistics, so its own
+`se = "robust.sem"` sandwich
+
+$$
+\widehat{\lavVar}(\hat{\lavPar}_2) = \frac{1}{\lavSampleNobs}
+  \left(\hat{\lavDelta}_{s}^{\prime}\mathbf{W}_{s}\hat{\lavDelta}_{s}\right)^{-1}
+  \hat{\lavDelta}_{s}^{\prime}\mathbf{W}_{s}\,
+  \hat{\lavGamma}_{\lavEta}\,
+  \mathbf{W}_{s}\hat{\lavDelta}_{s}
+  \left(\hat{\lavDelta}_{s}^{\prime}\mathbf{W}_{s}\hat{\lavDelta}_{s}\right)^{-1}
+$$ {#eq-sam-local-se}
+
+(with $\hat{\lavDelta}_s$ and $\mathbf{W}_s$ the jacobian and weight matrix
+of the structural model with respect to the latent moments) is a valid
+estimate of the step-2 covariance matrix, including the step-1
+uncertainty, because $\hat{\lavGamma}_{\lavEta}$ already contains it.
+As written, the bread of @eq-sam-local-se is the expected information of
+the structural model. In lavaan, however, the bread is based on the
+observed information (the Hessian of the structural fit function) by
+default, for the same reason as in the categorical setting
+(@sec-cat-setest): the expected bread is only correct if the structural
+model fits perfectly. Whenever the structural model restricts the moments
+of an equation's own predictors (for example, two endogenous predictors
+without a residual covariance), the expected bread understates the sampling
+variability under misspecification, while the observed bread remains
+correct. If every equation reproduces the moments of its own predictors
+(for example, when all the predictors are exogenous), the two breads
+coincide and nothing changes. The expected bread remains available via
+`struc_args = list(information_bread = "expected")`, and `summary()`
+reports the bread that was used (@sec-se-robust).
+
+This route linearizes the actual local two-step estimator rather than the
+joint one, and it is the required (and only) two-step-corrected option in
+settings where the joint information matrix does not describe the local
+estimator: latent interaction models, PML estimation, and two-level local
+SAM (single-group, continuous, complete data). Under
+`conditional_x = TRUE`, the `"twostep.robust"` option is computed through
+this same structural-space sandwich and coincides with `se = "local"`. The
+variant `se = "local.nt"` replaces the ADF $\hat{\lavGamma}$ inside
+@eq-sam-gamma-eta by its normal-theory counterpart.
+
+The local standard errors imply `fixed_x = FALSE`: if the structural part
+contains observed exogenous covariates, their variances and covariances
+are shown as free parameters, with standard errors. The point estimates
+are not affected.
+
+With `std_lv = TRUE`, the jacobian $\mathbf{J}$ of @eq-sam-gamma-eta
+includes the standardization of the latent variables, and the unit
+variances are treated as constants. The local standard errors of the
+structural coefficients are then identical to the standard errors that
+`standardizedSolution()` reports for the same model in the
+marker-variable metric (fitted with `se = "local"`).
+
+### The classic two-step correction {#sec-sam-se-twostep}
+
+The option `se = "twostep"`, the default for global SAM, implements the
+classic correction for two-stage estimation. Let $\mathbf{I}(\lavPar)$ denote the (unit, expected)
+information matrix of the joint model, evaluated at the SAM estimates,
+and partition it according to @eq-sam-partition:
+
+$$
+\mathbf{I} = \begin{pmatrix}
+  \mathbf{I}_{11} & \mathbf{I}_{12} \\
+  \mathbf{I}_{21} & \mathbf{I}_{22}
+\end{pmatrix},
+$$ {#eq-sam-info-partition}
+
+where the indices 1 and 2 refer to the step-1 (measurement) and step-2
+(structural) parameters, respectively. If $\lavPar_1$ were truly known,
+the covariance matrix of $\hat{\lavPar}_2$ would be estimated by
+
+$$
+\mathbf{V}_2 = \frac{1}{\lavSampleNobs}\,\mathbf{I}_{22}^{-1}
+$$ {#eq-sam-v2}
+
+(this is what `se = "standard"` reports). Because $\hat{\lavPar}_1$ is
+estimated, a linearization of the step-2 estimating equations around the
+true $\lavPar_1$ adds a second component that propagates the step-1
+covariance matrix
+$\hat{\lavParNACOV}_{11} = \widehat{\lavVar}(\hat{\lavPar}_1)$ (the
+block-diagonal matrix assembled in step 1; see @sec-sam-blocks) through
+the cross-information $\mathbf{I}_{21}$:
+
+$$
+\mathbf{V}_1 = \mathbf{I}_{22}^{-1} \, \mathbf{I}_{21}\,
+  \hat{\lavParNACOV}_{11}\,
+  \mathbf{I}_{12} \, \mathbf{I}_{22}^{-1},
+$$ {#eq-sam-v1}
+
+and the reported covariance matrix of the structural estimates is
+
+$$
+\widehat{\lavVar}(\hat{\lavPar}_2) = \mathbf{V}_2 + \mathbf{V}_1.
+$$ {#eq-sam-twostep}
+
+Since $\mathbf{V}_1$ is positive semidefinite, the two-step standard
+errors are never smaller than the `"standard"` ones; the difference
+grows with the measurement uncertainty. When the structural part contains
+equality constraints, $\mathbf{I}_{22}^{-1}$ is replaced by the
+constraint-augmented inverse (the same device as in @sec-constraints).
+
+One setting needs a more general formula. The decomposition in
+@eq-sam-twostep assumes that the step-2 estimating equations and the
+step-1 estimates are uncorrelated. With `std_lv = TRUE` and regressions
+among the latent variables, this no longer holds: the total variance of an
+endogenous latent variable is a function of the structural parameters, and
+the step-1 estimates are expressed in that scale. For
+`se = "twostep"`, lavaan then uses the stacked formula of
+@sec-sam-se-robust, which keeps the cross-term between the two steps, but
+with the normal-theory version of $\hat{\lavGamma}$ (evaluated at the
+model-implied moments) instead of the ADF estimate. This is still a
+normal-theory two-step correction, but it is no longer the sum of two
+positive semidefinite terms, and a two-step standard error can be
+slightly smaller than the `"standard"` one. The general formula is used
+for continuous, single-level data (complete, or with `missing = "ml"`)
+and ML estimation; in the other settings, the classic formula is
+retained.
+
+The two components of @eq-sam-twostep can be separated by fitting the
+model twice, once with `se = "standard"` and once with
+`se = "twostep"`; the correction term is what the second adds to the
+first:
+
+```{r}
+fit_sam_std <- sam(model, data = Data, se = "standard")
+fit_sam_two <- sam(model, data = Data, se = "twostep")
+pt  <- parTable(fit_sam_two)
+idx <- which(pt$step == 2 & pt$free > 0)   # the structural parameters
+se_standard <- parTable(fit_sam_std)$se[idx]
+se_twostep  <- pt$se[idx]
+data.frame(par        = paste0(pt$lhs, pt$op, pt$rhs)[idx],
+           standard   = round(se_standard, 3),
+           correction = round(sqrt(se_twostep^2 - se_standard^2), 3),
+           twostep    = round(se_twostep, 3))
+```
+
+The step-1 correction is far from negligible here: for the regression
+coefficient `f3 ~ f2`, ignoring the correction term (0.047) would
+understate the standard error by more than a fifth (0.059 instead of
+0.076), and for the (residual) variances the correction term is about as
+large as the standard term. A side-by-side comparison of
+the naive, the two-step and the (default) local standard errors for the
+structural regression coefficients makes the same point:
+
+```{r}
+fit_naive <- sam(model, data = Data,
+                 se = "naive")
+se_of <- function(fit) {
+  pe <- parameterEstimates(fit)
+  pe$se[pe$op == "~"]
+}
+data.frame(par     = c("f2~f1", "f3~f2", "f3~f1"),
+           naive   = round(se_of(fit_naive), 3),
+           twostep = round(se_of(fit_sam_two), 3),
+           local   = round(se_of(fit_sam), 3),
+           sem     = round(se_of(fit_sem), 3))
+```
+
+The naive standard errors are much too small: they treat the latent
+variables as if they were observed without error. The two-step and the
+local standard errors, by contrast, are close to each other and to the
+system-wide `sem()` ones, as the theory predicts for normal data and a
+correctly specified model [@RosseelLoh2024].
+
+### The robust two-step correction {#sec-sam-se-robust}
+
+The classic correction assumes that the (expected) information matrix
+correctly describes the sampling variability of both steps (essentially,
+multivariate normality for ML). The robust variant
+`se = "twostep.robust"` drops that assumption, following the estimating
+equations approach of @YuanChan2002. Three additional ingredients are
+computed:
+
+*   $\mathbf{P} = \partial \hat{\lavPar}_1 / \partial
+    \lavSampleStats^{\prime}$, the influence of the sample statistics on
+    the step-1 estimates, assembled block by block;
+
+*   the ADF estimate $\hat{\lavGamma}$ of the asymptotic covariance matrix
+    of the sample statistics (@sec-gamma-est);
+
+*   the robust "meat" pieces
+    $\mathbf{V}_{22} = \hat{\lavDelta}_2^{\prime}\mathbf{W}
+    \hat{\lavGamma}\mathbf{W}\hat{\lavDelta}_2$,
+    $\mathbf{V}_{21} = \hat{\lavDelta}_2^{\prime}\mathbf{W}
+    \hat{\lavGamma}\mathbf{P}^{\prime}$ and
+    $\mathbf{V}_{11} = \mathbf{P}\hat{\lavGamma}\mathbf{P}^{\prime}$,
+    where $\hat{\lavDelta}_2$ contains the structural columns of the joint
+    model jacobian and $\mathbf{W}$ is the weight matrix of the estimator.
+
+These replace the information-matrix-based quantities in @eq-sam-v2 and
+@eq-sam-v1 by their sandwich counterparts, exactly as `se = "robust.sem"`
+generalizes `se = "standard"` in the one-step setting (@sec-se-robust). In
+several settings, `sam()` automatically replaces `"twostep"` by
+`"twostep.robust"` because the classic formula is known to be invalid
+there: with categorical data (where the model-based information
+understates the variability of the DWLS estimator), with single-level
+clustered data (`cluster=`), with `conditional_x = TRUE` combined with
+a local method, and when the measurement blocks are fitted with one of the
+multi-stage estimators of chapter -@sec-ms (the classic formula assumes
+that the blocks are estimated by ML). The
+experimental `se = "twostep.huber.white"` computes the
+same stacked sandwich with a casewise-score meat (the two-step analogue
+of `se = "robust.huber.white"`) and is currently limited to continuous
+single-level ML settings (complete data or `missing = "ml"`) without
+equality constraints.
+
+The standard errors of local SAM were evaluated in the simulation studies
+of @CanRosseel2025. With normal data, the classic two-step standard errors
+perform well. With nonnormal data they are biased, in particular in
+smaller samples. The robust two-step standard errors reduce this bias in
+larger samples, but some underestimation remains in small samples and
+under misspecification; in those settings, the nonparametric bootstrap
+(@sec-sam-se-bootstrap) was the most reliable option.
+
+### Bootstrap standard errors {#sec-sam-se-bootstrap}
+
+Finally, `se = "bootstrap"` resamples the data and re-runs the entire
+two-step procedure on each bootstrap sample, which automatically
+captures the step-1
+uncertainty at the cost of computation time:
+
+```{r}
+#| eval: false
+fit_boot <- sam(model, data = Data,
+                se = "bootstrap", bootstrap = list(R = 1000L))
+```
+
+When the data are clustered, whole clusters are resampled. The
+`bootstrap` argument also accepts a single number, which is interpreted as
+`R`.
+
+## Model fit for SAM objects {#sec-sam-fit}
+
+Because a local SAM analysis never fits the joint model, the usual global
+chi-square statistic does not exist. Instead, the natural object of
+interest is the fit of the structural part, conditional on the (fixed)
+measurement model of step 1. To make this concrete, we deliberately
+misspecify the structural part of the running example by omitting the
+direct path `f3 ~ f1`, the same misspecification that we studied at the
+population level in @sec-sam-propagation:
+
+```{r}
+model_res <- '
+    f1 =~ y1 + y2 + y3
+    f2 =~ y4 + y5 + y6
+    f3 =~ y7 + y8 + y9
+    f2 ~ f1
+    f3 ~ f2          # the path f1 -> f3 is omitted
+'
+fit_res <- sam(model_res, data = Data)
+```
+
+### The corrected structural test {#sec-sam-test}
+
+The structural fit of step 2 produces a chi-square statistic with one
+degree of freedom (six latent moments minus five free structural
+parameters). But its "standard" version is not asymptotically
+chi-square distributed: it treats the estimated latent variance matrix as
+if it were the sample covariance matrix of $\lavSampleNobs$ direct
+observations on the latent variables, ignoring both the measurement error
+adjustment and the step-1 estimation uncertainty that this matrix
+contains.
+
+The remedy uses a quantity that was introduced above: the matrix
+$\hat{\lavGamma}_{\lavEta}$ of @eq-sam-gamma-eta, the estimated asymptotic
+covariance matrix of the latent statistics, which is also behind the local
+standard errors (@sec-sam-se-local). The standard structural
+statistic is rescaled by
+the Satorra--Bentler correction of @sec-test-sb, but now the
+"$\lavGamma$" in the scaling factor is $\hat{\lavGamma}_{\lavEta}$, so the
+correction absorbs the step-1 uncertainty. This corrected structural
+test is computed by default for `sam_method = "local"` whenever
+$\hat{\lavGamma}_{\lavEta}$ is available, regardless of which standard errors were
+requested:
+
+```{r}
+lavTest(fit_res, output = "text")
+```
+
+The contrast is large: the naive statistic (96.8) greatly exaggerates the
+evidence against the structural restriction; the corrected statistic (27.4)
+is the one to report. Here it still rejects the restriction clearly,
+as it should, since the omitted path is a substantial one (0.5) in the
+population. Both are stored with the fitted object (as the `"standard"`
+and `"satorra.bentler"` tests), following the usual conventions of
+@sec-test.
+
+The Satorra--Bentler scaled statistic is the default, but the `test`
+argument of `sam()` accepts any other member of the Satorra--Bentler
+family of @sec-test-sb for the structural test: `"mean.var.adjusted"`,
+`"scaled.shifted"`, and their `"corrected"` versions,
+`"mean.var.adjusted.corrected"` and `"scaled.shifted.corrected"`. The
+corrected versions replace the biased plug-in estimate of the second-order
+trace by the unbiased estimator of @Hayakawa2019 (@sec-test-corrected).
+That estimator needs casewise contributions to the moments, which a
+structural fit on the latent moments does not have as such; but
+$\hat{\lavGamma}_{\lavEta}$ is itself a casewise crossproduct, and its
+rows take the place of the casewise moment vectors. The corrected tests are
+available for single-group, single-level models with continuous
+indicators, with or without latent interactions, except with
+`se = "local.nt"` (they are dropped with a warning in the other settings).
+Several tests can be requested at once, for instance
+`test = c("satorra.bentler", "mean.var.adjusted.corrected")`. The `test`
+(or `scaled_test`) argument may be given at the top level of `sam()` or
+inside `struc_args`; the latter takes precedence, with a warning when both name
+different tests. The measurement blocks of step 1 inherit the top-level
+`test` argument as well (unless `mm_args` overrides it): when a scaled
+test is requested, the block table of `summary()` shows the first scaled
+statistic of each block (columns `Chisq.scaled` and `Df.scaled`) and
+names the test below the table; otherwise it shows the standard
+chi-square statistic, as in the examples above.
+
+### Fit measures {#sec-sam-fitmeasures}
+
+For a local SAM object, `fitMeasures()` reports on the structural
+fit: the reported quantities describe the
+structural part only, conditional on the measurement model, and a note
+says so explicitly. The scaled/robust versions are based on the corrected
+test; the baseline model is the independence model among the latent
+variables, fitted to the same latent moments and corrected with the
+same $\hat{\lavGamma}_{\lavEta}$:
+
+```{r}
+fitMeasures(fit_res, c("chisq", "df", "pvalue",
+                       "chisq_scaled", "pvalue_scaled",
+                       "cfi_robust", "rmsea_robust", "srmr"))
+```
+
+The same corrected values appear in the `Summary Information Structural
+part` block of `summary()`. They are the fit measures of the underlying
+structural fit object, the regular lavaan object that we extracted with
+`lavInspect(fit, "sam_struc_fit_object")` in @sec-sam-veta. The functions
+`lavResiduals()` and `modindices()` on a local SAM object likewise
+operate on this structural fit: the residuals are differences between
+the estimated and the structural-model-implied latent variance matrix, and the
+modification indices suggest ways to improve the structural part only.
+
+Model comparison with `lavTestLRT()` also works, provided all fitted
+objects are local SAM models sharing the same step-1 measurement model;
+the difference test then compares the structural parts, using the scaled
+(corrected) statistics:
+
+```{r}
+lavTestLRT(fit_res, fit_sam)
+```
+
+### The Yuan--Chan test for global SAM {#sec-sam-test-global}
+
+For `sam_method = "global"`, the joint model is re-fitted in step 2, so
+a global discrepancy statistic
+$T = \lavSampleNobs \, F(\lavSampleStats,
+\lavMomentStructure(\hat{\lavPar}_1, \hat{\lavPar}_2))$ exists. But again
+its naive reference distribution is wrong: the measurement parameters were
+not estimated by minimizing this discrepancy, so the usual asymptotics do
+not apply. @YuanChan2002 derived, in their model segregation framework, a
+rescaled statistic that corrects the global test for the separate (step-1)
+estimation of the measurement parameters and, at the same time, for
+non-normality. lavaan implements it as `test = "yuan.chan"`, the default
+test for global SAM (the computation reduces to a
+Satorra--Bentler rescaling in which
+the model jacobian is restricted to its structural columns and
+$\hat{\lavGamma}$ is residualized for the influence of the step-1
+estimates). The fitted object then contains both the `"standard"` and
+the `"yuan.chan"` tests, and the scaled and robust fit measures are based
+on the latter:
+
+```{r}
+#| warning: false
+fit_gres <- sam(model_res, data = Data,
+                sam_method = "global")
+fitMeasures(fit_gres, c("chisq", "df", "pvalue",
+                        "chisq_scaled", "df_scaled", "pvalue_scaled"))
+```
+
+Note that this is a test of the joint model (here with 25 degrees of
+freedom: 24 from the measurement part plus 1 structural restriction),
+whereas the corrected structural test of local SAM isolates the single
+structural degree of freedom.
+
+## Small-sample corrections {#sec-sam-smallsample}
+
+The local SAM estimator of @sec-sam-local is consistent, but in small
+samples, or with weakly reliable indicators, three problems can arise:
+the estimated latent variance matrix may fail to be positive definite, the
+bias correction may add more variance than it removes bias, and the
+estimated latent correlations are somewhat attenuated. This section
+collects the three corresponding devices. Only the first one (the lambda
+correction) is active by default, and in most analyses it changes nothing;
+readers who work with reasonably large samples and reliable indicators can
+skip this section.
+
+### The `lambda` correction {#sec-sam-lambda}
+
+Nothing guarantees that the difference in @eq-sam-veta is positive
+definite: in small samples, or when the reliability is low, the subtracted
+measurement error part can be too large. lavaan therefore applies, by default, a
+correction from the measurement error literature [@Fuller1987, p. 364]. Let
+$\lambda$ be the smallest root of
+
+$$
+\left| \, \mathbf{M}\lavSampleCov\mathbf{M}^{\prime}
+   - \lambda \, \mathbf{M}\hat{\lavMMTheta}\mathbf{M}^{\prime} \right| = 0.
+$$ {#eq-sam-lambda-root}
+
+If $\lambda \ge 1 + 1/(\lavSampleNobs-1)$, the difference is positive
+definite with a sufficient margin and @eq-sam-veta is used as is.
+Otherwise, the correction
+shrinks the subtracted term:
+
+$$
+\widehat{\lavVar(\lavEta)} =
+  \mathbf{M}\lavSampleCov\mathbf{M}^{\prime}
+  - \lambda^{\star}\,\mathbf{M}\hat{\lavMMTheta}\mathbf{M}^{\prime},
+\qquad
+\lambda^{\star} = \lambda - \frac{1}{\lavSampleNobs - 1},
+$$ {#eq-sam-lambda-star}
+
+which guarantees a positive definite result while removing as much of the
+measurement error variance as the data allow. The correction can be
+disabled with `local_options = list(lambda_correction = FALSE)`. Whenever a
+truncation was needed, the `summary()` output reports the value of
+$\lambda^{\star}$ that was used.
+
+The quantity $1/(\lavSampleNobs-1)$ in @eq-sam-lambda-star acts as a
+truncation margin (or floor): we truncate whenever $\lambda$ falls below
+one plus the margin, and the margin is what is kept between
+$\lambda^{\star}$ and $\lambda$. This classic margin has a weakness: it
+vanishes as the sample size grows, while the sample root $\lambda$ is
+downward biased, mildly so in well-separated settings, but severely
+when the bottom of the spectrum is clustered (strongly correlated factors,
+weakly reliable indicators). In such weakly identified settings, the
+classic rule could even produce structural estimates whose accuracy
+deteriorates with increasing sample size over a long pre-asymptotic range.
+The margin is therefore governed by the local option `lambda1_floor`, which
+accepts three kinds of values:
+
+*   `"debias"` (the current default): a gated rule. If the sample margin
+    $\lambda - 1$ is clearly positive, relative to its own sampling noise,
+    nothing is done, and the result is identical to the classic rule (no
+    truncation, in fact). Only when the sample margin is small is it
+    replaced by a debiased estimate of the population margin, obtained
+    from a small bootstrap of the factor scores; this margin is never
+    smaller than the classic one. The bootstrap does not touch the random
+    number stream of the user, and the results are reproducible. The
+    details of the rule are given in the implementation notes at the end
+    of this chapter.
+
+*   `"classic"`: the classic rule of @eq-sam-lambda-star.
+
+*   a single nonnegative number: a fixed margin.
+
+For the vast majority of well-behaved analyses, the debiasing step is never
+triggered and nothing changes; our running example is a case in point. We
+recompute the two building blocks of @sec-sam-veta, and obtain the
+smallest root:
+
+```{r}
+est <- lavInspect(fit_sam, "est")
+LAMBDA <- est$lambda
+THETA  <- est$theta
+M <- solve(t(LAMBDA) %*% solve(THETA) %*% LAMBDA) %*%
+     t(LAMBDA) %*% solve(THETA)
+S <- lavInspect(fit_sam, "sampstat")$cov
+var_fs  <- M %*% S %*% t(M)
+var_err <- M %*% THETA %*% t(M)
+# the smallest root of the determinantal equation
+min(Re(eigen(solve(var_err) %*% var_fs)$values))
+```
+
+The root is far above one, and no truncation is needed.
+
+The gated rule requires raw, complete, single-level, continuous data (and
+no `conditional_x`). In all other settings, including a model that is
+fitted to summary statistics only, as in @sec-sam-propagation, it falls
+back to the classic rule automatically.
+
+To illustrate the safeguard, we return to the political democracy example
+of @sec-sam-function. This
+is a small sample ($\lavSampleNobs = 75$), and one of its latent variables
+(`dem65`) is almost perfectly predicted by another one (`dem60`, the same
+construct measured five years earlier): the two correlate above 0.9, so
+that the difference in @eq-sam-veta comes close to a singular
+matrix. The `summary()` output of this analysis (@sec-sam-summary)
+contained a note about a truncation. We compute the building blocks as before, and obtain the smallest root
+$\lambda$:
+
+```{r}
+est <- lavInspect(fit_pd, "est")
+LAMBDA <- est$lambda
+THETA  <- est$theta
+M <- solve(t(LAMBDA) %*% solve(THETA) %*% LAMBDA) %*%
+     t(LAMBDA) %*% solve(THETA)
+S <- lavInspect(fit_pd, "sampstat")$cov
+var_fs  <- M %*% S %*% t(M)
+var_err <- M %*% THETA %*% t(M)
+lambda <- min(Re(eigen(solve(var_err) %*% var_fs)$values))
+lambda                                # the sample root
+```
+
+The latent variance matrix that was used in step 2 reveals the multiplier
+$\lambda^{\star}$: by @eq-sam-lambda-star, the difference between the
+factor score part and the latent variance matrix is $\lambda^{\star}$
+times the measurement error part.
+
+```{r}
+fit_struc_pd <- lavInspect(fit_pd, "sam_struc_fit_object")
+var_eta <- lavInspect(fit_struc_pd, "sampstat")$cov
+lambda_star <- sum((var_fs - var_eta) * var_err) / sum(var_err^2)
+lambda_star                           # the multiplier that was used
+lambda - lambda_star                  # the (debiased) truncation margin
+max(abs(var_eta - (var_fs - lambda_star * var_err)))
+```
+
+The sample root $\lambda$ is larger than one, so the classic rule would not
+have truncated at all. But with only 75 observations and a latent covariance
+matrix that is almost singular, the sample margin $\lambda - 1$ is small
+relative to its own sampling noise: the debiasing step is triggered, and the
+debiased margin leads to $\lambda^{\star} < 1$. The last line confirms that
+the latent variance matrix has the form of @eq-sam-lambda-star exactly.
+
+The next comparison shows how much the choice of the rule matters here.
+The settings of local
+SAM are changed through the `local_options` argument, a named list in
+which only the elements that deviate from their defaults need to be given
+(several settings can be combined in the same list). We refit the model
+with the classic truncation rule, and compare the structural regression
+coefficients:
+
+```{r}
+fit_pd_classic <- sam(model_pd, data = PoliticalDemocracy,
+                      mm_list = list(ind = "ind60",
+                                     dem = c("dem60", "dem65")),
+                      local_options = list(lambda1_floor = "classic"))
+reg <- function(fit) {
+  pe <- parameterEstimates(fit)
+  pe <- pe[pe$op == "~", ]
+  setNames(pe$est, paste0(pe$lhs, "~", pe$rhs))
+}
+round(rbind(debias  = reg(fit_pd),
+            classic = reg(fit_pd_classic),
+            shift   = reg(fit_pd) - reg(fit_pd_classic)), 3)
+```
+
+With the classic rule, no truncation is needed (the sample root is larger
+than one plus the classic margin), and the `summary()` output of
+`fit_pd_classic` contains no note. The largest difference between the two
+sets of coefficients is 0.031, which is small compared with the standard
+errors of these coefficients. This is why the note in the `summary()`
+output of the default analysis consisted of a single line
+(@sec-sam-summary).
+
+Two consequences of an engaged truncation ($\lambda^{\star} < 1$) are
+worth knowing. First, the latent variance matrix then retains a fraction
+$(1 - \lambda^{\star})$ of the measurement error (co)variances, and the
+structural estimates are biased (typically attenuated). To judge how
+much this matters, `sam()` computes, where
+available, two diagnostics for the regression coefficients, both also
+expressed in standard error units. The first is a delta-method
+approximation of the maximal shrinkage bias; it has the correct
+direction, but tends to overstate the realized attenuation, and should be
+read as a warning signal, not as a correction. The second is the maximal
+shift away from the estimates that the classic rule would have produced
+(the shift that we computed by hand above);
+it is exact (it only requires one extra fit of the structural part), and is
+available for the first-order truncation only. The note in the
+`summary()` output
+depends on these diagnostics. How much an engaged truncation matters
+depends on why the latent variance matrix is almost singular. If a
+latent outcome is
+(almost) perfectly predicted (a residual variance close to zero),
+the truncation is typically harmless. If the latent predictors of an
+equation are (almost) collinear, the classic estimates tend to become very
+large, and the truncation can change them substantially; this is also where
+the linearized bias alone would understate the problem, and the shift is
+needed. As long as
+neither diagnostic exceeds half a standard error, or when the diagnostics
+are not available, the note is a single line with the multiplier that was
+used; otherwise, it warns that the structural estimates may be biased,
+and shows the two diagnostics. The
+intervals are not adjusted for this bias. A per-sample (delta-method)
+estimate of the shrinkage bias is too noisy to center them (its sampling
+variability exceeds the standard error of the coefficient), and widening
+the intervals by this estimate would make the intervals of all the other
+coefficients far too conservative. In a demanding simulation setting (four
+correlated latent predictors, reliabilities of 0.4, fourteen structural
+terms), the 95% intervals of the strongly shrunken product terms covered
+the true value in about 90% of the samples, while the linear terms and the
+product terms with a true value of zero were covered at the nominal level.
+Second, a truncated $\lambda^{\star}$ is a
+function of the data, not a constant: the local standard errors
+(@sec-sam-se-local) and the corrected structural test (@sec-sam-test)
+account for its sampling variability whenever the truncation binds. When
+no truncation binds, both are unaffected. (Because the local standard
+errors already overcover when a truncation engaged, the small-sample
+corrections of the sandwich meat, `information_meat_hc` of
+@sec-se-sandwich-options, are not applied in that case.)
+
+### The `alpha` correction {#sec-sam-alpha}
+
+A second, optional small-sample device interpolates between local SAM and
+naive factor score regression. With
+`local_options = list(alpha_correction = alpha)` for some integer
+$0 \le \alpha \le \lavSampleNobs - 1$, the subtracted matrix
+$\mathbf{M}\hat{\lavMMTheta}\mathbf{M}^{\prime}$ is
+rescaled by the factor $1 - \alpha/(\lavSampleNobs-1)$ before the lambda
+correction is applied:
+
+$$
+\widehat{\lavVar(\lavEta)} =
+  \mathbf{M}\lavSampleCov\mathbf{M}^{\prime}
+  - \left(1 - \frac{\alpha}{\lavSampleNobs - 1}\right)
+    \mathbf{M}\hat{\lavMMTheta}\mathbf{M}^{\prime}.
+$$ {#eq-sam-alpha}
+
+With $\alpha = 0$ (the default) nothing changes; with
+$\alpha = \lavSampleNobs - 1$ the bias correction vanishes entirely and the
+result coincides with naive FSR (@sec-sam-fsr). Intermediate values trade a
+little bias for less variance, which can be beneficial in very small samples;
+typical suggested values are $P+1$ or $P+5$, with $P$ the number of
+predictors in the structural model [@WallAmemiya2000], or
+$(\lavSampleNobs-1)/2$ [@BogaertLohRosseel2026]. When $\alpha > 0$, the reported standard errors are
+blended accordingly (a weighted combination of the naive and the corrected
+covariance matrices).
+
+### Small-sample attenuation of the latent correlations {#sec-sam-attenuation}
+
+The lambda and alpha corrections act on the latent variance matrix as a
+whole. A third small-sample effect is specific to the blockwise step 1
+with one factor per block (the default `mm_list`). The loadings and
+residual variances of each block are estimated from that block alone, and
+their estimation error enters the mapping matrix $\mathbf{M}$ of every
+block separately. The result is that the estimated latent correlations
+are attenuated (pulled towards zero), by a factor of approximately
+
+$$
+1 - \frac{(1 - \rho_{mm'}^2)/2 + h_m + h_{m'}}{\lavSampleNobs - 1},
+$$ {#eq-sam-attenuation}
+
+where $\rho_{mm'}$ is the correlation between the two factors, and the
+block terms $h_m$ and $h_{m'}$ depend only on the noise-to-signal ratios
+$\theta_{pp}/\lambda_{pm}^2$ of the indicators of each factor: they vanish
+for reliable indicators, grow quadratically in the noise-to-signal ratio,
+and decrease roughly in proportion to the number of indicators per factor.
+The first term is the familiar small-sample bias of a sample correlation;
+the block terms are the price of estimating the measurement blocks
+separately. With three indicators per factor, standardized loadings of
+0.5 and a true correlation of 0.6, the predicted attenuation is about
+$-0.13$ when $\lavSampleNobs = 100$ and $-0.03$ when
+$\lavSampleNobs = 400$; with standardized loadings of 0.7 it is $-0.03$
+and $-0.01$. The bias is absent when all factors are placed in a single
+measurement block (`mm_list = list(c("f1", "f2", "f3"))`), because the
+latent variance matrix then equals the (bounded) joint ML estimate; that
+choice still separates the measurement part from the structural part,
+but a misspecification in one part of the measurement model can then
+affect the estimates of all the factors. Merging only the weakly measured factors into a common
+block, or using more indicators per factor, are intermediate options.
+
+After step 1, `sam()` computes the prediction of @eq-sam-attenuation from
+the step-1 estimates, for every pair of factors that are measured by
+separate congeneric blocks of at least three indicators, when the data are
+continuous, complete and single-level, the blocks are estimated by ML
+without equality constraints, and the ML mapping is used. The prediction
+is stabilized (the noise-to-signal ratios are winsorized at three times
+the pooled ratio of their block, and the relative attenuation is capped at
+50 percent). The `summary()` output lists the latent correlations whose
+predicted bias is at least 0.05 in absolute value, and
+`lavInspect(fit, "sam_attenuation")` returns the full results. For the
+running example (loadings of 0.6 to 0.8 and $\lavSampleNobs = 300$), the
+predicted bias is about $-0.01$ for every pair, and no note is
+printed. A small sample with weak indicators is a different matter. We
+take two factors with three indicators each, standardized loadings of 0.5
+and a true correlation of 0.6; with `std_lv = TRUE`, the single
+structural coefficient of `sam()` is that correlation:
+
+```{r}
+pop_weak <- '
+  f1 =~ 0.5*y1 + 0.5*y2 + 0.5*y3
+  f2 =~ 0.5*y4 + 0.5*y5 + 0.5*y6
+  f2 ~ 0.6*f1
+  f1 ~~ 1*f1
+  f2 ~~ 0.64*f2
+  y1 ~~ 0.75*y1; y2 ~~ 0.75*y2; y3 ~~ 0.75*y3
+  y4 ~~ 0.75*y4; y5 ~~ 0.75*y5; y6 ~~ 0.75*y6
+'
+model_weak <- '
+  f1 =~ y1 + y2 + y3
+  f2 =~ y4 + y5 + y6
+  f2 ~ f1
+'
+Data_weak <- lavSimulateData(pop_weak, sample_nobs = 100, seed = 70)
+fit_weak <- sam(model_weak, data = Data_weak, std_lv = TRUE)
+summary(fit_weak)
+```
+
+The note predicts an attenuation of 0.12, about a quarter of the estimated
+correlation, and close to the population-based prediction of 0.13 that we
+gave above. By default nothing is corrected: the estimates and standard
+errors are those of @sec-sam-veta. The local option
+`bias_correction = "plugin"` applies an analytic plug-in correction: each
+latent covariance is multiplied by
+$1 + \min(c,\, \kappa(\lavSampleNobs - 1))/(\lavSampleNobs - 1)$,
+where $c = (1 - \rho^2)/2 + h_m + h_{m'}$ is the predicted (stabilized)
+curvature term of the pair, estimated from the step-1 estimates, and
+$\kappa = 1/2$ if $\lavSampleNobs \ge 100$ and $1/4$ otherwise. The
+latent variances are not changed, so only the correlations move and the
+metric is untouched. If the corrected latent variance matrix is not
+positive definite, the correction is shrunk, with a warning.
+
+```{r}
+fit_weak_bc <- sam(model_weak, data = Data_weak, std_lv = TRUE,
+                   local_options = list(bias_correction = "plugin"))
+summary(fit_weak_bc)
+```
+
+The corrected correlation (0.614) is closer to the population value (0.6)
+than the uncorrected one (0.496). For the comparison with the system-wide estimate we
+use the standardized coefficient, because `sem()` with `std_lv = TRUE`
+fixes the residual variance of `f2` (not its total variance) to one:
+
+```{r}
+std_beta <- function(fit) {
+  std <- standardizedSolution(fit, se = FALSE)
+  std$est.std[std$op == "~"]
+}
+fit_weak_sem <- sem(model_weak, data = Data_weak, std_lv = TRUE)
+round(c(sem = std_beta(fit_weak_sem), sam = std_beta(fit_weak),
+        sam_plugin = std_beta(fit_weak_bc)), 3)
+```
+
+A single sample proves little; a small Monte Carlo experiment shows the
+pattern. We draw 200 samples of size 100 from the population model and
+record the standardized structural coefficient of the three approaches:
+
+```{r}
+#| cache: true
+#| warning: false
+#| message: false
+res_weak <- t(sapply(1:200, function(r) {
+  d <- lavSimulateData(pop_weak, sample_nobs = 100, seed = 1000 + r)
+  c(sem = std_beta(sem(model_weak, data = d, std_lv = TRUE)),
+    sam = std_beta(sam(model_weak, data = d, std_lv = TRUE,
+                       se = "none")),
+    sam_plugin = std_beta(sam(model_weak, data = d, std_lv = TRUE,
+                       se = "none",
+                       local_options = list(bias_correction = "plugin"))))
+}))
+round(rbind(mean = colMeans(res_weak),
+            rmse = sqrt(colMeans((res_weak - 0.6)^2))), 3)
+```
+
+The system-wide estimate is nearly unbiased here, and it has the smallest
+RMSE (the measurement model is correctly specified, and some of the
+samples end at a boundary solution with a correlation of one). The
+uncorrected SAM estimate is attenuated by about a quarter, and the plug-in
+correction removes most of the attenuation without increasing the RMSE (in
+a few of the samples the correction was shrunk to keep the latent variance
+matrix positive definite, which the chunk's suppressed warnings report).
+
+The local standard errors (@sec-sam-se-local) condition on the correction
+factor: the step-1 Jacobian of the latent moments is rescaled by it. The
+classic two-step standard errors (`se = "twostep"`, `"twostep.robust"`,
+`"twostep.huber.white"`, and `"standard"`) are computed from the joint
+information matrix and do not involve the factor; if they are requested when
+a correction was applied, they are replaced by `se = "local"`, with a
+note. With `se = "bootstrap"` the
+correction is recomputed in every bootstrap sample. One caveat concerns
+the metric. The correction targets the latent correlations, and hence the
+standardized structural coefficients (exactly so for a saturated
+two-factor regression, as a first-order approximation otherwise). The
+unstandardized coefficients in the marker-variable metric also depend on
+the marker loadings of step 1, whose own small-sample bias partly offsets
+the attenuation and is not corrected, so that in the marker metric the
+corrected unstandardized coefficients can overshoot. Use `std_lv = TRUE`,
+or the standardized solution, when the correction is requested.
+
+## Latent interactions and product terms {#sec-sam-interactions}
+
+One capability of `sam()` deserves its own section, because it has no
+counterpart in the rest of the package: latent interactions. As
+explained in @sec-latent-interactions, the linear model matrices leave
+no room for a product of latent variables, and `sem()` rejects a term
+like `f1:f2` with an error. For `sam()`, however, the stepwise logic
+offers a possibility that system-wide estimation does not have. The
+structural part of a local SAM analysis never uses the raw data: it only needs the
+mean vector and variance matrix of the latent variables
+(@sec-sam-veta). If those moments can be supplied for an extended
+latent vector that includes the product terms, say
+$(\eta_1, \eta_2, \eta_3, \eta_1\eta_2)$, then step 2 proceeds
+exactly as in the linear case, with the product term as one more
+"latent variable" in the structural model.
+
+That is precisely what `sam()` does
+[@RosseelBurghgraeveLohSchermellehEngel2025]. In step 1, the
+measurement blocks are estimated as usual; Bartlett factor scores are
+then computed for the components, and the moments involving the product
+terms are estimated from products of these factor scores. Naive
+products of factor scores are biased for products of factors, because the
+measurement error in the scores does not cancel in second and
+higher-order moments. An analytic bias correction, based on the
+step-1 estimates, removes the error contribution. Just as in the linear
+case, the
+bias-corrected moment matrix of the extended latent vector is not guaranteed
+to be positive definite, and a second-order version of the lambda
+correction of @sec-sam-lambda handles this. Its truncation margin is
+governed by the local option `lambda2_floor`, which takes the same values
+as `lambda1_floor`: the (current) default `"debias"` is the same gated
+rule (no change whenever the sample margin is sufficiently positive),
+while `"classic"` requests the classic margin $P_2/(\lavSampleNobs-1)$,
+with $P_2$ the number of latent variables plus the number of product terms.
+The debiased margin matters most in weakly identified product-term models
+(several product terms, weakly reliable indicators, strongly correlated
+predictors), where the classic vanishing margin could make the accuracy of
+the structural estimates deteriorate with increasing sample size. One
+caveat: when the debiased truncation engages, large product-term
+coefficients are somewhat shrunken, and their confidence intervals can be
+slightly anti-conservative; the note in the `summary()` output
+(@sec-sam-lambda) flags this situation. The corrected moments then
+enter the step-2 computations described above. Because a product of (even
+normal) latent variables is itself nonnormal, the standard errors are
+computed with the local sandwich estimator of @sec-sam-se-local:
+`se = "local"` is forced for these models.
+
+The matrix $\hat{\lavGamma}_{\lavEta}$ behind these standard errors (and
+behind the corrected structural test) needs special care here, because the
+product-term moments are not a function of the sample statistics
+$\lavSampleStats$ alone: they are averages of casewise quantities that
+depend on the step-1 estimates. There are therefore two sources of sampling
+variability: the casewise contributions $\mathbf{l}_i$ to the latent
+summary statistics themselves, and the step-1 (measurement) estimates. In
+the current implementation (local option `gamma_eta = "casewise"`, the
+default), $\hat{\lavGamma}_{\lavEta}$ is the covariance matrix of the
+joint casewise contributions
+$\mathbf{a}_i = \mathbf{l}_i + \mathbf{C}\,\boldsymbol{\psi}_i$, where
+$\boldsymbol{\psi}_i$ is the casewise influence of the step-1 estimates
+(the casewise scores of the measurement blocks, premultiplied by the
+inverted information) and $\mathbf{C}$ is the jacobian of the latent
+statistics with respect to the step-1 parameters. The older form
+(`gamma_eta = "additive"`) adds the two sources as separate terms,
+$\widehat{\lavVar}(\mathbf{l}_i) + \lavSampleNobs\,
+\mathbf{C}\,\hat{\lavParNACOV}_{11}\mathbf{C}^{\prime}$ (with
+$\hat{\lavParNACOV}_{11}$ the block-diagonal covariance matrix of the
+step-1 estimates; see @sec-sam-blocks), and thereby
+ignores the covariance between them. This is not negligible: the estimated
+indicator intercepts are sample means, whose influence functions contain
+the factor scores. The practical difference is confined to specific
+parameters: the regression coefficients and (residual) variances are
+hardly affected, but the additive standard errors of the covariances
+between the latent variables and the product terms are too large (by a
+factor of about 1.3 to 1.5), and the corrected structural test loses its
+power when these covariances are restricted. Measurement blocks for which
+no casewise scores are available fall back to the additive form.
+
+Latent interactions can also be combined with
+`missing = "ml"`. The factor scores that feed the product-term moments
+are then computed per missing-data pattern, using pattern-specific
+mapping matrices and measurement-error covariances. The first-order
+latent moments come from the EM-based ($\lavHone$) statistics and remain
+consistent under MAR; the second-order (interaction) layer is
+moment-based and assumes MCAR. Cases with too few observed indicators
+to be scored are dropped from the interaction moments (with a warning),
+but still contribute to the first-order moments.
+
+On the user side, none of this requires any special syntax beyond the
+colon operator: interactions (`f1:f2`), quadratic terms (`f1:f1`),
+and mixed latent-by-observed products (`f1:x1`) are all written
+directly in the structural part:
+
+```{r}
+set.seed(123)
+n <- 500
+eta1 <- rnorm(n); eta2 <- rnorm(n)
+eta3 <- 0.3*eta1 + 0.3*eta2 + 0.4*eta1*eta2 + rnorm(n, sd = sqrt(0.5))
+lam <- 0.8
+Data <- data.frame(
+  x1 = lam*eta1 + rnorm(n, sd = .6), x2 = lam*eta1 + rnorm(n, sd = .6),
+  x3 = lam*eta1 + rnorm(n, sd = .6),
+  z1 = lam*eta2 + rnorm(n, sd = .6), z2 = lam*eta2 + rnorm(n, sd = .6),
+  z3 = lam*eta2 + rnorm(n, sd = .6),
+  y1 = lam*eta3 + rnorm(n, sd = .6), y2 = lam*eta3 + rnorm(n, sd = .6),
+  y3 = lam*eta3 + rnorm(n, sd = .6))
+
+model_int <- '
+  fx =~ x1 + x2 + x3
+  fz =~ z1 + z2 + z3
+  fy =~ y1 + y2 + y3
+  fy ~ fx + fz + fx:fz
+'
+fit_int <- sam(model_int, data = Data)
+pe <- parameterEstimates(fit_int)
+pe[pe$op == "~", c("lhs", "op", "rhs", "est", "se", "pvalue")]
+```
+
+The population values are recovered well: in the marker-variable metric
+(all the loadings are 0.8), they are $0.3$ and $0.3$ for the two linear
+terms and $0.4/0.8 = 0.5$ for the product term. The whole analysis takes
+a fraction of a second. This scalability is the
+main practical advantage: whereas the feasibility of the traditional
+one-step methods (the product-indicator approach and LMS)
+deteriorates quickly as nonlinear terms accumulate, the cost of an
+extra product term in `sam()` is essentially one extra row and column
+in the latent moment matrices. Models with dozens of interaction and
+quadratic terms still take only seconds. The simulation evidence in
+@RosseelBurghgraeveLohSchermellehEngel2025 and, for more complex
+nonlinear structures, @VieiraSlupphaugRosseel2026 shows that this local
+SAM approach is a practical and accurate alternative to the one-step
+methods precisely in these more demanding settings; for the
+single-interaction textbook case, LMS (available through the modsem
+package) remains the reference maximum-likelihood method.
+
+Two final remarks are in order. First, standardization: for models with
+product terms, `standardizedSolution()` applies the component-based
+treatment discussed in @sec-stdlv-products: the interaction
+coefficient is scaled by $SD(\eta_1)\,SD(\eta_2)$ (not by the standard
+deviation of the product), and the main effects are reported as simple
+slopes at the component means. The same holds for observed and mixed
+product terms. Second, the corrected structural test
+and fit measures of @sec-sam-test and @sec-sam-fitmeasures are available
+for these models as well, so that the fit of the nonlinear structural part can be judged
+separately from the measurement part. Keep in mind that a
+single-equation model like the example above is structurally
+saturated (zero degrees of freedom); the test only becomes
+informative once the structural part contains restrictions, such as
+omitted paths in a larger system.
+
+## Supported settings and current limitations {#sec-sam-limitations}
+
+The `sam()` function covers a large part of lavaan's feature space, but
+not all of it. As of version `r lav_version`, the following settings are supported:
+
+*   Missing data: `missing = "ml"`; the measurement blocks are fitted
+    by FIML, and the latent moments are computed from the EM-based ($\lavHone$)
+    statistics (see @sec-fiml).
+
+*   Categorical endogenous indicators: the blocks are fitted with the
+    default WLSMV-type estimation on the latent-response scale; the mapping
+    method is switched to `"ULS"`, the sample statistics are rescaled to
+    the latent-response metric, and a request for `se = "twostep"`
+    (the default for global SAM) is replaced by `"twostep.robust"` (for
+    global SAM, the structural estimator becomes DWLS). An ordered endogenous variable in the structural part is
+    supported as well. Details on the categorical estimation are given in
+    chapter -@sec-categorical.
+
+*   Multiple groups: fully supported, including across-group equality
+    constraints in the measurement part (which require the cross-group
+    covariance of the latent statistics; this is handled automatically).
+
+*   Clustered data (`cluster=`, without `level:` syntax): the step-1
+    standard errors switch to their cluster-robust versions, and
+    `se = "twostep"` is replaced by `"twostep.robust"`.
+
+*   Two-level models: supported for local SAM; the level-specific
+    latent moments are computed from the $\lavHone$ (saturated) estimates by
+    default (`local_options = list(twolevel_method = "h1")`, with
+    `"anova"` and `"mean"` as alternatives). Level 3 is not supported.
+
+*   Higher-order factors and latent interactions: supported for local
+    SAM; latent interaction models compute Bartlett factor scores for the
+    product terms and force `se = "local"` (see @sec-sam-interactions).
+    Latent interactions may be combined with
+    `missing = "ml"`: the product-term moments are then computed per
+    missing-data pattern (consistent under MCAR for the second-order
+    layer).
+
+*   Fixed latent covariances, including `orthogonal = TRUE` (all the
+    latent covariances are fixed to zero): they are restrictions of the
+    structural part, and are imposed in step 2 (in the local approach,
+    the latent variance matrix of step 1 is unrestricted, and the
+    restrictions contribute to the degrees of freedom of the structural
+    test); covariances that are fixed between factors of the same
+    measurement block (e.g., an orthogonal bifactor model) are also
+    imposed when that block is fitted.
+
+*   Composites: supported for `sam_method = "local"`, `"global"` and
+    `"fsr"`, with all the two-step standard errors, in multiple groups and
+    with a mean structure; all the composites are joined in a single
+    measurement block (@sec-sam-blocks).
+
+*   Pairwise maximum likelihood (`estimator = "PML"`, @sec-pml):
+    local methods only; `se = "local"` is the only available
+    two-step correction (single group, complete data, all-ordinal
+    indicators); otherwise naive standard errors are reported.
+
+*   Exogenous covariates: treated as (pseudo-)latent variables by
+    default, with free variances and covariances when the local standard
+    errors are used (@sec-sam-se-local); `conditional_x = TRUE` is supported for single-group,
+    single-level models (and is the recommended setting for categorical
+    data with covariates).
+
+*   The attenuation diagnostic and the plug-in correction of the latent
+    correlations (@sec-sam-attenuation): local SAM with the ML mapping,
+    continuous, complete, single-level data, and, per factor, a separate
+    measurement block with at least three congeneric indicators estimated
+    by ML without equality constraints; other pairs of factors are left
+    uncorrected.
+
+The main limitations to be aware of:
+
+*   Composites (`<~`) are not available with `sam_method = "cfsr"`, in
+    combination with latent interaction terms, or in a measurement block
+    that is fitted with a multi-stage estimator. A model with a single
+    composite needs the `mm_list` argument (@sec-sam-blocks).
+
+*   Every measurement block must be identified (and empirically
+    well-behaved) on its own, and the structural part must be identified
+    from the latent moments alone (@sec-sam-strucfit). Both conditions
+    are checked, with informative error messages.
+
+*   With `std_lv = TRUE`, the unit variances of the exogenous latent
+    variables stay fixed in the structural part (@sec-sam-strucfit),
+    except under `conditional_x = TRUE` and in models with latent
+    interaction terms (lavaan `r lav_version`): there, they are freed in
+    step 2, and they are only equal to one when the structural part does
+    not restrict the latent covariances.
+
+*   The Yuan--Chan global test is not available under
+    `conditional_x = TRUE` (the unscaled test is reported, with a
+    warning), and several robust options fall back to simpler ones in
+    corner cases, always with a message stating which standard errors or
+    test were actually computed. The `Standard errors` line in the
+    `summary()` header reports the method that was ultimately used.
+
+*   For `sam_method = "global"`, the behavior of the usual fit measures
+    under two-step estimation has not been studied; `fitMeasures()` warns
+    accordingly.
+
+*   When only summary statistics are provided (`sample_cov=`, as
+    in @sec-sam-propagation), everything that needs the raw data is not
+    available: latent interactions, `conditional_x = TRUE`, the bootstrap, and
+    (unless the `nacov=` argument is supplied) the ADF-based standard
+    errors (`se = "local"` and `"twostep.robust"`; the normal-theory variant
+    `se = "local.nt"` remains available, and is the default in this
+    case). An informative error message is
+    given in each case, and `se = "twostep.huber.white"` falls back to
+    `"twostep"` with a warning.
+
+Since the returned object is an ordinary lavaan object, `update()`,
+`getCall()`, and the full set of extractor functions work as expected;
+a fitted SAM object can even be passed back to `sam()` as the `model=`
+argument, in which case the stored options are reused unless overridden.
+
+## Implementation notes {#sec-sam-impl}
+
+This section collects details that are tied to the current implementation
+of lavaan (the R package, version `r lav_version`) rather than to the
+concepts of the main text. Internal file and function names may change or
+move at any release, while everything reachable through the user interface
+stays put. @tbl-sam-files maps the stepwise SAM procedure of this chapter
+to its source files.
+
+::: {.tbl-hang}
+| Topic | File(s) |
+|:---|:---|
+| the `sam()` driver | `xxx_sam.R` |
+| step 0: processing the joint model | `lav_sam_step0.R` |
+| step 1: fitting the measurement blocks | `lav_sam_step1.R` |
+| step 1 (local): the per-block computation (`lav_sam_step1_local()`, with higher-order factors absorbed there), the analytic Jacobian of the latent moments (`lav_sam_step1_local_jac()`) and its memory-lean casewise product (`lav_sam_gamma_eta_g()`) | `lav_sam_step1_local.R` |
+| step 2: fitting the structural part; the structural parameter table is extracted by `lav_pt_subset_sm()` | `lav_sam_step2.R`<br>`lav_partable_subset.R` |
+| two-step standard errors, incl. the `robust` branch, the blending for $\alpha > 0$, and the bootstrap (`lav_sam_step2_se()`, `lav_sam_step2_se_bootstrap()`) | `lav_sam_step2_se.R` |
+| helpers: block detection (`lav_sam_get_mmlist()`), mapping matrices (`lav_sam_mapping_mat()`, `lav_sam_mapping_mat_tmat()`), latent moments (`lav_sam_veta()`, `lav_sam_eeta()`, `lav_sam_veta2()`), the structural fit object and its baseline (`lav_sam_struc_fit_object()`), the Yuan-Chan global test (`lav_sam_global_test()`), the joint output object (`lav_sam_step3_joint()`) | `lav_sam_utils.R` |
+| smallest root of the lambda correction (`lav_mat_sym_diff_smallest_root()`); the correlation-preserving transformation reused by `sam_method = "cfsr"` (`lav_predict_tmat_det_internal()`) | `lav_matrix.R`<br>`lav_predict.R` |
+
+: Source files of the SAM implementation. {#tbl-sam-files tbl-colwidths="[62,38]"}
+:::
+
+In the source code, the central quantities of local SAM carry short
+names: `VETA` and `EETA` for the estimated latent variance matrix and
+latent mean vector (@eq-sam-veta and @eq-sam-eeta), `MSM` and `MTM` for
+the two building blocks $\mathbf{M}\lavSampleCov\mathbf{M}^{\prime}$ and
+$\mathbf{M}\hat{\lavMMTheta}\mathbf{M}^{\prime}$ of @eq-sam-veta,
+`Sigma.11` for the block-diagonal covariance matrix
+$\hat{\lavParNACOV}_{11}$ of the step-1 estimates, and `Gamma.eta` for
+the matrix $\hat{\lavGamma}_{\lavEta}$ of @eq-sam-gamma-eta. The same
+names appear in the list-type output of `sam()`: besides the default
+`output = "lavaan"`, the function accepts `output = "list"` (the
+intermediate results of both steps, including the two components `V2` and
+`V1` of @eq-sam-twostep) and `output = "list.step1.only"` (stop after
+step 1 and return its results, including the mapping matrices, the latent
+moments and the multiplier $\lambda^{\star}$ of @eq-sam-lambda-star).
+These lists are meant for development and debugging; their element names
+are not part of the user interface and may change at any release.
+
+For the default continuous complete-data setting, the product
+in @eq-sam-gamma-eta is computed in a memory-lean casewise form that never
+materializes the full $P^{\star} \times P^{\star}$ matrix
+$\hat{\lavGamma}$. The influence $\mathbf{P}$ of the sample statistics on
+the step-1 estimates (@sec-sam-se-robust) comes from the same Jacobian
+routine (`lav_sam_step1_local_jac(p_only = TRUE)`). In step 2 of local
+SAM, the structural fit is a `lavaan()` call that receives the structural
+parameter table as its model and `VETA`, `EETA` and `Gamma.eta` as its
+`sample_cov`, `sample_mean` and `nacov` arguments. For global SAM, the
+measurement parameters are fixed in the parameter table of the joint
+model (their `free` entries are set to zero, and their `ustart` values to
+the step-1 estimates).
+
+The gated truncation rule of @sec-sam-lambda (`lambda1_floor = "debias"`)
+proceeds as follows. First, an inexpensive estimate of the sampling noise
+of the smallest root $\lambda$ is obtained from six (deterministic,
+interleaved) half-samples. If the sample margin is sufficiently positive,
+$\lambda - 1 \geq \max(2\,\mathrm{se}(\lambda),
+1/(\lavSampleNobs-1))$, the debiasing step is skipped. Otherwise, a small
+casewise bootstrap (200 draws) of the (Bartlett) factor scores provides an
+estimate of the bias and the standard error of $\lambda$, and the margin
+is set to the bias-corrected value of $\lambda - 1$, capped at three
+standard errors above the sample margin, and never below twice the
+standard error of $\lambda$, nor below the classic margin. The bootstrap
+uses a fixed internal seed. The gated margins share a single core
+(`lav_sam_lambda_floor_debias()`), used by both the first-order
+(`lav_sam_veta()`) and the second-order (`lav_sam_veta2()`) lambda
+corrections. When a truncation engaged, the per-coefficient versions of
+the two diagnostics that `summary()` condenses into their maxima (the
+approximate shrinkage bias and the shift away from the classic estimates)
+are computed by `lav_sam_trunc_bias()` and stored in the fitted object
+(the `bias` and `move` elements of `@internal$sam_trunc`; an internal slot
+with no public accessor in version `r lav_version`). The `@internal` slot
+also holds the SAM metadata (measurement blocks, their fit statistics,
+the structural fit object, the options used) from which the `summary()`
+header is assembled, and the `@test` slot holds the `"standard"` test
+next to the corrected `"satorra.bentler"` (local) or `"yuan.chan"`
+(global) test. The casewise influence of the step-1 estimates
+that enters $\hat{\lavGamma}_{\lavEta}$ for models with latent product terms
+(@sec-sam-interactions) is computed by `lav_sam_step1_casewise()`.

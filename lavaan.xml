@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE language SYSTEM "language.dtd">
+<!--
+  Syntax highlighting for the lavaan model syntax, used by pandoc/skylighting
+  for fenced code blocks marked ```lavaan (all output formats).
+  Registered in _quarto.yml via `syntax-definitions`.
+-->
+<language name="lavaan" version="2" kateversion="5.0" section="Scientific"
+          extensions="*.lav" author="The lavaan book" license="GPL">
+  <highlighting>
+    <contexts>
+      <context name="Normal" attribute="Normal Text" lineEndContext="#stay">
+        <DetectChar attribute="Comment" context="CommentLine" char="#"/>
+        <DetectChar attribute="Comment" context="CommentLine" char="!"/>
+        <DetectChar attribute="String" context="StringSQ" char="'"/>
+        <DetectChar attribute="String" context="StringDQ" char="&quot;"/>
+        <RegExpr attribute="Keyword" context="#stay"
+                 String="(group|level|block)\s*:" firstNonSpace="true"/>
+        <StringDetect attribute="Operator" context="#stay" String="=~"/>
+        <StringDetect attribute="Operator" context="#stay" String="&lt;~"/>
+        <StringDetect attribute="Operator" context="#stay" String="~*~"/>
+        <StringDetect attribute="Operator" context="#stay" String="~~"/>
+        <StringDetect attribute="Operator" context="#stay" String="|~"/>
+        <StringDetect attribute="Operator" context="#stay" String=":="/>
+        <StringDetect attribute="Operator" context="#stay" String=":~"/>
+        <StringDetect attribute="Operator" context="#stay" String="=="/>
+        <DetectChar attribute="Operator" context="#stay" char="~"/>
+        <DetectChar attribute="Operator" context="#stay" char="|"/>
+        <DetectChar attribute="Operator" context="#stay" char="%"/>
+        <DetectChar attribute="Operator" context="#stay" char="&lt;"/>
+        <DetectChar attribute="Operator" context="#stay" char="&gt;"/>
+        <RegExpr attribute="Function" context="#stay"
+                 String="[A-Za-z.][A-Za-z0-9._]*(?=\s*\()"/>
+        <Float attribute="Number" context="#stay"/>
+        <Int attribute="Number" context="#stay"/>
+      </context>
+      <context name="CommentLine" attribute="Comment" lineEndContext="#pop"/>
+      <context name="StringSQ" attribute="String" lineEndContext="#stay">
+        <DetectChar attribute="String" context="#pop" char="'"/>
+      </context>
+      <context name="StringDQ" attribute="String" lineEndContext="#stay">
+        <DetectChar attribute="String" context="#pop" char="&quot;"/>
+      </context>
+    </contexts>
+    <itemDatas>
+      <itemData name="Normal Text" defStyleNum="dsNormal"/>
+      <itemData name="Keyword"     defStyleNum="dsKeyword"/>
+      <itemData name="Operator"    defStyleNum="dsKeyword"/>
+      <itemData name="Function"    defStyleNum="dsFunction"/>
+      <itemData name="Number"      defStyleNum="dsFloat"/>
+      <itemData name="String"      defStyleNum="dsString"/>
+      <itemData name="Comment"     defStyleNum="dsComment"/>
+    </itemDatas>
+    <general>
+      <comments>
+        <comment name="singleLine" start="#"/>
+      </comments>
+    </general>
+  </highlighting>
+</language>

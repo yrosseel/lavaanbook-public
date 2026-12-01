@@ -1,0 +1,860 @@
+# The lavaan object {#sec-lavobject}
+
+::: {.content-hidden when-format="pdf"}
+
+```{r}
+#| results: asis
+#| echo: false
+if (knitr::is_html_output()) {
+  paste("", "{{< include SEM_notation.inp >}}", "") |> cat(sep = "\n")
+}
+```
+
+:::
+
+```{r}
+#| echo: false
+#| warning: false
+#| message: false
+source("_common.R")
+```
+
+## Introduction {#sec-lavobject-intro}
+
+When a model is fitted with one of the lavaan model-fitting functions
+(`lavaan()`, `cfa()`, `sem()`, or `growth()`), the result is typically
+assigned to a variable. By convention, this variable is named `fit`, but
+any valid R name can be used. The returned value is an object of class
+`"lavaan"`, and throughout this book we refer to it as the
+lavaan object.
+
+```{r}
+HS_model2 <- '
+  visual  =~ x1 + x2 + x3
+  textual =~ x4 + x5 + x6
+'
+fit <- cfa(HS_model2, data = HolzingerSwineford1939)
+class(fit)[1]
+```
+
+The lavaan object stores everything that lavaan computed in the course of
+fitting the model. Its contents mirror the steps of the fitting process:
+the original call and the full set of resolved options
+(appendix -@sec-appendix-options); the data as processed by lavaan (@sec-data-inspect)
+and the sample statistics computed from it, together with the $\lavHone$ model
+(@sec-h1-model); the parameter table (@sec-partable) and the model
+matrices that were built from it; the results of the optimization (the
+point estimates, convergence information, and timing); the model-implied
+moments; the variance--covariance matrix of the estimates and the test
+statistics (@sec-se, @sec-test); the fit of the baseline model, needed
+for the incremental fit indices (@sec-fit-measures); the bootstrap draws,
+when bootstrapping was requested; and a version stamp of the package that
+created the object. Several of these components are complex objects in
+their own right (the data container and the sample statistics container,
+in particular), each with its own internal layout. The implementation
+notes at the end of this chapter (@sec-lavobject-impl) describe the layout
+of these components in the current release.
+
+Although the internal components of a lavaan object can be reached
+directly, users should rarely need to do this. Instead, lavaan provides a
+rich collection of methods and functions that take the lavaan object
+as their first argument and return the quantity of interest in a
+labeled, user-facing form. The distinction is important.
+The internal layout is the current container: the way in which lavaan
+organizes its results internally, in this version, in R. The accessor
+functions are the contract: they are documented, they are kept stable
+across versions, and they are the interface that the more than two
+hundred packages built on lavaan are expected to program against. When lavaan's
+internals change, as they have repeatedly in the past and will again, code
+written against the accessors is not affected. Code written against the
+internal layout is affected. The remainder of this chapter describes the
+contract.
+
+## Overview of methods {#sec-lavobject-overview}
+
+The methods and functions that operate on a lavaan object can be divided
+into two broad families:
+
+1.  Standard R methods: methods for generic functions that come
+    with base R or with the `stats` package. Users familiar with `lm()`,
+    `glm()`, or `nlme()` will recognize most of them: `summary()`,
+    `coef()`, `vcov()`, `fitted()`, `residuals()`, `predict()`,
+    `logLik()`, `nobs()`, `anova()`, and `update()`.
+
+2.  lavaan-specific functions: functions that are exported by the
+    lavaan package and have no counterpart in base R. These typically
+    have names that start with `lav` (e.g., `lavInspect()`,
+    `lavPredict()`, `lavResiduals()`) or that are descriptive of the
+    quantity returned (e.g., `parameterEstimates()`, `fitMeasures()`,
+    `modindices()`).
+
+@tbl-lavobject-r-methods lists the standard R methods, and
+@tbl-lavobject-lav-methods lists the lavaan-specific functions.
+
+| Method | Description | Section |
+|:-------|:------------|:--------|
+| `show()` | Short summary printed when the object name is typed at the prompt | @sec-lavobject-show |
+| `summary()` | Detailed text summary: parameter estimates, fit measures, etc. | @sec-lavobject-summary |
+| `coef()` | Vector of free parameter estimates | @sec-lavobject-coef |
+| `vcov()` | Variance--covariance matrix of the free parameter estimates | @sec-lavobject-vcov |
+| `fitted()` / `fitted.values()` | Model-implied summary statistics | @sec-lavobject-fitted |
+| `residuals()` / `resid()` | Difference between observed and model-implied summary statistics | @sec-lavobject-resid |
+| `predict()` | Factor scores for the (regular) latent variables | @sec-lavobject-predict |
+| `logLik()` | Log-likelihood at the final estimated parameters | @sec-lavobject-other |
+| `nobs()` | (Effective) sample size | @sec-lavobject-other |
+| `anova()` | Likelihood ratio test of nested models | @sec-lavobject-tests |
+| `update()` | Refit the model after modifying the call | @sec-lavobject-other |
+| `AIC()`, `BIC()` | Information criteria (inherited via `logLik()`) | @sec-lavobject-other |
+: Standard R methods defined for the `"lavaan"` class. {#tbl-lavobject-r-methods}
+
+| Function | Description | Section |
+|:---------|:------------|:--------|
+| `parameterEstimates()` | Parameter table with estimates, standard errors, $z$-statistics, $p$-values, confidence intervals | @sec-lavobject-pe |
+| `standardizedSolution()` | Standardized parameter estimates (`std.lv`, `std.all`, `std.nox`) with standard errors | @sec-lavobject-pe |
+| `parameterTable()` / `parTable()` | The internal parameter table | @sec-lavobject-pe |
+| `fitMeasures()` / `fitmeasures()` | Fit measures (CFI, RMSEA, SRMR, ...) | @sec-lavobject-fm |
+| `modindices()` / `modificationIndices()` | Modification indices and expected parameter changes | @sec-lavobject-mi |
+| `lavPredict()` | Factor scores with additional options (method, transform, mdist, ...) | @sec-lavobject-predict |
+| `lavPredictY()` | Model-based predictions of the observed $y$-variables, given the observed $x$-variables | @sec-lavobject-predict |
+| `lavResidualsY()` | Casewise residuals of the $y$-variables (observed minus predicted values) | @sec-lavobject-predict |
+| `lavResiduals()` | Detailed residual analysis (raw, normalized, standardized, ...) | @sec-lavobject-resid |
+| `lavEffects()` | Total, indirect, and direct effects (mediation analysis) | (see @sec-laveffects) |
+| `lavScores()` | Casewise score vectors | @sec-lavobject-predict |
+| `lavTest()` | Recompute or request additional test statistics | @sec-lavobject-tests |
+| `lavTestLRT()` | Likelihood ratio test of nested models (extended `anova()`) | @sec-lavobject-tests |
+| `lavTestScore()` | Score (Lagrange multiplier) test | @sec-lavobject-tests |
+| `lavTestWald()` | Wald test of (combinations of) parameters | @sec-lavobject-tests |
+| `lavInspect()` / `inspect()` | User-friendly access to internal quantities | @sec-lavobject-inspect |
+| `lavTech()` | "Technical" version of `lavInspect()` (no labels, full matrices) | @sec-lavobject-inspect |
+| `lavBootstrap()` | Bootstrap any function of a fitted model | (see @sec-se-bootstrap) |
+: lavaan-specific functions that operate on a lavaan object. {#tbl-lavobject-lav-methods}
+
+The sections below discuss each family in turn.
+
+## The `summary()` method {#sec-lavobject-summary}
+
+For most users, `summary()` is the most frequently used method: it prints a
+human-readable report of the fitted model, combining information about the
+estimation procedure, the model test statistics, the parameter estimates, and
+(optionally) fit indices, modification indices, and standardized
+estimates.
+
+A minimal call shows the default output:
+
+```{r}
+summary(fit)
+```
+
+The output is organized in three blocks:
+
+1.  A header describing the estimator, the optimizer, the number of
+    free parameters, the sample size, and the model test statistics. In
+    the current default for ML estimation, there are two of them: the
+    standard chi-square test and Browne's residual-based test
+    (@sec-test-residual, which also lists the settings in which the
+    second test is not available). Any further test statistics requested
+    with the `test=` argument are added here as well.
+
+2.  Parameter estimates in three sub-blocks corresponding to the
+    measurement part (`=~`), the structural part (`~`, `~~`), and any
+    defined parameters (`:=`).
+
+3.  Optional sections (fit measures, $R^2$, modification indices,
+    ...) that are added on request.
+
+The most commonly used arguments are summarized in
+@tbl-lavobject-summary-args.
+
+| Argument | Default | Effect |
+|:---------|:--------|:-------|
+| `header` | `TRUE` | Print the header block |
+| `fit_measures` | `FALSE` | Append a block of fit indices |
+| `residuals` | `FALSE` | Append the residuals section (as produced by `lavResiduals()`) |
+| `estimates` | `TRUE` | Print the parameter estimates block |
+| `ci` | `FALSE` | Add confidence intervals to the parameter table |
+| `standardized` | `FALSE` | Add `std.lv` and `std.all` columns |
+| `rsquare` | `FALSE` | Print $R^2$ for endogenous variables |
+| `modindices` | `FALSE` | Append modification indices |
+| `nd` | `3L` | Number of decimal digits |
+: Most commonly used arguments of the `summary()` method for lavaan objects. {#tbl-lavobject-summary-args tbl-colwidths="[20,15,65]"}
+
+A typical, more extensive call requests fit measures, standardized estimates,
+and $R^2$ values:
+
+```{r}
+#| eval: false
+summary(fit, fit_measures = TRUE, standardized = TRUE, rsquare = TRUE)
+```
+
+Note that `summary()` does not print directly. Instead, it collects the
+components of the summary (the header, the parameter estimates, the fit
+measures, ...) in a list-like object, returns that object invisibly, and
+leaves the printing to a separate print method.
+The separation between collecting the components of the summary
+and printing them allows users to capture,
+post-process, or programmatically extract specific blocks of the summary
+without re-running the printer.
+
+```{r}
+#| eval: false
+s <- summary(fit, fit_measures = TRUE)
+names(s)
+s$pe          # parameter estimates as a data.frame
+s$fit         # fit measures as a named vector
+```
+
+## Inspecting parameter estimates {#sec-lavobject-pe}
+
+Several methods return information about the model parameters at
+different levels of detail and in different formats.
+
+### `coef()` {#sec-lavobject-coef}
+
+`coef()` returns the named numeric vector of free parameter estimates,
+in the same order as in the parameter table:
+
+```{r}
+coef(fit)
+```
+
+By default, the elements are named after the parameters (`visual=~x2`,
+say), or after their user-defined labels when these were given; set
+`labels = FALSE` to obtain a vector without names.
+The optional argument `type = "user"` returns the full set of
+parameters, including fixed values:
+
+```{r}
+#| eval: false
+coef(fit, type = "user")
+```
+
+### `parameterEstimates()`
+
+The function `parameterEstimates()` (with synonym `lavParameterEstimates()`)
+returns a data frame containing one row per parameter and columns for
+the estimate, standard error, $z$-statistic, $p$-value, and confidence
+interval bounds:
+
+```{r}
+parameterEstimates(fit)
+```
+
+The following arguments are among the most useful:
+
+*   `ci = FALSE` suppresses the confidence interval columns; `level`
+    controls the confidence level (default `0.95`).
+*   `standardized = TRUE` adds two columns (`std.lv`, `std.all`)
+    with the corresponding standardized estimates.
+*   `rsquare = TRUE` appends $R^2$ values for endogenous variables; 
+    these $R^2$ values are defined as 1 minus the standardized residual
+    variances of the corresponding variables.
+*   `boot_ci_type` selects the type of bootstrap confidence interval
+    (`"perc"`, `"bca"`, `"bca_simple"`, `"norm"`, or `"basic"`) when
+    `se = "bootstrap"` was used during fitting.
+*   `remove_eq`, `remove_ineq`, `remove_def`, `remove_system_eq`,
+    `remove_unused` control which rows of the parameter table are
+    included.
+*   `output = "text"` prints the result in a more user-friendly format,
+    similar to the parameter block of `summary()`.
+
+### `standardizedSolution()`
+
+The function `standardizedSolution()` returns a parameter table where the
+`est.std` column contains the standardized estimates and where, if
+possible, standard errors and a Wald-type confidence interval for the
+standardized estimates are provided (using the delta method described in
+@sec-se-standardized):
+
+```{r}
+standardizedSolution(fit)
+```
+
+The `type` argument controls which standardization is applied
+(@tbl-lavobject-std-types):
+
+| `type` | Latent variables | Observed variables |
+|:------|:-----|:-----|
+| `"std_lv"` | standardized | not standardized |
+| `"std_all"` | standardized | standardized |
+| `"std_nox"` | standardized | standardized (except exogenous variables) |
+: Standardization types accepted by `standardizedSolution()`. {#tbl-lavobject-std-types}
+
+### `parameterTable()` and friends
+
+The internal parameter table of a fitted model can be obtained with
+`parameterTable()` (synonyms: `parTable()`, `partable()`).
+Unlike `parameterEstimates()`, this returns the raw
+internal table (see @sec-partable), including the column `free`
+(integer index of free parameters), `start` (starting values), `est`
+(estimates), `user` (user-supplied flag), and a few columns used
+internally:
+
+```{r}
+parameterTable(fit)
+```
+
+## Variance-covariance of the estimates: `vcov()` {#sec-lavobject-vcov}
+
+The (estimated) sampling variance--covariance matrix of the free
+parameter estimates is returned by `vcov()`:
+
+```{r}
+#| eval: false
+vcov(fit)
+```
+
+By default (`type = "free"`), the matrix covers the free parameters only.
+With `type = "user"` (alias `"joint"`), the joint sampling
+variance--covariance matrix of the free and the user-defined (`:=`)
+parameters is returned; the parameter names then match those used by
+`coef()`.
+
+The `standardized` argument allows the variance--covariance matrix to be
+requested on the standardized scale:
+
+```{r}
+#| eval: false
+vcov(fit, standardized = "std_all")
+```
+
+The same matrix is also returned by `lavInspect(fit, "vcov")`.
+
+## Fitted moments and residuals
+
+### `fitted()` and `fitted.values()` {#sec-lavobject-fitted}
+
+`fitted()` (alias `fitted.values()`) returns the model-implied summary
+statistics: typically the mean vector $\lavMuHat$ and the covariance
+matrix $\lavSigmaHat$, but also thresholds, slopes, or polychoric
+correlations if the model has them. The result is a (named) list with
+components such as `cov`, `mean`, and `th`:
+
+```{r}
+fitted(fit)
+```
+
+For a multiple-group analysis, that list is nested inside an outer list
+with one element per group; for a single-group model, the outer wrapper
+is dropped automatically.
+
+### `residuals()` and `lavResiduals()` {#sec-lavobject-resid}
+
+`residuals()` (alias `resid()`) returns the difference between the
+observed and the model-implied summary statistics, on a scale selected
+by the `type` argument (`"raw"`, `"cor_bentler"`, `"cor_bollen"`,
+`"normalized"`, `"standardized"`, `"standardized_mplus"`, or
+`"casewise"`, among others). The lavaan-specific `lavResiduals()` returns a richer
+object: the residual matrices on the chosen scale together with
+element-wise z-statistics and a summary table containing the SRMR, the
+unbiased SRMR of @MaydeuOlivares2017, their standard errors, 90%
+confidence intervals, and tests of exact and close fit:
+
+```{r}
+lavResiduals(fit)
+```
+
+The substantive treatment of both functions (the meaning of each
+residual type, the formulas used, the inferential quantities in the
+summary table, and the special case of casewise residuals) is given
+in @sec-residuals.
+
+## Fit measures: `fitMeasures()` {#sec-lavobject-fm}
+
+The function `fitMeasures()` (alias `fitmeasures()`) returns a named
+numeric vector of fit indices. With the default `fit_measures = "all"`,
+lavaan returns the complete set; alternatively, one or more specific
+indices can be requested:
+
+```{r}
+fitMeasures(fit, c("chisq", "df", "pvalue", "cfi", "tli", "rmsea", "srmr"))
+```
+
+The full taxonomy of fit measures available in lavaan, with the exact
+formulas used by the implementation, is the topic of @sec-fit-measures
+(in particular, @sec-fit-cfi-tli for the CFI/TLI family, @sec-fit-rmsea
+for the RMSEA, and @sec-fit-srmr for the SRMR family).
+
+## Hypothesis tests {#sec-lavobject-tests}
+
+### Likelihood ratio test: `anova()` and `lavTestLRT()`
+
+For nested models, the likelihood ratio test (LRT) compares two fitted
+objects:
+
+```{r}
+HS_model.0 <- '
+  visual  =~ x1 + x2 + x3
+  textual =~ x4 + x5 + x6
+  visual ~~ 0*textual
+'
+fit0 <- cfa(HS_model.0, data = HolzingerSwineford1939)
+anova(fit, fit0)
+```
+
+The `anova()` method dispatches to `lavTestLRT()`, which also accepts
+additional arguments (for example, `method = "satorra.bentler.2010"` for
+the Satorra--Bentler scaled difference test).
+
+### The `lavTest()` function
+
+`lavTest()` recomputes the overall goodness-of-fit test statistic for a
+fitted model without re-estimating it; this is the convenient way to add
+a robust or residual-based test post hoc. See @sec-test-lavtest for
+details.
+
+### Score test: `lavTestScore()`
+
+The score test (Lagrange multiplier test) evaluates whether a parameter
+that is currently fixed (or constrained) could profitably be freed,
+without actually refitting the model. It is the multivariate counterpart
+of the modification index (@sec-modindices), and it is the appropriate
+tool when the constraint to be tested is an equality constraint
+(`a == b`) rather than a fixed-to-constant parameter
+(@sec-modindices-eqconstr):
+
+```{r}
+model_con <- '
+  visual  =~ x1 + b1*x2 + b2*x3
+  textual =~ x4 + b3*x5 + x6
+  b1 == b2
+  b2 == b3
+'
+fit_con <- cfa(model_con, data = HolzingerSwineford1939)
+lavTestScore(fit_con)
+```
+
+By default, both a univariate test (one statistic per restriction) and
+a multivariate test (all restrictions jointly) are returned. To test
+the second constraint only:
+
+```{r}
+lavTestScore(fit_con, release = 2L, univariate = FALSE)
+```
+
+The `add`
+argument allows arbitrary new parameters, specified in lavaan model
+syntax, to be tested for inclusion:
+
+```{r}
+newpar <- '
+  visual =~ x6
+  textual =~ x3
+'
+lavTestScore(fit_con, add = newpar)
+```
+
+Robust versions of the total score test are reported
+automatically whenever the fitted object provides the components of a
+sandwich-type covariance matrix (that is, when robust standard errors or a
+scaled test statistic were requested): a mean-scaled statistic, a
+mean-and-variance adjusted statistic with fractional degrees of freedom,
+and the generalized, asymptotically distribution-free statistic
+[@Satorra2000]. The univariate (and cumulative) score tests are then
+accompanied by scaled counterparts in an `X2.scaled` column.
+
+### Wald test: `lavTestWald()`
+
+`lavTestWald()` evaluates a linear or nonlinear hypothesis about the
+estimated parameters of the fitted model:
+
+```{r}
+model_uncon <- '
+  visual  =~ x1 + b1*x2 + b2*x3
+  textual =~ x4 + b3*x5 + x6
+'
+fit_uncon <- cfa(model_uncon, data = HolzingerSwineford1939)
+lavTestWald(fit_uncon, constraints = 'b1 == b2')
+lavTestWald(fit_uncon, constraints = 'b1 == b2; b2^2 == 0.5*b3')
+```
+
+The Wald statistic is based on the variance--covariance matrix of the
+estimated parameters (as returned by `vcov()`). If robust (sandwich-type)
+standard errors were requested when fitting the model, the main statistic
+is therefore already the generalized ('robust') Wald test of @Satorra2000.
+In that case (or when a scaled test statistic was requested), the returned
+list additionally contains the standard
+(normal-theory), mean-scaled, and mean-and-variance adjusted versions of
+the statistic.
+
+## Modification indices: `modindices()` {#sec-lavobject-mi}
+
+`modindices()` (synonyms `modificationIndices()`,
+`modificationindices()`) returns, for every parameter that is currently
+fixed in the model, an estimate of the expected drop in the chi-square
+test statistic if that parameter were freed:
+
+```{r}
+#| eval: false
+modindices(fit, sort = TRUE, maximum_number = 10)
+```
+
+Output columns include the modification index (`mi`), the expected
+parameter change (`epc`), and the standardized expected parameter change
+(`sepc.lv`, `sepc.all`, `sepc.nox`). When robust standard errors or a
+scaled test statistic were requested, a scaled (robust) version of the
+modification index is added in the `mi.scaled` column. With `power = TRUE`, columns for
+power statistics under a user-supplied effect size `delta` are added as
+well. The score-test interpretation of the modification index, the
+formulas used to compute the EPC and its standardized variants, and a
+detailed discussion of `power = TRUE` are given in @sec-modindices.
+
+## Factor scores and casewise quantities {#sec-lavobject-predict}
+
+### `predict()` and `lavPredict()`
+
+`predict()` returns factor scores. Internally, it calls `lavPredict()`
+with default arguments; `lavPredict()` itself exposes many more options
+(@tbl-lavobject-predict-args):
+
+| Argument | Default | Effect |
+|:---------|:--------|:-------|
+| `type` | `"lv"` | Return factor scores (`"lv"`), implied $y$ values (`"yhat"`), or implied observed scores (`"ov"`) |
+| `method` | `"EBM"` | Empirical Bayes; alternatives: `"regression"`, `"Bartlett"`, `"ML"` |
+| `newdata` | `NULL` | Compute scores for a new data set |
+| `se` | `"none"` | Standard errors of factor scores |
+| `acov` | `"none"` | Asymptotic covariance matrix of factor scores |
+| `fsm` | `FALSE` | Return the factor score matrix as an attribute |
+| `mdist` | `FALSE` | Add (squared) Mahalanobis distances of the factor scores (or casewise residuals) as an attribute |
+: Selected arguments of `lavPredict()`. {#tbl-lavobject-predict-args tbl-colwidths="[15,15,70]"}
+
+```{r}
+#| eval: false
+head(lavPredict(fit))
+head(lavPredict(fit, method = "regression"))
+```
+
+Note that `method = "Bartlett"` also supports higher-order
+factor models (the scores for the higher-order factors are then computed
+from the collapsed measurement model), standard errors (`se=`) are
+available for categorical factor scores, and the Mahalanobis-distance
+diagnostics (`mdist = TRUE`) are generalized to ordered categorical data
+following @MansolfReise2017.
+
+A related function, `lavPredictY()`, does not compute factor scores but
+predicts the values of the observed $y$-variables from the values of the
+observed $x$-variables, using the model-implied joint distribution. Its
+companion `lavResidualsY()` returns the
+corresponding casewise residuals: the observed minus the predicted values
+of the $y$-variables.
+
+### `lavScores()` {#sec-lavobject-scores}
+
+`lavScores()` returns the matrix of casewise score vectors, that is, the
+contribution of each observation to the gradient of the objective
+function at the solution. The result is an $N \times \lavNPar$ matrix
+that is used internally by the Huber--White sandwich estimator (see
+`se = "robust.huber.white"`) and by several diagnostic tools. Casewise
+scores are available for the ML, GLS, WLS, and ULS estimators, and
+for the pairwise maximum likelihood (PML) estimator. When the model contains equality constraints, the scores
+reflect them via a Lagrange-multiplier projection (so that the columns
+still sum to zero); inequality constraints (including automatically
+generated bounds) are left untouched, as they do not restrict the sampling
+variability of the estimator at an interior solution. For a two-level
+model (ML only), the scores are cluster-wise: the result has one row per
+cluster instead of one row per observation (see @sec-mlsem-se).
+
+```{r}
+#| eval: false
+SC <- lavScores(fit)
+dim(SC)
+colSums(SC)   # should be (numerically) zero at the solution
+```
+
+## Other standard methods {#sec-lavobject-other}
+
+### `logLik()`, `AIC()`, `BIC()`
+
+`logLik()` returns the value of the log-likelihood at the fitted
+parameters in the standard form used by R, which carries the number of
+free parameters and the sample size along with the value. As a
+consequence, the generic methods `AIC()` and `BIC()` work directly:
+
+```{r}
+logLik(fit)
+AIC(fit)
+BIC(fit)
+```
+
+For multivariate normal data with complete cases, the log-likelihood
+matches the value returned by `fitMeasures(fit, "logl")`. The exact
+formulas used to compute AIC, BIC, and the sample-size adjusted BIC
+(SABIC) are given in @sec-fit-other.
+
+### `nobs()`
+
+`nobs()` returns the (effective) sample size $N$. For multiple-group
+models, the result is the total sample size summed over groups; the
+group-specific sample sizes can be obtained with `lavInspect(fit, "nobs")`.
+
+### `update()` {#sec-lavobject-update}
+
+`update()` refits the model after modifying the call. The first argument
+is the original lavaan object; the second optional argument is a
+replacement model syntax; further named arguments override the
+corresponding arguments of the original call:
+
+```{r}
+#| eval: false
+fit_mlm <- update(fit, estimator = "MLM")
+fit_b   <- update(fit, model = HS_model.0)
+```
+
+When the `evaluate` argument is set to `FALSE`, the modified call is
+returned unevaluated, which is useful for inspection or scripting.
+
+### `show()` {#sec-lavobject-show}
+
+When a lavaan object is typed at the console, the `show()` method prints
+a short description of the object (the estimator, the optimizer, the
+number of free parameters, and the sample size) together with the
+model test statistics, each with its degrees of freedom and $p$-value:
+
+```{r}
+fit
+```
+
+This is the same information that appears in the header block of
+`summary()`.
+
+## `lavInspect()` and `lavTech()` {#sec-lavobject-inspect}
+
+The function `lavInspect()` (with backward-compatible alias `inspect()`)
+is the most general function for accessing internal quantities of a
+fitted lavaan object in a human-readable form. It accepts the lavaan
+object as its first argument and a keyword `what=` that selects the
+quantity of interest. Almost any quantity that lavaan computes can be
+obtained this way, with row and column labels attached automatically.
+
+`lavTech()` is a "technical" version of the same function: it returns the same
+quantities but with `add_labels = FALSE`, `add_class = FALSE`, and
+`drop_list_single_group = FALSE` (see @sec-lavinspect-vs-lavtech).  The result
+is therefore stripped of cosmetic information and is more convenient for
+further programmatic processing.
+
+### Common keywords
+
+The full list of recognized keywords is long (well over a hundred, not
+counting aliases).
+@tbl-lavobject-inspect-what summarizes the most commonly used keywords,
+grouped by topic. The complete catalog (every keyword, its aliases,
+and what it returns, organized by theme) is given in
+appendix -@sec-appendix-inspect (and on the manual page of the `lavInspect()`
+function).
+
+| Keyword group | Example keywords | Returns |
+|:--------------|:-----------------|:--------|
+| Model matrices | `"free"`, `"est"`, `"se"`, `"start"`, `"std"`, `"est_unrotated"` | Model matrices with various entries |
+| Single model matrices | `"mm_lambda"`, `"mm_theta"`, `"mm_delta"` | One specific model matrix per group (the bare names remain as aliases) |
+| VCOV | `"vcov"`, `"vcov_std_all"`, `"vcov_def"` | Variance--covariance matrix of (free, standardized, defined) parameters |
+| Sample statistics | `"sampstat"`, `"cov_ov"`, `"mean_ov"`, `"wls_obs"` | Observed sample statistics |
+| Model-implied | `"implied"`, `"cov_lv"`, `"mean_lv"`, `"th"`, `"wls_est"` | Model-implied summary statistics |
+| Information | `"information"`, `"information_expected"`, `"information_observed"`, `"h1_information"` | The (expected, observed, $\lavHone$) information matrix |
+| Delta method | `"delta"`, `"delta_rownames"`, `"gamma"` | The Jacobian ($\lavDelta$) of the model-implied statistics, its row labels, and the asymptotic covariance matrix ($\lavGamma$) of the sample statistics |
+| Data structure | `"nobs"`, `"norig"`, `"ntotal"`, `"ngroups"`, `"group"`, `"cluster"`, `"nlevels"`, `"data"`, `"case_idx"`, `"coverage"`, `"empty_idx"` | Data-related quantities |
+| Multilevel | `"icc"`, `"cluster_id"`, `"cluster_size"`, `"average_cluster_size"` | Clustering / multilevel information |
+| Casewise diagnostics | `"mdist_fs"`, `"mdist_resid"`, `"mdist2_fs"`, `"mdist2_resid"` | (Squared) Mahalanobis distances of the (Bartlett) factor scores or the casewise residuals (also for ordered categorical data) |
+| Monte Carlo draws | `"monte_carlo"` (alias `"mc"`) | The Monte Carlo draws of the model parameters used for the confidence intervals of defined parameters when `se_def = "monte.carlo"` |
+| Optimization | `"converged"`, `"iterations"`, `"optim"`, `"gradient"` | Optimizer information |
+| Miscellaneous | `"version"`, `"call"`, `"options"`, `"npar"`, `"meanstructure"`, `"categorical"`, `"ordered"`, `"parameterization"`, `"fixed_x"` | Object metadata |
+: Selected `what=` keywords for `lavInspect()`. {#tbl-lavobject-inspect-what
+tbl-colwidths="[25,40,35]"}
+
+Many keywords have multiple aliases (for example, `"std"`, `"std_all"`,
+`"est_std"`, `"standardized"` all return the same information). The
+authoritative mapping is part of the inspection code
+(@sec-lavobject-impl); appendix -@sec-inspect-keywords shows how to enumerate the
+keywords programmatically.
+
+### Some examples
+
+The model matrices in their estimated form:
+
+```{r}
+lavInspect(fit, "est")
+```
+
+The free-parameter matrix (which gives, for each model matrix, the
+integer index of the free parameter at each position, or zero where the
+element is fixed):
+
+```{r}
+lavInspect(fit, "free")
+```
+
+The model-implied summary statistics for this model:
+
+```{r}
+lavInspect(fit, "implied")
+```
+
+The observed sample statistics:
+
+```{r}
+lavInspect(fit, "sampstat")
+```
+
+The variance--covariance matrix of the parameter estimates and its
+standardized counterpart:
+
+```{r}
+#| eval: false
+lavInspect(fit, "vcov")
+lavInspect(fit, "vcov_std_all")
+```
+
+Three types of information matrix (the basis of the conventional and
+robust standard errors of @sec-se):
+
+```{r}
+#| eval: false
+lavInspect(fit, "information_expected")
+lavInspect(fit, "information_observed")
+lavInspect(fit, "information_first_order")
+```
+
+Data structure and optimizer status:
+
+```{r}
+lavInspect(fit, "nobs")
+lavInspect(fit, "ngroups")
+lavInspect(fit, "converged")
+lavInspect(fit, "iterations")
+```
+
+### `lavInspect()` versus `lavTech()` {#sec-lavinspect-vs-lavtech}
+
+The difference between the two functions is best illustrated with an
+example. With `lavInspect()`, the result of `"wls_obs"` is a labeled
+vector carrying a lavaan-specific class that only affects how it is
+printed:
+
+```{r}
+M1 <- lavInspect(fit, "wls_obs")
+str(M1)
+M1
+```
+
+The corresponding `lavTech()` call returns a plain numeric vector without
+labels or class wrappers, ready to be used in further computations:
+
+```{r}
+M2 <- lavTech(fit, "wls_obs")
+str(M2)
+M2
+```
+
+Note that `lavTech()` always returns a list of groups, even if there is only
+one group. This is useful when writing code that should work for both
+single-group and multiple-group models. To fine-tune the output, the
+following arguments are available for both `lavInspect()` and `lavTech()`:
+
+*  `add_labels`: if `TRUE`, variable names are added to the vectors
+   and/or matrices.
+
+*  `add_class`: if `TRUE`, vectors and (symmetric) matrices are given a
+   lavaan-specific class whose only purpose is formatted printing
+   (rounding to a fixed number of decimals, and showing only the lower
+   triangle of a symmetric matrix); the numerical content is unchanged.
+
+*  `list_by_group`: only used when the output consists of model
+   matrices. If `TRUE`, the model matrices are nested within groups;
+   if `FALSE`, a flattened list is returned containing all model
+   matrices, with repeated names for multiple groups.
+
+*  `drop_list_single_group`: if `FALSE`, the results are returned as a
+   list, with one element per group (even if there is only a single
+   group). If `TRUE`, the list is unwrapped when there is only a single
+   group.
+
+These four arguments default to `TRUE` under `lavInspect()` and to
+`FALSE` under `lavTech()`. Intermediate settings can be requested by
+passing the arguments explicitly:
+
+```{r}
+lavTech(fit, "wls_obs", drop_list_single_group = TRUE, add_labels = TRUE)
+```
+
+
+
+
+## Implementation notes {#sec-lavobject-impl}
+
+This section collects details that are tied to the current implementation
+of lavaan (the R package, version `r lav_version`) rather than to the
+concepts of the main text. Internal file and function names may change or
+move at any release, while everything reachable through the user interface
+stays put.
+
+The lavaan object is a formal S4 object. Its components are stored in
+slots, which can be listed with `slotNames()`:
+
+```{r}
+slotNames(fit)
+```
+
+@tbl-lavobject-slots describes the slots in the order in which they are
+filled during the fitting process. Some of them are themselves S4 objects
+with their own slots: `Data` is of class `"lavData"`, `SampleStats` of
+class `"lavSampleStats"`, and `Model` of class `"lavModel"`. All formal
+class definitions are collected in a single file (`00class.R`), and the generic
+functions for the lavaan-specific methods are declared in `00generic.R`.
+
+| Slot | Contents |
+|:---|:---|
+| `version` | The lavaan version that created the object |
+| `call` | The matched call |
+| `timing` | Elapsed time of the main steps of the fitting process |
+| `Options` | The resolved options (the output of `lavOptions()`, after the defaults have been filled in) |
+| `ParTable` | The parameter table, as a list of columns |
+| `pta` | Parameter-table attributes: variable names per block, the number of groups and levels, ... |
+| `Data` | The processed data (`"lavData"` object) |
+| `SampleStats` | The sample statistics (`"lavSampleStats"` object), including the $\lavGamma$ and $\lavV$ matrices when needed |
+| `Model` | The internal model representation (`"lavModel"` object): the model matrices, the free-parameter and constraint bookkeeping |
+| `Cache` | Precomputed quantities that speed up the objective function (currently used by the pairwise maximum likelihood estimator) |
+| `Fit` | Older container (class `"Fit"`) duplicating the estimates, the value of the objective function, and the convergence status; kept for backward compatibility |
+| `boot` | Bootstrap draws, when `se = "bootstrap"` or `test = "bollen.stine"` was used |
+| `optim` | The results of the optimizer: parameter vector, convergence status, iteration count, gradient, ... |
+| `loglik` | The log-likelihood and the quantities needed for AIC and BIC |
+| `implied` | The model-implied moments |
+| `vcov` | The variance--covariance matrix of the estimates, with the information matrices it was built from |
+| `test` | One list element per requested test statistic |
+| `h1` | The $\lavHone$ (unrestricted) model: implied moments and log-likelihood |
+| `baseline` | The parameter table and the test statistics of the fitted baseline model, for the incremental fit indices |
+| `internal` | Internal bookkeeping (used, among others, by `lavTestLRT()` and the SAM functions) |
+| `external` | A list for user-supplied objects, such as a custom `h1.model` |
+
+: Slots of the lavaan object. {#tbl-lavobject-slots tbl-colwidths="[18,82]"}
+
+The slots are accessible with the `@` operator (`fit@ParTable`, say), but
+nothing in the main text relies on this: every quantity used in this book
+is obtained through `parTable()`, `lavInspect()`, `lavTech()`, or one of
+the other accessors. Where version `r lav_version` offers no accessor,
+the book says so.
+
+Several accessors return objects with a lavaan-specific S3 class whose
+only purpose is formatted printing. `summary()` returns an object of
+class `"lavaan.summary"`, a list with (depending on the arguments) the
+elements `header`, `optim`, `data`, `test`, `pe`, `fit`, and a few more;
+the printer is registered as the `print()` method for that class. With
+`add_class = TRUE`, `lavInspect()` wraps vectors in class
+`"lavaan.vector"`, matrices in class `"lavaan.matrix"`, and symmetric
+matrices in class `"lavaan.matrix.symmetric"`; the corresponding
+`print()` methods round to `nd` decimals and, for symmetric matrices,
+show only the lower triangle. `logLik()` returns a standard `"logLik"`
+object, carrying the attributes `df` (the number of free parameters) and
+`nobs`, which the generic `AIC()` and `BIC()` methods use.
+
+@tbl-lavobject-files maps the functions of this chapter to their source
+files.
+
+::: {.tbl-hang}
+| Topic | File(s) |
+|:---|:---|
+| S4 class definitions (lavaan, lavData, lavSampleStats, lavModel, ...) | `00class.R` |
+| S3/S4 generics | `00generic.R` |
+| `summary()`: collecting the components | `lav_object_summary.R` |
+| printing methods (incl. the `"lavaan.summary"` printer and the `"lavaan.vector"`/`"lavaan.matrix"` printers) | `lav_print.R` |
+| `lavInspect()`/`lavTech()` keyword mapping | `lav_object_inspect.R` |
+
+: Source files behind the lavaan object and its methods. {#tbl-lavobject-files tbl-colwidths="[62,38]"}
+:::

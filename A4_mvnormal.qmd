@@ -1,0 +1,1834 @@
+# The multivariate normal distribution {#sec-app-mvn}
+
+::: {.content-hidden when-format="pdf"}
+
+```{r}
+#| results: asis
+#| echo: false
+if (knitr::is_html_output()) {
+  defs <- readLines("SEM_notation.inp") |> paste(collapse = "\n")
+  cat("::: {style='display:none'}\n$$\n", defs, "\n$$\n:::\n", sep = "")
+}
+```
+
+:::
+
+```{r}
+#| echo: false
+#| warning: false
+#| message: false
+source("_common.R")
+```
+
+This appendix collects results for the multivariate normal distribution that
+underlie the standard-error and test-statistic calculations in
+@sec-se-overview. Proofs are omitted; the reader is referred to
+@MagnusNeudecker2019 for a comprehensive treatment.
+
+## The density function
+
+A $\lavNY$-dimensional random vector $\lavY$ follows a *multivariate normal
+distribution* with mean vector $\lavMu$ ($\lavNY \times 1$) and positive
+definite covariance matrix $\lavSigma$ ($\lavNY \times \lavNY$), written
+$\lavY \sim \mathcal{N}(\lavMu, \lavSigma)$, if its probability density
+function is
+
+$$
+p(\lavY;\, \lavMu, \lavSigma)
+  = \frac{1}{(2\pi)^{\lavNY/2}\, |\lavSigma|^{1/2}}
+    \exp\!\left\{-\frac{1}{2}
+      (\lavY - \lavMu)^{\prime} \lavSigmaInv (\lavY - \lavMu)
+    \right\}.
+$$ {#eq-mvn-density}
+
+The exponent $(\lavY - \lavMu)^{\prime} \lavSigmaInv (\lavY - \lavMu)$ is the
+squared *Mahalanobis distance* between $\lavY$ and $\lavMu$. The expectation
+and covariance of $\lavY$ are $\mathrm{E}[\lavY] = \lavMu$ and
+$\mathrm{Var}(\lavY) = \lavSigma$.
+
+## Likelihood and log-likelihood
+
+Given a random sample $\mathcal{Y} = \{\lavY_1, \lavY_2, \ldots,
+\lavY_{\lavSampleNobs}\}$ of $\lavSampleNobs$ independent observations from
+$\mathcal{N}(\lavMu, \lavSigma)$, the *likelihood function* is the product
+of the individual densities:
+
+$$
+\lavLik(\lavMu, \lavSigma \mid \mathcal{Y})
+  = \prod_{i=1}^{\lavSampleNobs}
+    \frac{1}{(2\pi)^{\lavNY/2}\, |\lavSigma|^{1/2}}
+    \exp\!\left\{-\frac{1}{2}
+      (\lavY_i - \lavMu)^{\prime} \lavSigmaInv (\lavY_i - \lavMu)
+    \right\}.
+$$
+
+Taking logarithms and collecting terms gives the *log-likelihood*:
+
+$$
+\lavLogLik(\lavMu, \lavSigma \mid \mathcal{Y})
+  = -\frac{\lavSampleNobs \lavNY}{2}\ln(2\pi)
+    - \frac{\lavSampleNobs}{2}\ln|\lavSigma|
+    - \frac{1}{2}
+      \sum_{i=1}^{\lavSampleNobs}
+      (\lavY_i - \lavMu)^{\prime} \lavSigmaInv (\lavY_i - \lavMu).
+$$ {#eq-mvn-logl-raw}
+
+## The quadratic form {#sec-mvn-quadform}
+
+It is useful to write the quadratic term in @eq-mvn-logl-raw in various
+equivalent ways, both in terms of raw data and in terms of sample statistics.
+
+### Using raw data
+
+Denote the sum of squared Mahalanobis distances by
+
+$$
+\Delta^2
+  = \sum_{i=1}^{\lavSampleNobs}
+    (\lavY_i - \lavMu)^{\prime} \lavSigmaInv (\lavY_i - \lavMu).
+$$
+
+Because $(\lavY_i - \lavMu)^{\prime}\lavSigmaInv(\lavY_i - \lavMu)$ is a
+$1 \times 1$ scalar it equals its own trace, and the cyclic property of the
+trace (see appendix -@sec-app-matrix) gives
+
+$$
+(\lavY_i - \lavMu)^{\prime} \lavSigmaInv (\lavY_i - \lavMu)
+  = \text{tr}\!\left[
+      \lavSigmaInv (\lavY_i - \lavMu)(\lavY_i - \lavMu)^{\prime}
+    \right].
+$$
+
+Summing over observations and pulling the constant $\lavSigmaInv$ outside,
+
+$$
+\Delta^2
+  = \text{tr}\!\left[
+      \lavSigmaInv
+      \sum_{i=1}^{\lavSampleNobs}
+      (\lavY_i - \lavMu)(\lavY_i - \lavMu)^{\prime}
+    \right].
+$$
+
+### Using sample statistics
+
+Let $\lavSampleMean = \frac{1}{\lavSampleNobs}\sum_{i=1}^{\lavSampleNobs}\lavY_i$
+be the sample mean vector and
+$\lavSampleCov = \frac{1}{\lavSampleNobs}\sum_{i=1}^{\lavSampleNobs}
+(\lavY_i - \lavSampleMean)(\lavY_i - \lavSampleMean)^{\prime}$
+be the (maximum-likelihood) sample covariance matrix. Adding and subtracting
+$\lavSampleMean$ inside each term and expanding, the quadratic form separates
+into two parts:
+
+$$
+\Delta^2
+  = \lavSampleNobs\,
+    \text{tr}\!\left[\lavSigmaInv \lavSampleCov\right]
+    + \lavSampleNobs\,
+    (\lavSampleMean - \lavMu)^{\prime} \lavSigmaInv
+    (\lavSampleMean - \lavMu).
+$$ {#eq-delta2-ss}
+
+Defining the matrix
+
+$$
+\mathbf{W}
+  = \lavSampleCov + (\lavSampleMean - \lavMu)(\lavSampleMean - \lavMu)^{\prime}
+  = \frac{1}{\lavSampleNobs}
+    \sum_{i=1}^{\lavSampleNobs}
+    (\lavY_i - \lavMu)(\lavY_i - \lavMu)^{\prime},
+$$ {#eq-W-def}
+
+the quadratic form collapses to
+$\Delta^2 = \lavSampleNobs\,\text{tr}[\lavSigmaInv \mathbf{W}]$,
+and the log-likelihood @eq-mvn-logl-raw becomes
+
+$$
+\lavLogLik(\lavMu, \lavSigma \mid \mathcal{Y})
+  = c
+    - \frac{\lavSampleNobs}{2}\ln|\lavSigma|
+    - \frac{\lavSampleNobs}{2}
+      \text{tr}\!\left[\lavSigmaInv \lavSampleCov\right]
+    - \frac{\lavSampleNobs}{2}
+      (\lavSampleMean - \lavMu)^{\prime} \lavSigmaInv
+      (\lavSampleMean - \lavMu),
+$$ {#eq-mvn-logl-ss}
+
+where $c = -\frac{\lavSampleNobs\lavNY}{2}\ln(2\pi)$ is a constant that does
+not depend on $\lavMu$ or $\lavSigma$. The parametric information in the data
+thus enters entirely through the three sufficient statistics
+$\lavSampleMean$, $\lavSampleCov$, and $\lavSampleNobs$.
+
+## Derivatives of the log-likelihood {#sec-mvn-derivatives}
+
+### With respect to $\lavMu$ {#sec-mvn-dmu}
+
+Using the identity
+$\partial\,(\mathbf{x} - \mathbf{a})^{\prime}\mathbf{A}(\mathbf{x}-\mathbf{a})/\partial \mathbf{a}
+= -2\mathbf{A}(\mathbf{x}-\mathbf{a})$ (with $\mathbf{A} = \lavSigmaInv$ symmetric),
+the gradient of the log-likelihood with respect to $\lavMu$ is
+
+$$
+\frac{\partial \lavLogLik(\lavMu, \lavSigma \mid \mathcal{Y})}
+     {\partial \lavMu}
+  = \lavSampleNobs\, \lavSigmaInv (\lavSampleMean - \lavMu).
+$$ {#eq-dlogl-dmu}
+
+Setting this to zero gives the maximum likelihood estimate
+$\hat{\lavMu} = \lavSampleMean$.
+
+The *casewise score* with respect to $\lavMu$ is the gradient of the
+log-likelihood for a single observation $i$:
+
+$$
+l_i(\lavMu \mid \lavY_i)
+  = \frac{\partial \lavLogLik(\lavMu, \lavSigma \mid \lavY_i)}{\partial \lavMu}
+  = \lavSigmaInv(\lavY_i - \lavMu).
+$$ {#eq-score-mu}
+
+The full gradient equals the sum of casewise scores:
+$\partial \lavLogLik / \partial \lavMu
+  = \sum_{i=1}^{\lavSampleNobs} l_i(\lavMu \mid \lavY_i)
+  = \lavSampleNobs\,\lavSigmaInv(\lavSampleMean - \lavMu)$.
+
+### With respect to $\lavSigma$ {#sec-mvn-dsigma}
+
+Using the matrix derivative rules
+$\partial \ln|\mathbf{X}|/\partial \mathbf{X} = (\mathbf{X}^{-1})^{\prime}$
+and
+$\partial\,\text{tr}[\mathbf{X}^{-1}\mathbf{C}]/\partial \mathbf{X}
+  = -(\mathbf{X}^{-1}\mathbf{C}\mathbf{X}^{-1})^{\prime}$,
+and treating $\lavSigma$ as an unconstrained matrix (symmetry is accounted for
+below), the derivative of @eq-mvn-logl-ss with respect to $\lavSigma$ is
+
+$$
+\frac{\partial \lavLogLik(\lavMu, \lavSigma \mid \mathcal{Y})}
+     {\partial \lavSigma}
+  = \frac{\lavSampleNobs}{2}\lavSigmaInv(\mathbf{W} - \lavSigma)\lavSigmaInv,
+$$ {#eq-dlogl-dsigma}
+
+where $\mathbf{W}$ is defined in @eq-W-def. Setting this to zero gives
+$\mathbf{W} = \lavSigma$; when $\lavMu$ is also at its ML value
+$\lavSampleMean$, we have $\mathbf{W} = \lavSampleCov$ and hence
+$\hat{\lavSigma} = \lavSampleCov$.
+
+Accounting for the symmetry of $\lavSigma$ by reparametrizing through
+$\text{vech}(\lavSigma)$, the gradient with respect to the free elements is
+
+$$
+\frac{\partial \lavLogLik(\lavMu, \lavSigma \mid \mathcal{Y})}
+     {\partial\,(\text{vech}\,\lavSigma)^{\prime}}
+  = \frac{\lavSampleNobs}{2}
+    \lavDup^{\prime}(\lavSigmaInv \otimes \lavSigmaInv)
+    \lavDup\,\text{vech}(\mathbf{W} - \lavSigma),
+$$ {#eq-dlogl-dvechsigma}
+
+where $\lavDup$ is the $\lavNY^2 \times \lavNY(\lavNY+1)/2$ duplication matrix
+(see appendix -@sec-app-matrix). The casewise score with respect to $\text{vech}(\lavSigma)$
+for observation $i$ is
+
+$$
+l_i(\text{vech}\,\lavSigma \mid \lavY_i)
+  = \frac{1}{2}
+    \lavDup^{\prime}(\lavSigmaInv \otimes \lavSigmaInv)
+    \lavDup\,\text{vech}\!\left[
+      (\lavY_i - \lavMu)(\lavY_i - \lavMu)^{\prime} - \lavSigma
+    \right].
+$$ {#eq-score-sigma}
+
+### The combined score vector {#sec-mvn-score}
+
+Stacking the two sets of parameters into
+$\boldsymbol{\beta}
+  = \bigl[\lavMu^{\prime},\;(\text{vech}\,\lavSigma)^{\prime}\bigr]^{\prime}$,
+a vector of length $\lavNY^{\star} = \lavNY + \lavNY(\lavNY+1)/2$, the
+gradient of the log-likelihood with respect to $\boldsymbol{\beta}$ can be
+written compactly as
+
+$$
+\frac{\partial \lavLogLik(\lavMu, \lavSigma \mid \mathcal{Y})}
+     {\partial \boldsymbol{\beta}}
+  = \lavSampleNobs
+    \underbrace{
+      \begin{pmatrix}
+        \lavSigmaInv & \mathbf{0} \\[2pt]
+        \mathbf{0}^{\prime} &
+          \frac{1}{2}\lavDup^{\prime}(\lavSigmaInv \otimes \lavSigmaInv)\lavDup
+      \end{pmatrix}
+    }_{\lavInformationExpected_1}
+    \begin{pmatrix}
+      \lavSampleMean - \lavMu \\[2pt]
+      \text{vech}(\mathbf{W} - \lavSigma)
+    \end{pmatrix}.
+$$ {#eq-score-combined}
+
+(The block-diagonal matrix in @eq-score-combined is the unit expected
+information matrix $\lavInformationExpected_1$, derived in
+@sec-mvn-expected-info below.) The corresponding casewise score for
+observation $i$ is
+
+$$
+\mathbf{g}_i(\boldsymbol{\beta})
+  \equiv l_i(\boldsymbol{\beta} \mid \lavY_i)
+  = \begin{pmatrix}
+      \lavSigmaInv & \mathbf{0} \\[2pt]
+      \mathbf{0}^{\prime} &
+        \frac{1}{2}\lavDup^{\prime}(\lavSigmaInv \otimes \lavSigmaInv)\lavDup
+    \end{pmatrix}
+    \begin{pmatrix}
+      \lavY_i - \lavMu \\[2pt]
+      \text{vech}\!\left[
+        (\lavY_i - \lavMu)(\lavY_i - \lavMu)^{\prime} - \lavSigma
+      \right]
+    \end{pmatrix}.
+$$ {#eq-casewise-score}
+
+The total gradient satisfies
+$\partial\lavLogLik/\partial\boldsymbol{\beta}
+  = \sum_{i=1}^{\lavSampleNobs} \mathbf{g}_i(\boldsymbol{\beta})$.
+
+## The Hessian {#sec-mvn-hessian}
+
+The matrix of second-order partial derivatives of the log-likelihood with
+respect to $\boldsymbol{\beta}$ is the *Hessian*. For the multivariate normal
+log-likelihood it takes the block form
+
+$$
+H_{\lavSampleNobs}
+  = -\lavSampleNobs
+    \begin{bmatrix}
+      \lavSigmaInv &
+        \bigl[(\lavSampleMean - \lavMu)^{\prime}\lavSigmaInv
+              \otimes \lavSigmaInv\bigr]\lavDup \\[6pt]
+      \lavDup^{\prime}\bigl[\lavSigmaInv(\lavSampleMean - \lavMu)
+              \otimes \lavSigmaInv\bigr] &
+        \tfrac{1}{2}\lavDup^{\prime}
+          (\lavSigmaInv \otimes \mathbf{A})\lavDup
+    \end{bmatrix},
+$$ {#eq-hessian}
+
+where
+
+$$
+\mathbf{A}
+  = \lavSigmaInv(2\mathbf{W} - \lavSigma)\lavSigmaInv.
+$$
+
+(A proof can be found in @MagnusNeudecker2019, p. 319.) Note that the
+off-diagonal blocks of $H_{\lavSampleNobs}$ involve
+$(\lavSampleMean - \lavMu)$: they vanish when $\lavMu$ is at its ML value
+$\lavSampleMean$, and $H_{\lavSampleNobs}$ becomes block-diagonal.
+
+## Information matrices {#sec-mvn-information}
+
+The three information quantities used in @sec-se-matrices are defined as
+unit quantities (i.e., per observation). Here we give their explicit forms
+under the multivariate normal for the parameter vector
+$\boldsymbol{\beta} = [\lavMu^{\prime}, (\text{vech}\,\lavSigma)^{\prime}]^{\prime}$.
+
+### The unit expected information matrix {#sec-mvn-expected-info}
+
+The *unit expected information matrix* is the negative expected Hessian per
+observation:
+
+$$
+\lavInformationExpected_1
+  = -\frac{1}{\lavSampleNobs}
+    \mathrm{E}\!\left[H_{\lavSampleNobs}\right]
+  = \begin{pmatrix}
+      \lavSigmaInv & \mathbf{0} \\[4pt]
+      \mathbf{0}^{\prime} &
+        \frac{1}{2}\lavDup^{\prime}(\lavSigmaInv \otimes \lavSigmaInv)\lavDup
+    \end{pmatrix}.
+$$ {#eq-expected-info}
+
+The off-diagonal blocks vanish because
+$\mathrm{E}[\lavSampleMean - \lavMu] = \mathbf{0}$ and
+$\mathrm{E}[\mathbf{W} - \lavSigma] = \mathbf{0}$.
+The inverse of $\lavInformationExpected_1$ has the convenient closed form
+
+$$
+\lavInformationExpected_1^{-1}
+  = \begin{pmatrix}
+      \lavSigma & \mathbf{0} \\[4pt]
+      \mathbf{0}^{\prime} &
+        2\lavDup^{+}(\lavSigma \otimes \lavSigma)\lavDup^{+\prime}
+    \end{pmatrix},
+$$ {#eq-expected-info-inv}
+
+where $\lavDup^{+} = (\lavDup^{\prime}\lavDup)^{-1}\lavDup^{\prime}$ is the
+Moore--Penrose generalized inverse of the duplication matrix (see appendix -@sec-app-matrix).
+
+### The unit observed information matrix {#sec-mvn-observed-info}
+
+The *unit observed information matrix* is minus the Hessian divided by
+$\lavSampleNobs$, evaluated at the parameter estimates:
+
+$$
+I_1
+  = -\frac{1}{\lavSampleNobs} H_{\lavSampleNobs}
+  = \begin{bmatrix}
+      \lavSigmaInv &
+        \bigl[(\lavSampleMean - \lavMu)^{\prime}\lavSigmaInv
+              \otimes \lavSigmaInv\bigr]\lavDup \\[6pt]
+      \lavDup^{\prime}\bigl[\lavSigmaInv(\lavSampleMean - \lavMu)
+              \otimes \lavSigmaInv\bigr] &
+        \tfrac{1}{2}\lavDup^{\prime}
+          (\lavSigmaInv \otimes \mathbf{A})\lavDup
+    \end{bmatrix}.
+$$ {#eq-observed-info}
+
+When $\lavMu$ is replaced by its ML estimate $\lavSampleMean$, the off-diagonal
+blocks vanish and $\mathbf{A} = \lavSigmaInv(2\lavSampleCov - \lavSigma)\lavSigmaInv$;
+if additionally $\lavSigma = \lavSampleCov$ then $\mathbf{A} = \lavSigmaInv$
+and $I_1 = \lavInformationExpected_1$.
+
+### The unit first-order information matrix {#sec-mvn-firstorder-info}
+
+The *unit first-order information matrix* (also called the
+outer-product-of-scores matrix) is the average outer product of the casewise
+score vectors @eq-casewise-score:
+
+$$
+\lavInformationFirstOrder_1
+  = \frac{1}{\lavSampleNobs}
+    \sum_{i=1}^{\lavSampleNobs}
+    \mathbf{g}_i(\boldsymbol{\beta})\,
+    \mathbf{g}_i(\boldsymbol{\beta})^{\prime}.
+$$ {#eq-firstorder-info}
+
+Substituting the casewise scores gives
+
+$$
+\lavInformationFirstOrder_1
+  = \lavInformationExpected_1\,
+    \boldsymbol{\Gamma}^{\mathrm{MOD}}\,
+    \lavInformationExpected_1,
+$$
+
+where $\boldsymbol{\Gamma}^{\mathrm{MOD}}$ is the sample covariance matrix of the
+vectors
+$\bigl[(\lavY_i - \lavMu)^{\prime},\;
+  \text{vech}[(\lavY_i - \lavMu)(\lavY_i - \lavMu)^{\prime}
+  - \lavSigma]^{\prime}\bigr]^{\prime}$.
+Under multivariate normality,
+$\mathrm{E}[\boldsymbol{\Gamma}^{\mathrm{MOD}}] = \lavInformationExpected_1^{-1}$,
+so in expectation $\lavInformationFirstOrder_1 = \lavInformationExpected_1$:
+the three unit information matrices agree when the model is correctly specified.
+
+### Evaluation at the unrestricted model {#sec-mvn-info-h1}
+
+When $\lavMu$ and $\lavSigma$ are replaced by their unrestricted ML estimates
+$\lavSampleMean$ and $\lavSampleCov$ (the so-called $\lavHone$ model), the
+expected and the observed unit information matrices reduce to the same
+quantity:
+
+$$
+\lavInformationExpected_1\big|_{\lavSampleMean,\,\lavSampleCov}
+  = I_1\big|_{\lavSampleMean,\,\lavSampleCov}
+  = \begin{pmatrix}
+      \lavSampleCovInv & \mathbf{0} \\[4pt]
+      \mathbf{0} &
+        \frac{1}{2}\lavDup^{\prime}
+          (\lavSampleCovInv \otimes \lavSampleCovInv)\lavDup
+    \end{pmatrix}
+  = \bigl[\boldsymbol{\Gamma}^{\mathrm{NT}}\bigr]^{-1},
+$$ {#eq-info-h1}
+
+where $\boldsymbol{\Gamma}^{\mathrm{NT}}$ is the asymptotic covariance matrix of the
+sample statistics $(\lavSampleMean, \text{vech}(\lavSampleCov))$ under
+normality. It has the same block structure as
+@eq-expected-info-inv, with $\lavSigma$ replaced by $\lavSampleCov$:
+
+$$
+\bigl[\boldsymbol{\Gamma}^{\mathrm{NT}}\bigr]
+  = \begin{pmatrix}
+      \lavSampleCov & \mathbf{0} \\[4pt]
+      \mathbf{0}^{\prime} &
+        2\lavDup^{+}(\lavSampleCov \otimes \lavSampleCov)\lavDup^{+\prime}
+    \end{pmatrix}.
+$$
+
+The quantity $\boldsymbol{\Gamma}^{\mathrm{NT}}$ (or $N$ times its unit version) plays
+a central role in the construction of test statistics for model fit; it
+represents the variability of the sample statistics under normality against
+which the model is assessed.
+
+## The asymptotic covariance matrix of the sample moments {#sec-mvn-gamma}
+
+Throughout the book, $\lavGamma$ denotes the asymptotic covariance matrix
+of the vector of sample moments $\lavSampleStats$, scaled by the sample
+size: $\lavGamma = \lavSampleNobs \cdot \mathrm{ACOV}(\lavSampleStats)$,
+with $\lavSampleStats = (\lavSampleMean, \text{vech}\,\lavSampleCov)$
+when a mean structure is present and $\lavSampleStats = \text{vech}\,
+\lavSampleCov$ otherwise. The estimators of $\lavGamma$ are introduced in
+@sec-gamma and collected in @tbl-gamma-est. This section connects them to
+the information matrices of @sec-mvn-information, gives the finite-sample
+corrections that lavaan offers, and points to the settings in which
+$\lavGamma$ takes a different form.
+
+### The normal-theory form {#sec-mvn-gamma-nt}
+
+At the unrestricted model, the ML estimates of $(\lavMu, \lavSigma)$ are
+the sample moments themselves, and their asymptotic covariance matrix is
+the inverse of the unit expected information. By @eq-info-h1,
+
+$$
+\lavGamma^{\mathrm{NT}}
+  = \lavInformationExpected_1^{-1}
+  = \begin{pmatrix}
+      \lavSigma & \mathbf{0} \\[4pt]
+      \mathbf{0}^{\prime} &
+        2\lavDup^{+}(\lavSigma \otimes \lavSigma)\lavDup^{+\prime}
+    \end{pmatrix},
+$$ {#eq-mvn-gamma-nt}
+
+estimated by substituting $\lavSampleCov$ for $\lavSigma$. The
+lower-right block is the covariance matrix
+of $\sqrt{\lavSampleNobs}\,\text{vech}\,\lavSampleCov$ under normality,
+where the fourth-order moments reduce to products of second-order
+moments; the off-diagonal blocks vanish because the third-order central
+moments of a normal distribution are zero, so that the sample mean and
+the sample covariance matrix are asymptotically independent.
+
+### The distribution-free estimator and the sandwich identity {#sec-mvn-gamma-adf}
+
+Without a distributional assumption, $\lavGamma$ is estimated by the
+sample covariance matrix of the casewise moment contributions
+(@eq-gamma-adf),
+
+$$
+\hat{\lavGamma}
+  = \frac{1}{\lavSampleNobs}\sum_{i=1}^{\lavSampleNobs}
+    (\mathbf{v}_i - \bar{\mathbf{v}})(\mathbf{v}_i - \bar{\mathbf{v}})^{\prime},
+\qquad
+\mathbf{v}_i
+  = \begin{pmatrix}
+      \lavY_i \\
+      \text{vech}\!\left[(\lavY_i - \lavSampleMean)(\lavY_i - \lavSampleMean)^{\prime}\right]
+    \end{pmatrix},
+$$ {#eq-mvn-gamma-adf}
+
+where $\bar{\mathbf{v}} = \lavSampleStats$ exactly, because the
+contributions average to the sample moments. This estimator is related to
+the information matrices by an identity that holds in every finite
+sample, not only asymptotically. Evaluate the casewise score
+@eq-casewise-score at the unrestricted estimates
+$\lavMu = \lavSampleMean$ and $\lavSigma = \lavSampleCov$. The vector it
+multiplies is then exactly $\mathbf{v}_i - \lavSampleStats$, so that
+
+$$
+\mathbf{g}_i(\lavSampleStats) = \lavInformationExpected_1\,
+  (\mathbf{v}_i - \lavSampleStats),
+\qquad\text{hence}\qquad
+\lavInformationFirstOrder_1
+  = \frac{1}{\lavSampleNobs}\sum_{i} \mathbf{g}_i \mathbf{g}_i^{\prime}
+  = \lavInformationExpected_1\, \hat{\lavGamma}\, \lavInformationExpected_1,
+$$
+
+and therefore
+
+$$
+\hat{\lavGamma}
+  = \lavInformationExpected_1^{-1}\,
+    \lavInformationFirstOrder_1\,
+    \lavInformationExpected_1^{-1},
+$$ {#eq-mvn-gamma-sandwich}
+
+with both information matrices evaluated at the sample moments. Two
+consequences follow. First, lavaan has two computational routes to the
+same matrix: the direct crossproduct @eq-mvn-gamma-adf, used for complete
+single-level data because it is fast, and the sandwich
+@eq-mvn-gamma-sandwich, used whenever the casewise contributions are not
+independent and identically distributed moment vectors (sampling weights,
+incomplete data, two-level data), because the sandwich only requires an
+information matrix and casewise scores. Second, under normality
+$\mathrm{E}[\lavInformationFirstOrder_1] = \lavInformationExpected_1$, so
+that $\hat{\lavGamma}$ converges to $\lavGamma^{\mathrm{NT}}$; in a finite sample
+the two differ by the sampling variability of the third- and
+fourth-order moments, which is why $\hat{\lavGamma}$ needs large samples.
+The identity can be verified numerically; the implementation notes
+(@sec-mvn-impl) show the check with the internal routines.
+
+### Model-based versions {#sec-mvn-gamma-mod}
+
+The same construction can be carried out at an arbitrary point
+$(\lavMu, \lavSigma)$ instead of the sample moments, typically at the
+model-implied moments of a fitted model. With
+$\boldsymbol{\beta} = (\lavMu, \text{vech}\,\lavSigma)$ as before, and
+with $\mathbf{v}_i(\lavMu) = (\lavY_i, \text{vech}[(\lavY_i - \lavMu)(\lavY_i - \lavMu)^{\prime}])$
+the vector $\mathbf{v}_i$ of @eq-mvn-gamma-adf in which $\lavSampleMean$
+is replaced by $\lavMu$,
+
+$$
+\lavGamma^{\mathrm{MOD}}(\lavMu, \lavSigma)
+  = \frac{1}{\lavSampleNobs}\sum_{i=1}^{\lavSampleNobs}
+    (\mathbf{v}_i(\lavMu) - \boldsymbol{\beta})(\mathbf{v}_i(\lavMu) - \boldsymbol{\beta})^{\prime},
+$$ {#eq-mvn-gamma-mod}
+
+which is the matrix appearing in @sec-mvn-firstorder-info. The identity
+$\lavInformationFirstOrder_1(\lavMu, \lavSigma) =
+\lavInformationExpected_1(\lavSigma)\,\lavGamma^{\mathrm{MOD}}\,
+\lavInformationExpected_1(\lavSigma)$ holds at every
+$(\lavMu, \lavSigma)$, so @eq-mvn-gamma-mod coincides with the
+triple-product form @eq-gamma-mod when the expected information is used
+as the outer factor, and reduces to @eq-mvn-gamma-adf at the sample
+moments. Its normal-theory counterpart is
+$\lavGamma^{\mathrm{MOD,NT}}(\lavSigma) = \lavInformationExpected_1(\lavSigma)^{-1}$,
+which is @eq-gamma-mod-nt. Both are evaluated at the model-implied
+moments and are used by the model-based test statistics of
+@sec-test-robust.
+
+### Finite-sample corrections {#sec-mvn-gamma-corrections}
+
+Three options modify the plain estimator @eq-mvn-gamma-adf.
+
+*   `gamma_n_minus_one = TRUE` divides the crossproduct by
+    $\lavSampleNobs - 1$ instead of $\lavSampleNobs$. Both conventions
+    appear in the literature; the difference is immaterial asymptotically
+    but affects the comparison with other software.
+
+*   `gamma_unbiased = TRUE` replaces the covariance block of
+    $\hat{\lavGamma}$ by the unbiased estimator of @Browne1984. Writing
+    $\hat{\lavGamma}_{22}$ for the covariance block of
+    @eq-mvn-gamma-adf, $\hat{\lavGamma}^{\mathrm{NT}}_{22}$ for that of
+    @eq-mvn-gamma-nt (with $\lavSampleCov$ substituted), and
+    $\mathbf{s}_2 = \text{vech}\,\lavSampleCov$,
+    $$
+    \hat{\lavGamma}^{U}_{22}
+      = \frac{\lavSampleNobs(\lavSampleNobs-1)}{(\lavSampleNobs-2)(\lavSampleNobs-3)}\,
+        \hat{\lavGamma}_{22}
+      - \frac{\lavSampleNobs}{(\lavSampleNobs-2)(\lavSampleNobs-3)}
+        \left(\hat{\lavGamma}^{\mathrm{NT}}_{22}
+              - \frac{2}{\lavSampleNobs-1}\,\mathbf{s}_2\mathbf{s}_2^{\prime}\right).
+    $$ {#eq-mvn-gamma-unbiased}
+    When a mean structure is present, the mean block is $\lavSampleCov$
+    and the cross block of @eq-mvn-gamma-adf is multiplied by
+    $\lavSampleNobs/(\lavSampleNobs-2)$. The option is only available in
+    the plain setting (no `fixed_x`, `conditional_x`, clustering, or
+    model-based evaluation), and is used by the unbiased variants of
+    the regularized test statistics of @sec-test-robust.
+
+*   `gamma_wls_mplus = TRUE` (only for the (D)WLS family with continuous
+    data) reproduces the convention of Mplus: with
+    $\mathbf{s}_u = \text{vech}$ of the unbiased sample covariance matrix
+    and $\mathbf{s}_b = \frac{\lavSampleNobs-1}{\lavSampleNobs}\mathbf{s}_u$,
+    the covariance block becomes
+    $\hat{\lavGamma}_{22} - (\mathbf{s}_u\mathbf{s}_u^{\prime} -
+    \mathbf{s}_b\mathbf{s}_b^{\prime})$, and the cross block is
+    multiplied by $(\lavSampleNobs-1)/\lavSampleNobs$.
+
+### Sampling weights and clustering {#sec-mvn-gamma-weights}
+
+With sampling weights $w_i$, lavaan uses the sandwich route:
+$\hat{\lavGamma} = \lavInformationExpected_{1,w}^{-1}\,
+\lavInformationFirstOrder_{1,w}\,\lavInformationExpected_{1,w}^{-1}$,
+where the expected information is evaluated at the weighted sample
+moments, and the first-order term is a weighted crossproduct of the
+unweighted casewise scores, divided by $\sum_i w_i$. Under the current
+default `sampling_weights_type = "design"`, each score is multiplied by $w_i$
+before the crossproduct is taken (so that the result is invariant to the
+scale of the weights); under `"frequency"`, by $\sqrt{w_i}$, which
+treats the weights as case multiplicities. Under normality the sandwich
+collapses to the weighted normal-theory form.
+
+When the cases are clustered but no level structure is modeled
+(`cluster=` without `level:` blocks), the casewise contributions are
+first summed within clusters, and the crossproduct of the cluster sums is
+multiplied by $N_J/(N_J-1)$, with $N_J$ the number of clusters. This is
+the cluster-corrected estimator @eq-gamma-clus.
+
+### Other settings {#sec-mvn-gamma-other}
+
+The remaining variants are derived where the corresponding setting is
+introduced:
+
+*   `fixed_x = TRUE`: the rows and columns of the covariate moments are
+    masked, and the inverse of the masked information is used, as
+    described in @sec-gamma;
+
+*   `conditional_x = TRUE`: the moment vector is
+    $(\text{vec}\,\hat{\mathbf{B}}, \text{vech}\,\lavSampleCovYRes)$ and
+    $\lavGamma$ takes the residual form @eq-mvreg-acov-h1 (normal theory)
+    or its distribution-free analogue (@sec-samplestats-conditional-x);
+    the incomplete-data case is treated in @sec-mvreg-fiml;
+
+*   correlation structures: the delta method @eq-gamma-cor transforms
+    any of the above;
+
+*   incomplete data: the sandwich for the unrestricted FIML estimates
+    @eq-mvn-fiml-sandwich, with the observed information as bread;
+
+*   two-level data: the same sandwich, with the two-level $\lavHone$ information
+    matrices of @sec-mlsem-information and one score per cluster;
+
+*   ordered categorical data: the asymptotic covariance matrix of the
+    stage-wise estimates, @eq-cat-gamma-sandwich, derived in @sec-cat-gamma.
+
+## Conditional approach (continuous covariates) {#sec-mvreg}
+
+In the *conditional* approach, the model specifies the distribution of the
+$\lavNY$-dimensional response vector $\lavY$ given a $\lavNX$-dimensional
+vector $\lavX$ of observed exogenous covariates, rather than the joint
+distribution of $(\lavY, \lavX)$. Conditional on $\lavX$, the responses
+follow a multivariate linear regression with normal residuals:
+
+$$
+\lavY_i \mid \lavX_i \sim
+  \mathcal{N}\!\bigl(\lavCondgamma + \lavCondPi\lavX_i,\,
+                    \boldsymbol{\Sigma}_{y|x}\bigr),
+\qquad i = 1, \ldots, \lavSampleNobs.
+$$ {#eq-mvreg-model}
+
+The vectors $\lavY_1, \ldots, \lavY_{\lavSampleNobs}$ are independent given
+the covariates. Throughout this section, *all data are assumed complete* (no
+missing values); the FIML extension is treated separately in @sec-mvn-fiml.
+The pattern of results parallels the complete-data joint sections, with the
+conditional mean $\lavCondgamma + \lavCondPi\lavX_i$ playing the role of
+$\lavMu$ and the residual covariance $\boldsymbol{\Sigma}_{y|x}$ that of
+$\lavSigma$.
+
+In what follows, $\lavNY$ refers to the dimension of the response vector
+$\lavY$ (the number of outcomes), and $\lavNX$ to the dimension of the
+covariate vector $\lavX$. Outside of this section, $\lavNY$ retains its
+usual meaning of the total number of variables in the (joint) analysis.
+
+### Model and notation {#sec-mvreg-notation}
+
+The model can be written compactly in matrix form. Stack the responses and
+covariates rowwise:
+$\mathbf{Y} = (\lavY_1, \ldots, \lavY_{\lavSampleNobs})^{\prime}$
+($\lavSampleNobs \times \lavNY$) and
+$\mathbf{X} = (\lavX_1, \ldots, \lavX_{\lavSampleNobs})^{\prime}$
+($\lavSampleNobs \times \lavNX$). Adjoining a leading column of ones for the
+intercept yields the *augmented design matrix*
+
+$$
+\mathbf{X}_1 = (\mathbf{1}, \mathbf{X}),
+\qquad \lavSampleNobs \times (\lavNX + 1).
+$$
+
+Collect the conditional intercept $\lavCondgamma$ ($\lavNY \times 1$) and the
+conditional slopes $\lavCondPi$ ($\lavNY \times \lavNX$) into a single
+$(\lavNX + 1) \times \lavNY$ matrix
+
+$$
+\mathbf{B}
+  = \begin{pmatrix}
+      \lavCondgamma^{\prime} \\
+      \lavCondPi^{\prime}
+    \end{pmatrix},
+$$ {#eq-mvreg-B-def}
+
+so that the conditional mean of case $i$ is
+$\lavCondgamma + \lavCondPi\lavX_i = \mathbf{B}^{\prime}\mathbf{x}_{1,i}$,
+where $\mathbf{x}_{1,i} = (1, \lavX_i^{\prime})^{\prime}$. The conditional
+model then reads $\mathbf{Y} = \mathbf{X}_1 \mathbf{B} + \mathbf{E}$, with
+the rows of $\mathbf{E}$ independently $\mathcal{N}(\mathbf{0},
+\boldsymbol{\Sigma}_{y|x})$. This is exactly the parameterization used internally: the first row
+of $\mathbf{B}$ holds the intercepts and the remaining rows the
+transposed slopes (see the implementation notes, @sec-mvn-impl).
+
+It is convenient to define, alongside the population $\mathbf{B}$ and
+$\boldsymbol{\Sigma}_{y|x}$, the corresponding sample (OLS / ML) quantities
+
+$$
+\hat{\mathbf{B}}
+  = (\mathbf{X}_1^{\prime}\mathbf{X}_1)^{-1}\mathbf{X}_1^{\prime}\mathbf{Y},
+\qquad
+\lavSampleCovYRes
+  = \frac{1}{\lavSampleNobs}
+    (\mathbf{Y} - \mathbf{X}_1\hat{\mathbf{B}})^{\prime}
+    (\mathbf{Y} - \mathbf{X}_1\hat{\mathbf{B}}),
+$$ {#eq-mvreg-ols}
+
+i.e., the columnwise OLS regression coefficients and the (ML) residual sample
+covariance matrix. The $(\lavNX+1) \times (\lavNX+1)$ Gram matrix of the
+covariates,
+
+$$
+\frac{1}{\lavSampleNobs}\mathbf{X}_1^{\prime}\mathbf{X}_1
+  = \begin{pmatrix}
+      1 & \lavSampleMeanX^{\prime} \\
+      \lavSampleMeanX &
+        \lavSampleCovX + \lavSampleMeanX\lavSampleMeanX^{\prime}
+    \end{pmatrix},
+$$ {#eq-mvreg-XX}
+
+is fully recovered from the sample mean $\lavSampleMeanX$ and the (ML) sample
+covariance $\lavSampleCovX$ of the covariates, plus $\lavSampleNobs$.
+Together, the quintuple
+$(\hat{\mathbf{B}}, \lavSampleCovYRes, \lavSampleMeanX, \lavSampleCovX,
+\lavSampleNobs)$ constitutes the sufficient statistics for the conditional
+model.
+
+The combined parameter vector is
+
+$$
+\boldsymbol{\beta}
+  = \bigl[
+      \mathrm{vec}(\mathbf{B})^{\prime},\,
+      (\mathrm{vech}\,\boldsymbol{\Sigma}_{y|x})^{\prime}
+    \bigr]^{\prime},
+$$ {#eq-mvreg-beta}
+
+of length $\lavNY(\lavNX + 1) + \lavNY(\lavNY + 1)/2$. The ordering of
+$\mathrm{vec}(\mathbf{B})$ groups the parameters by outcome: intercept and
+slopes for $y_1$ first, then for $y_2$, and so on. (Below, the symbol
+$\boldsymbol{\beta}$ denotes this stacked parameter vector and should not be
+confused with the regression coefficient matrix $\mathbf{B}$.)
+
+### Likelihood and log-likelihood {#sec-mvreg-logl}
+
+Conditional on $\mathbf{X}$, the joint density of the responses factorizes,
+giving the conditional log-likelihood
+
+$$
+\lavLogLik(\mathbf{B}, \boldsymbol{\Sigma}_{y|x} \mid \mathcal{Y}, \mathbf{X})
+  = -\frac{\lavSampleNobs \lavNY}{2}\ln(2\pi)
+    - \frac{\lavSampleNobs}{2}\ln|\boldsymbol{\Sigma}_{y|x}|
+    - \frac{1}{2}
+      \mathrm{tr}\!\left[
+        (\mathbf{Y} - \mathbf{X}_1\mathbf{B})
+        \boldsymbol{\Sigma}_{y|x}^{-1}
+        (\mathbf{Y} - \mathbf{X}_1\mathbf{B})^{\prime}
+      \right].
+$$ {#eq-mvreg-logl-data}
+
+The trace term is the conditional analogue of the sum of Mahalanobis distances
+in @eq-mvn-logl-raw and is the form evaluated directly from the raw
+data. By adding and subtracting $\mathbf{X}_1\hat{\mathbf{B}}$ inside each
+residual and expanding (the conditional analogue of the manipulation in
+@sec-mvn-quadform), the trace separates into two pieces:
+
+$$
+\frac{1}{\lavSampleNobs}
+  (\mathbf{Y} - \mathbf{X}_1\mathbf{B})^{\prime}
+  (\mathbf{Y} - \mathbf{X}_1\mathbf{B})
+  = \lavSampleCovYRes
+  + (\hat{\mathbf{B}} - \mathbf{B})^{\prime}
+    \frac{\mathbf{X}_1^{\prime}\mathbf{X}_1}{\lavSampleNobs}
+    (\hat{\mathbf{B}} - \mathbf{B})
+  \;\equiv\; \widetilde{\mathbf{W}},
+$$ {#eq-mvreg-W}
+
+which is the conditional analogue of the matrix $\mathbf{W}$ in @eq-W-def: when
+$\mathbf{X}_1 = \mathbf{1}$ and $\mathbf{B}$ collapses to $\lavMu^{\prime}$,
+@eq-mvreg-W reduces exactly to @eq-W-def. The log-likelihood then takes the
+sample-statistics form
+
+$$
+\lavLogLik
+  = c
+    - \frac{\lavSampleNobs}{2}\ln|\boldsymbol{\Sigma}_{y|x}|
+    - \frac{\lavSampleNobs}{2}
+      \mathrm{tr}\!\left[\boldsymbol{\Sigma}_{y|x}^{-1}\lavSampleCovYRes\right]
+    - \frac{\lavSampleNobs}{2}
+      \mathrm{tr}\!\left[
+        \boldsymbol{\Sigma}_{y|x}^{-1}
+        (\hat{\mathbf{B}} - \mathbf{B})^{\prime}
+        \frac{\mathbf{X}_1^{\prime}\mathbf{X}_1}{\lavSampleNobs}
+        (\hat{\mathbf{B}} - \mathbf{B})
+      \right],
+$$ {#eq-mvreg-logl-ss}
+
+with constant $c = -(\lavSampleNobs\lavNY/2)\ln(2\pi)$. In this form, the parametric information in
+the data enters only through the sufficient statistics
+$\hat{\mathbf{B}}$, $\lavSampleCovYRes$, $\lavSampleMeanX$, $\lavSampleCovX$,
+and $\lavSampleNobs$.
+
+### Derivatives {#sec-mvreg-derivatives}
+
+Differentiating @eq-mvreg-logl-data with respect to $\mathbf{B}$ (holding
+$\boldsymbol{\Sigma}_{y|x}$ fixed) gives a matrix gradient analogous to
+@eq-dlogl-dmu:
+
+$$
+\frac{\partial \lavLogLik(\mathbf{B}, \boldsymbol{\Sigma}_{y|x} \mid \mathcal{Y}, \mathbf{X})}
+     {\partial \mathbf{B}}
+  = \mathbf{X}_1^{\prime}(\mathbf{Y} - \mathbf{X}_1\mathbf{B})
+    \boldsymbol{\Sigma}_{y|x}^{-1}.
+$$ {#eq-mvreg-dbeta}
+
+Setting @eq-mvreg-dbeta to zero gives the closed-form ML estimate
+$\hat{\mathbf{B}} = (\mathbf{X}_1^{\prime}\mathbf{X}_1)^{-1}
+\mathbf{X}_1^{\prime}\mathbf{Y}$. Differentiating
+@eq-mvreg-logl-data with respect to $\boldsymbol{\Sigma}_{y|x}$ (treated as
+unconstrained, with symmetry handled below) gives the conditional analogue of
+@eq-dlogl-dsigma:
+
+$$
+\frac{\partial \lavLogLik}{\partial \boldsymbol{\Sigma}_{y|x}}
+  = \frac{\lavSampleNobs}{2}\,
+    \boldsymbol{\Sigma}_{y|x}^{-1}
+    \bigl(\widetilde{\mathbf{W}} - \boldsymbol{\Sigma}_{y|x}\bigr)
+    \boldsymbol{\Sigma}_{y|x}^{-1}.
+$$ {#eq-mvreg-drescov}
+
+Setting @eq-mvreg-drescov to zero gives
+$\widetilde{\mathbf{W}} = \boldsymbol{\Sigma}_{y|x}$; combined with $\mathbf{B} =
+\hat{\mathbf{B}}$ this yields $\hat{\boldsymbol{\Sigma}}_{y|x} =
+\lavSampleCovYRes$. Unlike the joint case under FIML, the conditional ML
+estimates have a closed form: the OLS regression on $\mathbf{X}_1$ followed
+by the ML residual covariance.
+
+The gradient with respect to $\mathrm{vech}(\boldsymbol{\Sigma}_{y|x})$ (the
+free elements of the symmetric matrix) is obtained by applying
+$\lavDup^{\prime}$ to the vec of @eq-mvreg-drescov, in analogy with
+@eq-dlogl-dvechsigma.
+
+The casewise score for case $i$, the building block of the first-order
+information matrix, generalizes @eq-casewise-score:
+
+$$
+\mathbf{g}_i(\boldsymbol{\beta})
+  = \begin{pmatrix}
+      \boldsymbol{\Sigma}_{y|x}^{-1}\!
+      \bigl(\lavY_i - \mathbf{B}^{\prime}\mathbf{x}_{1,i}\bigr)
+        \otimes \mathbf{x}_{1,i} \\[6pt]
+      \frac{1}{2}\lavDup^{\prime}\!
+        \bigl(\boldsymbol{\Sigma}_{y|x}^{-1} \otimes \boldsymbol{\Sigma}_{y|x}^{-1}\bigr)\lavDup\,
+        \mathrm{vech}\!\bigl[
+          (\lavY_i - \mathbf{B}^{\prime}\mathbf{x}_{1,i})
+          (\lavY_i - \mathbf{B}^{\prime}\mathbf{x}_{1,i})^{\prime}
+            - \boldsymbol{\Sigma}_{y|x}
+        \bigr]
+    \end{pmatrix}.
+$$ {#eq-mvreg-casewise-score}
+
+The first block is the score for $\mathrm{vec}(\mathbf{B})$, the second
+block the score for $\mathrm{vech}(\boldsymbol{\Sigma}_{y|x})$. The
+total gradient satisfies
+$\partial\lavLogLik/\partial\boldsymbol{\beta}
+  = \sum_{i=1}^{\lavSampleNobs} \mathbf{g}_i(\boldsymbol{\beta})$.
+
+### The Hessian {#sec-mvreg-hessian}
+
+Differentiating the score equations @eq-mvreg-dbeta and @eq-mvreg-drescov a
+second time and collecting blocks yields the Hessian of the conditional
+log-likelihood:
+
+$$
+H_{\lavSampleNobs}
+  = -\lavSampleNobs
+    \begin{bmatrix}
+      \boldsymbol{\Sigma}_{y|x}^{-1} \otimes
+        \dfrac{\mathbf{X}_1^{\prime}\mathbf{X}_1}{\lavSampleNobs} &
+      \mathbf{H}_{12} \\[10pt]
+      \mathbf{H}_{12}^{\prime} &
+      \tfrac{1}{2}\lavDup^{\prime}
+        \bigl(\boldsymbol{\Sigma}_{y|x}^{-1} \otimes \mathbf{A}\bigr)\lavDup
+    \end{bmatrix},
+$$ {#eq-mvreg-hessian}
+
+where, in analogy with @sec-mvn-hessian,
+
+$$
+\mathbf{A}
+  = \boldsymbol{\Sigma}_{y|x}^{-1}
+    \bigl(2\widetilde{\mathbf{W}} - \boldsymbol{\Sigma}_{y|x}\bigr)
+    \boldsymbol{\Sigma}_{y|x}^{-1},
+$$
+
+and the off-diagonal block
+
+$$
+\mathbf{H}_{12}^{\prime}
+  = \lavDup^{\prime}
+    \biggl[
+      \boldsymbol{\Sigma}_{y|x}^{-1}
+      \otimes
+      \boldsymbol{\Sigma}_{y|x}^{-1}
+      (\hat{\mathbf{B}} - \mathbf{B})^{\prime}\,
+      \frac{\mathbf{X}_1^{\prime}\mathbf{X}_1}{\lavSampleNobs}
+    \biggr]
+$$
+
+is proportional to the OLS residual $\hat{\mathbf{B}} - \mathbf{B}$ and
+vanishes whenever $\mathbf{B} = \hat{\mathbf{B}}$, in particular at the
+unrestricted ($\lavHone$) ML estimates. With $\mathbf{X}_1 = \mathbf{1}$ and $\mathbf{B}
+\to \lavMu^{\prime}$, @eq-mvreg-hessian reduces to @eq-hessian. The Hessian
+@eq-mvreg-hessian differs from the unit observed information matrix
+below by the factor $-\lavSampleNobs$.
+
+### Information matrices {#sec-mvreg-information}
+
+The three unit information quantities for the conditional model follow the
+same definitions as in @sec-mvn-information, applied now to the parameter
+vector @eq-mvreg-beta.
+
+#### The unit expected information matrix {#sec-mvreg-expected-info}
+
+Taking the expectation of @eq-mvreg-hessian removes the off-diagonal blocks
+because $\mathrm{E}[\hat{\mathbf{B}} - \mathbf{B}] = \mathbf{0}$, and
+substitutes $\mathrm{E}[\widetilde{\mathbf{W}}] = \boldsymbol{\Sigma}_{y|x}$ in
+$\mathbf{A}$ (so that $\mathbf{A} \to \boldsymbol{\Sigma}_{y|x}^{-1}$). The
+unit expected information matrix is therefore block-diagonal:
+
+$$
+\lavInformationExpected_1
+  = \begin{pmatrix}
+      \boldsymbol{\Sigma}_{y|x}^{-1} \otimes
+        \dfrac{\mathbf{X}_1^{\prime}\mathbf{X}_1}{\lavSampleNobs} &
+      \mathbf{0} \\[10pt]
+      \mathbf{0}^{\prime} &
+        \frac{1}{2}\lavDup^{\prime}
+        \bigl(\boldsymbol{\Sigma}_{y|x}^{-1} \otimes \boldsymbol{\Sigma}_{y|x}^{-1}\bigr)\lavDup
+    \end{pmatrix}.
+$$ {#eq-mvreg-expected-info}
+
+Its inverse has the convenient closed form
+
+$$
+\lavInformationExpected_1^{-1}
+  = \begin{pmatrix}
+      \boldsymbol{\Sigma}_{y|x} \otimes
+        \lavSampleNobs(\mathbf{X}_1^{\prime}\mathbf{X}_1)^{-1} &
+      \mathbf{0} \\[8pt]
+      \mathbf{0}^{\prime} &
+        2\lavDup^{+}
+        \bigl(\boldsymbol{\Sigma}_{y|x} \otimes \boldsymbol{\Sigma}_{y|x}\bigr)\lavDup^{+\prime}
+    \end{pmatrix}.
+$$ {#eq-mvreg-expected-info-inv}
+
+#### The unit observed information matrix {#sec-mvreg-observed-info}
+
+The unit observed information matrix is $-H_{\lavSampleNobs}/\lavSampleNobs$
+evaluated at the parameter estimates, i.e.,
+
+$$
+I_1
+  = -\frac{1}{\lavSampleNobs} H_{\lavSampleNobs},
+$$ {#eq-mvreg-observed-info}
+
+with $H_{\lavSampleNobs}$ given in @eq-mvreg-hessian. It can be computed either from the raw data or from the sample
+statistics. At the
+unrestricted ($\lavHone$) ML estimates the off-diagonal blocks vanish (because
+$\mathbf{B} = \hat{\mathbf{B}}$) and $\mathbf{A}$ collapses to
+$\boldsymbol{\Sigma}_{y|x}^{-1}$; the observed information then equals the
+expected information.
+
+#### The unit first-order information matrix {#sec-mvreg-firstorder-info}
+
+The unit first-order (outer-product-of-scores) information matrix is the
+average outer product of the casewise scores @eq-mvreg-casewise-score:
+
+$$
+\lavInformationFirstOrder_1
+  = \frac{1}{\lavSampleNobs}
+    \sum_{i=1}^{\lavSampleNobs}
+    \mathbf{g}_i(\boldsymbol{\beta})\,
+    \mathbf{g}_i(\boldsymbol{\beta})^{\prime}.
+$$ {#eq-mvreg-firstorder-info}
+
+Equivalently, $\lavInformationFirstOrder_1 = \mathbf{G}^{\prime}\mathbf{G}/
+\lavSampleNobs$ with $\mathbf{G}$ the
+$\lavSampleNobs \times [\lavNY(\lavNX+1) + \lavNY(\lavNY+1)/2]$ matrix of
+casewise scores.
+
+#### Evaluation at the unrestricted model {#sec-mvreg-info-h1}
+
+When $\mathbf{B}$ and $\boldsymbol{\Sigma}_{y|x}$ are replaced by their
+unrestricted ML estimates $\hat{\mathbf{B}}$ and $\lavSampleCovYRes$, the
+expected and the observed unit information matrices coincide and reduce to
+@eq-mvreg-expected-info with $\boldsymbol{\Sigma}_{y|x}$ replaced by
+$\lavSampleCovYRes$. The inverse @eq-mvreg-expected-info-inv, evaluated at
+the sample moments, is the asymptotic covariance matrix of the unrestricted
+estimates $(\mathrm{vec}\,\hat{\mathbf{B}}, \mathrm{vech}\,\lavSampleCovYRes)$
+under conditional normality:
+
+$$
+\lavInformationExpected_1^{-1}\big|_{\hat{\mathbf{B}},\,\lavSampleCovYRes}
+  = \begin{pmatrix}
+      \lavSampleCovYRes \otimes
+        \lavSampleNobs(\mathbf{X}_1^{\prime}\mathbf{X}_1)^{-1} &
+      \mathbf{0} \\[6pt]
+      \mathbf{0}^{\prime} &
+        2\lavDup^{+}
+        \bigl(\lavSampleCovYRes \otimes \lavSampleCovYRes\bigr)\lavDup^{+\prime}
+    \end{pmatrix}.
+$$ {#eq-mvreg-acov-h1}
+
+This is the conditional ("residual") counterpart of the joint normal-theory
+$\boldsymbol{\Gamma}^{\mathrm{NT}}$ in @eq-info-h1, and plays the same role in the
+construction of test statistics for model fit when the analysis is
+conditional on the covariates.
+
+## Incomplete data (FIML) {#sec-mvn-fiml}
+
+The previous sections assumed that all $\lavNY$ variables are observed for
+every case. When some entries of the data matrix are missing, *full
+information maximum likelihood* (FIML) bases inference on the marginal density
+of the observed entries for each case. Because any subvector of a multivariate
+normal vector is itself multivariate normal, with mean and covariance taken
+from the corresponding rows and columns of $\lavMu$ and $\lavSigma$,
+nearly all results of the previous sections carry over, with the
+sums-over-cases of the complete-data formulas replaced by sums-over-patterns
+of pattern analogues.
+
+### Missing-data patterns and notation {#sec-mvn-fiml-patterns}
+
+For each case $i = 1, \ldots, \lavSampleNobs$, let
+$\mathcal{O}_i \subseteq \{1, \ldots, \lavNY\}$ denote the set of indices of
+the variables that are observed. Two cases share a missing-data pattern
+when their observed-variable index sets coincide. Cases with all variables
+missing carry no information about $\lavMu$ or $\lavSigma$ and are dropped;
+$\lavSampleNobs$ refers henceforth to the post-deletion sample size. Distinct
+patterns are indexed by $r = 1, \ldots, R$. For pattern $r$ we write:
+
+*   $\mathcal{O}_r \subseteq \{1, \ldots, \lavNY\}$: the indices of variables
+    observed in this pattern, with $\lavNY_r = |\mathcal{O}_r|$;
+*   $n_r$: the number of cases sharing this pattern, with
+    $\sum_{r=1}^{R} n_r = \lavSampleNobs$;
+*   $\mathbf{T}_r$ ($\lavNY_r \times \lavNY$): the *selection matrix* obtained
+    by retaining the rows of $\mathbf{I}_{\lavNY}$ indexed by $\mathcal{O}_r$.
+    For any $\lavNY$-vector $\mathbf{a}$ and $\lavNY \times \lavNY$ matrix
+    $\mathbf{A}$, the operations
+    $\mathbf{T}_r \mathbf{a}$ and $\mathbf{T}_r \mathbf{A} \mathbf{T}_r^{\prime}$
+    extract the entries observed in pattern $r$;
+*   $\lavY_i^{(r)} = \mathbf{T}_r \lavY_i$, $\lavMu^{(r)} = \mathbf{T}_r \lavMu$,
+    and $\lavSigma^{(r)} = \mathbf{T}_r \lavSigma \mathbf{T}_r^{\prime}$: the
+    observed subvector for case $i \in r$ and the corresponding subvector and
+    submatrix of the population moments;
+*   $\bar{\lavY}^{(r)} = \frac{1}{n_r}\sum_{i \in r}\lavY_i^{(r)}$ and
+    $\lavSampleCov^{(r)} = \frac{1}{n_r}\sum_{i \in r}
+       (\lavY_i^{(r)} - \bar{\lavY}^{(r)})(\lavY_i^{(r)} - \bar{\lavY}^{(r)})^{\prime}$:
+    the (ML) sample mean and covariance computed from the observed entries of
+    the cases in pattern $r$.
+
+The pattern-specific sample statistics $\bar{\lavY}^{(r)}$,
+$\lavSampleCov^{(r)}$ and $n_r$ are precomputed once and stored with
+the sample statistics. The pattern analogue of the matrix
+$\mathbf{W}$ from @eq-W-def is
+
+$$
+\mathbf{W}^{(r)}
+  = \lavSampleCov^{(r)}
+    + (\bar{\lavY}^{(r)} - \lavMu^{(r)})
+      (\bar{\lavY}^{(r)} - \lavMu^{(r)})^{\prime}
+  = \frac{1}{n_r} \sum_{i \in r}
+      (\lavY_i^{(r)} - \lavMu^{(r)})
+      (\lavY_i^{(r)} - \lavMu^{(r)})^{\prime}.
+$$ {#eq-W-pattern}
+
+A practical remark: the pattern inverse $\lavSigma^{(r)-1}
+= (\mathbf{T}_r \lavSigma \mathbf{T}_r^{\prime})^{-1}$ is not, in general, a
+submatrix of $\lavSigmaInv$. lavaan obtains it efficiently from
+$\lavSigmaInv$: the rows and columns corresponding to the missing
+variables in pattern $r$ are removed by a symmetric inverse update.
+
+### The FIML log-likelihood {#sec-mvn-fiml-logl}
+
+Under independence and multivariate normality, the log-likelihood of the
+incomplete data is the sum of the casewise log-likelihoods of the observed
+subvectors. Because cases sharing a pattern share $\lavMu^{(r)}$ and
+$\lavSigma^{(r)}$, the log-likelihood collapses to a sum of $R$ terms, each of
+which has the form of the complete-data log-likelihood @eq-mvn-logl-ss applied
+to the observed entries of pattern $r$:
+
+$$
+\lavLogLik(\lavMu, \lavSigma \mid \mathcal{Y})
+  = -\frac{1}{2} \sum_{r=1}^{R} n_r
+      \Bigl\{
+        \lavNY_r \ln(2\pi)
+        + \ln|\lavSigma^{(r)}|
+        + \mathrm{tr}\!\left[\lavSigma^{(r)-1}\mathbf{W}^{(r)}\right]
+      \Bigr\}.
+$$ {#eq-mvn-fiml-logl}
+
+In this pattern-based form, the pattern statistics
+$\bar{\lavY}^{(r)}, \lavSampleCov^{(r)}, n_r$ are sufficient. Equivalently,
+working case by case, the casewise log-likelihood for case $i$ in pattern $r$ is
+
+$$
+\ell_i(\lavMu, \lavSigma \mid \lavY_i)
+  = -\frac{1}{2}\Bigl\{
+      \lavNY_r \ln(2\pi)
+      + \ln|\lavSigma^{(r)}|
+      + (\lavY_i^{(r)} - \lavMu^{(r)})^{\prime}
+        \lavSigma^{(r)-1}
+        (\lavY_i^{(r)} - \lavMu^{(r)})
+    \Bigr\},
+$$ {#eq-mvn-fiml-casewise}
+
+and $\lavLogLik = \sum_{i=1}^{\lavSampleNobs} \ell_i$. When every case is
+fully observed there is a single pattern $r=1$ with
+$\mathbf{T}_1 = \mathbf{I}_{\lavNY}$ and $n_1 = \lavSampleNobs$, and
+@eq-mvn-fiml-logl reduces to @eq-mvn-logl-ss.
+
+### Score functions {#sec-mvn-fiml-scores}
+
+Differentiating @eq-mvn-fiml-logl pattern by pattern (each term has the form
+of @eq-dlogl-dmu and @eq-dlogl-dsigma applied to the observed entries) gives
+the gradients with respect to $\lavMu$ and $\lavSigma$. The selection matrix
+$\mathbf{T}_r$ embeds the pattern-level contributions back into
+$\lavNY$-dimensional space:
+
+$$
+\frac{\partial \lavLogLik(\lavMu, \lavSigma \mid \mathcal{Y})}
+     {\partial \lavMu}
+  = \sum_{r=1}^{R} n_r\, \mathbf{T}_r^{\prime}
+    \lavSigma^{(r)-1}
+    \bigl(\bar{\lavY}^{(r)} - \lavMu^{(r)}\bigr),
+$$ {#eq-mvn-fiml-dmu}
+
+$$
+\frac{\partial \lavLogLik(\lavMu, \lavSigma \mid \mathcal{Y})}
+     {\partial \lavSigma}
+  = \sum_{r=1}^{R} \frac{n_r}{2}\, \mathbf{T}_r^{\prime}
+    \lavSigma^{(r)-1}
+    \bigl(\mathbf{W}^{(r)} - \lavSigma^{(r)}\bigr)
+    \lavSigma^{(r)-1}\, \mathbf{T}_r.
+$$ {#eq-mvn-fiml-dsigma}
+
+The gradient with respect to
+$\text{vech}(\lavSigma)$ is obtained by applying $\lavDup^{\prime}$ to the
+vec of @eq-mvn-fiml-dsigma.
+
+The casewise score for case $i$ in pattern $r$, the building block of the
+first-order information matrix, generalizes @eq-casewise-score directly. Stacking
+the score for $\lavMu$ on top of the score for $\text{vech}(\lavSigma)$ and
+embedding through $\mathbf{T}_r$,
+
+$$
+\mathbf{g}_i(\boldsymbol{\beta})
+  = \begin{pmatrix}
+      \mathbf{T}_r^{\prime}\,
+        \lavSigma^{(r)-1}\bigl(\lavY_i^{(r)} - \lavMu^{(r)}\bigr) \\[6pt]
+      \frac{1}{2}\lavDup^{\prime}
+        (\mathbf{T}_r^{\prime}\!\otimes\!\mathbf{T}_r^{\prime})
+        \mathrm{vec}\!\left[
+          \lavSigma^{(r)-1}\!
+          \bigl\{(\lavY_i^{(r)} - \lavMu^{(r)})(\lavY_i^{(r)} - \lavMu^{(r)})^{\prime}
+            - \lavSigma^{(r)}\bigr\}\!
+          \lavSigma^{(r)-1}
+        \right]
+    \end{pmatrix}.
+$$ {#eq-mvn-fiml-casewise-score}
+
+In implementation terms, the entries of $\mathbf{g}_i(\boldsymbol{\beta})$ corresponding to variables that
+are missing for case $i$ are zero. The total gradient is the sum
+$\partial\lavLogLik/\partial\boldsymbol{\beta}
+  = \sum_{i=1}^{\lavSampleNobs} \mathbf{g}_i(\boldsymbol{\beta})$.
+
+Setting @eq-mvn-fiml-dmu and @eq-mvn-fiml-dsigma to zero yields a system that
+generally has no closed-form solution, because each pattern contributes its
+own submatrices of $\lavMu$ and $\lavSigma$. The system is solved iteratively,
+either by EM (@sec-mvn-fiml-em) or by direct numerical maximization.
+
+### The Hessian {#sec-mvn-fiml-hessian}
+
+Differentiating @eq-mvn-fiml-dmu and @eq-mvn-fiml-dsigma a second time and
+summing across patterns yields the Hessian of the FIML log-likelihood. As in
+the complete-data case (@eq-hessian) it has block structure:
+
+$$
+H_{\lavSampleNobs}^{\text{FIML}}
+  = -\sum_{r=1}^{R} n_r
+    \begin{bmatrix}
+      \mathbf{H}_{11}^{(r)} & \mathbf{H}_{12}^{(r)} \\[4pt]
+      \mathbf{H}_{12}^{(r)\prime} & \mathbf{H}_{22}^{(r)}
+    \end{bmatrix},
+$$ {#eq-mvn-fiml-hessian}
+
+where, in analogy with @sec-mvn-hessian, the pattern blocks are
+
+$$
+\begin{aligned}
+\mathbf{H}_{11}^{(r)}
+  &= \mathbf{T}_r^{\prime}\,\lavSigma^{(r)-1}\,\mathbf{T}_r, \\[4pt]
+\mathbf{H}_{12}^{(r)}
+  &= \mathbf{T}_r^{\prime}
+     \bigl[(\bar{\lavY}^{(r)} - \lavMu^{(r)})^{\prime}\,\lavSigma^{(r)-1}
+           \otimes \lavSigma^{(r)-1}\bigr]\,
+     (\mathbf{T}_r \otimes \mathbf{T}_r)\,\lavDup, \\[4pt]
+\mathbf{H}_{22}^{(r)}
+  &= \tfrac{1}{2}\,\lavDup^{\prime}\,
+     (\mathbf{T}_r^{\prime} \otimes \mathbf{T}_r^{\prime})\,
+     \bigl[\lavSigma^{(r)-1} \otimes \mathbf{A}^{(r)}\bigr]\,
+     (\mathbf{T}_r \otimes \mathbf{T}_r)\,\lavDup,
+\end{aligned}
+$$
+
+with
+
+$$
+\mathbf{A}^{(r)}
+  = \lavSigma^{(r)-1}
+    \bigl(2\mathbf{W}^{(r)} - \lavSigma^{(r)}\bigr)\,
+    \lavSigma^{(r)-1}.
+$$
+
+Each pattern contributes a Hessian of exactly the complete-data form @eq-hessian
+(evaluated at the pattern statistics) on the rows and columns indexed by
+$\mathcal{O}_r$, and zeros elsewhere. Note that, in contrast with the
+complete-data case, the off-diagonal blocks do not automatically vanish at
+the FIML estimate: the FIML estimate of $\lavMu$ is in general not equal,
+within $\mathcal{O}_r$, to the pattern mean $\bar{\lavY}^{(r)}$.
+
+### Information matrices {#sec-mvn-fiml-information}
+
+The three unit information quantities of @sec-mvn-information generalize to
+the FIML setting in a natural way: replace each pattern term in the
+score-outer-product or Hessian by its pattern analogue, sum across patterns,
+and divide by $\lavSampleNobs$. Throughout this subsection,
+$\boldsymbol{\beta} = [\lavMu^{\prime}, (\text{vech}\,\lavSigma)^{\prime}]^{\prime}$
+as before.
+
+#### The unit expected information matrix {#sec-mvn-fiml-expected-info}
+
+Under the missing-completely-at-random (MCAR) assumption,
+$\mathrm{E}[\bar{\lavY}^{(r)} - \lavMu^{(r)}] = \mathbf{0}$ and
+$\mathrm{E}[\mathbf{W}^{(r)} - \lavSigma^{(r)}] = \mathbf{0}$, so the off-diagonal
+blocks of @eq-mvn-fiml-hessian vanish in expectation. The unit expected
+information matrix is therefore block-diagonal:
+
+$$
+\lavInformationExpected_1^{\text{FIML}}
+  = \frac{1}{\lavSampleNobs} \sum_{r=1}^{R} n_r
+    \begin{pmatrix}
+      \mathbf{T}_r^{\prime}\lavSigma^{(r)-1}\mathbf{T}_r &
+        \mathbf{0} \\[4pt]
+      \mathbf{0}^{\prime} &
+        \frac{1}{2}\lavDup^{\prime}
+        (\mathbf{T}_r^{\prime} \otimes \mathbf{T}_r^{\prime})
+        \bigl(\lavSigma^{(r)-1} \otimes \lavSigma^{(r)-1}\bigr)
+        (\mathbf{T}_r \otimes \mathbf{T}_r)\,\lavDup
+    \end{pmatrix}.
+$$ {#eq-mvn-fiml-expected-info}
+
+With complete data ($R = 1$, $\mathbf{T}_1 = \mathbf{I}_{\lavNY}$, $n_1 = \lavSampleNobs$),
+@eq-mvn-fiml-expected-info reduces to @eq-expected-info. Under MAR (more
+general than MCAR but still ignorable), the expected and observed information
+matrices generally differ, and the observed information matrix below is
+preferred for inference.
+
+#### The unit observed information matrix {#sec-mvn-fiml-observed-info}
+
+The unit observed information matrix is minus the FIML Hessian
+@eq-mvn-fiml-hessian divided by $\lavSampleNobs$, evaluated at the parameter
+estimates:
+
+$$
+I_1^{\text{FIML}}
+  = -\frac{1}{\lavSampleNobs} H_{\lavSampleNobs}^{\text{FIML}}.
+$$ {#eq-mvn-fiml-observed-info}
+
+It is the default information matrix used by lavaan for FIML
+inference under `missing = "ml"`.
+
+#### The unit first-order information matrix {#sec-mvn-fiml-firstorder-info}
+
+The unit first-order (outer-product-of-scores) information matrix is the
+average outer product of the casewise scores @eq-mvn-fiml-casewise-score:
+
+$$
+\lavInformationFirstOrder_1^{\text{FIML}}
+  = \frac{1}{\lavSampleNobs}
+    \sum_{i=1}^{\lavSampleNobs}
+    \mathbf{g}_i(\boldsymbol{\beta})\,
+    \mathbf{g}_i(\boldsymbol{\beta})^{\prime}.
+$$ {#eq-mvn-fiml-firstorder-info}
+
+Equivalently, $\lavInformationFirstOrder_1^{\text{FIML}}
+  = \mathbf{G}^{\prime}\mathbf{G}/\lavSampleNobs$, where $\mathbf{G}$ is the
+$\lavSampleNobs \times \lavNY^{\star}$ matrix whose $i$-th row is
+$\mathbf{g}_i(\boldsymbol{\beta})^{\prime}$. With clustered data, the rows of
+$\mathbf{G}$ are first summed within each cluster and rescaled by
+$\sqrt{N_J/(N_J-1)}$ (a small-cluster correction).
+
+Unlike the complete-data setting (cf. @sec-mvn-info-h1), even at the
+unrestricted ($\lavHone$) estimates the expected and the observed unit
+information matrices $\lavInformationExpected_1^{\text{FIML}}$ and
+$I_1^{\text{FIML}}$ generally do not coincide,
+because the off-diagonal blocks of the observed Hessian @eq-mvn-fiml-hessian
+remain non-zero when $\bar{\lavY}^{(r)} \ne \mathbf{T}_r\hat{\lavMu}$ across
+patterns.
+
+### Sandwich covariance for the unrestricted estimates {#sec-mvn-fiml-sandwich}
+
+Because the three FIML information matrices do not agree in general, the
+asymptotic covariance matrix of the unrestricted estimates
+$(\hat{\lavMu}^{h_1}, \text{vech}\,\hat{\lavSigma}^{h_1})$ is best estimated
+by a sandwich form that combines the (observed) information and the
+first-order information:
+
+$$
+\boldsymbol{\Omega}_{\text{SW}}
+  = \bigl(I_1^{\text{FIML}}\bigr)^{-1}\,
+    \lavInformationFirstOrder_1^{\text{FIML}}\,
+    \bigl(I_1^{\text{FIML}}\bigr)^{-1}.
+$$ {#eq-mvn-fiml-sandwich}
+
+The matrix $\boldsymbol{\Omega}_{\text{SW}}$ is the FIML counterpart of the
+normal-theory $\boldsymbol{\Gamma}^{\mathrm{NT}}$ of @eq-info-h1: it provides a
+consistent estimate of the asymptotic covariance of
+$\sqrt{\lavSampleNobs}(\hat{\lavMu}^{h_1} - \lavMu, \,
+\text{vech}(\hat{\lavSigma}^{h_1} - \lavSigma))$ under MAR (without requiring
+MCAR). In the FIML literature this matrix is variously called
+"$\boldsymbol{\Omega}_{SW}$" or "$\lavGamma$ for incomplete data". It
+plays the role of
+$\boldsymbol{\Gamma}^{\mathrm{NT}}$ in the construction of test statistics for model
+fit when the data are incomplete.
+
+### EM algorithm for the unrestricted moments {#sec-mvn-fiml-em}
+
+The score equations @eq-mvn-fiml-dmu and @eq-mvn-fiml-dsigma do not admit
+closed-form solutions for unrestricted $\lavMu$ and $\lavSigma$. lavaan obtains
+the unrestricted FIML estimates ($\hat{\lavMu}^{h_1}, \hat{\lavSigma}^{h_1}$) via
+the EM algorithm, working with the complete-data sufficient statistics
+$\mathbf{q} = \sum_{i=1}^{\lavSampleNobs}\lavY_i$ ($\lavNY \times 1$) and
+$\mathbf{Q} = \sum_{i=1}^{\lavSampleNobs}\lavY_i\lavY_i^{\prime}$
+($\lavNY \times \lavNY$). Iteration $t$ starts from the current values
+$\lavMu^{(t)}$ and $\lavSigma^{(t)}$.
+
+In the E-step, for pattern $r$, partition the indices into observed
+($\mathcal{O}_r$) and missing ($\mathcal{M}_r$) sets, and use the standard
+multivariate-normal conditional moments to fill in the missing entries. For
+each case $i$ in pattern $r$,
+
+$$
+\mathrm{E}\bigl[\lavY_i^{\mathcal{M}_r} \mid \lavY_i^{(r)}\bigr]
+  = \lavMu^{\mathcal{M}_r,(t)}
+  + \lavSigma^{\mathcal{M}_r,\mathcal{O}_r,(t)}\,
+    \lavSigma^{(r)-1,(t)}\,
+    \bigl(\lavY_i^{(r)} - \lavMu^{(r),(t)}\bigr),
+$$
+
+with conditional variance correction
+
+$$
+\lavSigma^{\mathcal{M}_r,\mathcal{M}_r,(t)}
+  - \lavSigma^{\mathcal{M}_r,\mathcal{O}_r,(t)}\,
+    \lavSigma^{(r)-1,(t)}\,
+    \lavSigma^{\mathcal{O}_r,\mathcal{M}_r,(t)}
+$$
+
+added to the corresponding $\mathcal{M}_r \times \mathcal{M}_r$ block of $\mathbf{Q}$
+for every case in pattern $r$. Summing over all cases yields the expected
+sufficient statistics $\hat{\mathbf{q}} = \mathrm{E}[\mathbf{q} \mid
+\mathcal{Y}, \lavMu^{(t)}, \lavSigma^{(t)}]$ and $\hat{\mathbf{Q}} =
+\mathrm{E}[\mathbf{Q} \mid \mathcal{Y}, \lavMu^{(t)}, \lavSigma^{(t)}]$.
+
+In the M-step, update the parameters by their complete-data ML formulas applied
+to the expected sufficient statistics:
+
+$$
+\lavMu^{(t+1)} = \frac{\hat{\mathbf{q}}}{\lavSampleNobs},
+\qquad
+\lavSigma^{(t+1)}
+  = \frac{\hat{\mathbf{Q}}}{\lavSampleNobs}
+    - \lavMu^{(t+1)}\lavMu^{(t+1)\prime}.
+$$
+
+The two steps are iterated until the maximum absolute change in
+$(\lavMu, \text{vech}\,\lavSigma)$ falls below a tolerance. The run is
+controlled by the `em_h1_args` option: for single-level data its current
+defaults are at most 500 iterations, a tolerance of $10^{-5}$ on the
+change in the estimates, and SQUAREM acceleration [@VaradhanRoland2008];
+the two-level EM of appendix -@sec-app-2l uses the same option with different
+defaults, and a convergence criterion on the log-likelihood instead
+(@sec-mlsem-h1-options). When
+some pairs of variables have zero coverage (no case observes them jointly),
+the EM update is invalid for the affected covariances; lavaan then falls
+back to direct numerical maximization of @eq-mvn-fiml-logl, with
+$\lavSigma$ parameterized through its Cholesky factor.
+
+## Conditional approach with incomplete data {#sec-mvreg-fiml}
+
+This section combines the conditional model of @sec-mvreg with the
+incomplete-data treatment of @sec-mvn-fiml. The combination
+(`conditional_x = TRUE` with `missing = "ml"`, `"two.stage"`, or
+`"robust.two.stage"`) is available for single-level
+models with continuous data (@sec-fiml). Only the key steps and the final
+formulas are given; the pattern of the derivation follows the two
+sections it builds on.
+
+### Setting and notation {#sec-mvreg-fiml-setting}
+
+The covariates must be complete: conditioning on $\lavX_i$ is only
+meaningful for cases where $\lavX_i$ is observed, so cases with a missing
+covariate value are removed listwise, and `missing = "ml.x"` (which
+integrates over missing covariate values and therefore needs a
+distribution for $\lavX$) is not available. Missing values in the
+responses are handled pattern by pattern, exactly as in
+@sec-mvn-fiml-patterns, with the patterns now defined on the
+$\lavNY$ response variables only: pattern $r$ has observed index set
+$\mathcal{O}_r$ of size $\lavNY_r$, selection matrix $\mathbf{T}_r$, and
+$n_r$ cases. Cases with all responses missing carry no information about
+$(\mathbf{B}, \boldsymbol{\Sigma}_{y|x})$ and are dropped. For pattern
+$r$ we write $\mathbf{B}_r = \mathbf{B}\mathbf{T}_r^{\prime}$
+($(\lavNX+1) \times \lavNY_r$, the columns of $\mathbf{B}$ for the
+observed responses),
+$\boldsymbol{\Sigma}^{(r)}_{y|x} = \mathbf{T}_r\boldsymbol{\Sigma}_{y|x}\mathbf{T}_r^{\prime}$,
+and $\mathbf{r}_i = \lavY_i^{(r)} - \mathbf{B}_r^{\prime}\mathbf{x}_{1,i}$
+for the observed residual of case $i$.
+
+### The log-likelihood {#sec-mvreg-fiml-logl}
+
+Marginalizing the conditional normal @eq-mvreg-model over the
+unobserved responses selects the corresponding rows of $\mathbf{B}$ and
+the corresponding submatrix of $\boldsymbol{\Sigma}_{y|x}$, so the
+observed-data log-likelihood is
+
+$$
+\lavLogLik(\mathbf{B}, \boldsymbol{\Sigma}_{y|x} \mid \mathcal{Y}, \mathbf{X})
+  = -\frac{1}{2}\sum_{r=1}^{R}\sum_{i \in r}
+    \Bigl\{
+      \lavNY_r \ln(2\pi)
+      + \ln\bigl|\boldsymbol{\Sigma}^{(r)}_{y|x}\bigr|
+      + \mathbf{r}_i^{\prime}\,\boldsymbol{\Sigma}^{(r)-1}_{y|x}\,\mathbf{r}_i
+    \Bigr\}.
+$$ {#eq-mvreg-fiml-logl}
+
+The difference with @eq-mvn-fiml-logl is that the mean now varies from
+case to case within a pattern, because it depends on $\lavX_i$. The
+pattern still shares one inverse and one log-determinant (obtained from
+$\boldsymbol{\Sigma}_{y|x}^{-1}$ by the same inverse update as in the
+joint case). Because the conditional mean is linear in $\mathbf{x}_{1,i}$,
+the quadratic form depends on the data only through three crossproduct
+matrices per pattern,
+
+$$
+\mathbf{W}^{xx}_r = \sum_{i \in r}\mathbf{x}_{1,i}\mathbf{x}_{1,i}^{\prime},
+\qquad
+\mathbf{W}^{xy}_r = \sum_{i \in r}\mathbf{x}_{1,i}\lavY_i^{(r)\prime},
+\qquad
+\mathbf{W}^{yy}_r = \sum_{i \in r}\lavY_i^{(r)}\lavY_i^{(r)\prime},
+$$
+
+since the total residual crossproduct of the pattern (a sum over the
+cases of the pattern, and not an average like $\mathbf{W}^{(r)}$ of
+@sec-mvn-fiml-patterns) expands as
+
+$$
+\widetilde{\mathbf{W}}_r
+  = \sum_{i \in r}\mathbf{r}_i\mathbf{r}_i^{\prime}
+  = \mathbf{W}^{yy}_r
+    - \mathbf{B}_r^{\prime}\mathbf{W}^{xy}_r
+    - \mathbf{W}^{xy\prime}_r\mathbf{B}_r
+    + \mathbf{B}_r^{\prime}\mathbf{W}^{xx}_r\mathbf{B}_r,
+$$ {#eq-mvreg-fiml-wtilde}
+
+and the log-likelihood becomes
+
+$$
+\lavLogLik
+  = -\frac{1}{2}\sum_{r=1}^{R}
+    \Bigl\{
+      n_r\lavNY_r \ln(2\pi)
+      + n_r\ln\bigl|\boldsymbol{\Sigma}^{(r)}_{y|x}\bigr|
+      + \mathrm{tr}\!\left[\boldsymbol{\Sigma}^{(r)-1}_{y|x}\widetilde{\mathbf{W}}_r\right]
+    \Bigr\}.
+$$ {#eq-mvreg-fiml-logl-ss}
+
+The three crossproduct matrices are computed once, stored with the
+sample statistics next to the pattern means and covariances of the
+joint case, and reused by the objective function, the gradient, the
+Hessian, and the expected information; only the casewise scores need the
+raw data. With sampling weights, every sum over the cases of a pattern
+becomes a weighted sum, and $n_r$ becomes the sum of the weights.
+
+### The unrestricted model {#sec-mvreg-fiml-h1}
+
+The unrestricted conditional model lets $(\mathbf{B}, \boldsymbol{\Sigma}_{y|x})$
+be completely free. With complete data its ML estimates are the OLS
+regression and the ML residual covariance matrix (@sec-mvreg-derivatives);
+with missing responses there is no closed form. No new EM algorithm is
+needed, however. Consider, as a computational device only, the joint
+normal model for $\lavYX = (\lavY^{\prime}, \lavX^{\prime})^{\prime}$
+with unrestricted $(\lavMu, \lavSigma)$, partitioned into $y$ and $x$
+blocks. The joint density factorizes as $f(\lavY, \lavX) = f(\lavY \mid
+\lavX)\,f(\lavX)$, and the map
+
+$$
+\lavCondPi = \lavSigma_{yx}\lavSigma_{xx}^{-1},
+\qquad
+\lavCondgamma = \lavMu_y - \lavCondPi\lavMu_x,
+\qquad
+\boldsymbol{\Sigma}_{y|x} = \lavSigma_{yy} - \lavSigma_{yx}\lavSigma_{xx}^{-1}\lavSigma_{xy}
+$$ {#eq-mvreg-fiml-partition}
+
+is a one-to-one reparameterization of $(\lavMu, \lavSigma)$ into the
+conditional part $(\mathbf{B}, \boldsymbol{\Sigma}_{y|x})$ and the
+marginal part $(\lavMu_x, \lavSigma_{xx})$, with variation-independent
+blocks. Because the covariates are complete, the same factorization holds
+case by case for the *observed* data: marginalizing the joint normal over
+the missing responses and then conditioning on $\lavX_i$ commute, so that
+$\log f(\lavY_i^{(r)}, \lavX_i) = \log f(\lavY_i^{(r)} \mid \lavX_i;
+\mathbf{B}, \boldsymbol{\Sigma}_{y|x}) + \log f(\lavX_i; \lavMu_x,
+\lavSigma_{xx})$. Summed over cases, the joint observed-data
+log-likelihood separates into a conditional term and a marginal term with
+disjoint parameters, and maximizing it maximizes both. Consequently, the
+unrestricted conditional estimates are obtained by running the joint EM
+algorithm of @sec-mvn-fiml-em on $(\lavY, \lavX)$ and partitioning the
+result with @eq-mvreg-fiml-partition. This is what lavaan does (the
+partition is written as a small augmented regression, as in the
+complete-data case); the results are stored as the `res.int`,
+`res.slopes`, and `res.cov` elements of the $\lavHone$ estimates, which
+`lavInspect(fit, "h1")` returns. Auxiliary
+variables (`aux=`) are appended to the joint EM run and dropped
+afterwards, as in the joint case. The unrestricted log-likelihood is
+evaluated by inserting the partitioned estimates into
+@eq-mvreg-fiml-logl-ss, so that the restricted and the unrestricted model
+use one and the same kernel.
+
+The same argument yields an identity that is useful for validation. With
+the covariate moments held at their EM (or sample) values
+$\hat{\boldsymbol{\tau}}_x$, the conditional log-likelihood differs from
+the joint `fixed_x = TRUE` log-likelihood by a constant that does not
+depend on the model parameters:
+$\lavLogLik_{\text{cond}}(\lavPar) = \lavLogLik_{\text{joint}}(\lavPar,
+\hat{\boldsymbol{\tau}}_x) - \lavLogLik_x(\hat{\boldsymbol{\tau}}_x)$.
+Therefore `conditional_x = TRUE, missing = "ml"` and
+`fixed_x = TRUE, missing = "ml"` fit the same likelihood and must agree,
+up to optimizer precision, on the parameter estimates, the reported
+(conditional) log-likelihood, the chi-square statistic, and the
+Hessian-based standard errors. The following chunk checks this, and
+verifies the partitioning against the joint EM moments returned by
+`lavH1()`:
+
+```{r}
+model <- '
+  visual  =~ x1 + x2 + x3
+  textual =~ x4 + x5 + x6
+  visual  ~ ageyr + sex
+  textual ~ ageyr
+'
+set.seed(1)
+d <- HolzingerSwineford1939
+d$x1[sample(301, 40)] <- NA
+d$x5[sample(301, 40)] <- NA
+fit_cond  <- sem(model, data = d, missing = "ml", conditional_x = TRUE)
+fit_joint <- sem(model, data = d, missing = "ml", fixed_x = TRUE)
+c(logLik(fit_cond), logLik(fit_joint))
+max(abs(coef(fit_cond) - coef(fit_joint)))
+max(abs(sqrt(diag(vcov(fit_cond))) - sqrt(diag(vcov(fit_joint)))))
+# partitioning the joint EM moments reproduces the unrestricted
+# conditional moments of the fit
+h1  <- lavInspect(fit_cond, "h1")
+em  <- lavH1(model, data = d, missing = "ml", fixed_x = FALSE)
+yv  <- paste0("x", 1:6); xv <- c("ageyr", "sex")
+Pi  <- em$cov[yv, xv] %*% solve(em$cov[xv, xv])
+nu  <- em$mean[yv] - Pi %*% em$mean[xv]
+Sres <- em$cov[yv, yv] - Pi %*% em$cov[xv, yv]
+c(max(abs(Pi - h1$res.slopes)), max(abs(nu - h1$res.int)),
+  max(abs(Sres - h1$res.cov)))
+```
+
+### Derivatives and information matrices {#sec-mvreg-fiml-derivatives}
+
+Define, per pattern, the kernel
+$\mathbf{C}_r = \mathbf{W}^{xy}_r - \mathbf{W}^{xx}_r\mathbf{B}_r
+= \sum_{i \in r}\mathbf{x}_{1,i}\mathbf{r}_i^{\prime}$, the pattern
+analogue of $\mathbf{X}_1^{\prime}(\mathbf{Y} - \mathbf{X}_1\mathbf{B})$
+in @eq-mvreg-dbeta. Differentiating @eq-mvreg-fiml-logl-ss, pattern $r$
+contributes
+
+$$
+\frac{\partial \lavLogLik}{\partial \mathbf{B}}\bigg|_{\text{columns } \mathcal{O}_r}
+  \mathrel{+}= \mathbf{C}_r\,\boldsymbol{\Sigma}^{(r)-1}_{y|x},
+\qquad
+\frac{\partial \lavLogLik}{\partial \boldsymbol{\Sigma}_{y|x}}\bigg|_{\mathcal{O}_r \times \mathcal{O}_r}
+  \mathrel{+}= -\frac{n_r}{2}\left(
+      \boldsymbol{\Sigma}^{(r)-1}_{y|x}
+      - \boldsymbol{\Sigma}^{(r)-1}_{y|x}\frac{\widetilde{\mathbf{W}}_r}{n_r}\boldsymbol{\Sigma}^{(r)-1}_{y|x}
+    \right),
+$$ {#eq-mvreg-fiml-gradient}
+
+and nothing to the entries outside these blocks, which its likelihood
+does not involve. The gradient with respect to
+$\text{vech}(\boldsymbol{\Sigma}_{y|x})$ follows by applying
+$\lavDup^{\prime}$, and the model gradient by the chain rule through the
+Jacobian $\lavDelta$ of the conditional moments, whose row order (per
+response variable, the intercept followed by the slopes, then
+$\text{vech}\,\boldsymbol{\Sigma}_{y|x}$) is the same as in the
+complete-data case. The casewise score of case $i$ in pattern $r$ has
+the form of @eq-mvreg-casewise-score restricted to the observed entries:
+$\mathbf{x}_{1,i} \otimes$ the residual kernel $\mathbf{r}_i^{\prime}
+\boldsymbol{\Sigma}^{(r)-1}_{y|x}$ for the columns of $\mathbf{B}$ in
+$\mathcal{O}_r$, and the normal score kernel of $\mathbf{r}_i$ for the
+$\mathcal{O}_r \times \mathcal{O}_r$ block of
+$\boldsymbol{\Sigma}_{y|x}$, both zero-padded elsewhere. The scores sum
+to the gradient, and their average outer product is the first-order
+information; both identities are used as internal consistency checks.
+
+Differentiating once more gives the observed information. Writing
+$\bar{\mathbf{S}}_r$ for $\boldsymbol{\Sigma}^{(r)-1}_{y|x}$ zero-padded
+to $\lavNY \times \lavNY$, and $\bar{\mathbf{C}}_r$ for $\mathbf{C}_r$
+zero-padded to $(\lavNX+1) \times \lavNY$,
+
+$$
+\begin{aligned}
+-\mathbf{H}_{11} &= \sum_r
+  \Bigl[\boldsymbol{\Sigma}^{(r)-1}_{y|x} \otimes \mathbf{W}^{xx}_r\Bigr]
+  \ \text{(on the coefficient blocks of } \mathcal{O}_r\text{)},\\
+-\mathbf{H}_{21} &= \sum_r \lavDup^{\prime}
+  \bigl(\bar{\mathbf{S}}_r \otimes \bar{\mathbf{S}}_r\bar{\mathbf{C}}_r^{\prime}\bigr),\\
+-\mathbf{H}_{22} &= \sum_r \frac{n_r}{2}\,\lavDup^{\prime}
+  \bigl(\bar{\mathbf{S}}_r \otimes \bar{\mathbf{A}}_r\bigr)\lavDup,
+\qquad
+\mathbf{A}_r = \boldsymbol{\Sigma}^{(r)-1}_{y|x}
+  \Bigl(2\frac{\widetilde{\mathbf{W}}_r}{n_r} - \boldsymbol{\Sigma}^{(r)}_{y|x}\Bigr)
+  \boldsymbol{\Sigma}^{(r)-1}_{y|x}.
+\end{aligned}
+$$ {#eq-mvreg-fiml-hessian}
+
+The coefficient block is block-sparse (a pattern only couples the
+coefficients of its observed responses), the cross block does not vanish
+away from the unrestricted solution, and the covariance block has the same
+form as in the joint incomplete-data case, with the pattern residual
+average $\widetilde{\mathbf{W}}_r/n_r$ in the role of the pattern
+crossproduct around the mean. The $\mathbf{H}$ blocks are the blocks of
+the Hessian $H_{\lavSampleNobs}$ of this log-likelihood, and the unit
+observed information is $-H_{\lavSampleNobs}/\lavSampleNobs$. Taking expectations given the observed
+patterns and covariate values ($\mathrm{E}[\mathbf{r}_i \mid \lavX_i] =
+\mathbf{0}$ and $\mathrm{E}[\widetilde{\mathbf{W}}_r] = n_r
+\boldsymbol{\Sigma}^{(r)}_{y|x}$) gives the block-diagonal unit expected
+information
+
+$$
+\lavInformationExpected_{1,11}
+  = \frac{1}{\lavSampleNobs}\sum_r
+    \Bigl[\boldsymbol{\Sigma}^{(r)-1}_{y|x} \otimes \mathbf{W}^{xx}_r\Bigr],
+\qquad
+\lavInformationExpected_{1,22}
+  = \frac{1}{\lavSampleNobs}\sum_r \frac{n_r}{2}\,\lavDup^{\prime}
+    \bigl(\bar{\mathbf{S}}_r \otimes \bar{\mathbf{S}}_r\bigr)\lavDup,
+\qquad
+\lavInformationExpected_{1,21} = \mathbf{0}.
+$$ {#eq-mvreg-fiml-expected-info}
+
+Two remarks apply. First, as in the joint case, an expectation "given
+the observed patterns" is a proper expected information only under MCAR;
+under MAR the observed information is the appropriate choice, which is
+why `information = "observed"` is the current default with
+`missing = "ml"`.
+Second, the conditional expected information is not the same object as
+the expected information of the joint `fixed_x = TRUE` fit with
+incomplete data: the former uses the realized covariate crossproducts
+$\mathbf{W}^{xx}_r$ of the cases in each pattern, the latter pattern
+submatrices of the joint $\lavSigma$. With complete data the two
+coincide; with missing data they differ, and every statistic that relies on the
+expected information by default (notably `lavTestScore()`) gives
+moderately different results in the two parameterizations, while the
+observed-information versions agree.
+
+### Two-stage estimation {#sec-mvreg-fiml-twostage}
+
+For `missing = "two.stage"` and `"robust.two.stage"`, stage 1 estimates
+the unrestricted conditional moments by the joint EM plus partitioning of
+@sec-mvreg-fiml-h1, and stage 2 fits the model to these moments with the
+complete-data conditional machinery of @sec-mvreg, as if they were
+sample statistics. The standard errors must account for stage 1
+(@sec-se-twostage). With $\mathbf{J}$ the complete-data $\lavHone$ information
+(the bread) and $\boldsymbol{\Omega}$ the asymptotic covariance matrix of
+the stage-1 estimates, the parameter covariance matrix is the sandwich
+
+$$
+(\lavDelta^{\prime}\mathbf{J}\lavDelta)^{-1}
+\lavDelta^{\prime}\mathbf{J}\,\boldsymbol{\Omega}\,\mathbf{J}\lavDelta
+(\lavDelta^{\prime}\mathbf{J}\lavDelta)^{-1},
+$$
+
+with $\boldsymbol{\Omega} = I_1^{-1}$, the inverse of the observed
+information of the stage-1 problem (`se = "two.stage"`,
+@SavaleiBentler2009), or $\boldsymbol{\Omega} = I_1^{-1}
+\lavInformationFirstOrder_1 I_1^{-1}$ (`se = "robust.two.stage"`,
+@SavaleiFalk2014), both in the conditional metric. Inverting the
+conditional block gives the correct marginal covariance matrix of the
+conditional estimates, even though stage 1 estimated the joint moments,
+because with complete covariates the joint information is block-diagonal
+between $(\mathbf{B}, \boldsymbol{\Sigma}_{y|x})$ and $(\lavMu_x,
+\lavSigma_{xx})$. The same two matrices serve as the incomplete-data
+$\lavGamma$ of the conditional moments (@sec-mvn-gamma-other). The
+combination is not available with the least-squares estimators, nor
+with auxiliary variables in the two-stage standard errors.
+
+### What agrees with the joint `fixed_x = TRUE` fit {#sec-mvreg-fiml-agreement}
+
+Since the two parameterizations fit the same likelihood, any difference
+between them is a matter of which information matrix a statistic uses
+(@tbl-mvreg-fiml-agreement). The practical advice is to compare
+Hessian-based or sandwich-based quantities when checking the two
+parameterizations against each other or against other software, and to
+request `information = "observed"` for the score test under missingness.
+
+| Quantity | Agreement | Reason |
+|:---|:---|:---|
+| estimates, log-likelihood, chi-square, df | exact | same likelihood |
+| standard errors, `observed_information = "hessian"` | exact | Hessian in the parameter metric |
+| standard errors, `observed_information = "h1"` | below 1% | differ by a vanishing gradient term |
+| MLR standard errors, Yuan-Bentler scaled tests | numerically identical | identical scores in the parameter metric |
+| two-stage and robust two-stage standard errors | below 1% | same, via the stage-1 blocks |
+| standard errors, `information = "expected"` | about 6% | different conditioning |
+| `lavTestScore()` with its default expected information | about 20% in the statistic | inherits the expected-information difference |
+| baseline model and incremental fit indices | different by design | the conditional baseline frees the slopes |
+
+: Agreement between `conditional_x = TRUE` and `fixed_x = TRUE` under `missing = "ml"`. {#tbl-mvreg-fiml-agreement tbl-colwidths="[42,22,36]"}
+
+## Implementation notes {#sec-mvn-impl}
+
+This section collects details that are tied to the current
+implementation of lavaan (the R package, version `r lav_version`)
+rather than to the concepts of the main text. Internal file and
+function names may change or move at any release, while everything
+reachable through the user interface stays put.
+
+@tbl-mvn-functions maps the quantities of this appendix to the
+functions that compute them. The functions with suffix `_samp` work
+from the sample statistics; those with suffix `_data` from the raw
+data.
+
+| Quantity | Function | File |
+|:---|:---|:---|
+| normal-theory $\lavGamma$, @eq-mvn-gamma-nt | `lav_samp_gamma_nt()` | `lav_samplestats_gamma.R` |
+| ADF and model-based $\lavGamma$ (@eq-mvn-gamma-adf, @eq-gamma-mod, @eq-gamma-mod-nt) | `lav_samp_gamma()` | `lav_samplestats_gamma.R` |
+| two-level $\lavGamma$ (one score per cluster) | `lav_samp_gamma_2l_g()` | `lav_samplestats_wls_2l.R` |
+| conditional log-likelihood, raw data (@eq-mvreg-logl-data) | `lav_mvreg_loglik_data()` | `lav_mvreg.R` |
+| conditional log-likelihood, sample statistics (@eq-mvreg-logl-ss) | `lav_mvreg_loglik_samp()` | `lav_mvreg.R` |
+| gradient w.r.t. $\mathbf{B}$ (@eq-mvreg-dbeta) | `lav_mvreg_dlogl_dbeta()` | `lav_mvreg.R` |
+| gradient w.r.t. $\boldsymbol{\Sigma}_{y|x}$ and its vech (@eq-mvreg-drescov) | `lav_mvreg_dlogl_drescov()`, `lav_mvreg_dlogl_dvechrescov()` | `lav_mvreg.R` |
+| casewise scores (@eq-mvreg-casewise-score) | `lav_mvreg_sc_beta()`, `lav_mvreg_sc_sigma()`, `lav_mvreg_sc_beta_sigma()` | `lav_mvreg.R` |
+| conditional Hessian (@eq-mvreg-hessian) | `lav_mvreg_logl_hessian_samp()` | `lav_mvreg.R` |
+| conditional expected information (@eq-mvreg-expected-info) | `lav_mvreg_info_expected()` | `lav_mvreg.R` |
+| conditional observed information (@eq-mvreg-observed-info) | `lav_mvreg_info_observed_data()`, `lav_mvreg_information_observed_samplestats()` | `lav_mvreg.R` |
+| conditional first-order information | `lav_mvreg_info_firstorder()` | `lav_mvreg.R` |
+| pattern-wise inverse $\lavSigma^{(r)-1}$ by inverse update | `lav_mat_sym_inverse_update()` | `lav_matrix.R` |
+| FIML log-likelihood (@eq-mvn-fiml-logl), pattern-based and casewise | `lav_mvn_mi_loglik_samp()`, `lav_mvn_mi_llik_pattern()`, `lav_mvn_mi_llik_casewise()` | `lav_mvnorm_missing.R` |
+| FIML gradient (@eq-mvn-fiml-dmu, @eq-mvn-fiml-dsigma) | `lav_mvn_mi_dlogl_dmu_samp()`, `lav_mvn_mi_dlogl_dsigma_samp()` | `lav_mvnorm_missing.R` |
+| FIML casewise scores (@eq-mvn-fiml-casewise-score) | `lav_mvn_mi_sc_mu_sigma()` | `lav_mvnorm_missing.R` |
+| FIML Hessian | `lav_mvnorm_missing_logl_hessian_samplestats()` | `lav_mvnorm_missing.R` |
+| FIML expected information (@eq-mvn-fiml-expected-info) | `lav_mvn_mi_info_expected()` | `lav_mvnorm_missing.R` |
+| FIML observed information (@eq-mvn-fiml-observed-info) | `lav_mvn_mi_info_observed_data()` | `lav_mvnorm_missing.R` |
+| FIML first-order information | `lav_mvn_mi_info_firstorder()` | `lav_mvnorm_missing.R` |
+| $\boldsymbol{\Omega}_{SW}$ for the unrestricted model | `lav_mvn_mi_h1_omega_sw()` | `lav_mvnorm_missing_h1.R` |
+| EM for the unrestricted model: E-step and driver | `lav_mvn_mi_estep()`, `lav_mvn_mi_h1_est_moments()` | `lav_mvnorm_missing.R`, `lav_mvnorm_missing_h1.R` |
+| zero-coverage fallback (Cholesky parameterization) | `lav_mvn_mi_h1_est_moments_chol()` | `lav_mvnorm_missing_h1.R` |
+| pattern crossproducts for the conditional FIML case | `lav_samp_mi_patterns_res()` | `lav_mvreg_missing.R` |
+
+: Functions behind the computations of this appendix. {#tbl-mvn-functions}
+
+In the conditional approach, the coefficient matrix $\mathbf{B}$ of
+@sec-mvreg is assembled from the stored intercepts and slopes as
+`Beta = rbind(matrix(res.int, nrow = 1), t(res.slopes))`. The
+pattern-specific sample statistics of @sec-mvn-fiml (and, for the
+conditional case, the three crossproduct matrices of @sec-mvreg-fiml)
+are stored in the `@missing` slot of the `lavsamplestats` object; the EM
+estimates of the unrestricted model are stored in its `@missing.h1` slot,
+which `lavInspect(fit, "h1")` returns.
+
+The sandwich identity @eq-mvn-gamma-sandwich can be checked with the
+internal routines that compute the ADF $\lavGamma$ (`lav_samp_gamma()`)
+and the unit expected and first-order information matrices at the
+sample moments (`lav_mvn_info_expected()` and
+`lav_mvn_info_firstorder()`, both in `lav_mvnorm.R`):
+
+```{r}
+Y <- as.matrix(HolzingerSwineford1939[, paste0("x", 1:9)])
+N <- nrow(Y); ybar <- colMeans(Y); S <- cov(Y) * (N - 1) / N
+gamma_adf <- lavaan:::lav_samp_gamma(Y, meanstructure = TRUE)
+I1 <- lavaan:::lav_mvn_info_expected(sigma_1 = S)
+J1 <- lavaan:::lav_mvn_info_firstorder(y = Y, mu = ybar, sigma_1 = S)
+max(abs(gamma_adf - solve(I1) %*% J1 %*% solve(I1)))
+```
