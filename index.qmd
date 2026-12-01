@@ -1,5 +1,27 @@
 # Preface {.unnumbered}
 
+::: {.content-visible when-format="html"}
+
+Welcome to the online version of *The lavaan book*.
+
+The book documents the R package lavaan for structural equation modeling:
+what it does, and how it does it. Use the navigation on the left to browse
+the chapters and the appendices, or the search box to look for a specific
+topic.
+
+A printed version of the book will be available in the near future.
+
+Feedback is welcome: errors, unclear passages, and suggestions. For now,
+please send it by email only, to <Yves.Rosseel@UGent.be>.
+
+Enjoy reading!
+
+Yves Rosseel
+
+:::
+
+::: {.content-visible when-format="pdf"}
+
 One day, I decided to write an R package for structural equation modeling. That
 package became lavaan. A few years later, I decided that I would also write a
 book about it. In retrospect, I am not entirely sure which of these two
@@ -47,6 +69,8 @@ I have many people to thank. But since I wanted to keep this preface short, I
 decided to thank them in person instead.
 
 Gent, December 2026.
+
+:::
 
 ::: {.content-visible when-format="html"}
 
