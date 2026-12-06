@@ -366,9 +366,9 @@ of <https://lavaan.org>.
 | September 2025 | 0.6-20 | new implementation of composites (`<~`) |
 | July 2026 | 0.7-2 | `snake_case` argument names; MIIV-2SLS (`estimator = "IV"`); two-level (D)WLS and categorical data; random slopes (`rv()`); `lavEffects()` |
 | October 2026 | 0.7-3 | ML for correlation structures; Browne's residual test as a second default test for ML; non-iterative estimators (MGM, JS/JSA) with standard errors; data-defined parameters (`:~`) |
-| in development | 0.7-4 | `lavSimulate()` for simulation studies; approximate bootstrap methods; sampling weights for two-level models; multiple-group alignment |
+| December 2026 | 0.7-4 | `lavSimulate()` for simulation studies; approximate bootstrap methods; sampling weights for two-level models; multiple-group alignment |
 
-: Milestones in the development of lavaan. Dates are CRAN release dates (from version 0.3-1 onwards); each row lists only the highlights of the release(s) concerned. The last row lists what was added to the development version after the release of 0.7-3, up to December 2026. {#tbl-lavaan-timeline}
+: Milestones in the development of lavaan. Dates are CRAN release dates (from version 0.3-1 onwards); each row lists only the highlights of the release(s) concerned. {#tbl-lavaan-timeline}
 
 Today lavaan is widely used in academia and increasingly outside it: in
 pharmaceutical research, in health and educational testing, and in industry.

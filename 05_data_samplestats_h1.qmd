@@ -397,11 +397,11 @@ A correlation matrix is not a covariance matrix, and using one as input for a
 covariance-structure analysis is the hybrid that the chapter on
 correlation structures warns against (@sec-std-vs-cor). When all the
 variances in `sample_cov` equal one and the `correlation` argument was
-not given, lavaan therefore warns, and suggests `correlation = TRUE` for
-a correlation-structure analysis, or an explicit `correlation = FALSE` to
-proceed with the covariance-structure analysis and suppress the warning.
-Raw data that were standardized beforehand (all continuous model variables
-have unit variance) trigger the same warning.
+not given, lavaan therefore prints a note that suggests
+`correlation = TRUE` for a correlation-structure analysis, or an explicit
+`correlation = FALSE` to proceed with the covariance-structure analysis
+and suppress the note. Raw data that were standardized beforehand (all
+continuous model variables have unit variance) trigger the same note.
 
 ### `conditional_x = TRUE`
 

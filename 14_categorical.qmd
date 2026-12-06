@@ -1370,6 +1370,14 @@ $\Delta df = 27 - 18 = 9$. Step 3 equates the six non-marker loadings:
 $\Delta df = 6$. Step 4 re-equates the nine intercepts and frees three
 latent means: $\Delta df = 9 - 3 = 6$.
 
+When these models are compared by their fit measures, the scaled versions
+(`cfi_scaled`, `rmsea_scaled`) are the ones to use from step 2 onwards.
+The robust versions (`cfi_robust`, `rmsea_robust`) are based on the fit
+of the model to the polychoric correlations only, with free and
+unrestricted thresholds (@sec-fit-cfi-tli); they are available for the
+configural model, but they are reported as `NA` (with a warning) as soon
+as the thresholds are equated across groups.
+
 One boundary case remains. For a binary indicator
 (a single threshold), the exchange in step 2 is one-for-one: equating
 its one threshold while freeing its intercept changes nothing, so

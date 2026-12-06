@@ -442,7 +442,16 @@ present, the value of $\hat{c}$ depends on the source of the correction:
     addition, the trace-based correction for the baseline model is only
     valid for the default independence model: when a user-supplied
     baseline model is used (@sec-fit-baseline), the robust CFI and TLI
-    are returned as `NA`.
+    are returned as `NA`. Finally, the catML discrepancy measures the fit
+    of the model to the polychoric correlations only, where the
+    thresholds are assumed to be free and unrestricted. Restrictions on
+    the thresholds (thresholds that are equal across groups in a
+    measurement invariance analysis, equal across items, or fixed) add
+    degrees of freedom, but the corresponding misfit is not part of this
+    discrepancy. In that case, and also when the scaling factors or the
+    residual variances of the ordered indicators are free parameters,
+    all the robust fit measures are reported as `NA`, with a warning;
+    the scaled versions remain available.
 
 *   For continuous data with FIML missing-data treatment, lavaan
     evaluates the complete-data test statistics of the user's model and

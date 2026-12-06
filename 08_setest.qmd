@@ -1614,6 +1614,14 @@ fit_boot <- cfa(model, data = HolzingerSwineford1939, se = "bootstrap",
                                  parallel = "snow", ncpus = 8L))
 ```
 
+In the fitted object, the `bootstrap` option is always stored as a single
+number, the number of replications, so that
+`lavInspect(fit, "options")$bootstrap` can be used as a number whatever
+form the argument had. The settings `method`, `guard` and `guard_tol`
+are stored in a separate option, `bootstrap_args`, and they can also be
+given through that option directly (`bootstrap = 1000L, bootstrap_args =
+list(method = "ij")`).
+
 Replications
 that fail to converge yield rows of `NA` in the $R \times \lavNPar$ bootstrap
 matrix and are dropped before standard errors are computed; the matrix

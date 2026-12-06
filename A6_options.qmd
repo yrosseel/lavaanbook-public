@@ -194,7 +194,8 @@ the sections that follow it, and $\lavGamma$ estimation in @sec-gamma-est.
 | `se_def` | `"default"` | Standard errors for `:=` parameters: `"delta"` (default) or `"monte.carlo"` (@sec-se-defined). |
 | `se_delta_second_order` | `FALSE` | Second-order delta method for defined and standardized parameters. |
 | `monte_carlo` | `list(R = 20000, seed = NULL)` | Settings for the Monte Carlo method (@sec-se-defined, @sec-laveffects). |
-| `bootstrap` | `list(R = 1000, method = "refit", guard = TRUE, guard_tol = 0.25)` | Bootstrap settings for `se = "bootstrap"` / `test = "bootstrap"` (a single number is taken as `R`, the number of draws; @sec-se-bootstrap). `method`: `"refit"`, or the approximations `"ij"` and `"hoij2"`, the latter with a guard that refits the draws that are not accurate enough (@sec-se-bootstrap-approx). |
+| `bootstrap` | `1000` | Number of bootstrap draws for `se = "bootstrap"` / `test = "bootstrap"` (@sec-se-bootstrap). A list is accepted too (`R` for the number of draws, plus the elements of `bootstrap_args` and the resampling settings); the option itself is always stored as a single number. |
+| `bootstrap_args` | `list(method = "refit", guard = TRUE, guard_tol = 0.25)` | Further bootstrap settings. `method`: `"refit"`, or the approximations `"ij"` and `"hoij2"`, the latter with a guard that refits the draws that are not accurate enough (@sec-se-bootstrap-approx). |
 | `parallel` / `ncpus` / `cl` | `"no"` / 2 / `NULL` | Parallelization of the bootstrap (`"multicore"`, `"snow"`). |
 | `iseed` | `NULL` | Seed for reproducible bootstrap/simulation draws (@sec-sim-seeds). |
 

@@ -338,7 +338,7 @@ coef(sem('x1 ~ x2 + x3 + x2:x3', data = HS_z, correlation = FALSE))[1:3]
 ```
 
 The explicit `correlation = FALSE` tells lavaan that the standardized
-variables are to be analyzed as ordinary data; without it, a warning
+variables are to be analyzed as ordinary data; without it, a note
 asks whether a correlation structure was intended (@sec-std-vs-cor).
 
 The standardized columns of a product row can thus be read directly,
@@ -802,12 +802,14 @@ What is never correct is the hybrid that @Cudeck1989 warns against, in
 which a correlation matrix is submitted to a covariance-structure analysis
 as if it were a covariance matrix. lavaan guards against the accidental
 version of this mistake: when every variance in `sample_cov` equals one
-and the `correlation` argument was not given, a warning suggests
+and the `correlation` argument was not given, a note suggests
 `correlation = TRUE`, or an explicit `correlation = FALSE` for those who
-do want the covariance-structure analysis. The same warning is given for
+do want the covariance-structure analysis. The same note is given for
 raw data in which all the continuous variables of the model were
 standardized to unit variance beforehand (product terms are not
-counted).
+counted). The message is a note and not a warning, so that code that
+treats every warning as a failed fit keeps working when the input
+happens to be standardized.
 
 A small simulation illustrates the consequences. We generate data
 from a standardized one-factor model, and compare, over 200
