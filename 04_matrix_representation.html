@@ -2,16 +2,13 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
 
 <meta charset="utf-8">
-<meta name="generator" content="quarto-1.9.37">
+<meta name="generator" content="quarto-1.8.26">
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 
 <title>4&nbsp; The matrix representation – The lavaan book</title>
 <style>
-/* Default styles provided by pandoc.
-** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
-*/
 code{white-space: pre-wrap;}
 span.smallcaps{font-variant: small-caps;}
 div.columns{display: flex; gap: min(4vw, 1.5em);}
@@ -92,14 +89,15 @@ div.csl-indent {
 <link href="./03_parameter_table.html" rel="prev">
 <script src="site_libs/quarto-html/quarto.js" type="module"></script>
 <script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/axe/axe-check.js" type="module"></script>
 <script src="site_libs/quarto-html/popper.min.js"></script>
 <script src="site_libs/quarto-html/tippy.umd.min.js"></script>
 <script src="site_libs/quarto-html/anchor.min.js"></script>
 <link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
-<link href="site_libs/quarto-html/quarto-syntax-highlighting-7f8f88aac4f3542376d5c11b86a4c14d.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-587c61ba64f3a5504c4d52d930310e48.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-a2ce6c4e261be1e7d425e7642dd564b3.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-d38c8b8d1684bf906389a6bc405716bf.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "sidebar",
   "copy-button": false,
@@ -475,7 +473,7 @@ window.Quarto = {
 <p>$$</p>
 </div>
 <p>While the parameter table lies at the heart of <span class="pkg">lavaan</span> and offers a comprehensive description of the model (including all parameters, constraints, and starting values), it is not designed for numerical computation. Although essential for specifying and inspecting a model, the parameter table is not well-suited for tasks such as computing model-implied statistics or evaluating the discrepancy function. These operations are more efficiently executed using a matrix-based representation of the model. To this end, <span class="pkg">lavaan</span> internally translates the parameter table into a set of structured <em>model matrices</em>. These model matrices are used for all numerical computations in the package: model fitting, optimization, and inference. In essence, the parameter table organizes and defines the model, while the matrix representation is used for the actual calculations.</p>
-<p>Over the years, several matrix-based frameworks have been developed to represent structural equation models. One of the earliest and most influential is the <span class="pkg">LISREL</span> approach <span class="citation" data-cites="LISRELManual">(<a href="references.html#ref-LISRELManual" role="doc-biblioref">Jöreskog &amp; Sörbom, 1996</a>)</span>, which organizes models using a set of relatively small, structured matrices. A specific variant of this framework, <span class="pkg">LISREL</span> submodel 3B, often referred to as the <em>all-y</em> <span class="pkg">LISREL</span> representation, is the default system adopted by <span class="pkg">lavaan</span>. While this is the primary internal representation, <span class="pkg">lavaan</span> also offers limited support for the RAM (Reticular Action Model) formulation <span class="citation" data-cites="McArdle1984">(<a href="references.html#ref-McArdle1984" role="doc-biblioref">McArdle &amp; McDonald, 1984</a>)</span>. However, alternative representations, such as the Bentler-Weeks representation <span class="citation" data-cites="Bentler1980c">(<a href="references.html#ref-Bentler1980c" role="doc-biblioref">Bentler &amp; Weeks, 1980</a>)</span>, are not implemented in <span class="pkg">lavaan</span> as of version 0.7-3.</p>
+<p>Over the years, several matrix-based frameworks have been developed to represent structural equation models. One of the earliest and most influential is the <span class="pkg">LISREL</span> approach <span class="citation" data-cites="LISRELManual">(<a href="references.html#ref-LISRELManual" role="doc-biblioref">Jöreskog &amp; Sörbom, 1996</a>)</span>, which organizes models using a set of relatively small, structured matrices. A specific variant of this framework, <span class="pkg">LISREL</span> submodel 3B, often referred to as the <em>all-y</em> <span class="pkg">LISREL</span> representation, is the default system adopted by <span class="pkg">lavaan</span>. While this is the primary internal representation, <span class="pkg">lavaan</span> also offers limited support for the RAM (Reticular Action Model) formulation <span class="citation" data-cites="McArdle1984">(<a href="references.html#ref-McArdle1984" role="doc-biblioref">McArdle &amp; McDonald, 1984</a>)</span>. However, alternative representations, such as the Bentler-Weeks representation <span class="citation" data-cites="Bentler1980c">(<a href="references.html#ref-Bentler1980c" role="doc-biblioref">Bentler &amp; Weeks, 1980</a>)</span>, are not implemented in <span class="pkg">lavaan</span> as of version 0.7-4.</p>
 <section id="sec-lisrel-notation" class="level2" data-number="4.1">
 <h2 data-number="4.1" class="anchored" data-anchor-id="sec-lisrel-notation"><span class="header-section-number">4.1</span> The all-y LISREL representation</h2>
 <p>Assuming no mean structure is included and all observed variables are continuous, the all-y <span class="pkg">LISREL</span> representation is defined by four model matrices: Lambda, Theta, Psi, and Beta:</p>
@@ -1220,7 +1218,7 @@ f  0.000 0.000 0.000 1.978</code></pre>
 </div>
 </div>
 <p>Rather than building a full sparse <code>F</code> matrix, <span class="pkg">lavaan</span> uses a simple index vector (<code>ov.idx</code>) to track which rows and columns in the RAM matrices correspond to observed variables.</p>
-<p>While the RAM representation is supported for most models in <span class="pkg">lavaan</span>, including multiple-group and multilevel models, as of version 0.7-3 it does not support:</p>
+<p>While the RAM representation is supported for most models in <span class="pkg">lavaan</span>, including multiple-group and multilevel models, as of version 0.7-4 it does not support:</p>
 <ul>
 <li><p>Models with ordered categorical outcomes;</p></li>
 <li><p>The <code>conditional_x = TRUE</code> option;</p></li>
@@ -1932,7 +1930,7 @@ Table&nbsp;4.2: Model matrices in the RAM representation
 </div>
 </figure>
 </div>
-<p>As of version 0.7-3, the RAM representation only supports continuous variables.</p>
+<p>As of version 0.7-4, the RAM representation only supports continuous variables.</p>
 </section>
 <section id="preparing-for-model-estimation" class="level2" data-number="4.11">
 <h2 data-number="4.11" class="anchored" data-anchor-id="preparing-for-model-estimation"><span class="header-section-number">4.11</span> Preparing for model estimation</h2>
@@ -1942,7 +1940,7 @@ Table&nbsp;4.2: Model matrices in the RAM representation
 </section>
 <section id="sec-matrix-impl" class="level2" data-number="4.12">
 <h2 data-number="4.12" class="anchored" data-anchor-id="sec-matrix-impl"><span class="header-section-number">4.12</span> Implementation notes</h2>
-<p>This section collects details that are tied to the current implementation of <span class="pkg">lavaan</span> (the R package, version 0.7-3) rather than to the concepts of the main text. Internal file and function names may change or move at any release, while everything reachable through the user interface stays put. <a href="#tbl-matrix-files" class="quarto-xref">Table&nbsp;<span>4.3</span></a> maps the functions of this chapter to their source files.</p>
+<p>This section collects details that are tied to the current implementation of <span class="pkg">lavaan</span> (the R package, version 0.7-4) rather than to the concepts of the main text. Internal file and function names may change or move at any release, while everything reachable through the user interface stays put. <a href="#tbl-matrix-files" class="quarto-xref">Table&nbsp;<span>4.3</span></a> maps the functions of this chapter to their source files.</p>
 <p>The model matrices are stored in the <code>@Model</code> slot of the fitted object (an object of class <code>lavmodel</code>, built by <code>lav_model()</code> from the parameter table through <code>lav_lisrel()</code> or <code>lav_ram()</code>), as one flat list named <code>GLIST</code>. The name has a history: the list was first called <code>MLIST</code> (matrix list), was renamed <code>GLIST</code> (G for group) when multiple groups were introduced, and kept that name when blocks generalized groups, although <code>BLIST</code> would now be more accurate. <code>lavTech(fit, "free")</code> and its relatives return this list as is; <code>lavInspect()</code> reorganizes it per group and adds row and column labels.</p>
 <div class="tbl-hang">
 <div id="tbl-matrix-files" class="quarto-float quarto-figure quarto-figure-center anchored" data-tbl-colwidths="[62,38]">

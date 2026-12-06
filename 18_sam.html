@@ -2,16 +2,13 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
 
 <meta charset="utf-8">
-<meta name="generator" content="quarto-1.9.37">
+<meta name="generator" content="quarto-1.8.26">
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 
 <title>18&nbsp; The SAM approach to SEM – The lavaan book</title>
 <style>
-/* Default styles provided by pandoc.
-** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
-*/
 code{white-space: pre-wrap;}
 span.smallcaps{font-variant: small-caps;}
 div.columns{display: flex; gap: min(4vw, 1.5em);}
@@ -92,14 +89,15 @@ div.csl-indent {
 <link href="./17_multistage.html" rel="prev">
 <script src="site_libs/quarto-html/quarto.js" type="module"></script>
 <script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/axe/axe-check.js" type="module"></script>
 <script src="site_libs/quarto-html/popper.min.js"></script>
 <script src="site_libs/quarto-html/tippy.umd.min.js"></script>
 <script src="site_libs/quarto-html/anchor.min.js"></script>
 <link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
-<link href="site_libs/quarto-html/quarto-syntax-highlighting-7f8f88aac4f3542376d5c11b86a4c14d.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-587c61ba64f3a5504c4d52d930310e48.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-a2ce6c4e261be1e7d425e7642dd564b3.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-d38c8b8d1684bf906389a6bc405716bf.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "sidebar",
   "copy-button": false,
@@ -786,7 +784,7 @@ sam    0.493  0.37 0.457  0.678  0.304</code></pre>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb23"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(fit_sam)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>This is lavaan 0.7-3 -- using the SAM approach to SEM
+<pre><code>This is lavaan 0.7-4 -- using the SAM approach to SEM
 
   SAM method                                     Local
   Mapping matrix M method                           ML
@@ -844,7 +842,7 @@ Variances:
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb25"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(fit_pd, <span class="at">estimates =</span> <span class="cn">FALSE</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>This is lavaan 0.7-3 -- using the SAM approach to SEM
+<pre><code>This is lavaan 0.7-4 -- using the SAM approach to SEM
 
   SAM method                                     Local
   Mapping matrix M method                           ML
@@ -971,7 +969,7 @@ Table&nbsp;18.1: Options for the <code>se</code> argument of <code>sam()</code>.
 </div>
 </figure>
 </div>
-<p>The current default, <code>se = "default"</code>, is resolved according to the setting. The local standard errors (<code>se = "local"</code>, <a href="#sec-sam-se-local" class="quarto-xref"><span>Section 18.7.1</span></a>) are used whenever they are available, which includes the local approach with complete or incomplete, continuous or categorical, single-group or multiple-group, and clustered data. They do not rely on normality, and they remain valid when the measurement model is misspecified; in simulations, they were closer to the empirical standard deviations of the estimates than the classic two-step standard errors when the data are not normal or when the measurement model is misspecified (an omitted cross-loading, for example), and they had better coverage in small samples. When only summary statistics are provided (and no <code>nacov</code> argument), the normal-theory variant <code>se = "local.nt"</code> is used. The classic two-step standard errors (<code>se = "twostep"</code>, <a href="#sec-sam-se-twostep" class="quarto-xref"><span>Section 18.7.2</span></a>) are the default for global SAM, and for the settings where the covariance matrix of the latent statistics is not available in <span class="pkg">lavaan</span> 0.7-3 (two-level models with multiple groups, missing data or categorical data). In earlier versions of <span class="pkg">lavaan</span>, the default was <code>se = "twostep"</code> in all settings; a call with an explicit <code>se = "twostep"</code> still gives those standard errors. The <code>Standard errors</code> line in the <code>summary()</code> output always shows the method that was used.</p>
+<p>The current default, <code>se = "default"</code>, is resolved according to the setting. The local standard errors (<code>se = "local"</code>, <a href="#sec-sam-se-local" class="quarto-xref"><span>Section 18.7.1</span></a>) are used whenever they are available, which includes the local approach with complete or incomplete, continuous or categorical, single-group or multiple-group, and clustered data. They do not rely on normality, and they remain valid when the measurement model is misspecified; in simulations, they were closer to the empirical standard deviations of the estimates than the classic two-step standard errors when the data are not normal or when the measurement model is misspecified (an omitted cross-loading, for example), and they had better coverage in small samples. When only summary statistics are provided (and no <code>nacov</code> argument), the normal-theory variant <code>se = "local.nt"</code> is used. The classic two-step standard errors (<code>se = "twostep"</code>, <a href="#sec-sam-se-twostep" class="quarto-xref"><span>Section 18.7.2</span></a>) are the default for global SAM, and for the settings where the covariance matrix of the latent statistics is not available in <span class="pkg">lavaan</span> 0.7-4 (two-level models with multiple groups, missing data or categorical data). In earlier versions of <span class="pkg">lavaan</span>, the default was <code>se = "twostep"</code> in all settings; a call with an explicit <code>se = "twostep"</code> still gives those standard errors. The <code>Standard errors</code> line in the <code>summary()</code> output always shows the method that was used.</p>
 <section id="sec-sam-se-local" class="level3" data-number="18.7.1">
 <h3 data-number="18.7.1" class="anchored" data-anchor-id="sec-sam-se-local"><span class="header-section-number">18.7.1</span> Local standard errors</h3>
 <p>The local standard errors (<code>se = "local"</code>) stay entirely within the structural space. They rest on the estimated asymptotic covariance matrix of the latent statistics <span class="math inline">(\widehat{\mathrm{E}(\boldsymbol{\eta})},
@@ -1275,7 +1273,7 @@ pvalue.scaled
 </div>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb55"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb55-1"><a href="#cb55-1" aria-hidden="true" tabindex="-1"></a><span class="fu">max</span>(<span class="fu">abs</span>(var_eta <span class="sc">-</span> (var_fs <span class="sc">-</span> lambda_star <span class="sc">*</span> var_err)))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>[1] 5.551115e-17</code></pre>
+<pre><code>[1] 1.110223e-16</code></pre>
 </div>
 </div>
 <p>The sample root <span class="math inline">\lambda</span> is larger than one, so the classic rule would not have truncated at all. But with only 75 observations and a latent covariance matrix that is almost singular, the sample margin <span class="math inline">\lambda - 1</span> is small relative to its own sampling noise: the debiasing step is triggered, and the debiased margin leads to <span class="math inline">\lambda^{\star} &lt; 1</span>. The last line confirms that the latent variance matrix has the form of <a href="#eq-sam-lambda-star" class="quarto-xref">Equation&nbsp;<span>18.17</span></a> exactly.</p>
@@ -1341,7 +1339,7 @@ shift        -0.010       0.031      -0.024</code></pre>
 <span id="cb59-16"><a href="#cb59-16" aria-hidden="true" tabindex="-1"></a>fit_weak <span class="ot">&lt;-</span> <span class="fu">sam</span>(model_weak, <span class="at">data =</span> Data_weak, <span class="at">std_lv =</span> <span class="cn">TRUE</span>)</span>
 <span id="cb59-17"><a href="#cb59-17" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(fit_weak)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>This is lavaan 0.7-3 -- using the SAM approach to SEM
+<pre><code>This is lavaan 0.7-4 -- using the SAM approach to SEM
 
   SAM method                                     Local
   Mapping matrix M method                           ML
@@ -1395,7 +1393,7 @@ Variances:
 <span id="cb61-2"><a href="#cb61-2" aria-hidden="true" tabindex="-1"></a>                   <span class="at">local_options =</span> <span class="fu">list</span>(<span class="at">bias_correction =</span> <span class="st">"plugin"</span>))</span>
 <span id="cb61-3"><a href="#cb61-3" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(fit_weak_bc)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>This is lavaan 0.7-3 -- using the SAM approach to SEM
+<pre><code>This is lavaan 0.7-4 -- using the SAM approach to SEM
 
   SAM method                                     Local
   Mapping matrix M method                           ML
@@ -1523,7 +1521,7 @@ rmse 0.207 0.242      0.234</code></pre>
 </section>
 <section id="sec-sam-limitations" class="level2" data-number="18.11">
 <h2 data-number="18.11" class="anchored" data-anchor-id="sec-sam-limitations"><span class="header-section-number">18.11</span> Supported settings and current limitations</h2>
-<p>The <code>sam()</code> function covers a large part of <span class="pkg">lavaan</span>’s feature space, but not all of it. As of version 0.7-3, the following settings are supported:</p>
+<p>The <code>sam()</code> function covers a large part of <span class="pkg">lavaan</span>’s feature space, but not all of it. As of version 0.7-4, the following settings are supported:</p>
 <ul>
 <li><p>Missing data: <code>missing = "ml"</code>; the measurement blocks are fitted by FIML, and the latent moments are computed from the EM-based (<span class="math inline">\mathsf{H}_1</span>) statistics (see <a href="07_estimation.html#sec-fiml" class="quarto-xref"><span>Section 7.3.4</span></a>).</p></li>
 <li><p>Categorical endogenous indicators: the blocks are fitted with the default WLSMV-type estimation on the latent-response scale; the mapping method is switched to <code>"ULS"</code>, the sample statistics are rescaled to the latent-response metric, and a request for <code>se = "twostep"</code> (the default for global SAM) is replaced by <code>"twostep.robust"</code> (for global SAM, the structural estimator becomes DWLS). An ordered endogenous variable in the structural part is supported as well. Details on the categorical estimation are given in chapter <a href="14_categorical.html" class="quarto-xref"><span>14</span></a>.</p></li>
@@ -1541,7 +1539,7 @@ rmse 0.207 0.242      0.234</code></pre>
 <ul>
 <li><p>Composites (<code>&lt;~</code>) are not available with <code>sam_method = "cfsr"</code>, in combination with latent interaction terms, or in a measurement block that is fitted with a multi-stage estimator. A model with a single composite needs the <code>mm_list</code> argument (<a href="#sec-sam-blocks" class="quarto-xref"><span>Section 18.2.1</span></a>).</p></li>
 <li><p>Every measurement block must be identified (and empirically well-behaved) on its own, and the structural part must be identified from the latent moments alone (<a href="#sec-sam-strucfit" class="quarto-xref"><span>Section 18.3.3</span></a>). Both conditions are checked, with informative error messages.</p></li>
-<li><p>With <code>std_lv = TRUE</code>, the unit variances of the exogenous latent variables stay fixed in the structural part (<a href="#sec-sam-strucfit" class="quarto-xref"><span>Section 18.3.3</span></a>), except under <code>conditional_x = TRUE</code> and in models with latent interaction terms (<span class="pkg">lavaan</span> 0.7-3): there, they are freed in step 2, and they are only equal to one when the structural part does not restrict the latent covariances.</p></li>
+<li><p>With <code>std_lv = TRUE</code>, the unit variances of the exogenous latent variables stay fixed in the structural part (<a href="#sec-sam-strucfit" class="quarto-xref"><span>Section 18.3.3</span></a>), except under <code>conditional_x = TRUE</code> and in models with latent interaction terms (<span class="pkg">lavaan</span> 0.7-4): there, they are freed in step 2, and they are only equal to one when the structural part does not restrict the latent covariances.</p></li>
 <li><p>The Yuan–Chan global test is not available under <code>conditional_x = TRUE</code> (the unscaled test is reported, with a warning), and several robust options fall back to simpler ones in corner cases, always with a message stating which standard errors or test were actually computed. The <code>Standard errors</code> line in the <code>summary()</code> header reports the method that was ultimately used.</p></li>
 <li><p>For <code>sam_method = "global"</code>, the behavior of the usual fit measures under two-step estimation has not been studied; <code>fitMeasures()</code> warns accordingly.</p></li>
 <li><p>When only summary statistics are provided (<code>sample_cov=</code>, as in <a href="#sec-sam-propagation" class="quarto-xref"><span>Section 18.1.1</span></a>), everything that needs the raw data is not available: latent interactions, <code>conditional_x = TRUE</code>, the bootstrap, and (unless the <code>nacov=</code> argument is supplied) the ADF-based standard errors (<code>se = "local"</code> and <code>"twostep.robust"</code>; the normal-theory variant <code>se = "local.nt"</code> remains available, and is the default in this case). An informative error message is given in each case, and <code>se = "twostep.huber.white"</code> falls back to <code>"twostep"</code> with a warning.</p></li>
@@ -1550,7 +1548,7 @@ rmse 0.207 0.242      0.234</code></pre>
 </section>
 <section id="sec-sam-impl" class="level2" data-number="18.12">
 <h2 data-number="18.12" class="anchored" data-anchor-id="sec-sam-impl"><span class="header-section-number">18.12</span> Implementation notes</h2>
-<p>This section collects details that are tied to the current implementation of <span class="pkg">lavaan</span> (the R package, version 0.7-3) rather than to the concepts of the main text. Internal file and function names may change or move at any release, while everything reachable through the user interface stays put. <a href="#tbl-sam-files" class="quarto-xref">Table&nbsp;<span>18.2</span></a> maps the stepwise SAM procedure of this chapter to its source files.</p>
+<p>This section collects details that are tied to the current implementation of <span class="pkg">lavaan</span> (the R package, version 0.7-4) rather than to the concepts of the main text. Internal file and function names may change or move at any release, while everything reachable through the user interface stays put. <a href="#tbl-sam-files" class="quarto-xref">Table&nbsp;<span>18.2</span></a> maps the stepwise SAM procedure of this chapter to its source files.</p>
 <div class="tbl-hang">
 <div id="tbl-sam-files" class="quarto-float quarto-figure quarto-figure-center anchored" data-tbl-colwidths="[62,38]">
 <figure class="quarto-float quarto-float-tbl figure">
@@ -1613,7 +1611,7 @@ Table&nbsp;18.2: Source files of the SAM implementation.
 <p>In the source code, the central quantities of local SAM carry short names: <code>VETA</code> and <code>EETA</code> for the estimated latent variance matrix and latent mean vector (<a href="#eq-sam-veta" class="quarto-xref">Equation&nbsp;<span>18.7</span></a> and <a href="#eq-sam-eeta" class="quarto-xref">Equation&nbsp;<span>18.8</span></a>), <code>MSM</code> and <code>MTM</code> for the two building blocks <span class="math inline">\mathbf{M}\mathbf{S}\mathbf{M}^{\prime}</span> and <span class="math inline">\mathbf{M}\hat{\boldsymbol{\Theta}}\mathbf{M}^{\prime}</span> of <a href="#eq-sam-veta" class="quarto-xref">Equation&nbsp;<span>18.7</span></a>, <code>Sigma.11</code> for the block-diagonal covariance matrix <span class="math inline">\hat{\boldsymbol{\Omega}}_{11}</span> of the step-1 estimates, and <code>Gamma.eta</code> for the matrix <span class="math inline">\hat{\boldsymbol{\Gamma}}_{\boldsymbol{\eta}}</span> of <a href="#eq-sam-gamma-eta" class="quarto-xref">Equation&nbsp;<span>18.10</span></a>. The same names appear in the list-type output of <code>sam()</code>: besides the default <code>output = "lavaan"</code>, the function accepts <code>output = "list"</code> (the intermediate results of both steps, including the two components <code>V2</code> and <code>V1</code> of <a href="#eq-sam-twostep" class="quarto-xref">Equation&nbsp;<span>18.15</span></a>) and <code>output = "list.step1.only"</code> (stop after step 1 and return its results, including the mapping matrices, the latent moments and the multiplier <span class="math inline">\lambda^{\star}</span> of <a href="#eq-sam-lambda-star" class="quarto-xref">Equation&nbsp;<span>18.17</span></a>). These lists are meant for development and debugging; their element names are not part of the user interface and may change at any release.</p>
 <p>For the default continuous complete-data setting, the product in <a href="#eq-sam-gamma-eta" class="quarto-xref">Equation&nbsp;<span>18.10</span></a> is computed in a memory-lean casewise form that never materializes the full <span class="math inline">P^{\star} \times P^{\star}</span> matrix <span class="math inline">\hat{\boldsymbol{\Gamma}}</span>. The influence <span class="math inline">\mathbf{P}</span> of the sample statistics on the step-1 estimates (<a href="#sec-sam-se-robust" class="quarto-xref"><span>Section 18.7.3</span></a>) comes from the same Jacobian routine (<code>lav_sam_step1_local_jac(p_only = TRUE)</code>). In step 2 of local SAM, the structural fit is a <code>lavaan()</code> call that receives the structural parameter table as its model and <code>VETA</code>, <code>EETA</code> and <code>Gamma.eta</code> as its <code>sample_cov</code>, <code>sample_mean</code> and <code>nacov</code> arguments. For global SAM, the measurement parameters are fixed in the parameter table of the joint model (their <code>free</code> entries are set to zero, and their <code>ustart</code> values to the step-1 estimates).</p>
 <p>The gated truncation rule of <a href="#sec-sam-lambda" class="quarto-xref"><span>Section 18.9.1</span></a> (<code>lambda1_floor = "debias"</code>) proceeds as follows. First, an inexpensive estimate of the sampling noise of the smallest root <span class="math inline">\lambda</span> is obtained from six (deterministic, interleaved) half-samples. If the sample margin is sufficiently positive, <span class="math inline">\lambda - 1 \geq \max(2\,\mathrm{se}(\lambda),
-1/(N-1))</span>, the debiasing step is skipped. Otherwise, a small casewise bootstrap (200 draws) of the (Bartlett) factor scores provides an estimate of the bias and the standard error of <span class="math inline">\lambda</span>, and the margin is set to the bias-corrected value of <span class="math inline">\lambda - 1</span>, capped at three standard errors above the sample margin, and never below twice the standard error of <span class="math inline">\lambda</span>, nor below the classic margin. The bootstrap uses a fixed internal seed. The gated margins share a single core (<code>lav_sam_lambda_floor_debias()</code>), used by both the first-order (<code>lav_sam_veta()</code>) and the second-order (<code>lav_sam_veta2()</code>) lambda corrections. When a truncation engaged, the per-coefficient versions of the two diagnostics that <code>summary()</code> condenses into their maxima (the approximate shrinkage bias and the shift away from the classic estimates) are computed by <code>lav_sam_trunc_bias()</code> and stored in the fitted object (the <code>bias</code> and <code>move</code> elements of <code>@internal$sam_trunc</code>; an internal slot with no public accessor in version 0.7-3). The <code>@internal</code> slot also holds the SAM metadata (measurement blocks, their fit statistics, the structural fit object, the options used) from which the <code>summary()</code> header is assembled, and the <code>@test</code> slot holds the <code>"standard"</code> test next to the corrected <code>"satorra.bentler"</code> (local) or <code>"yuan.chan"</code> (global) test. The casewise influence of the step-1 estimates that enters <span class="math inline">\hat{\boldsymbol{\Gamma}}_{\boldsymbol{\eta}}</span> for models with latent product terms (<a href="#sec-sam-interactions" class="quarto-xref"><span>Section 18.10</span></a>) is computed by <code>lav_sam_step1_casewise()</code>.</p>
+1/(N-1))</span>, the debiasing step is skipped. Otherwise, a small casewise bootstrap (200 draws) of the (Bartlett) factor scores provides an estimate of the bias and the standard error of <span class="math inline">\lambda</span>, and the margin is set to the bias-corrected value of <span class="math inline">\lambda - 1</span>, capped at three standard errors above the sample margin, and never below twice the standard error of <span class="math inline">\lambda</span>, nor below the classic margin. The bootstrap uses a fixed internal seed. The gated margins share a single core (<code>lav_sam_lambda_floor_debias()</code>), used by both the first-order (<code>lav_sam_veta()</code>) and the second-order (<code>lav_sam_veta2()</code>) lambda corrections. When a truncation engaged, the per-coefficient versions of the two diagnostics that <code>summary()</code> condenses into their maxima (the approximate shrinkage bias and the shift away from the classic estimates) are computed by <code>lav_sam_trunc_bias()</code> and stored in the fitted object (the <code>bias</code> and <code>move</code> elements of <code>@internal$sam_trunc</code>; an internal slot with no public accessor in version 0.7-4). The <code>@internal</code> slot also holds the SAM metadata (measurement blocks, their fit statistics, the structural fit object, the options used) from which the <code>summary()</code> header is assembled, and the <code>@test</code> slot holds the <code>"standard"</code> test next to the corrected <code>"satorra.bentler"</code> (local) or <code>"yuan.chan"</code> (global) test. The casewise influence of the step-1 estimates that enters <span class="math inline">\hat{\boldsymbol{\Gamma}}_{\boldsymbol{\eta}}</span> for models with latent product terms (<a href="#sec-sam-interactions" class="quarto-xref"><span>Section 18.10</span></a>) is computed by <code>lav_sam_step1_casewise()</code>.</p>
 
 
 <div id="refs" class="references csl-bib-body hanging-indent" data-entry-spacing="0" data-line-spacing="2" role="list" style="display: none">

@@ -2,16 +2,13 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
 
 <meta charset="utf-8">
-<meta name="generator" content="quarto-1.9.37">
+<meta name="generator" content="quarto-1.8.26">
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 
 <title>7&nbsp; Parameter estimation – The lavaan book</title>
 <style>
-/* Default styles provided by pandoc.
-** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
-*/
 code{white-space: pre-wrap;}
 span.smallcaps{font-variant: small-caps;}
 div.columns{display: flex; gap: min(4vw, 1.5em);}
@@ -92,14 +89,15 @@ div.csl-indent {
 <link href="./06_start_bounds.html" rel="prev">
 <script src="site_libs/quarto-html/quarto.js" type="module"></script>
 <script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/axe/axe-check.js" type="module"></script>
 <script src="site_libs/quarto-html/popper.min.js"></script>
 <script src="site_libs/quarto-html/tippy.umd.min.js"></script>
 <script src="site_libs/quarto-html/anchor.min.js"></script>
 <link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
-<link href="site_libs/quarto-html/quarto-syntax-highlighting-7f8f88aac4f3542376d5c11b86a4c14d.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-587c61ba64f3a5504c4d52d930310e48.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-a2ce6c4e261be1e7d425e7642dd564b3.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-d38c8b8d1684bf906389a6bc405716bf.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "sidebar",
   "copy-button": false,
@@ -1948,13 +1946,13 @@ pd_lv   2.755722  1</code></pre>
 </div>
 </div>
 <p>If the solution lies in the interior of the admissible region, the results are identical to those of the default setting. Here it does not: the solution ends on the boundary (a correlation of exactly one), which the warning reports. The boundary is then treated as an active inequality constraint. The standard errors are computed as if the model was restricted to this boundary, as for a parameter that lies on a bound (<a href="08_setest.html#sec-se-constraints" class="quarto-xref"><span>Section 8.4.3</span></a>), and some of them may be zero; the <code>summary()</code> header reports the corresponding row rank of the constraints matrix. The degrees of freedom are not adjusted, and the test statistic need not follow a chi-square distribution: in the example, the statistic increases (the admissible solution fits slightly worse than the inadmissible one), while the degrees of freedom stay the same.</p>
-<p>In version 0.7-3, the option requires that the variances of the latent variables are either free or fixed to a positive value (as with <code>std_lv = TRUE</code>), that the covariances among them are either free or fixed to zero, and that these variances and covariances are not involved in equality or inequality constraints and carry no user-specified bounds; otherwise an error is raised. Automatic bounds (<a href="06_start_bounds.html#sec-automatic-bounds" class="quarto-xref"><span>Section 6.2.2</span></a>) are ignored for these parameters. The option works with the quasi-Newton optimizers and with the EM algorithm for two-level models (where the M-step becomes a constrained M-step), and in two-level models the random slopes are treated as latent variables, so that the covariance matrix of the random effects is kept positive definite as well.</p>
+<p>In version 0.7-4, the option requires that the variances of the latent variables are either free or fixed to a positive value (as with <code>std_lv = TRUE</code>), that the covariances among them are either free or fixed to zero, and that these variances and covariances are not involved in equality or inequality constraints and carry no user-specified bounds; otherwise an error is raised. Automatic bounds (<a href="06_start_bounds.html#sec-automatic-bounds" class="quarto-xref"><span>Section 6.2.2</span></a>) are ignored for these parameters. The option works with the quasi-Newton optimizers and with the EM algorithm for two-level models (where the M-step becomes a constrained M-step), and in two-level models the random slopes are treated as latent variables, so that the covariance matrix of the random effects is kept positive definite as well.</p>
 <p>A third value, <code>pd_lv = "auto"</code>, applies the device wherever this is possible: a set of correlated latent variables that cannot be handled (because <code>group_equal</code> includes <code>"lv.variances"</code>, for example) is silently left unchanged instead of raising an error, and nothing is done if the optimizer does not support the option. The price is that two models that are compared may not have been estimated in the same way. The current default is <code>pd_lv = FALSE</code>, except for models with random slopes, where it is <code>"auto"</code> (<a href="16_multilevel.html#sec-mlsem-rv" class="quarto-xref"><span>Section 16.13</span></a>). The reservation made for <code>bounds = "pos.var"</code> applies here too: a correlation larger than one is a diagnostic signal (in the example, that the two factors are not distinct), and forcing the solution to be admissible does not repair the model.</p>
 </section>
 </section>
 <section id="sec-estim-impl" class="level2" data-number="7.12">
 <h2 data-number="7.12" class="anchored" data-anchor-id="sec-estim-impl"><span class="header-section-number">7.12</span> Implementation notes</h2>
-<p>This section collects details that are tied to the current implementation of <span class="pkg">lavaan</span> (the R package, version 0.7-3) rather than to the concepts of the main text. Internal file and function names may change or move at any release, while everything reachable through the user interface stays put. <a href="#tbl-estim-files" class="quarto-xref">Table&nbsp;<span>7.5</span></a> maps the estimation procedures of this chapter to their source files.</p>
+<p>This section collects details that are tied to the current implementation of <span class="pkg">lavaan</span> (the R package, version 0.7-4) rather than to the concepts of the main text. Internal file and function names may change or move at any release, while everything reachable through the user interface stays put. <a href="#tbl-estim-files" class="quarto-xref">Table&nbsp;<span>7.5</span></a> maps the estimation procedures of this chapter to their source files.</p>
 <div class="tbl-hang">
 <div id="tbl-estim-files" class="quarto-float quarto-figure quarto-figure-center anchored" data-tbl-colwidths="[58,42]">
 <figure class="quarto-float quarto-float-tbl figure">

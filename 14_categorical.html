@@ -2,16 +2,13 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
 
 <meta charset="utf-8">
-<meta name="generator" content="quarto-1.9.37">
+<meta name="generator" content="quarto-1.8.26">
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 
 <title>14&nbsp; Categorical data in the SEM framework – The lavaan book</title>
 <style>
-/* Default styles provided by pandoc.
-** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
-*/
 code{white-space: pre-wrap;}
 span.smallcaps{font-variant: small-caps;}
 div.columns{display: flex; gap: min(4vw, 1.5em);}
@@ -92,14 +89,15 @@ div.csl-indent {
 <link href="./13_factorscores.html" rel="prev">
 <script src="site_libs/quarto-html/quarto.js" type="module"></script>
 <script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/axe/axe-check.js" type="module"></script>
 <script src="site_libs/quarto-html/popper.min.js"></script>
 <script src="site_libs/quarto-html/tippy.umd.min.js"></script>
 <script src="site_libs/quarto-html/anchor.min.js"></script>
 <link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
-<link href="site_libs/quarto-html/quarto-syntax-highlighting-7f8f88aac4f3542376d5c11b86a4c14d.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-587c61ba64f3a5504c4d52d930310e48.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-a2ce6c4e261be1e7d425e7642dd564b3.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-d38c8b8d1684bf906389a6bc405716bf.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "sidebar",
   "copy-button": false,
@@ -613,7 +611,7 @@ $missing
 </section>
 <section id="sec-cat-h1" class="level2" data-number="14.4">
 <h2 data-number="14.4" class="anchored" data-anchor-id="sec-cat-h1"><span class="header-section-number">14.4</span> Estimating the unrestricted model</h2>
-<p>For continuous complete data, the unrestricted (<span class="math inline">\mathsf{H}_1</span>) model is trivially estimated by the sample means and (co)variances. In the categorical setting, the saturated parameters are the thresholds and the latent response correlations, and their estimation requires more effort: the sample statistics <span class="math inline">\mathbf{s}</span> are themselves estimates, obtained by maximizing univariate and bivariate likelihoods. <span class="pkg">lavaan</span> follows the stage-wise approach of <span class="citation" data-cites="Muthen1984 MuthenSatorra1995 Joreskog1994">Muthén (<a href="references.html#ref-Muthen1984" role="doc-biblioref">1984</a>; see also <a href="references.html#ref-MuthenSatorra1995" role="doc-biblioref">Muthén &amp; Satorra, 1995</a>; <a href="references.html#ref-Joreskog1994" role="doc-biblioref">Jöreskog, 1994</a>)</span>:</p>
+<p>For continuous complete data, the unrestricted (<span class="math inline">\mathsf{H}_1</span>) model is trivially estimated by the sample means and (co)variances. In the categorical setting, the saturated parameters are the thresholds and the latent response correlations, and their estimation requires more effort: the sample statistics <span class="math inline">\mathbf{s}</span> are themselves estimates, obtained by maximizing univariate and bivariate likelihoods. <span class="pkg">lavaan</span> follows the stage-wise approach of <span class="citation" data-cites="Muthen1984 MuthenSatorra1995 Joreskog1994">Muthén (<a href="references.html#ref-Muthen1984" role="doc-biblioref">1984</a>; <a href="references.html#ref-Joreskog1994" role="doc-biblioref">Jöreskog, 1994</a>; see also <a href="references.html#ref-MuthenSatorra1995" role="doc-biblioref">Muthén &amp; Satorra, 1995</a>)</span>:</p>
 <ol type="1">
 <li><p>Step 1 (univariate): estimate the thresholds of each ordinal variable (plus probit regression slopes when covariates are present), and the means/variances (plus linear regression slopes) of each continuous variable, one variable at a time.</p></li>
 <li><p>Step 2 (bivariate): estimate the correlation of each pair of variables from its bivariate likelihood, holding the univariate parameters fixed at their step 1 values.</p></li>
@@ -1046,7 +1044,7 @@ Table&nbsp;14.1: Estimator aliases for categorical data and their expansions (ca
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb55"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb55-1"><a href="#cb55-1" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(fit)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>lavaan 0.7-3 ended normally after 29 iterations
+<pre><code>lavaan 0.7-4 ended normally after 29 iterations
 
   Estimator                                       DWLS
   Optimization method                           NLMINB
@@ -1284,6 +1282,7 @@ Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1</code></pre>
 </div>
 </div>
 <p>Because the models were fitted with the default estimator, which implies <code>test = "scaled.shifted"</code>, <code>lavTestLRT()</code> automatically applies the scaled-and-shifted difference test (<a href="11_lrtwaldscore.html#sec-htest-lrt-scaled" class="quarto-xref"><span>Section 11.2.4</span></a>). Threshold invariance and loading invariance are not rejected; the intercept step is strongly rejected, the same substantive verdict as for the continuous versions of these data in <a href="11_lrtwaldscore.html#sec-htest-invariance" class="quarto-xref"><span>Section 11.2.10</span></a>, where the intercepts of <code>x3</code> and <code>x7</code> were responsible. The degrees of freedom are worth working out once, as they illustrate the exchange principle. Each item has three thresholds, so step 2 equates <span class="math inline">9 \times 3 = 27</span> thresholds while freeing <span class="math inline">9</span> intercepts and <span class="math inline">9</span> scaling factors in the second group: <span class="math inline">\Delta df = 27 - 18 = 9</span>. Step 3 equates the six non-marker loadings: <span class="math inline">\Delta df = 6</span>. Step 4 re-equates the nine intercepts and frees three latent means: <span class="math inline">\Delta df = 9 - 3 = 6</span>.</p>
+<p>When these models are compared by their fit measures, the scaled versions (<code>cfi_scaled</code>, <code>rmsea_scaled</code>) are the ones to use from step 2 onwards. The robust versions (<code>cfi_robust</code>, <code>rmsea_robust</code>) are based on the fit of the model to the polychoric correlations only, with free and unrestricted thresholds (<a href="10_fitresdiag.html#sec-fit-cfi-tli" class="quarto-xref"><span>Section 10.3.1</span></a>); they are available for the configural model, but they are reported as <code>NA</code> (with a warning) as soon as the thresholds are equated across groups.</p>
 <p>One boundary case remains. For a binary indicator (a single threshold), the exchange in step 2 is one-for-one: equating its one threshold while freeing its intercept changes nothing, so <span class="pkg">lavaan</span> does not free the scale for binary items. With purely binary indicators, threshold invariance is empirically indistinguishable from the configural model. Thresholds and loadings must then be equated jointly before anything is testable, which is why <span class="citation" data-cites="WuEstabrook2016">Wu and Estabrook (<a href="references.html#ref-WuEstabrook2016" role="doc-biblioref">2016</a>)</span> devote separate propositions to the binary case.</p>
 </section>
 <section id="sec-cat-longitudinal" class="level3" data-number="14.6.3">
@@ -1345,7 +1344,7 @@ Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1</code></pre>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb69"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb69-1"><a href="#cb69-1" aria-hidden="true" tabindex="-1"></a>fit_pml</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>lavaan 0.7-3 ended normally after 57 iterations
+<pre><code>lavaan 0.7-4 ended normally after 57 iterations
 
   Estimator                                        PML
   Optimization method                           NLMINB
@@ -1443,7 +1442,7 @@ textual~~speed   0.103 0.097</code></pre>
 </section>
 <section id="sec-cat-impl" class="level2" data-number="14.9">
 <h2 data-number="14.9" class="anchored" data-anchor-id="sec-cat-impl"><span class="header-section-number">14.9</span> Implementation notes</h2>
-<p>This section collects details that are tied to the current implementation of <span class="pkg">lavaan</span> (the R package, version 0.7-3) rather than to the concepts of the main text. Internal file and function names may change or move at any release, while everything reachable through the user interface stays put. <a href="#tbl-cat-internals" class="quarto-xref">Table&nbsp;<span>14.2</span></a> maps the stage-wise categorical procedures of this chapter to their source files.</p>
+<p>This section collects details that are tied to the current implementation of <span class="pkg">lavaan</span> (the R package, version 0.7-4) rather than to the concepts of the main text. Internal file and function names may change or move at any release, while everything reachable through the user interface stays put. <a href="#tbl-cat-internals" class="quarto-xref">Table&nbsp;<span>14.2</span></a> maps the stage-wise categorical procedures of this chapter to their source files.</p>
 <div class="tbl-hang">
 <div id="tbl-cat-internals" class="quarto-float quarto-figure quarto-figure-center anchored" data-tbl-colwidths="[30,70]">
 <figure class="quarto-float quarto-float-tbl figure">
@@ -1588,7 +1587,7 @@ Muthén, B. O., &amp; Satorra, A. (1995). Technical aspects of <span>M</span>uth
 Muthén, B. O., Toit, S. H. C. du, &amp; Spisic, D. (1997). <em>Robust inference using weighted least squares and quadratic estimating equations in latent variable modeling with categorical and continuous outcomes</em>. <a href="https://www.statmodel.com/download/Article_075.pdf">https://www.statmodel.com/download/Article_075.pdf</a>
 </div>
 <div id="ref-MuthenAsparouhov2002" class="csl-entry" role="listitem">
-Muthén, B., &amp; Asparouhov, T. (2002). <em>Latent variable analysis with categorical outcomes: Multiple-group and growth modeling in <span>M</span>plus</em> (Mplus Web Notes No. 4). Muth<span>é</span>n &amp; Muth<span>é</span>n.
+Muthén, B., &amp; Asparouhov, T. (2002). <em>Latent variable analysis with categorical outcomes: Multiple-group and growth modeling in <span>M</span>plus</em> (Mplus Web Notes 4). Muth<span>é</span>n &amp; Muth<span>é</span>n.
 </div>
 <div id="ref-MuthenMuthen2012" class="csl-entry" role="listitem">
 Muthén, L. K., &amp; Muthén, B. O. (2012). <em><span>Mplus</span> user’s guide (7th ed.)</em>. Muth<span>é</span>n &amp; Muth<span>é</span>n.

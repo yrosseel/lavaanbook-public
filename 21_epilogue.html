@@ -2,16 +2,13 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
 
 <meta charset="utf-8">
-<meta name="generator" content="quarto-1.9.37">
+<meta name="generator" content="quarto-1.8.26">
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 
 <title>20&nbsp; Epilogue – The lavaan book</title>
 <style>
-/* Default styles provided by pandoc.
-** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
-*/
 code{white-space: pre-wrap;}
 span.smallcaps{font-variant: small-caps;}
 div.columns{display: flex; gap: min(4vw, 1.5em);}
@@ -92,14 +89,15 @@ div.csl-indent {
 <link href="./19_simulation.html" rel="prev">
 <script src="site_libs/quarto-html/quarto.js" type="module"></script>
 <script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/axe/axe-check.js" type="module"></script>
 <script src="site_libs/quarto-html/popper.min.js"></script>
 <script src="site_libs/quarto-html/tippy.umd.min.js"></script>
 <script src="site_libs/quarto-html/anchor.min.js"></script>
 <link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
-<link href="site_libs/quarto-html/quarto-syntax-highlighting-7f8f88aac4f3542376d5c11b86a4c14d.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-587c61ba64f3a5504c4d52d930310e48.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-a2ce6c4e261be1e7d425e7642dd564b3.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-d38c8b8d1684bf906389a6bc405716bf.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "sidebar",
   "copy-button": false,
@@ -467,17 +465,17 @@ window.Quarto = {
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">unlist</span>(<span class="fu">lavInspect</span>(fit, <span class="st">"timing"</span>)), <span class="dv">3</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code> start_time.elapsed        init.elapsed    ov.names.elapsed     Options.elapsed 
-              0.576               0.000               0.021               0.004 
+              0.442               0.000               0.015               0.003 
        Data.elapsed    ParTable.elapsed SampleStats.elapsed          h1.elapsed 
-              0.003               0.009               0.003               0.001 
+              0.002               0.008               0.002               0.000 
      bounds.elapsed       start.elapsed       Model.elapsed       cache.elapsed 
-              0.001               0.002               0.004               0.001 
+              0.001               0.001               0.004               0.000 
       optim.elapsed     implied.elapsed      loglik.elapsed        vcov.elapsed 
-              0.008               0.000               0.001               0.003 
+              0.007               0.000               0.000               0.003 
        test.elapsed         Fit.elapsed    baseline.elapsed    rotation.elapsed 
-              0.003               0.000               0.014               0.000 
+              0.002               0.000               0.011               0.000 
       total.elapsed 
-              0.078 </code></pre>
+              0.059 </code></pre>
 </div>
 </div>
 <p>Much of the rest of the book concerns what follows this pipeline: fit measures (<a href="10_fitresdiag.html#sec-fit-measures" class="quarto-xref"><span>Section 10.2</span></a>) and residuals (<a href="10_fitresdiag.html#sec-residuals" class="quarto-xref"><span>Section 10.8</span></a>), modification indices (<a href="10_fitresdiag.html#sec-modindices" class="quarto-xref"><span>Section 10.11</span></a>), the likelihood ratio, Wald and score tests of <a href="11_lrtwaldscore.html#sec-htest-trinity" class="quarto-xref"><span>Section 11.1.2</span></a>, the standardized solution (<a href="12_stdcor.html#sec-standardized" class="quarto-xref"><span>Section 12.1</span></a>), and factor scores (<a href="13_factorscores.html#sec-fs-lavpredict" class="quarto-xref"><span>Section 13.3</span></a>). The remaining chapters are, in the end, variations on the same theme. A correlation structure (<a href="12_stdcor.html#sec-correlation-structures" class="quarto-xref"><span>Section 12.5</span></a>) replaces the sample covariance matrix by the sample correlation matrix, and adapts the model accordingly. Categorical data (<a href="14_categorical.html#sec-cat-overview" class="quarto-xref"><span>Section 14.1</span></a>) replace the sample moments by thresholds and polychoric correlations, and adjust the estimator. Multilevel models (<a href="16_multilevel.html#sec-mlsem-overview" class="quarto-xref"><span>Section 16.1</span></a>) replace the log-likelihood by its two-level counterpart. EFA and ESEM (<a href="15_rotation.html#sec-rot-overview" class="quarto-xref"><span>Section 15.1</span></a>) activate the rotation stage. The multi-stage estimators (<a href="17_multistage.html#sec-ms-why" class="quarto-xref"><span>Section 17.1</span></a>) replace the optimization stage by a sequence of non-iterative computations on the sample moments. SAM (<a href="18_sam.html#sec-sam-overview" class="quarto-xref"><span>Section 18.1</span></a>) runs the pipeline several times over, once per measurement block and once more for the structural part. And a simulation study (<a href="19_simulation.html#sec-sim-overview" class="quarto-xref"><span>Section 19.1</span></a>) runs it thousands of times. A reader who has followed these chapters has not learned a series of separate procedures, but one procedure in many variations.</p>
@@ -523,17 +521,17 @@ window.Quarto = {
 </section>
 <section id="sec-epilogue-history" class="level2" data-number="20.3">
 <h2 data-number="20.3" class="anchored" data-anchor-id="sec-epilogue-history"><span class="header-section-number">20.3</span> A brief history of lavaan</h2>
-<p>The preceding chapters have described <span class="pkg">lavaan</span> as it stands today, frozen at version 0.7-3. But the package was not designed in advance and implemented in one step; it grew, one release at a time, over more than fifteen years. It is worth looking back at where it came from.</p>
+<p>The preceding chapters have described <span class="pkg">lavaan</span> as it stands today, frozen at version 0.7-4. But the package was not designed in advance and implemented in one step; it grew, one release at a time, over more than fifteen years. It is worth looking back at where it came from.</p>
 <p><span class="pkg">lavaan</span> grew out of the author’s dissatisfaction, around 2008, with the state of structural equation modeling in R. At the time, the only general-purpose option was the <code>sem</code> package, which was useful but limited. For the SEM-related parts of statistical consultancy, and for teaching a data analysis course that included a chapter on confirmatory factor analysis, something more flexible was needed: in particular, something that could be extended by the author without first having to convince the maintainer of another package.</p>
 <p>The first attempt was a small, non-public R package called <code>cfa2000</code>, released in March 2009. As the name suggests, it could do exactly one thing: confirmatory factor analysis. The model was specified by passing a named list of indicator vectors to a <code>cfa()</code> function. By August 2009, the list-based syntax had been replaced by something closer to R’s formula language (<code>visual =~ x1 + x2 + x3</code>), and it became clear that a more general package was needed: one that could also handle structural relations, exogenous covariates, and the full range of structural equation models.</p>
 <p>This more general package, initially called <code>semplus</code>, appeared in September 2009. Its first user-facing model syntax used <code>list()</code> constructs to organize the measurement part, the structural part, and the residual covariance structure. By March 2010, however, this had been replaced by a single string-based model syntax, essentially the same syntax that <span class="pkg">lavaan</span> uses today. Shortly afterwards, the package was renamed <strong><span class="pkg">lavaan</span></strong>, short for latent variable analysis, to reflect its broader scope; and on 11 May 2010, version 0.3-1 (about 6 470 lines of R code) was released on CRAN.</p>
 <p>For a year or so, <span class="pkg">lavaan</span> attracted little attention. A turning point came at the Psychoco 2011 workshop in Tübingen, where Achim Zeileis proposed a special issue of the <em>Journal of Statistical Software</em> on psychometric computing in R. The <span class="pkg">lavaan</span> paper <span class="citation" data-cites="Rosseel2012">(<a href="references.html#ref-Rosseel2012" role="doc-biblioref">Rosseel, 2012</a>)</span> appeared in that issue, alongside several other contributions that would later grow into an ecosystem of related packages. A visit to the University of Kansas in March 2012 led to a long collaboration with Terrence Jorgensen and, through it, to the <span class="pkg">semTools</span> package. From 2013 onwards, an increasing number of workshops, courses, and publications adopted <span class="pkg">lavaan</span> as their software.</p>
-<p>The years that followed were dominated by feature growth. Support for ordered-categorical data was added in version 0.5, requiring careful attention to thresholds, polychoric correlations, and the asymptotic covariance matrix of the sample statistics. Multilevel SEM, multiple-group models, full-information maximum likelihood for missing data, several families of robust standard errors and test statistics, equality constraints across groups and blocks, and a growing collection of fit measures and diagnostic tools were all added over time. By the present version (0.7-3), the package consists of roughly 100 000 lines of code, and more than 200 packages on CRAN depend on or extend it in some way.</p>
+<p>The years that followed were dominated by feature growth. Support for ordered-categorical data was added in version 0.5, requiring careful attention to thresholds, polychoric correlations, and the asymptotic covariance matrix of the sample statistics. Multilevel SEM, multiple-group models, full-information maximum likelihood for missing data, several families of robust standard errors and test statistics, equality constraints across groups and blocks, and a growing collection of fit measures and diagnostic tools were all added over time. By the present version (0.7-4), the package consists of roughly 100 000 lines of code, and more than 200 packages on CRAN depend on or extend it in some way.</p>
 <p><a href="#tbl-lavaan-timeline" class="quarto-xref">Table&nbsp;<span>20.1</span></a> compresses this history into a timeline: for each milestone release, it lists the major features that first appeared in it. A more detailed record, covering every CRAN release and including, in the spirit of the previous section, the bugs that were discovered in each of them, is kept in the version history section of <a href="https://lavaan.org" class="uri">https://lavaan.org</a>.</p>
 <div id="tbl-lavaan-timeline" class="quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-tbl figure">
 <figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-lavaan-timeline-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Table&nbsp;20.1: Milestones in the development of <span class="pkg">lavaan</span>. Dates are CRAN release dates (from version 0.3-1 onwards); each row lists only the highlights of the release(s) concerned. The last row lists what was added to the development version after the release of 0.7-3, up to December 2026.
+Table&nbsp;20.1: Milestones in the development of <span class="pkg">lavaan</span>. Dates are CRAN release dates (from version 0.3-1 onwards); each row lists only the highlights of the release(s) concerned.
 </figcaption>
 <div aria-describedby="tbl-lavaan-timeline-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <table class="caption-top table">
@@ -661,7 +659,7 @@ Table&nbsp;20.1: Milestones in the development of <span class="pkg">lavaan</span
 <td style="text-align: left;">ML for correlation structures; Browne’s residual test as a second default test for ML; non-iterative estimators (MGM, JS/JSA) with standard errors; data-defined parameters (<code>:~</code>)</td>
 </tr>
 <tr class="odd">
-<td style="text-align: left;">in development</td>
+<td style="text-align: left;">December 2026</td>
 <td style="text-align: left;">0.7-4</td>
 <td style="text-align: left;"><code>lavSimulate()</code> for simulation studies; approximate bootstrap methods; sampling weights for two-level models; multiple-group alignment</td>
 </tr>

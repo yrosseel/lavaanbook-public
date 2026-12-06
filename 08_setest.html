@@ -2,16 +2,13 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
 
 <meta charset="utf-8">
-<meta name="generator" content="quarto-1.9.37">
+<meta name="generator" content="quarto-1.8.26">
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 
 <title>8&nbsp; Standard errors and test statistics – The lavaan book</title>
 <style>
-/* Default styles provided by pandoc.
-** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
-*/
 code{white-space: pre-wrap;}
 span.smallcaps{font-variant: small-caps;}
 div.columns{display: flex; gap: min(4vw, 1.5em);}
@@ -92,14 +89,15 @@ div.csl-indent {
 <link href="./07_estimation.html" rel="prev">
 <script src="site_libs/quarto-html/quarto.js" type="module"></script>
 <script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/axe/axe-check.js" type="module"></script>
 <script src="site_libs/quarto-html/popper.min.js"></script>
 <script src="site_libs/quarto-html/tippy.umd.min.js"></script>
 <script src="site_libs/quarto-html/anchor.min.js"></script>
 <link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
-<link href="site_libs/quarto-html/quarto-syntax-highlighting-7f8f88aac4f3542376d5c11b86a4c14d.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-587c61ba64f3a5504c4d52d930310e48.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-a2ce6c4e261be1e7d425e7642dd564b3.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-d38c8b8d1684bf906389a6bc405716bf.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "sidebar",
   "copy-button": false,
@@ -1399,6 +1397,7 @@ x1~x3 0.05506557 0.05506557</code></pre>
 <span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a>                <span class="at">bootstrap =</span> <span class="fu">list</span>(<span class="at">R =</span> <span class="dv">5000</span>L, <span class="at">iseed =</span> <span class="dv">1234</span>,</span>
 <span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a>                                 <span class="at">parallel =</span> <span class="st">"snow"</span>, <span class="at">ncpus =</span> <span class="dv">8</span>L))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
+<p>In the fitted object, the <code>bootstrap</code> option is always stored as a single number, the number of replications, so that <code>lavInspect(fit, "options")$bootstrap</code> can be used as a number whatever form the argument had. The settings <code>method</code>, <code>guard</code> and <code>guard_tol</code> are stored in a separate option, <code>bootstrap_args</code>, and they can also be given through that option directly (<code>bootstrap = 1000L, bootstrap_args = list(method = "ij")</code>).</p>
 <p>Replications that fail to converge yield rows of <code>NA</code> in the <span class="math inline">R \times T</span> bootstrap matrix and are dropped before standard errors are computed; the matrix itself is accessible via <code>lavInspect(fit, "coef_boot")</code>. Replications that converge to inadmissible solutions are not dropped, but their count is reported in a warning.</p>
 <p><span class="pkg">lavaan</span> also warns when the standard deviation of the bootstrap distribution of a (free or defined) parameter exceeds 5 times its median absolute deviation, since this typically signals heavy-tailed behavior for which a Wald-type SE is unreliable; in such cases the percentile or BCa bootstrap confidence interval is preferred:</p>
 <div class="cell">
@@ -1438,7 +1437,7 @@ hoij2 0.095 0.046    0.024    0.203</code></pre>
 </div>
 </div>
 <p>The second-order draws reproduce the refit bootstrap closely, while the first-order draws give the (somewhat larger) sandwich standard error and a somewhat wider interval. With only 301 cases, the guard is often triggered in this example: about a third of the bootstrap samples are refitted. The <code>summary()</code> output reports the approximation that was used and the number of refitted draws in the header of the parameter estimates, and the details are attached to the matrix of draws: the <code>"guard"</code> attribute holds the indices of the refitted draws (<code>refit.idx</code>), and the <code>"dist"</code> attribute the estimated distances.</p>
-<p>The approximations are more limited in scope than the refit bootstrap. In version 0.7-3, they are available for the ordinary (nonparametric) bootstrap of the parameter estimates only, in single-level models, and for two families of estimators:</p>
+<p>The approximations are more limited in scope than the refit bootstrap. In version 0.7-4, they are available for the ordinary (nonparametric) bootstrap of the parameter estimates only, in single-level models, and for two families of estimators:</p>
 <ul>
 <li><p>ML with continuous data, complete or incomplete (<code>missing = "ml"</code>), possibly with multiple groups, sampling weights, (linear or nonlinear) equality constraints, and clustered data (whole clusters are resampled, as for <code>method = "refit"</code>).</p></li>
 <li><p>DWLS and ULS (including <code>"WLSMV"</code> and <code>"ULSMV"</code>) with complete continuous or categorical data, but without exogenous covariates or sampling weights. For these estimators, the estimates are a function of the sample statistics (means and covariances, or thresholds and polychoric correlations) and of a weight matrix, and the approximation works in two stages. The sample statistics of a bootstrap sample are approximated to first order, from the casewise influence values of the statistics (the polychoric correlations are not recomputed), with the weight matrix kept fixed (which is exact for ULS); the change in the parameters then follows from the change in the statistics by a first- or second-order expansion. Here <code>"hoij2"</code> is not a complete second-order expansion: it captures the nonlinearity of the model (the largest source of error), but not that of the sample statistics, and the guard only checks the second stage. It cannot detect that the approximate statistics themselves are inaccurate for a bootstrap sample, for example when a response category is almost empty.</p></li>
@@ -1991,7 +1990,7 @@ b = d - \sqrt{\frac{d \, \bigl(\mathrm{tr}[\mathbf{U}\boldsymbol{\Gamma}]\bigr)^
        76.251        23.803         0.000 </code></pre>
 </div>
 </div>
-<p>In version 0.7-3, the corrected tests are only available for single-group, single-level models with complete continuous data and <code>estimator = "ML"</code>, and for the structural test of local SAM (<a href="18_sam.html#sec-sam-test" class="quarto-xref"><span>Section 18.8.1</span></a>). In the (small) Holzinger–Swineford example the correction is barely noticeable; its benefits appear when the number of variables is large relative to the sample size.</p>
+<p>In version 0.7-4, the corrected tests are only available for single-group, single-level models with complete continuous data and <code>estimator = "ML"</code>, and for the structural test of local SAM (<a href="18_sam.html#sec-sam-test" class="quarto-xref"><span>Section 18.8.1</span></a>). In the (small) Holzinger–Swineford example the correction is barely noticeable; its benefits appear when the number of variables is large relative to the sample size.</p>
 </section>
 <section id="sec-test-options" class="level3" data-number="8.5.9">
 <h3 data-number="8.5.9" class="anchored" data-anchor-id="sec-test-options"><span class="header-section-number">8.5.9</span> Options for the scaling correction</h3>
@@ -1999,7 +1998,7 @@ b = d - \sqrt{\frac{d \, \bigl(\mathrm{tr}[\mathbf{U}\boldsymbol{\Gamma}]\bigr)^
 <p>For the <span class="math inline">\mathbf{U}</span> matrix, the computational details are governed by the <code>information</code>, <code>h1_information</code>, and <code>observed_information</code> arguments. This gives rise to two main cases:</p>
 <ol type="1">
 <li><p><code>information = "expected"</code>, or <code>information = "observed"</code> together with <code>observed_information = "h1"</code>: in this case, <a href="#eq-U" class="quarto-xref">Equation&nbsp;<span>8.42</span></a> is used, and <code>h1_information</code> may be either <code>"structured"</code> or <code>"unstructured"</code>.</p></li>
-<li><p><code>information = "observed"</code> together with <code>observed_information = "hessian"</code>: in this case, <a href="#eq-U-bis" class="quarto-xref">Equation&nbsp;<span>8.43</span></a> is used. If <code>h1_information = "unstructured"</code>, this only affects <span class="math inline">\mathbf{A}(\boldsymbol{\sigma})</span>, not <span class="math inline">\mathbf{A}(\boldsymbol{\vartheta})</span>.</p></li>
+<li><p><code>information = "observed"</code> together with <code>observed_information =     "hessian"</code>: in this case, <a href="#eq-U-bis" class="quarto-xref">Equation&nbsp;<span>8.43</span></a> is used. If <code>h1_information = "unstructured"</code>, this only affects <span class="math inline">\mathbf{A}(\boldsymbol{\sigma})</span>, not <span class="math inline">\mathbf{A}(\boldsymbol{\vartheta})</span>.</p></li>
 </ol>
 <p>For the complete-data variants of the robust test statistics, that is, <code>"satorra.bentler"</code>, <code>"mean.var.adjusted"</code>, and <code>"scaled.shifted"</code>, the estimate of <span class="math inline">\boldsymbol{\Gamma}</span> is always sample-based and unstructured. Consequently, the information options affect only <span class="math inline">\mathbf{U}</span> and not <span class="math inline">\boldsymbol{\Gamma}</span>.</p>
 <p>For the incomplete-data variants (<code>"yuan.bentler"</code> and <code>"yuan.bentler.mplus"</code>), the information options also influence the model-based version of <span class="math inline">\boldsymbol{\Gamma}</span>. When <code>missing = "ml"</code> is used, observed information is the default. With complete data (or after listwise deletion), expected information is used by default. For <code>test = "yuan.bentler.mplus"</code>, the information options affect only the second trace term in <a href="#eq-c-yuan-bentler" class="quarto-xref">Equation&nbsp;<span>8.45</span></a>, because the first trace term is always computed using saturated-model estimates. In contrast, for <code>test = "yuan.bentler"</code>, the information options affect both trace terms.</p>
@@ -2237,7 +2236,7 @@ $h1.information
 </section>
 <section id="sec-setest-impl" class="level2" data-number="8.7">
 <h2 data-number="8.7" class="anchored" data-anchor-id="sec-setest-impl"><span class="header-section-number">8.7</span> Implementation notes</h2>
-<p>This section collects details that are tied to the current implementation of <span class="pkg">lavaan</span> (the R package, version 0.7-3) rather than to the concepts of the main text. Internal file and function names may change or move at any release, while everything reachable through the user interface stays put. <a href="#tbl-setest-files" class="quarto-xref">Table&nbsp;<span>8.8</span></a> maps the topics of this chapter to their source files.</p>
+<p>This section collects details that are tied to the current implementation of <span class="pkg">lavaan</span> (the R package, version 0.7-4) rather than to the concepts of the main text. Internal file and function names may change or move at any release, while everything reachable through the user interface stays put. <a href="#tbl-setest-files" class="quarto-xref">Table&nbsp;<span>8.8</span></a> maps the topics of this chapter to their source files.</p>
 <div class="tbl-hang">
 <div id="tbl-setest-files" class="quarto-float quarto-figure quarto-figure-center anchored" data-tbl-colwidths="[62,38]">
 <figure class="quarto-float quarto-float-tbl figure">

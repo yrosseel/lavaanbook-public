@@ -2,16 +2,13 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
 
 <meta charset="utf-8">
-<meta name="generator" content="quarto-1.9.37">
+<meta name="generator" content="quarto-1.8.26">
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 
 <title>Appendix E — The two-level normal model – The lavaan book</title>
 <style>
-/* Default styles provided by pandoc.
-** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
-*/
 code{white-space: pre-wrap;}
 span.smallcaps{font-variant: small-caps;}
 div.columns{display: flex; gap: min(4vw, 1.5em);}
@@ -92,14 +89,15 @@ div.csl-indent {
 <link href="./A4_mvnormal.html" rel="prev">
 <script src="site_libs/quarto-html/quarto.js" type="module"></script>
 <script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/axe/axe-check.js" type="module"></script>
 <script src="site_libs/quarto-html/popper.min.js"></script>
 <script src="site_libs/quarto-html/tippy.umd.min.js"></script>
 <script src="site_libs/quarto-html/anchor.min.js"></script>
 <link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
-<link href="site_libs/quarto-html/quarto-syntax-highlighting-7f8f88aac4f3542376d5c11b86a4c14d.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-587c61ba64f3a5504c4d52d930310e48.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-a2ce6c4e261be1e7d425e7642dd564b3.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-d38c8b8d1684bf906389a6bc405716bf.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "sidebar",
   "copy-button": false,
@@ -993,7 +991,7 @@ c_j^{0} \leftarrow c_j^{0}
 <p>The predictions of the cluster-level variables are the posterior means <span class="math inline">\boldsymbol{\mu}_{u \mid j}</span> of <a href="16_multilevel.html#eq-mlsem-rs-posterior" class="quarto-xref">Equation&nbsp;<span>16.22</span></a>, evaluated at the estimates, and their posterior standard deviations are the square roots of the diagonal elements of <span class="math inline">\boldsymbol{\Sigma}_{u \mid j}</span>. For a model with a single outcome, these are the conditional modes and conditional variances of the linear mixed model. The elements that correspond to the between-level latent variables are returned, and they include the means: for a random slope, the prediction is the slope of the cluster, not its deviation from the mean slope.</p>
 <p>For the within-level factor scores, the law of iterated expectations gives <span class="math inline">\mathrm{E}[\boldsymbol{\eta}_{W,ji} \mid \mathbf{y}_j] = \mathrm{E}\bigl[\mathrm{E}[\boldsymbol{\eta}_{W,ji}
 \mid \mathbf{u}_j, \mathbf{y}_{ji}] \mid \mathbf{y}_j\bigr]</span>: given <span class="math inline">\mathbf{u}_j</span>, only the data of the unit itself matter. The inner expectation is a regression factor score of the within model, in which the mean of the outcomes is <span class="math inline">\boldsymbol{\mu}_y + \boldsymbol{\Pi}\,\mathbf{x}_{ji} +
-\mathbf{Q}_{ji}\mathbf{u}_j</span> and the mean of the latent variables includes the contributions <span class="math inline">u_{j,k(r)}\,x^{(r)}_{ji}</span> of the random slopes. It is linear in <span class="math inline">\mathbf{u}_j</span>, with coefficients that do not depend on <span class="math inline">\mathbf{u}_j</span>, so that the outer expectation amounts to replacing <span class="math inline">\mathbf{u}_j</span> by its posterior mean. The scores that are computed in this way are therefore the exact posterior means given all the data of the cluster. Their posterior variance, however, contains an additional term for the uncertainty about <span class="math inline">\mathbf{u}_j</span>, which is not computed in version 0.7-3; this is why no standard errors are available at the within level.</p>
+\mathbf{Q}_{ji}\mathbf{u}_j</span> and the mean of the latent variables includes the contributions <span class="math inline">u_{j,k(r)}\,x^{(r)}_{ji}</span> of the random slopes. It is linear in <span class="math inline">\mathbf{u}_j</span>, with coefficients that do not depend on <span class="math inline">\mathbf{u}_j</span>, so that the outer expectation amounts to replacing <span class="math inline">\mathbf{u}_j</span> by its posterior mean. The scores that are computed in this way are therefore the exact posterior means given all the data of the cluster. Their posterior variance, however, contains an additional term for the uncertainty about <span class="math inline">\mathbf{u}_j</span>, which is not computed in version 0.7-4; this is why no standard errors are available at the within level.</p>
 
 
 <div id="refs" class="references csl-bib-body hanging-indent" data-entry-spacing="0" data-line-spacing="2" role="list" style="display: none">
@@ -1016,7 +1014,7 @@ McDonald, R. P., &amp; Goldstein, H. (1989). Balanced versus unbalanced designs 
 Mehta, P. D., &amp; Neale, M. C. (2005). People are variables too: Multilevel structural equations modeling. <em>Psychological Methods</em>, <em>10</em>(3), 259–284. <a href="https://doi.org/10.1037/1082-989X.10.3.259">https://doi.org/10.1037/1082-989X.10.3.259</a>
 </div>
 <div id="ref-MuthenB1990" class="csl-entry" role="listitem">
-Muthén, B. O. (1990). <em>Mean and covariance structure analysis of hierarchical data</em> (UCLA Statistics Series No. 62). University of California, Los Angeles.
+Muthén, B. O. (1990). <em>Mean and covariance structure analysis of hierarchical data</em> (UCLA Statistics Series 62). University of California, Los Angeles.
 </div>
 <div id="ref-Rockwood2020" class="csl-entry" role="listitem">
 Rockwood, N. J. (2020). Maximum likelihood estimation of multilevel structural equation models with random slopes for latent covariates. <em>Psychometrika</em>, <em>85</em>(2), 275–300. <a href="https://doi.org/10.1007/s11336-020-09702-9">https://doi.org/10.1007/s11336-020-09702-9</a>

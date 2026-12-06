@@ -2,16 +2,13 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
 
 <meta charset="utf-8">
-<meta name="generator" content="quarto-1.9.37">
+<meta name="generator" content="quarto-1.8.26">
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 
 <title>12&nbsp; Standardized solutions and correlation structures – The lavaan book</title>
 <style>
-/* Default styles provided by pandoc.
-** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
-*/
 code{white-space: pre-wrap;}
 span.smallcaps{font-variant: small-caps;}
 div.columns{display: flex; gap: min(4vw, 1.5em);}
@@ -92,14 +89,15 @@ div.csl-indent {
 <link href="./11_lrtwaldscore.html" rel="prev">
 <script src="site_libs/quarto-html/quarto.js" type="module"></script>
 <script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/axe/axe-check.js" type="module"></script>
 <script src="site_libs/quarto-html/popper.min.js"></script>
 <script src="site_libs/quarto-html/tippy.umd.min.js"></script>
 <script src="site_libs/quarto-html/anchor.min.js"></script>
 <link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
-<link href="site_libs/quarto-html/quarto-syntax-highlighting-7f8f88aac4f3542376d5c11b86a4c14d.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-587c61ba64f3a5504c4d52d930310e48.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-a2ce6c4e261be1e7d425e7642dd564b3.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-d38c8b8d1684bf906389a6bc405716bf.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "sidebar",
   "copy-button": false,
@@ -598,7 +596,7 @@ SD(x_2)\,SD(x_3)</span> in general (equality holds for independent, zero-mean co
  0.2028168  0.3915700 -0.1303216 </code></pre>
 </div>
 </div>
-<p>The explicit <code>correlation = FALSE</code> tells <span class="pkg">lavaan</span> that the standardized variables are to be analyzed as ordinary data; without it, a warning asks whether a correlation structure was intended (<a href="#sec-std-vs-cor" class="quarto-xref"><span>Section 12.4</span></a>).</p>
+<p>The explicit <code>correlation = FALSE</code> tells <span class="pkg">lavaan</span> that the standardized variables are to be analyzed as ordinary data; without it, a note asks whether a correlation structure was intended (<a href="#sec-std-vs-cor" class="quarto-xref"><span>Section 12.4</span></a>).</p>
 <p>The standardized columns of a product row can thus be read directly, for observed and latent product terms alike; they are the quantities the applied literature intends. Under <code>std.nox</code>, a product of exogenous covariates is treated differently by design: the covariates are neither rescaled nor centered, so the interaction coefficient is divided by <span class="math inline">SD(y)</span> alone, and the main effects remain slopes at zero, as in the unstandardized solution.</p>
 <p>For product terms with at least one observed component (<code>x2:x3</code>, but also a mixed term <code>f1:x2</code>, which like a latent product term is only available through <code>sam()</code>), the treatment is governed by the <code>std_ov_interaction</code> option. The current default, <code>"component"</code>, is the treatment just described. The alternative, <code>"product"</code>, treats such a product term as a variable in its own right (the naive procedure above) and reproduces the output of earlier releases; see the implementation notes at the end of this chapter. The option is set when the model is fitted (<code>sem(..., std_ov_interaction = "product")</code>); <code>standardizedSolution()</code> reads it from the fitted object. Product terms with only latent components (available through <code>sam()</code>, see <a href="18_sam.html#sec-sam-interactions" class="quarto-xref"><span>Section 18.10</span></a>) always receive the component-based treatment.</p>
 </section>
@@ -844,7 +842,7 @@ rescaled 85.30552 24 8.502553e-09 0.9305597 0.09212148 -4222.186</code></pre>
    24.361    24.361 </code></pre>
 </div>
 </div>
-<p>Estimates, standard errors and the chi-square statistic agree (to six decimals; the remaining difference is optimizer precision). The residual variances of the correlation-structure fit are derived quantities, one minus the explained variance, and are reported without standard errors. The two routes differ in two situations. When the model is not scale-invariant, for instance when loadings or residual variances are constrained to be equal across variables with different variances, the constraints mean different things in the two metrics, and only the correlation-structure analysis imposes them in the metric the user intends. And when the only available input is a correlation matrix, there is no covariance-structure fit to standardize, and the question is how to analyze the correlations properly. In both situations the answer is to fit the correlation structure, which is what <code>correlation = TRUE</code> does. What is never correct is the hybrid that <span class="citation" data-cites="Cudeck1989">Cudeck (<a href="references.html#ref-Cudeck1989" role="doc-biblioref">1989</a>)</span> warns against, in which a correlation matrix is submitted to a covariance-structure analysis as if it were a covariance matrix. <span class="pkg">lavaan</span> guards against the accidental version of this mistake: when every variance in <code>sample_cov</code> equals one and the <code>correlation</code> argument was not given, a warning suggests <code>correlation = TRUE</code>, or an explicit <code>correlation = FALSE</code> for those who do want the covariance-structure analysis. The same warning is given for raw data in which all the continuous variables of the model were standardized to unit variance beforehand (product terms are not counted).</p>
+<p>Estimates, standard errors and the chi-square statistic agree (to six decimals; the remaining difference is optimizer precision). The residual variances of the correlation-structure fit are derived quantities, one minus the explained variance, and are reported without standard errors. The two routes differ in two situations. When the model is not scale-invariant, for instance when loadings or residual variances are constrained to be equal across variables with different variances, the constraints mean different things in the two metrics, and only the correlation-structure analysis imposes them in the metric the user intends. And when the only available input is a correlation matrix, there is no covariance-structure fit to standardize, and the question is how to analyze the correlations properly. In both situations the answer is to fit the correlation structure, which is what <code>correlation = TRUE</code> does. What is never correct is the hybrid that <span class="citation" data-cites="Cudeck1989">Cudeck (<a href="references.html#ref-Cudeck1989" role="doc-biblioref">1989</a>)</span> warns against, in which a correlation matrix is submitted to a covariance-structure analysis as if it were a covariance matrix. <span class="pkg">lavaan</span> guards against the accidental version of this mistake: when every variance in <code>sample_cov</code> equals one and the <code>correlation</code> argument was not given, a note suggests <code>correlation = TRUE</code>, or an explicit <code>correlation = FALSE</code> for those who do want the covariance-structure analysis. The same note is given for raw data in which all the continuous variables of the model were standardized to unit variance beforehand (product terms are not counted). The message is a note and not a warning, so that code that treats every warning as a failed fit keeps working when the input happens to be standardized.</p>
 <p>A small simulation illustrates the consequences. We generate data from a standardized one-factor model, and compare, over 200 replications, the actual sampling variability of the first (standardized) loading with the standard errors reported by (a) the proper correlation-structure analysis and (b) the analysis that treats the correlation matrix as if it were a covariance matrix:</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb29"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a>pop <span class="ot">&lt;-</span> <span class="st">'</span></span>
@@ -952,7 +950,7 @@ df     8      8       8</code></pre>
 15  visual ~~ textual  0.461 0.064   0.495  0.062   0.450  0.068</code></pre>
 </div>
 </div>
-<p>In the few settings the ML approach does not cover in version 0.7-3, a defaulted estimator falls back to GLS without a message; an explicitly requested ML-family estimator that must fall back issues a warning (with the robust variants mapped to their GLS analogues).</p>
+<p>In the few settings the ML approach does not cover in version 0.7-4, a defaulted estimator falls back to GLS without a message; an explicitly requested ML-family estimator that must fall back issues a warning (with the robust variants mapped to their GLS analogues).</p>
 </section>
 <section id="sec-cor-setest" class="level3" data-number="12.5.5">
 <h3 data-number="12.5.5" class="anchored" data-anchor-id="sec-cor-setest"><span class="header-section-number">12.5.5</span> Standard errors and the model test</h3>
@@ -1049,7 +1047,7 @@ pvalue  0.002  0.002   0.002   0.004</code></pre>
 </section>
 <section id="sec-stdcor-impl" class="level2" data-number="12.6">
 <h2 data-number="12.6" class="anchored" data-anchor-id="sec-stdcor-impl"><span class="header-section-number">12.6</span> Implementation notes</h2>
-<p>This section collects details that are tied to the current implementation of <span class="pkg">lavaan</span> (the R package, version 0.7-3) rather than to the concepts of the main text. Internal file and function names may change or move at any release, while everything reachable through the user interface stays put. <a href="#tbl-stdcor-files" class="quarto-xref">Table&nbsp;<span>12.1</span></a> maps the procedures of this chapter to their source files.</p>
+<p>This section collects details that are tied to the current implementation of <span class="pkg">lavaan</span> (the R package, version 0.7-4) rather than to the concepts of the main text. Internal file and function names may change or move at any release, while everything reachable through the user interface stays put. <a href="#tbl-stdcor-files" class="quarto-xref">Table&nbsp;<span>12.1</span></a> maps the procedures of this chapter to their source files.</p>
 <p>Product terms with an observed component were standardized differently before version 0.7-3. A product term with at least one observed component (<code>x2:x3</code>, but also a mixed term <code>f1:x2</code>) was treated as a variable in its own right: the interaction coefficient was divided by the model-implied standard deviation of the product itself, the main effects of its components were not adjusted, and the (co)variances and means involving the product term were not centered. Only product terms with two latent components received the component-based corrections of <a href="#sec-stdlv-products" class="quarto-xref"><span>Section 12.1.6</span></a>. Setting <code>std_ov_interaction = "product"</code> when fitting the model reproduces that output; on the example of <a href="#sec-stdlv-products" class="quarto-xref"><span>Section 12.1.6</span></a>:</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb45"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb45-1"><a href="#cb45-1" aria-hidden="true" tabindex="-1"></a>fit_old <span class="ot">&lt;-</span> <span class="fu">sem</span>(<span class="st">'x1 ~ x2 + x3 + x2:x3'</span>, <span class="at">data =</span> HolzingerSwineford1939,</span>

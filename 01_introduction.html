@@ -2,16 +2,13 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
 
 <meta charset="utf-8">
-<meta name="generator" content="quarto-1.9.37">
+<meta name="generator" content="quarto-1.8.26">
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 
 <title>1&nbsp; Introduction – The lavaan book</title>
 <style>
-/* Default styles provided by pandoc.
-** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
-*/
 code{white-space: pre-wrap;}
 span.smallcaps{font-variant: small-caps;}
 div.columns{display: flex; gap: min(4vw, 1.5em);}
@@ -92,14 +89,15 @@ div.csl-indent {
 <link href="./index.html" rel="prev">
 <script src="site_libs/quarto-html/quarto.js" type="module"></script>
 <script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/axe/axe-check.js" type="module"></script>
 <script src="site_libs/quarto-html/popper.min.js"></script>
 <script src="site_libs/quarto-html/tippy.umd.min.js"></script>
 <script src="site_libs/quarto-html/anchor.min.js"></script>
 <link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
-<link href="site_libs/quarto-html/quarto-syntax-highlighting-7f8f88aac4f3542376d5c11b86a4c14d.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-587c61ba64f3a5504c4d52d930310e48.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-a2ce6c4e261be1e7d425e7642dd564b3.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-d38c8b8d1684bf906389a6bc405716bf.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "sidebar",
   "copy-button": false,
@@ -440,7 +438,7 @@ window.Quarto = {
 <p>The book is not a textbook on structural equation modeling. Readers who are new to SEM are encouraged to first work through an introduction to the field. Many good introductions are available, and any of them provides the background (latent variables, path diagrams, estimation, model fit) that this book takes for granted.</p>
 <p>The book is also not a tutorial for first-time users of <span class="pkg">lavaan</span>. Such material is already available elsewhere: <span class="citation" data-cites="Rosseel2012">Rosseel (<a href="references.html#ref-Rosseel2012" role="doc-biblioref">2012</a>)</span> is the original <em>Journal of Statistical Software</em> paper, <span class="citation" data-cites="RosseelVidal2025">Rosseel and Vidal (<a href="references.html#ref-RosseelVidal2025" role="doc-biblioref">2025</a>)</span> is a recent tutorial that also explains the statistical theory behind SEM, and the <span class="pkg">lavaan</span> website (<a href="https://lavaan.org" class="uri">https://lavaan.org</a>) provides an extensive, step-by-step introduction to using the package.</p>
 <p>This book offers a single technical account of the internals of <span class="pkg">lavaan</span>. It is written for researchers extending the package, methodologists wishing to implement their own SEM ideas, advanced students who need more than the output of <code>summary()</code>, and applied users who would like to know what exactly happens between calling <code>cfa()</code> and obtaining a parameter estimate.</p>
-<p>The package these readers will encounter was not designed in full before it was implemented: <span class="pkg">lavaan</span> first appeared on CRAN in 2010, and many of the design choices made in those early days are still visible in the code today. Some of them still seem sound in retrospect, and others do not. We have tried, throughout the book, to describe the package as it is (version 0.7-3 of the R package, with its current internal design) rather than as it might, in retrospect, have been designed. All examples in the book were produced with that version of <span class="pkg">lavaan</span>, running under R 4.6.1. The history of the package is described in the epilogue (<a href="21_epilogue.html#sec-epilogue-history" class="quarto-xref"><span>Section 20.3</span></a>).</p>
+<p>The package these readers will encounter was not designed in full before it was implemented: <span class="pkg">lavaan</span> first appeared on CRAN in 2010, and many of the design choices made in those early days are still visible in the code today. Some of them still seem sound in retrospect, and others do not. We have tried, throughout the book, to describe the package as it is (version 0.7-4 of the R package, with its current internal design) rather than as it might, in retrospect, have been designed. All examples in the book were produced with that version of <span class="pkg">lavaan</span>, running under R 4.6.2. The history of the package is described in the epilogue (<a href="21_epilogue.html#sec-epilogue-history" class="quarto-xref"><span>Section 20.3</span></a>).</p>
 <p>Because <span class="pkg">lavaan</span> continues to evolve, it is worth stating explicitly which parts of this account are expected to remain valid. The model syntax, the parameter table and the meaning of its columns, the user-facing functions and their output, the public accessor functions (<code>parTable()</code>, <code>lavInspect()</code>, <code>lavTech()</code>, <code>fitMeasures()</code>, …), and above all the statistical theory: these constitute <span class="pkg">lavaan</span>’s specification, and they are stable by design. How that specification is implemented (which internal R functions do the work, in which files they live, which numerical routines they call) is a different matter: it reflects the current implementation, and it will change as the package evolves. Throughout the book, passages that describe the current implementation rather than the specification are marked as such, usually in a section titled “Implementation notes” at the end of the chapter. Readers who want a durable mental model of <span class="pkg">lavaan</span> can skip these sections. Readers who want to study or modify the current code base will find in them a description that is not available in any other document.</p>
 </section>
 <section id="who-this-book-is-for" class="level2" data-number="1.2">
@@ -463,7 +461,7 @@ window.Quarto = {
 <span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>fit <span class="ot">&lt;-</span> <span class="fu">cfa</span>(HS_model, <span class="at">data =</span> HolzingerSwineford1939)</span>
 <span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(fit)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>lavaan 0.7-3 ended normally after 35 iterations
+<pre><code>lavaan 0.7-4 ended normally after 35 iterations
 
   Estimator                                         ML
   Optimization method                           NLMINB

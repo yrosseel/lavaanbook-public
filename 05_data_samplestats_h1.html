@@ -2,16 +2,13 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
 
 <meta charset="utf-8">
-<meta name="generator" content="quarto-1.9.37">
+<meta name="generator" content="quarto-1.8.26">
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 
 <title>5&nbsp; Data handling and sample statistics – The lavaan book</title>
 <style>
-/* Default styles provided by pandoc.
-** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
-*/
 code{white-space: pre-wrap;}
 span.smallcaps{font-variant: small-caps;}
 div.columns{display: flex; gap: min(4vw, 1.5em);}
@@ -92,14 +89,15 @@ div.csl-indent {
 <link href="./04_matrix_representation.html" rel="prev">
 <script src="site_libs/quarto-html/quarto.js" type="module"></script>
 <script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/axe/axe-check.js" type="module"></script>
 <script src="site_libs/quarto-html/popper.min.js"></script>
 <script src="site_libs/quarto-html/tippy.umd.min.js"></script>
 <script src="site_libs/quarto-html/anchor.min.js"></script>
 <link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
-<link href="site_libs/quarto-html/quarto-syntax-highlighting-7f8f88aac4f3542376d5c11b86a4c14d.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-587c61ba64f3a5504c4d52d930310e48.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-a2ce6c4e261be1e7d425e7642dd564b3.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-d38c8b8d1684bf906389a6bc405716bf.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "sidebar",
   "copy-button": false,
@@ -575,7 +573,7 @@ window.Quarto = {
 <p>Note that if the estimator is maximum likelihood (ML) and the likelihood option is set to <code>"normal"</code> (the default), <span class="pkg">lavaan</span> internally rescales each group’s sample covariance matrix by a factor of <span class="math inline">(N-1)/N</span>. This adjustment occurs because the default <code>cov()</code> function in R calculates the unbiased covariance matrix, dividing by <span class="math inline">N-1</span>, while normal-theory maximum likelihood estimation requires division by <span class="math inline">N</span>. Since <span class="pkg">lavaan</span> assumes the input covariance matrix uses the unbiased estimate, it rescales accordingly. To prevent this rescaling, set the argument <code>sample_cov_rescale</code> to <code>FALSE</code>.</p>
 <p>The <code>sample_mean</code> argument is optional and only required if the model syntax includes means or intercepts, or if the <code>meanstructure</code> option is set to <code>TRUE</code>. It should contain a vector of sample means or, for multiple-group analyses, a list of mean vectors, one for each group.</p>
 <p>Unlike <code>sample_mean</code>, the <code>sample_nobs</code> argument is mandatory because, without access to the raw data, there is no other way to determine the sample size for each group. Accurate sample sizes are essential for computing correct standard errors and test statistics. If the true sample size is unknown and only point estimates are needed, an arbitrary sample size can be provided, in combination with <code>se = "none"</code> and <code>test = "none"</code>. For multiple-group analyses, sample sizes can be supplied as a vector or a list.</p>
-<p>A correlation matrix is not a covariance matrix, and using one as input for a covariance-structure analysis is the hybrid that the chapter on correlation structures warns against (<a href="12_stdcor.html#sec-std-vs-cor" class="quarto-xref"><span>Section 12.4</span></a>). When all the variances in <code>sample_cov</code> equal one and the <code>correlation</code> argument was not given, <span class="pkg">lavaan</span> therefore warns, and suggests <code>correlation = TRUE</code> for a correlation-structure analysis, or an explicit <code>correlation = FALSE</code> to proceed with the covariance-structure analysis and suppress the warning. Raw data that were standardized beforehand (all continuous model variables have unit variance) trigger the same warning.</p>
+<p>A correlation matrix is not a covariance matrix, and using one as input for a covariance-structure analysis is the hybrid that the chapter on correlation structures warns against (<a href="12_stdcor.html#sec-std-vs-cor" class="quarto-xref"><span>Section 12.4</span></a>). When all the variances in <code>sample_cov</code> equal one and the <code>correlation</code> argument was not given, <span class="pkg">lavaan</span> therefore prints a note that suggests <code>correlation = TRUE</code> for a correlation-structure analysis, or an explicit <code>correlation = FALSE</code> to proceed with the covariance-structure analysis and suppress the note. Raw data that were standardized beforehand (all continuous model variables have unit variance) trigger the same note.</p>
 <section id="conditional_x-true" class="level3" data-number="5.2.1">
 <h3 data-number="5.2.1" class="anchored" data-anchor-id="conditional_x-true"><span class="header-section-number">5.2.1</span> <code>conditional_x = TRUE</code></h3>
 <p>When the data are continuous and <code>conditional_x = TRUE</code> is specified, the model focuses on the residual covariance matrix obtained after regressing out the exogenous covariates. Consequently, for a conditional analysis, the <code>sample_cov</code> argument should contain the residual covariance matrix, and the <code>sample_mean</code> vector should hold the intercepts (rather than the raw means) after adjusting for the covariates. Additionally, three extra components are required: (1) the sample covariance matrix of the exogenous covariates, (2) their sample mean vector, and (3) the regression coefficients from the regression of endogenous variables on the covariates.</p>
@@ -617,7 +615,7 @@ Variances:
 <span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>               <span class="at">sample_nobs =</span> sample_nobs, <span class="at">conditional_x =</span> <span class="cn">TRUE</span>)</span>
 <span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>fit_bis</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>lavaan 0.7-3 ended normally after 16 iterations
+<pre><code>lavaan 0.7-4 ended normally after 16 iterations
 
   Estimator                                         ML
   Optimization method                           NLMINB
@@ -668,7 +666,7 @@ Variances:
 <span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a>fit <span class="ot">&lt;-</span> <span class="fu">cfa</span>(HS_model, <span class="at">data =</span> HSbinary, <span class="at">ordered =</span> <span class="cn">TRUE</span>)</span>
 <span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a>fit</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>lavaan 0.7-3 ended normally after 35 iterations
+<pre><code>lavaan 0.7-4 ended normally after 35 iterations
 
   Estimator                                       DWLS
   Optimization method                           NLMINB
@@ -701,7 +699,7 @@ Model Test User Model:
 <span id="cb12-11"><a href="#cb12-11" aria-hidden="true" tabindex="-1"></a>               <span class="at">wls_v =</span> wls_v, <span class="at">nacov =</span> nacov)</span>
 <span id="cb12-12"><a href="#cb12-12" aria-hidden="true" tabindex="-1"></a>fit_bis</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>lavaan 0.7-3 ended normally after 35 iterations
+<pre><code>lavaan 0.7-4 ended normally after 35 iterations
 
   Estimator                                       DWLS
   Optimization method                           NLMINB
@@ -1493,7 +1491,7 @@ $nobs
 </section>
 <section id="sec-data-impl" class="level2" data-number="5.8">
 <h2 data-number="5.8" class="anchored" data-anchor-id="sec-data-impl"><span class="header-section-number">5.8</span> Implementation notes</h2>
-<p>This section collects details that are tied to the current implementation of <span class="pkg">lavaan</span> (the R package, version 0.7-3) rather than to the concepts of the main text. Internal file and function names may change or move at any release, while everything reachable through the user interface stays put.</p>
+<p>This section collects details that are tied to the current implementation of <span class="pkg">lavaan</span> (the R package, version 0.7-4) rather than to the concepts of the main text. Internal file and function names may change or move at any release, while everything reachable through the user interface stays put.</p>
 <p>The three stages of this chapter correspond to three slots of the fitted object: <code>@Data</code> (an object of class <code>lavdata</code>, created by <code>lavData()</code>), <code>@SampleStats</code> (class <code>lavsamplestats</code>), and <code>@h1</code> (a list with the elements <code>implied</code> and <code>logl</code>). Their layout is internal and subject to change; <code>str()</code> on a slot shows the current layout for those who need it, but nothing in the main text depends on it. Two conventions of that layout are worth knowing when reading the source: most elements are lists with one entry per group, even for a single group, and the Gamma matrix, the weight matrix, and the vector of sample statistics are called <code>NACOV</code>, <code>WLS.V</code>, and <code>WLS.obs</code> throughout the code. <a href="#tbl-data-files" class="quarto-xref">Table&nbsp;<span>5.2</span></a> maps the computations of this chapter to their source files.</p>
 <div class="tbl-hang">
 <div id="tbl-data-files" class="quarto-float quarto-figure quarto-figure-center anchored" data-tbl-colwidths="[58,42]">
@@ -1583,7 +1581,7 @@ Neudecker, H., &amp; Wesselman, A. M. (1990). The asymptotic variance matrix of 
 <hr>
 <ol>
 <li id="fn1"><p>Storing a copy of the data internally is convenient, as it allows several functions (e.g., <code>lavPredict()</code>, which computes factor scores) to access the data directly, without requiring the user to pass it again. However, for very large datasets, keeping an internal copy is memory-inefficient. Future versions of <span class="pkg">lavaan</span> may avoid storing the data internally for this reason.<a href="#fnref1" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
-<li id="fn2"><p>Estimation for models with multiple clustering variables (i.e., more than two levels) is not supported in version 0.7-3.<a href="#fnref2" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
+<li id="fn2"><p>Estimation for models with multiple clustering variables (i.e., more than two levels) is not supported in version 0.7-4.<a href="#fnref2" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
 </ol>
 </section>
 

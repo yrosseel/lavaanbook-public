@@ -2,16 +2,13 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
 
 <meta charset="utf-8">
-<meta name="generator" content="quarto-1.9.37">
+<meta name="generator" content="quarto-1.8.26">
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 
 <title>15&nbsp; Rotation, EFA and ESEM – The lavaan book</title>
 <style>
-/* Default styles provided by pandoc.
-** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
-*/
 code{white-space: pre-wrap;}
 span.smallcaps{font-variant: small-caps;}
 div.columns{display: flex; gap: min(4vw, 1.5em);}
@@ -92,14 +89,15 @@ div.csl-indent {
 <link href="./14_categorical.html" rel="prev">
 <script src="site_libs/quarto-html/quarto.js" type="module"></script>
 <script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/axe/axe-check.js" type="module"></script>
 <script src="site_libs/quarto-html/popper.min.js"></script>
 <script src="site_libs/quarto-html/tippy.umd.min.js"></script>
 <script src="site_libs/quarto-html/anchor.min.js"></script>
 <link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
-<link href="site_libs/quarto-html/quarto-syntax-highlighting-7f8f88aac4f3542376d5c11b86a4c14d.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-587c61ba64f3a5504c4d52d930310e48.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-a2ce6c4e261be1e7d425e7642dd564b3.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-d38c8b8d1684bf906389a6bc405716bf.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "sidebar",
   "copy-button": false,
@@ -519,7 +517,7 @@ window.Quarto = {
 </section>
 <section id="sec-rot-echelon" class="level3" data-number="15.2.2">
 <h3 data-number="15.2.2" class="anchored" data-anchor-id="sec-rot-echelon"><span class="header-section-number">15.2.2</span> The echelon pattern of the unrotated solution</h3>
-<p>The unrotated solution needs <span class="math inline">M(M-1)/2</span> identification restrictions on top of the unit factor variances and the zero factor covariances. In the classical EFA literature, the restriction of choice is that the <span class="math inline">M \times M</span> matrix <span class="math inline">\boldsymbol{\Lambda}^{\prime} \boldsymbol{\Theta}^{-1} \boldsymbol{\Lambda}</span> be diagonal <span class="citation" data-cites="LawleyMaxwell1971 Joreskog1967">(<a href="references.html#ref-LawleyMaxwell1971" role="doc-biblioref">Lawley &amp; Maxwell, 1971</a>; <a href="references.html#ref-Joreskog1967" role="doc-biblioref">Jöreskog, 1967</a>, equation 14 and the sentence following it)</span>. This choice has a computational advantage: for given unique variances <span class="math inline">\boldsymbol{\Theta}</span>, it makes the columns of <span class="math inline">\boldsymbol{\Theta}^{-1/2}\boldsymbol{\Lambda}</span> eigenvectors of <span class="math inline">\boldsymbol{\Theta}^{-1/2}\mathbf{S}\boldsymbol{\Theta}^{-1/2}</span>, so that the optimal loadings have a closed form and the likelihood only needs to be maximized over the <span class="math inline">P</span> unique variances. <span class="pkg">lavaan</span> uses exactly this eigenvalue-based solution, but only to compute starting values (<a href="#sec-rot-extraction" class="quarto-xref"><span>Section 15.3</span></a>). To identify the unrotated solution of the fitted model, <span class="pkg">lavaan</span> uses a different and more flexible device: an echelon (staircase) pattern of fixed zeros, in which the loadings above the “diagonal” of <span class="math inline">\boldsymbol{\Lambda}</span> are fixed to zero. Factor 2 has a zero loading for the first indicator, factor 3 has zero loadings for the first two indicators, and so on; factor <span class="math inline">m</span> contributes <span class="math inline">m - 1</span> zero restrictions, for a total of <span class="math inline">M(M-1)/2</span>. Combined with unit factor variances and zero factor covariances, this identifies the unrotated solution (up to sign changes of the columns). The reason for preferring this pattern is that <span class="pkg">lavaan</span> does not only target EFA: the restrictions are ordinary fixed parameters, so they fit in the parameter table like any other restriction and work unchanged when the EFA block is only one part of a larger ESEM model, with regressions and confirmatory factors around it, where the eigenvalue-based solution is of no use. A triangular pattern of fixed zeros of this kind was already used by <span class="citation" data-cites="Joreskog1969">Jöreskog (<a href="references.html#ref-Joreskog1969" role="doc-biblioref">1969</a>)</span> to obtain an unrestricted solution with confirmatory factor analysis software.</p>
+<p>The unrotated solution needs <span class="math inline">M(M-1)/2</span> identification restrictions on top of the unit factor variances and the zero factor covariances. In the classical EFA literature, the restriction of choice is that the <span class="math inline">M \times M</span> matrix <span class="math inline">\boldsymbol{\Lambda}^{\prime} \boldsymbol{\Theta}^{-1} \boldsymbol{\Lambda}</span> be diagonal <span class="citation" data-cites="LawleyMaxwell1971 Joreskog1967">(<a href="references.html#ref-Joreskog1967" role="doc-biblioref">Jöreskog, 1967</a>, equation 14 and the sentence following it; <a href="references.html#ref-LawleyMaxwell1971" role="doc-biblioref">Lawley &amp; Maxwell, 1971</a>)</span>. This choice has a computational advantage: for given unique variances <span class="math inline">\boldsymbol{\Theta}</span>, it makes the columns of <span class="math inline">\boldsymbol{\Theta}^{-1/2}\boldsymbol{\Lambda}</span> eigenvectors of <span class="math inline">\boldsymbol{\Theta}^{-1/2}\mathbf{S}\boldsymbol{\Theta}^{-1/2}</span>, so that the optimal loadings have a closed form and the likelihood only needs to be maximized over the <span class="math inline">P</span> unique variances. <span class="pkg">lavaan</span> uses exactly this eigenvalue-based solution, but only to compute starting values (<a href="#sec-rot-extraction" class="quarto-xref"><span>Section 15.3</span></a>). To identify the unrotated solution of the fitted model, <span class="pkg">lavaan</span> uses a different and more flexible device: an echelon (staircase) pattern of fixed zeros, in which the loadings above the “diagonal” of <span class="math inline">\boldsymbol{\Lambda}</span> are fixed to zero. Factor 2 has a zero loading for the first indicator, factor 3 has zero loadings for the first two indicators, and so on; factor <span class="math inline">m</span> contributes <span class="math inline">m - 1</span> zero restrictions, for a total of <span class="math inline">M(M-1)/2</span>. Combined with unit factor variances and zero factor covariances, this identifies the unrotated solution (up to sign changes of the columns). The reason for preferring this pattern is that <span class="pkg">lavaan</span> does not only target EFA: the restrictions are ordinary fixed parameters, so they fit in the parameter table like any other restriction and work unchanged when the EFA block is only one part of a larger ESEM model, with regressions and confirmatory factors around it, where the eigenvalue-based solution is of no use. A triangular pattern of fixed zeros of this kind was already used by <span class="citation" data-cites="Joreskog1969">Jöreskog (<a href="references.html#ref-Joreskog1969" role="doc-biblioref">1969</a>)</span> to obtain an unrestricted solution with confirmatory factor analysis software.</p>
 <p>These identification restrictions are added to the parameter table automatically, triggered by the <code>auto_efa = TRUE</code> argument of <code>lavParTable()</code> (set automatically by <code>sem()</code>, <code>cfa()</code> and <code>growth()</code>; see <a href="03_parameter_table.html#sec-partable-auto-free-fix" class="quarto-xref"><span>Section 3.2.4</span></a> and the overview table in <a href="03_parameter_table.html#sec-partable-wrappers" class="quarto-xref"><span>Section 3.2.5</span></a>). For each EFA block (“set”) in each group/level block, it</p>
 <ul>
 <li><p>fixes the echelon loadings to zero, and</p></li>
@@ -882,7 +880,7 @@ x9  0.309  0.017  0.505</code></pre>
 <span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a><span class="fu">max</span>(<span class="fu">abs</span>(<span class="fu">lavInspect</span>(fit_target_na, <span class="st">"std"</span>)<span class="sc">$</span>lambda <span class="sc">-</span></span>
 <span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a>        <span class="fu">lavInspect</span>(fit_target,    <span class="st">"std"</span>)<span class="sc">$</span>lambda))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>[1] 2.330129e-07</code></pre>
+<pre><code>[1] 1.549583e-07</code></pre>
 </div>
 </div>
 <p>The second case is the strict target, <code>rotation = "target.strict"</code>. Now every cell counts, and every cell counts towards its value: a one in the target requests a loading of one. Since the rotation criterion is evaluated on the loadings of the standardized indicators (<code>std_ov = TRUE</code>, <a href="#sec-rot-weights" class="quarto-xref"><span>Section 15.5.4</span></a>), the target values must be standardized loadings. The same zero/one matrix therefore produces a different, and worse, solution: the hypothesized loadings are pulled towards one, a value no standardized loading in these data comes close to, and the cross-loadings deteriorate in the process:</p>
@@ -1493,7 +1491,7 @@ bic    7805.176 7668.876 7601.416</code></pre>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb39"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb39-1"><a href="#cb39-1" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(fit_all, <span class="at">nd =</span> <span class="dv">3</span>L, <span class="at">cutoff =</span> <span class="fl">0.3</span>, <span class="at">dot_cutoff =</span> <span class="fl">0.1</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>This is lavaan 0.7-3 -- running exploratory factor analysis
+<pre><code>This is lavaan 0.7-4 -- running exploratory factor analysis
 
   Estimator                                         ML
   Rotation method                       Geomin oblique
@@ -2178,7 +2176,7 @@ x9   5.418       5.423 0.006</code></pre>
 </section>
 <section id="sec-rot-impl" class="level2" data-number="15.10">
 <h2 data-number="15.10" class="anchored" data-anchor-id="sec-rot-impl"><span class="header-section-number">15.10</span> Implementation notes</h2>
-<p>This section collects details that are tied to the current implementation of <span class="pkg">lavaan</span> (the R package, version 0.7-3) rather than to the concepts of the main text. Internal file and function names may change or move at any release, while everything reachable through the user interface stays put. <a href="#tbl-rot-files" class="quarto-xref">Table&nbsp;<span>15.5</span></a> maps the EFA/ESEM pipeline of this chapter to its source files.</p>
+<p>This section collects details that are tied to the current implementation of <span class="pkg">lavaan</span> (the R package, version 0.7-4) rather than to the concepts of the main text. Internal file and function names may change or move at any release, while everything reachable through the user interface stays put. <a href="#tbl-rot-files" class="quarto-xref">Table&nbsp;<span>15.5</span></a> maps the EFA/ESEM pipeline of this chapter to its source files.</p>
 <div class="tbl-hang">
 <div id="tbl-rot-files" class="quarto-float quarto-figure quarto-figure-center anchored" data-tbl-colwidths="[65,35]">
 <figure class="quarto-float quarto-float-tbl figure">

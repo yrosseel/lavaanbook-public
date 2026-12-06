@@ -2,16 +2,13 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
 
 <meta charset="utf-8">
-<meta name="generator" content="quarto-1.9.37">
+<meta name="generator" content="quarto-1.8.26">
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 
 <title>13&nbsp; Factor scores – The lavaan book</title>
 <style>
-/* Default styles provided by pandoc.
-** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
-*/
 code{white-space: pre-wrap;}
 span.smallcaps{font-variant: small-caps;}
 div.columns{display: flex; gap: min(4vw, 1.5em);}
@@ -92,14 +89,15 @@ div.csl-indent {
 <link href="./12_stdcor.html" rel="prev">
 <script src="site_libs/quarto-html/quarto.js" type="module"></script>
 <script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/axe/axe-check.js" type="module"></script>
 <script src="site_libs/quarto-html/popper.min.js"></script>
 <script src="site_libs/quarto-html/tippy.umd.min.js"></script>
 <script src="site_libs/quarto-html/anchor.min.js"></script>
 <link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
-<link href="site_libs/quarto-html/quarto-syntax-highlighting-7f8f88aac4f3542376d5c11b86a4c14d.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-587c61ba64f3a5504c4d52d930310e48.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-a2ce6c4e261be1e7d425e7642dd564b3.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-d38c8b8d1684bf906389a6bc405716bf.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "sidebar",
   "copy-button": false,
@@ -1124,7 +1122,7 @@ f(y_p= c \mid \boldsymbol{\eta}_i)
 <pre><code>[1] 200</code></pre>
 </div>
 </div>
-<p>Models with random slopes are handled separately at the start of <code>lavPredict()</code>: with <code>level = 2</code>, the posterior means of all cluster-level latent variables, including the random slopes, are returned, and <code>se = "standard"</code> yields their posterior standard deviations; with <code>level = 1</code>, the within-level factor scores are computed conditionally on those posterior means. In this setting only <code>type = "lv"</code> with <code>method = "EBM"</code> is supported, <code>newdata</code> is not accepted, no standard errors are available at level 1, and the <code>fsm</code>, <code>mdist</code>, <code>rel</code>, <code>transform</code>, and <code>append_data</code> options are not available in version 0.7-3.</p>
+<p>Models with random slopes are handled separately at the start of <code>lavPredict()</code>: with <code>level = 2</code>, the posterior means of all cluster-level latent variables, including the random slopes, are returned, and <code>se = "standard"</code> yields their posterior standard deviations; with <code>level = 1</code>, the within-level factor scores are computed conditionally on those posterior means. In this setting only <code>type = "lv"</code> with <code>method = "EBM"</code> is supported, <code>newdata</code> is not accepted, no standard errors are available at level 1, and the <code>fsm</code>, <code>mdist</code>, <code>rel</code>, <code>transform</code>, and <code>append_data</code> options are not available in version 0.7-4.</p>
 </section>
 <section id="sec-fs-higher" class="level3" data-number="13.3.11">
 <h3 data-number="13.3.11" class="anchored" data-anchor-id="sec-fs-higher"><span class="header-section-number">13.3.11</span> Higher-order factors</h3>
@@ -1169,7 +1167,7 @@ f(y_p= c \mid \boldsymbol{\eta}_i)
 </section>
 <section id="sec-fs-predicty" class="level2" data-number="13.5">
 <h2 data-number="13.5" class="anchored" data-anchor-id="sec-fs-predicty"><span class="header-section-number">13.5</span> Predicting observed outcomes: <code>lavPredictY()</code></h2>
-<p><code>lavPredict()</code> does not perform regression-style prediction by design: it scores the latent variables, and its <code>type = "yhat"</code> merely maps those scores back to the indicators. When the goal is to predict the values of some observed outcome variables from other observed variables (for new cases, in the ordinary out-of-sample sense), the function to use is <code>lavPredictY()</code>, introduced following <span class="citation" data-cites="DeRooijEtAl2023"><span class="nocase">de Rooij et al.</span> (<a href="references.html#ref-DeRooijEtAl2023" role="doc-biblioref">2023</a>)</span>.</p>
+<p><code>lavPredict()</code> does not perform regression-style prediction by design: it scores the latent variables, and its <code>type = "yhat"</code> merely maps those scores back to the indicators. When the goal is to predict the values of some observed outcome variables from other observed variables (for new cases, in the ordinary out-of-sample sense), the function to use is <code>lavPredictY()</code>, introduced following <span class="citation" data-cites="DeRooijEtAl2023">de Rooij et al. (<a href="references.html#ref-DeRooijEtAl2023" role="doc-biblioref">2023</a>)</span>.</p>
 <section id="sec-fs-predicty-cm" class="level3" data-number="13.5.1">
 <h3 data-number="13.5.1" class="anchored" data-anchor-id="sec-fs-predicty-cm"><span class="header-section-number">13.5.1</span> Conditional-mean prediction</h3>
 <p>The idea is as follows. A fitted SEM delivers a model-implied joint mean vector <span class="math inline">\hat{\boldsymbol{\mu}}</span> and covariance matrix <span class="math inline">\hat{\boldsymbol{\Sigma}}</span> for all observed variables. Partition the variables into a target set <span class="math inline">y</span> (the <code>ynames</code> argument) and a predictor set <span class="math inline">x</span> (<code>xnames</code>), with the corresponding blocks <span class="math inline">\hat{\boldsymbol{\mu}}_y</span>, <span class="math inline">\hat{\boldsymbol{\mu}}_x</span>, <span class="math inline">\hat{\boldsymbol{\Sigma}}_{yx}</span>, and <span class="math inline">\hat{\boldsymbol{\Sigma}}_{xx}</span>. Under joint normality, the best prediction of the <span class="math inline">y</span>-values of case <span class="math inline">i</span> given its <span class="math inline">x</span>-values is the conditional mean</p>
@@ -1185,7 +1183,7 @@ f(y_p= c \mid \boldsymbol{\eta}_i)
 <li><p>The model enters only through <span class="math inline">\hat{\boldsymbol{\mu}}</span> and <span class="math inline">\hat{\boldsymbol{\Sigma}}</span>: a more restrictive (but correct) model yields more stable estimates of the prediction weights. If the model is saturated (<span class="math inline">\mathrm{df} = 0</span>), <a href="#eq-fs-predicty" class="quarto-xref">Equation&nbsp;<span>13.24</span></a> reproduces ordinary least squares prediction exactly.</p></li>
 <li><p>When the model was fitted with <code>conditional_x = TRUE</code>, the implied moments are first converted back to the joint scale, so that <a href="#eq-fs-predicty" class="quarto-xref">Equation&nbsp;<span>13.24</span></a> always operates on the joint distribution, and the exogenous covariates can be named in <code>xnames</code> like any other variable.</p></li>
 <li><p>If the model has no mean structure, the saturated sample means are used for <span class="math inline">\hat{\boldsymbol{\mu}}</span>; alternatively, <code>force_zero_mean = TRUE</code> sets the mean vector to zero.</p></li>
-<li><p><code>newdata</code> follows the same conventions as in <code>lavPredict()</code>; for multigroup models it can also be a list with one data frame per group (with <code>NULL</code> entries for groups to skip), which allows group-specific <code>ynames</code>/<code>xnames</code>. <code>newdata</code> is processed with <code>missing = "ml.x"</code> internally, so that incomplete cases are kept and the output stays aligned with the rows of <code>newdata</code>; a case with a missing predictor receives <code>NA</code> predictions (no imputation is done). Models with ordered indicators and multilevel models are not supported in version 0.7-3.</p></li>
+<li><p><code>newdata</code> follows the same conventions as in <code>lavPredict()</code>; for multigroup models it can also be a list with one data frame per group (with <code>NULL</code> entries for groups to skip), which allows group-specific <code>ynames</code>/<code>xnames</code>. <code>newdata</code> is processed with <code>missing = "ml.x"</code> internally, so that incomplete cases are kept and the output stays aligned with the rows of <code>newdata</code>; a case with a missing predictor receives <code>NA</code> predictions (no imputation is done). Models with ordered indicators and multilevel models are not supported in version 0.7-4.</p></li>
 </ul>
 <p>Predicting the 1965 democracy indicators from the 1960 variables in the political democracy example:</p>
 <div class="cell">
@@ -1274,7 +1272,7 @@ f(y_p= c \mid \boldsymbol{\eta}_i)
 </section>
 <section id="sec-fs-impl" class="level2" data-number="13.7">
 <h2 data-number="13.7" class="anchored" data-anchor-id="sec-fs-impl"><span class="header-section-number">13.7</span> Implementation notes</h2>
-<p>This section collects details that are tied to the current implementation of <span class="pkg">lavaan</span> (the R package, version 0.7-3) rather than to the concepts of the main text. Internal file and function names may change or move at any release, while everything reachable through the user interface stays put. All of the chapter’s computations pass through a small number of internal functions in the file <code>lav_predict.R</code> (with the categorical generalization of the Mahalanobis distances in <code>lav_predict_mdist.R</code> and <code>lavPredictY()</code> in <code>lav_predict_y.R</code>); knowing the pipeline makes it easy to locate any specific computation in the source.</p>
+<p>This section collects details that are tied to the current implementation of <span class="pkg">lavaan</span> (the R package, version 0.7-4) rather than to the concepts of the main text. Internal file and function names may change or move at any release, while everything reachable through the user interface stays put. All of the chapter’s computations pass through a small number of internal functions in the file <code>lav_predict.R</code> (with the categorical generalization of the Mahalanobis distances in <code>lav_predict_mdist.R</code> and <code>lavPredictY()</code> in <code>lav_predict_y.R</code>); knowing the pipeline makes it easy to locate any specific computation in the source.</p>
 <ol type="1">
 <li><p><code>lavPredict()</code> is a thin public wrapper: it validates the object, intercepts <code>efaList</code> input and random-slope models (the latter are handed to <code>lav_mvn_cl_rs_eb()</code>, <code>lav_mvnorm_cluster_rs.R</code>), and calls <code>lav_predict_internal()</code>. The internal version takes the model, the data, and the implied moments as separate arguments, so that it can work before a full <span class="pkg">lavaan</span> object exists, but in the current release it is called only from <code>lavPredict()</code>; the casewise-robust variance code of the standard-error chapter calls the lower-level <code>lav_predict_eta_normal()</code> directly.</p></li>
 <li><p><code>lav_predict_internal()</code> normalizes the <code>type</code> aliases, processes <code>newdata</code> (building a fresh <code>lavData</code> object when needed), and dispatches on <code>type</code>. For <code>type = "lv"</code> it calls <code>lav_predict_eta()</code>; for <code>"yhat"</code>/<code>"resid"</code> it calls <code>lav_predict_yhat()</code>; for <code>"fy"</code>, <code>lav_predict_fy()</code>. It also strips the dummy latent variables from the output, attaches the <code>fsm</code>, <code>rel</code>, <code>se</code>, <code>acov</code>, and <code>mdist</code> attributes, applies <code>append_data</code>/<code>assemble</code>, and sets the labels.</p></li>
@@ -1302,7 +1300,7 @@ Berge, J. M. F. ten, Krijnen, W. P., Wansbeek, T., &amp; Shapiro, A. (1999). Som
 Croon, M. (2002). Using predicted latent scores in general latent structure models. In G. A. Marcoulides &amp; I. Moustaki (Eds.), <em>Latent variable and latent structure models</em> (pp. 195–223). Lawrence Erlbaum.
 </div>
 <div id="ref-DeRooijEtAl2023" class="csl-entry" role="listitem">
-<span class="nocase">de Rooij, M., Karch, J. D., Fokkema, M., Bakk, Z., Pratiwi, B. C., &amp; Kelderman, H.</span> (2023). <span>SEM</span>-based out-of-sample predictions. <em>Structural Equation Modeling: A Multidisciplinary Journal</em>, <em>30</em>(1), 132–148. <a href="https://doi.org/10.1080/10705511.2022.2061494">https://doi.org/10.1080/10705511.2022.2061494</a>
+de Rooij, M., Karch, J. D., Fokkema, M., Bakk, Z., Pratiwi, B. C., &amp; Kelderman, H. (2023). <span>SEM</span>-based out-of-sample predictions. <em>Structural Equation Modeling: A Multidisciplinary Journal</em>, <em>30</em>(1), 132–148. <a href="https://doi.org/10.1080/10705511.2022.2061494">https://doi.org/10.1080/10705511.2022.2061494</a>
 </div>
 <div id="ref-DevliegerMayerRosseel2016" class="csl-entry" role="listitem">
 Devlieger, I., Mayer, A., &amp; Rosseel, Y. (2016). Hypothesis testing using factor score regression: A comparison of four methods. <em>Educational and Psychological Measurement</em>, <em>76</em>(5), 741–770. <a href="https://doi.org/10.1177/0013164415607618">https://doi.org/10.1177/0013164415607618</a>

@@ -2,16 +2,13 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
 
 <meta charset="utf-8">
-<meta name="generator" content="quarto-1.9.37">
+<meta name="generator" content="quarto-1.8.26">
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 
 <title>19&nbsp; Simulation studies with lavaan – The lavaan book</title>
 <style>
-/* Default styles provided by pandoc.
-** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
-*/
 code{white-space: pre-wrap;}
 span.smallcaps{font-variant: small-caps;}
 div.columns{display: flex; gap: min(4vw, 1.5em);}
@@ -92,14 +89,15 @@ div.csl-indent {
 <link href="./18_sam.html" rel="prev">
 <script src="site_libs/quarto-html/quarto.js" type="module"></script>
 <script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/axe/axe-check.js" type="module"></script>
 <script src="site_libs/quarto-html/popper.min.js"></script>
 <script src="site_libs/quarto-html/tippy.umd.min.js"></script>
 <script src="site_libs/quarto-html/anchor.min.js"></script>
 <link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
-<link href="site_libs/quarto-html/quarto-syntax-highlighting-7f8f88aac4f3542376d5c11b86a4c14d.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-587c61ba64f3a5504c4d52d930310e48.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-a2ce6c4e261be1e7d425e7642dd564b3.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-d38c8b8d1684bf906389a6bc405716bf.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "sidebar",
   "copy-button": false,
@@ -495,7 +493,7 @@ window.Quarto = {
 <span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>                <span class="at">iseed =</span> <span class="dv">1234</span>, <span class="at">warn =</span> <span class="cn">FALSE</span>)</span>
 <span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>fits</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>lavaanList (0.7-3) -- based on 200 datasets (200 converged)</code></pre>
+<pre><code>lavaanList (0.7-4) -- based on 200 datasets (200 converged)</code></pre>
 </div>
 </div>
 <p>The first dataset is fitted in the ordinary way. For all later datasets, the options and the parameter table of this first fit are reused, so that the model syntax is parsed only once. All other arguments of the fitting function (<code>estimator=</code>, <code>missing=</code>, <code>std_lv=</code>, …) can be added to the call, and they are applied to every dataset. The option <code>warn = FALSE</code> was added here for this reason: without it, the warnings that <span class="pkg">lavaan</span> produces for individual datasets (in a small sample, typically about a negative variance) are all shown at the end of the run.</p>
@@ -550,7 +548,7 @@ window.Quarto = {
 <span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>                                  <span class="at">mcse =</span> <span class="cn">FALSE</span>, <span class="at">se_bias_med =</span> <span class="cn">FALSE</span>,</span>
 <span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>                                  <span class="at">prop_sig =</span> <span class="cn">FALSE</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>lavaanList (0.7-3) -- based on 500 datasets (500 converged)
+<pre><code>lavaanList (0.7-4) -- based on 500 datasets (500 converged)
 True values: analysis model fitted to the population moments.
 
 Test statistics (the average and the variance of the test statistic, and the
@@ -771,7 +769,7 @@ Table&nbsp;19.1: The columns in the parameter section of the summary of a simula
 <span id="cb16-5"><a href="#cb16-5" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(sim_mis, <span class="at">estimates =</span> <span class="cn">FALSE</span>,</span>
 <span id="cb16-6"><a href="#cb16-6" aria-hidden="true" tabindex="-1"></a>        <span class="at">simulate_args =</span> <span class="fu">list</span>(<span class="at">fit_measures =</span> <span class="cn">FALSE</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>lavaanList (0.7-3) -- based on 200 datasets (200 converged)
+<pre><code>lavaanList (0.7-4) -- based on 200 datasets (200 converged)
 True values: analysis model fitted to the population moments (estimator ML).
 The analysis model does not hold in the population (largest residual =
 0.094): these are pseudo-true values. Population RMSEA = 0.072.
@@ -825,7 +823,7 @@ rates reflect the power of the test.
 3  0.695  0.163 -0.315 -1.938 -0.800 -1.862</code></pre>
 </div>
 </div>
-<p>The data generator of version 0.7-3 is described here only briefly, because it is the part of the simulation tools that is most likely to be extended. What matters for the rest of this chapter is its interface: a function that takes a population model and a sample size, and returns a data frame. The main features are the following.</p>
+<p>The data generator of version 0.7-4 is described here only briefly, because it is the part of the simulation tools that is most likely to be extended. What matters for the rest of this chapter is its interface: a function that takes a population model and a sample size, and returns a data frame. The main features are the following.</p>
 <ul>
 <li>Normal data are the default. The arguments <code>skewness=</code> and <code>kurtosis=</code> (a single value, or one value per observed variable) request nonnormal data with the given marginal skewness and excess kurtosis, using the method of <span class="citation" data-cites="ValeMaurelli1983">Vale and Maurelli (<a href="references.html#ref-ValeMaurelli1983" role="doc-biblioref">1983</a>)</span>.</li>
 <li>Ordered data are generated if the population model contains thresholds (the <code>|</code> operator). The model then describes the latent responses of chapter <a href="14_categorical.html" class="quarto-xref"><span>14</span></a>, which are generated first and then cut at the thresholds. The generated columns are plain integer codes, so the variables must be declared as ordered in the analysis (<code>ordered = TRUE</code>, or the names of the variables; <a href="14_categorical.html#sec-cat-declare" class="quarto-xref"><span>Section 14.3</span></a>).</li>
@@ -969,7 +967,7 @@ indep 3.2 2.8 3.5 2.6 2.7 3.1</code></pre>
 <span id="cb34-8"><a href="#cb34-8" aria-hidden="true" tabindex="-1"></a>                         <span class="at">ndat =</span> <span class="dv">300</span>, <span class="at">iseed =</span> <span class="dv">1234</span>, <span class="at">warn =</span> <span class="cn">FALSE</span>)</span>
 <span id="cb34-9"><a href="#cb34-9" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(sim_t, <span class="at">estimates =</span> <span class="cn">FALSE</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>lavaanList (0.7-3) -- based on 300 datasets (300 converged)
+<pre><code>lavaanList (0.7-4) -- based on 300 datasets (300 converged)
 True values: analysis model fitted to the population moments.
 
 Test statistics (the average and the variance of the test statistic, and the
@@ -983,7 +981,7 @@ should be close to the nominal levels.
 </div>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb36"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb36-1"><a href="#cb36-1" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(sim_indep, <span class="at">estimates =</span> <span class="cn">FALSE</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>lavaanList (0.7-3) -- based on 300 datasets (300 converged)
+<pre><code>lavaanList (0.7-4) -- based on 300 datasets (300 converged)
 True values: analysis model fitted to the population moments.
 
 Test statistics (the average and the variance of the test statistic, and the
@@ -1015,7 +1013,7 @@ should be close to the nominal levels.
 <span id="cb38-11"><a href="#cb38-11" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(sim_contam, <span class="at">estimates =</span> <span class="cn">FALSE</span>,</span>
 <span id="cb38-12"><a href="#cb38-12" aria-hidden="true" tabindex="-1"></a>        <span class="at">simulate_args =</span> <span class="fu">list</span>(<span class="at">test =</span> <span class="cn">FALSE</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>lavaanList (0.7-3) -- based on 300 datasets (300 converged)
+<pre><code>lavaanList (0.7-4) -- based on 300 datasets (300 converged)
 True values: analysis model fitted to a large simulated dataset (200000
 observations); they are not exact: their standard errors are about 0.032
 times the values in the se_obs column.</code></pre>
@@ -1263,7 +1261,7 @@ Table&nbsp;19.2: Switches that reduce the computation time per fit.
 <span id="cb53-15"><a href="#cb53-15" aria-hidden="true" tabindex="-1"></a>        <span class="at">ratio =</span> <span class="fu">unname</span>(t_full <span class="sc">/</span> t_min)), <span class="dv">2</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>   full minimal   ratio 
-   4.09    2.52    1.62 </code></pre>
+   2.98    1.86    1.60 </code></pre>
 </div>
 </div>
 <p>Two words of caution. First, only switch off what the study does not need: a coverage study needs <code>se</code>, a Type I error study needs <code>test</code>, a study of fit measures needs <code>baseline</code> and <code>h1</code>. Disabling the checks (<code>check_post</code> in particular) also means that inadmissible solutions are no longer flagged; if you disable them, record these flags yourself (<a href="#sec-sim-failures" class="quarto-xref"><span>Section 19.11</span></a>). Second, when in doubt, profile first: for large categorical models, the time-consuming step may be the computation of the polychoric correlations and their <span class="math inline">\boldsymbol{\Gamma}</span> matrix (chapter <a href="14_categorical.html" class="quarto-xref"><span>14</span></a>), which none of these switches avoid.</p>
@@ -1291,7 +1289,7 @@ Table&nbsp;19.2: Switches that reduce the computation time per fit.
 </section>
 <section id="sec-sim-impl" class="level2" data-number="19.12">
 <h2 data-number="19.12" class="anchored" data-anchor-id="sec-sim-impl"><span class="header-section-number">19.12</span> Implementation notes</h2>
-<p>This section collects details that are tied to the current implementation of <span class="pkg">lavaan</span> (the R package, version 0.7-3) rather than to the concepts of the main text. Internal file and function names may change or move at any release, while everything reachable through the user interface stays put. <a href="#tbl-sim-files" class="quarto-xref">Table&nbsp;<span>19.3</span></a> maps the tools of this chapter to their source files.</p>
+<p>This section collects details that are tied to the current implementation of <span class="pkg">lavaan</span> (the R package, version 0.7-4) rather than to the concepts of the main text. Internal file and function names may change or move at any release, while everything reachable through the user interface stays put. <a href="#tbl-sim-files" class="quarto-xref">Table&nbsp;<span>19.3</span></a> maps the tools of this chapter to their source files.</p>
 <div class="tbl-hang">
 <div id="tbl-sim-files" class="quarto-float quarto-figure quarto-figure-center anchored" data-tbl-colwidths="[38,62]">
 <figure class="quarto-float quarto-float-tbl figure">
@@ -1346,13 +1344,13 @@ Table&nbsp;19.3: Source files behind the simulation tools.
 </figure>
 </div>
 </div>
-<p>A <code>lavaanList</code> object stores the results of <code>fun=</code> in its <code>@funList</code> slot (a list with one element per dataset), and the stored parts of each fit in slots with matching names (<code>@ParTableList</code>, <code>@testList</code>, <code>@vcovList</code>, …). The <code>@meta</code> slot is a list with the status of the datasets: <code>ok</code> (a logical vector that <code>coef()</code> and <code>summary()</code> consult) and <code>status</code> (one of <code>"ok"</code>, <code>"no convergence"</code>, <code>"error"</code> or <code>"empty category"</code> for each dataset). For an object created by <code>lavSimulate()</code>, the <code>@meta</code> slot also contains the ‘true’ values (<code>est_true</code>), a list that describes their origin (<code>est_true_info</code>, with elements such as <code>source</code>, <code>misspecified</code>, <code>max_resid</code> and <code>rmsea</code>), the matrix of fit measures (<code>fit_measures</code>, one row per dataset), and the standardized estimates and their standard errors (<code>std</code>). None of these has a public accessor in version 0.7-3, apart from what <code>summary()</code> returns with <code>print = FALSE</code>; this is why one example of this chapter reads <code>@funList</code> directly.</p>
+<p>A <code>lavaanList</code> object stores the results of <code>fun=</code> in its <code>@funList</code> slot (a list with one element per dataset), and the stored parts of each fit in slots with matching names (<code>@ParTableList</code>, <code>@testList</code>, <code>@vcovList</code>, …). The <code>@meta</code> slot is a list with the status of the datasets: <code>ok</code> (a logical vector that <code>coef()</code> and <code>summary()</code> consult) and <code>status</code> (one of <code>"ok"</code>, <code>"no convergence"</code>, <code>"error"</code> or <code>"empty category"</code> for each dataset). For an object created by <code>lavSimulate()</code>, the <code>@meta</code> slot also contains the ‘true’ values (<code>est_true</code>), a list that describes their origin (<code>est_true_info</code>, with elements such as <code>source</code>, <code>misspecified</code>, <code>max_resid</code> and <code>rmsea</code>), the matrix of fit measures (<code>fit_measures</code>, one row per dataset), and the standardized estimates and their standard errors (<code>std</code>). None of these has a public accessor in version 0.7-4, apart from what <code>summary()</code> returns with <code>print = FALSE</code>; this is why one example of this chapter reads <code>@funList</code> directly.</p>
 <p>The fit measures and the standardized solutions are collected by the same mechanism as the function of the user: <code>lavSimulate()</code> wraps them in a single function that is passed to <code>lavaanList()</code>, and separates the results afterwards.</p>
 <p>To decide whether a data generator can return the population model, <code>lavSimulate()</code> checks whether the function has an argument called <code>return_fit</code>. If so, this argument is switched on for the single call that is used to determine the ‘true’ values. A generator written by the user that passes its arguments on to <code>lavSimulateData()</code> can use the same convention instead of attaching the <code>"fit"</code> attribute in every call.</p>
 <p>When the analysis model is fitted to the population moments, a few settings are adapted. For ordered data, and for the estimators WLS, DWLS and PML, the weight matrix is not available at the population level, and unweighted least squares is used instead; if the analysis model holds in the population, this gives the same values. If it does not hold, the pseudo-true values of the estimator of the analysis may be different, and the summary says so.</p>
 <section id="sec-sim-slots" class="level3" data-number="19.12.1">
 <h3 data-number="19.12.1" class="anchored" data-anchor-id="sec-sim-slots"><span class="header-section-number">19.12.1</span> Recycling slots across replications</h3>
-<p><code>lavaanList()</code>, <code>lavSimulate()</code> and <code>bootstrapLavaan()</code> avoid redundant work by passing parts of the first fitted object to the later fits. In version 0.7-3, the same mechanism is available to a hand-written loop: the <code>lavaan()</code> function accepts a family of <code>slot_*</code> arguments (<code>slot_options</code>, <code>slot_par_table</code>, <code>slot_sample_stats</code>, <code>slot_data</code>, <code>slot_model</code>, <code>slot_cache</code> and <code>sloth1</code>) that take the corresponding slots of a previous fit, so that these steps are skipped. Any part that is not supplied is built as usual.</p>
+<p><code>lavaanList()</code>, <code>lavSimulate()</code> and <code>bootstrapLavaan()</code> avoid redundant work by passing parts of the first fitted object to the later fits. In version 0.7-4, the same mechanism is available to a hand-written loop: the <code>lavaan()</code> function accepts a family of <code>slot_*</code> arguments (<code>slot_options</code>, <code>slot_par_table</code>, <code>slot_sample_stats</code>, <code>slot_data</code>, <code>slot_model</code>, <code>slot_cache</code> and <code>sloth1</code>) that take the corresponding slots of a previous fit, so that these steps are skipped. Any part that is not supplied is built as usual.</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb55"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb55-1"><a href="#cb55-1" aria-hidden="true" tabindex="-1"></a>fit0 <span class="ot">&lt;-</span> <span class="fu">sem</span>(model, <span class="at">data =</span> Data)</span>
 <span id="cb55-2"><a href="#cb55-2" aria-hidden="true" tabindex="-1"></a><span class="co"># internal slots; no public accessor yet (one is planned)</span></span>
