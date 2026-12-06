@@ -1,6 +1,29 @@
+---
+execute:
+  freeze: false
+---
+
 # Preface {.unnumbered}
 
+```{r}
+#| echo: false
+#| warning: false
+#| message: false
+source("_common.R")
+# this page is executed at every render (freeze: false), so that the date
+# and the versions below are those of the latest render of the book
+book_date <- paste(as.integer(format(Sys.Date(), "%d")),
+                   month.name[as.integer(format(Sys.Date(), "%m"))],
+                   format(Sys.Date(), "%Y"))
+book_year <- format(Sys.Date(), "%Y")
+book_url  <- "https://book.lavaan.org/"
+```
+
 ::: {.content-visible when-format="html"}
+
+This online version of the book was last updated on `r book_date`. All
+the output in the book was produced with lavaan `r lav_version` and
+R `r getRversion()`.
 
 Welcome to the online version of *The lavaan book*.
 
@@ -82,5 +105,29 @@ License](https://creativecommons.org/licenses/by-nc-sa/4.0/) (CC BY-NC-SA
 4.0). The material may be copied, redistributed and adapted for
 non-commercial purposes, provided that appropriate credit is given and
 that adaptations are distributed under the same license.
+
+## How to cite {.unnumbered}
+
+To cite the online version of this book, please use:
+
+> Rosseel, Y. (`r book_year`). *The lavaan book* (online version of
+> `r book_date`). <`r book_url`>
+
+The date identifies the version that was consulted, as the online version
+is updated regularly. A BibTeX entry:
+
+```{r}
+#| echo: false
+#| comment: ""
+cat("@book{Rosseel_lavaanbook,\n",
+    "  author = {Yves Rosseel},\n",
+    "  title  = {The lavaan book},\n",
+    "  year   = {", book_year, "},\n",
+    "  note   = {Online version of ", book_date, "},\n",
+    "  url    = {", book_url, "}\n",
+    "}\n", sep = "")
+```
+
+To cite the lavaan package itself, see `citation("lavaan")` in R.
 
 :::
