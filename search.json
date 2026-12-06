@@ -24,7 +24,7 @@
     "href": "index.html#how-to-cite",
     "title": "The lavaan book",
     "section": "How to cite",
-    "text": "How to cite\nTo cite the online version of this book, please use:\n\nRosseel, Y. (2026). The lavaan book (online version of 6 December 2026). https://yrosseel.github.io/lavaanbook-public/\n\nThe date identifies the version that was consulted, as the online version is updated regularly. A BibTeX entry:\n\n\n@book{Rosseel_lavaanbook,\n  author = {Yves Rosseel},\n  title  = {The lavaan book},\n  year   = {2026},\n  note   = {Online version of 6 December 2026},\n  url    = {https://yrosseel.github.io/lavaanbook-public/}\n}\n\n\nTo cite the lavaan package itself, see citation(\"lavaan\") in R.",
+    "text": "How to cite\nTo cite the online version of this book, please use:\n\nRosseel, Y. (2026). The lavaan book (online version of 6 December 2026). https://book.lavaan.org/\n\nThe date identifies the version that was consulted, as the online version is updated regularly. A BibTeX entry:\n\n\n@book{Rosseel_lavaanbook,\n  author = {Yves Rosseel},\n  title  = {The lavaan book},\n  year   = {2026},\n  note   = {Online version of 6 December 2026},\n  url    = {https://book.lavaan.org/}\n}\n\n\nTo cite the lavaan package itself, see citation(\"lavaan\") in R.",
     "crumbs": [
       "Preface"
     ]
